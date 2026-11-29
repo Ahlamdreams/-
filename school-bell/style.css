@@ -576,3 +576,14 @@ body.cast .topbar, body.cast .card, body.cast .ticker, body.cast .controls butto
 body.cast * { text-shadow: none !important; }
 body.cast .ticker-inner[style*="animation: none"] { transform: none !important; padding-inline: 2vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 body.cast .ticker-track { justify-content: flex-start; }
+
+/* ===== شعار مِجْداف تحت الساعة ===== */
+.mj-brand { display: inline-flex; align-items: center; gap: 0.45em; margin-top: 0.55vh; padding: 0.25em 1.1em; border-radius: 999px;
+  font-size: clamp(12px, 1.05vw, 24px); color: var(--text); white-space: nowrap;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.mj-brand[hidden] { display: none; }
+.mj-brand b { font-weight: 900; letter-spacing: 0.5px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.15em; }
+.mj-brand .mj-ic { font-size: 1.05em; }
+.mj-brand .mj-sep { width: 1px; height: 1em; background: color-mix(in srgb, var(--text) 35%, transparent); }
+.mj-brand .mj-slogan { opacity: 0.85; font-weight: 600; }
+#display.focus-table .mj-brand { margin-top: 0.2vh; font-size: clamp(11px, 0.85vw, 19px); padding: 0.15em 0.9em; }

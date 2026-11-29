@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.11.29-b';
+const APP_VERSION = '2026.11.29-c';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -295,6 +295,7 @@ function loadConfig() {
   // وضع مشاركة الشاشة مفعّل افتراضياً (المدرسة تعرض عبر ميراكاست) — لمرة واحدة
   if (!CFG.display.v6) { CFG.display.v6 = 1; CFG.display.cast = true; }
   if (!CFG.display.castTicker) CFG.display.castTicker = 'scroll';
+  if (CFG.display.showBrand == null) CFG.display.showBrand = true;
   // كل مشهد يبقى دقيقتين قبل أن يتغير (بطلب المدرسة) — لمرة واحدة
   if (!CFG.display.v7) { CFG.display.v7 = 1; const A = CFG.autoSlides; A.duration = 120; A.nowDuration = 120; A.durs = A.durs || {}; for (const k of ['now', 'classday', 'welcome', 'schedule', 'duty', 'subs', 'absent', 'phrase']) A.durs[k] = 120; }
   // إلغاء مشهد "توقيت اليوم" (بطلب المدرسة) — لمرة واحدة
@@ -2339,6 +2340,7 @@ function applyTheme() {
   else { $('#logo').hidden = true; $('#logoPh').hidden = false; }
   $('#display').classList.toggle('ticker-top', D.tickerPos === 'top');
   $('#statusbar').hidden = !D.showStatus;
+  $('#mjBrand').hidden = D.showBrand === false;
   $('#content').classList.toggle('with-side', D.layout === 'side');
   $('#dutyCard').hidden = !D.showDuty; $('#subsCard').hidden = !D.showSubs;
   $('#mutedFlag').hidden = g.bellEnabled; $('#cMute').classList.toggle('off', !g.bellEnabled);
@@ -3065,6 +3067,7 @@ const TABS = {
         field('حركة الانتقال بين المشاهد', bindSelect(D, 'transition', [['random', 'متنوعة عشوائياً'], ['fade', 'تلاشي'], ['up', 'صعود'], ['zoom', 'تكبير'], ['side', 'انزلاق جانبي'], ['flip', 'دوران']]))),
       h('div', { class: 'row' },
         chk(g, 'animBg', 'خلفية متحركة'),
+        chk(D, 'showBrand', '🚣 إظهار شعار «مِجْداف» أعلى الشاشة', applyTheme),
         chk(D, 'cast', '📡 وضع مشاركة الشاشة (ميراكاست / ميرا سكرين / AirPlay): بدون حركة مستمرة، أوضح وأسرع على التلفاز', () => { applyTheme(); updateTicker(true); Slides.rebuild(); }),
         field('شريط الأخبار في وضع المشاركة', bindSelect(D, 'castTicker', [['scroll', 'متحرك (انسيابي)'], ['pages', 'عبارة ثابتة تتبدل (الأوضح للبث الضعيف)']], () => updateTicker(true))),
         D.castTicker === 'pages' ? field('تبديل العبارة كل (ثانية)', bindInput(D, 'castTickerSec', { type: 'number', min: 4, style: 'width:70px', value: D.castTickerSec || 8 }, () => updateTicker(true))) : null,

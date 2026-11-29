@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.11.29';
+const APP_VERSION = '2026.11.29-b';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -3415,6 +3415,18 @@ function start() {
   Audio_.unlock();
   keepAwake();
 }
+/* التحديث التلقائي عند النشر على رابط: إن صدر إصدار جديد تُعاد تحميل الصفحة وحدها
+   (لا يحدث أثناء الجرس أو الإعلان أو عند فتح الإعدادات) */
+async function checkUpdate() {
+  if (!/^https?:/.test(location.protocol)) return;
+  try {
+    const t = await (await fetch('index.html?_=' + Date.now(), { cache: 'no-store' })).text();
+    const v = (t.match(/app\.js\?v=([^"']+)/) || [])[1];
+    if (!v || v === APP_VERSION) return;
+    const go = () => { if (Queue.busy || !$('#settings').hidden) return setTimeout(go, 30000); location.reload(); };
+    go();
+  } catch { }
+}
 /* إبقاء الشاشة مضاءة (الآيباد والأجهزة اللوحية) */
 let wakeLock = null;
 async function keepAwake() {
@@ -3455,6 +3467,7 @@ async function init() {
   }, 1000);
   Phrases.renderCard();
   setInterval(maybeRefresh, 30000); maybeRefresh();
+  setInterval(checkUpdate, 10 * 60 * 1000); setTimeout(checkUpdate, 60 * 1000);
 
   // أزرار التحكم
   $('#gear').onclick = () => openSettings();

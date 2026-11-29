@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.11.24-e';
+const APP_VERSION = '2026.11.29';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -330,8 +330,12 @@ const Audio_ = {
   ctx: null, master: null, current: null, stopFlag: false,
   ensure() {
     if (!this.ctx) {
+      // الآيباد/الآيفون: بدون هذا يُكتم صوت الجرس عندما يكون الجهاز على الوضع الصامت
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination);
+      this.bus = this.ctx.createGain(); this.bus.connect(this.ctx.destination);
+      this.master = this.ctx.createGain(); this.master.connect(this.bus);
+      this.applySinks();
     }
     this.master.gain.value = CFG.general.volume;
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -400,7 +404,7 @@ const Audio_ = {
   media() {
     if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); }
     if (!this.elGain && /^https?:/.test(location.protocol) && this.ctx) {
-      try { const src = this.ctx.createMediaElementSource(this.el); this.elGain = this.ctx.createGain(); src.connect(this.elGain); this.elGain.connect(this.ctx.destination); } catch (e) { console.warn(e); }
+      try { const src = this.ctx.createMediaElementSource(this.el); this.elGain = this.ctx.createGain(); src.connect(this.elGain); this.elGain.connect(this.bus); } catch (e) { console.warn(e); }
     }
     return this.el;
   },
@@ -410,6 +414,37 @@ const Audio_ = {
     a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
     a.play().catch(() => { });
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { }
+  },
+  /* مخارج الصوت: إرسال الصوت إلى أكثر من جهاز في نفس الوقت (التلفاز عبر المشاركة اللاسلكية + سماعة الجهاز)
+     CFG.voice.outs = [{id, label}] — فارغ = مخرج النظام الافتراضي فقط. (كروم وإيدج فقط) */
+  sinkEls: [], streamDest: null, sinkStatus: '',
+  canSink() { return !!(window.HTMLMediaElement && HTMLMediaElement.prototype.setSinkId && navigator.mediaDevices?.enumerateDevices); },
+  async outputs() {
+    try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput' && d.deviceId !== 'communications'); } catch { return []; }
+  },
+  async applySinks() {
+    if (!this.ctx) return;
+    const outs = (CFG.voice.outs || []).filter(o => o && o.id);
+    this.sinkEls.forEach(a => { a.pause(); a.srcObject = null; }); this.sinkEls = [];
+    try { this.bus.disconnect(); } catch { }
+    const useDefault = !outs.length || outs.some(o => o.id === 'default');
+    if (useDefault) this.bus.connect(this.ctx.destination);
+    const extra = outs.filter(o => o.id !== 'default');
+    let ok = 0, miss = [];
+    if (extra.length && this.canSink()) {
+      const devs = await this.outputs();
+      if (!this.streamDest) this.streamDest = this.ctx.createMediaStreamDestination();
+      this.bus.connect(this.streamDest);
+      for (const o of extra) {
+        const d = devs.find(d => d.deviceId === o.id) || devs.find(d => d.label && d.label === o.label);
+        if (!d) { miss.push(o.label); continue; }
+        const a = new Audio(); a.srcObject = this.streamDest.stream; a.autoplay = true;
+        try { await a.setSinkId(d.deviceId); await a.play(); this.sinkEls.push(a); ok++; } catch (e) { console.warn(e); miss.push(o.label); }
+      }
+    }
+    if (!useDefault && !ok) this.bus.connect(this.ctx.destination); // احتياط: لا نترك الجرس صامتاً أبداً
+    const n = (useDefault ? 1 : 0) + ok;
+    this.sinkStatus = (n ? `يخرج الصوت إلى ${n} جهاز` : 'يخرج الصوت إلى مخرج النظام الافتراضي') + (miss.length ? ` — غير متصل الآن: ${miss.join('، ')}` : '');
   },
   voices() { return (window.speechSynthesis?.getVoices() || []); },
   arabicVoices() { return this.voices().filter(v => /^ar/i.test(v.lang)); },
@@ -432,7 +467,7 @@ const Audio_ = {
     this.stopFlag = true; Queue.items = [];
     try { speechSynthesis.cancel(); } catch { }
     if (this.current) { this.current.pause(); this.current = null; }
-    if (this.ctx) { this.master.disconnect(); this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination); this.master.gain.value = CFG.general.volume; }
+    if (this.ctx) { this.master.disconnect(); this.master = this.ctx.createGain(); this.master.connect(this.bus); this.master.gain.value = CFG.general.volume; }
     hideBanner();
     setTimeout(() => this.stopFlag = false, 300);
   },
@@ -2550,6 +2585,41 @@ const playPeriod = (p, end) => { const k = end ? KE : KS, t = end ? endText(p) :
 function audioOptions() {
   return [['', '🗣️ نطق آلي للنص'], ...CFG.files.filter(f => f.kind === 'audio').map(f => [f.id, '🎵 ' + f.name])];
 }
+/* لوحة "أين يخرج الصوت؟" */
+let outDevs = null;
+function outputsPanel() {
+  const v = CFG.voice; v.outs = v.outs || [];
+  const has = id => v.outs.some(o => o.id === id) || (!v.outs.length && id === 'default');
+  const toggle = (d, on) => {
+    let outs = v.outs.length ? v.outs : [{ id: 'default', label: 'الافتراضي' }];
+    outs = outs.filter(o => o.id !== d.id); if (on) outs.push({ id: d.id, label: d.label });
+    v.outs = outs; save(false); Audio_.ensure(); Audio_.applySinks().then(rerender);
+  };
+  const test = async () => {
+    Audio_.ensure(); Audio_.stopFlag = false; await Audio_.applySinks();
+    await Audio_.playSound('dingdong'); const u = clipFor('بدأت الآن الحصة الأولى');
+    if (u) await playURL(u); else await Audio_.speak('بدأت الآن الحصة الأولى');
+  };
+  const st = Audio_.ctx ? { running: '✅ الصوت يعمل', suspended: '⚠️ الصوت متوقف — اضغط "بدء التشغيل" أو زر الاختبار', interrupted: '⚠️ الصوت متوقف من الجهاز' }[Audio_.ctx.state] || Audio_.ctx.state : '⚠️ الصوت لم يبدأ بعد — اضغط زر الاختبار';
+  const list = h('div', { class: 'list-items' });
+  if (outDevs) {
+    const items = [{ id: 'default', label: '🖥️ مخرج النظام الافتراضي (الذي يختاره ويندوز)' }, ...outDevs.filter(d => d.deviceId !== 'default').map(d => ({ id: d.deviceId, label: d.label || 'جهاز صوت' }))];
+    items.forEach(d => list.append(h('label', { class: 'item chk' }, h('input', { type: 'checkbox', checked: has(d.id), onchange: e => toggle(d, e.target.checked) }), (d.id === 'default' ? '' : '🔈 ') + d.label)));
+  } else if (v.outs.length) v.outs.forEach(o => list.append(h('div', { class: 'item' }, '🔈 ' + o.label)));
+  return panel('🔊 أين يخرج الصوت؟',
+    h('p', { class: 'hint' }, Audio_.canSink()
+      ? 'يمكن إخراج الجرس والإعلانات إلى أكثر من جهاز في نفس الوقت، مثلاً: التلفاز (عبر المشاركة اللاسلكية/ميراكاست أو HDMI) + سماعة أو إنتركم موصول بالجهاز. اضغط "البحث عن أجهزة الصوت" ثم اختر الأجهزة. (إن طُلب إذن الميكروفون فوافق — يُستخدم فقط لمعرفة أسماء أجهزة الصوت، ولا يُسجَّل شيء.)'
+      : 'هذا المتصفح لا يسمح باختيار مخرج الصوت (مثل سفاري على الآيباد): يخرج الصوت حيث يرسله الجهاز. على الآيباد: عند المشاركة عبر AirPlay يذهب الصوت للتلفاز تلقائياً.'),
+    h('p', { class: 'hint', style: 'margin:4px 0' }, st + (Audio_.sinkStatus ? ' — ' + Audio_.sinkStatus : '')),
+    h('div', { class: 'row' },
+      Audio_.canSink() ? h('button', { class: 'btn', onclick: async () => {
+        try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch { toast('بدون إذن الميكروفون لا تظهر أسماء الأجهزة — سيظهر بعضها فقط', true); }
+        outDevs = await Audio_.outputs(); rerender();
+      } }, '🔍 البحث عن أجهزة الصوت') : null,
+      h('button', { class: 'btn pri', onclick: test }, '▶ اختبار الصوت الآن')),
+    list,
+    h('small', { class: 'hint' }, 'ملاحظات: لا تختر "الافتراضي" مع نفس الجهاز مرتين فيتكرر الصوت. صوت التلفاز عبر المشاركة اللاسلكية يتأخر قليلاً عن السماعة (طبيعي). النطق الآلي للنصوص الخاصة يخرج فقط من مخرج النظام الافتراضي، أما الأصوات الجاهزة والأجراس فتخرج من كل الأجهزة المختارة.'));
+}
 const testBtn = (fn, label = '▶') => h('button', { class: 'btn sm', title: 'تجربة', onclick: e => { e.preventDefault(); Audio_.ensure(); fn(); } }, label);
 
 /* محتوى الشاشة أثناء كل فترة */
@@ -2804,6 +2874,7 @@ const TABS = {
     const all = Audio_.voices();
     const vc = Object.keys(window.VOICE_CLIPS || {});
     const sets = Object.entries(window.VOICE_SETS || {});
+    sec.append(outputsPanel());
     sec.append(panel('🎙️ الأصوات الجاهزة (تسجيلات احترافية)',
       h('p', { class: 'hint' }, 'تسجيلات جاهزة لإعلانات بداية ونهاية الحصص والطابور والفسحة والانصراف والأذكار. عند تفعيلها تُستخدم بدل النطق الآلي كلما وُجد تسجيل مطابق للنص، وما لا يوجد له تسجيل يُنطق آلياً.'),
       h('div', { class: 'row' }, chk(v, 'omani', 'استخدام الأصوات الجاهزة'),
@@ -3349,6 +3420,7 @@ let wakeLock = null;
 async function keepAwake() {
   try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch { }
 }
+try { navigator.mediaDevices?.addEventListener('devicechange', () => setTimeout(() => Audio_.applySinks(), 1500)); } catch { }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && started) { keepAwake(); Audio_.ensure(); } });
 function toggleFull() {
   const d = document, el = d.documentElement;

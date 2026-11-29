@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.11.29-c';
+const APP_VERSION = '2026.11.29-d';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -3127,6 +3127,7 @@ const TABS = {
       h('div', { class: 'row' },
         h('button', { class: 'btn pri', onclick: exportBackup }, '⬇ حفظ نسخة احتياطية'),
         h('button', { class: 'btn', onclick: importBackup }, '⬆ استرجاع نسخة احتياطية'))));
+    sec.append(panel('💾 هل تبقى البيانات محفوظة في هذا الجهاز؟', storageNote()));
     sec.append(panel('إعادة الضبط',
       h('button', { class: 'btn dan', onclick: async () => {
         if (!confirm('سيتم حذف كل الإعدادات والملفات والرجوع للوضع الافتراضي. هل أنت متأكد؟')) return;
@@ -3418,6 +3419,19 @@ function start() {
   Audio_.unlock();
   keepAwake();
 }
+/* هل يحتفظ المتصفح بالبيانات؟ نطلب الحفظ الدائم، ونكشف النافذة الخاصة (مساحة صغيرة جداً) */
+const STORE = { persisted: null, quotaMB: null, privateLikely: false };
+async function storageCheck() {
+  try { STORE.persisted = await navigator.storage?.persist?.(); } catch { }
+  try { const e = await navigator.storage?.estimate?.(); if (e?.quota) { STORE.quotaMB = Math.round(e.quota / 1048576); STORE.privateLikely = STORE.quotaMB < 150; } } catch { }
+  if (STORE.privateLikely) { $('#storeWarn').hidden = false; toast('⚠️ يبدو أن هذه نافذة خاصة (InPrivate/Incognito): لن تُحفظ البيانات بعد إغلاقها', true); }
+}
+function storageNote() {
+  const ok = STORE.persisted ? '✅ المتصفح وافق على الحفظ الدائم لبيانات مِجْداف على هذا الجهاز.' : 'ℹ️ البيانات محفوظة في هذا المتصفح على هذا الجهاز.';
+  return h('div', {},
+    h('p', { class: 'hint' }, STORE.privateLikely ? '⚠️ يبدو أنك تستخدم نافذة خاصة (InPrivate / Incognito / التصفح الخاص): كل البيانات تُمسح عند إغلاقها. افتح الرابط في نافذة عادية.' : ok),
+    h('p', { class: 'hint' }, 'إن كانت البيانات تختفي بعد إغلاق المتصفح فالسبب من إعدادات المتصفح أو الجهاز وليس من مِجْداف: ① نافذة خاصة. ② خيار "مسح ملفات تعريف الارتباط وبيانات المواقع عند إغلاق المتصفح" مفعّل (كروم: الإعدادات ← الخصوصية والأمان ← ملفات تعريف الارتباط؛ إيدج: الإعدادات ← الخصوصية ← اختر ما يتم مسحه في كل مرة تغلق فيها المتصفح) — أضف الموقع ahlamdreams.github.io إلى قائمة "مسموح دائماً"/الاستثناءات أو ألغِ الخيار. ③ جهاز المدرسة محمي ويعود لحالته الأصلية بعد إعادة التشغيل (مثل Deep Freeze أو حساب ضيف). ④ فتح الرابط في متصفح آخر أو من داخل واتساب. البيانات محفوظة لكل متصفح وجهاز على حدة.'));
+}
 /* التحديث التلقائي عند النشر على رابط: إن صدر إصدار جديد تُعاد تحميل الصفحة وحدها
    (لا يحدث أثناء الجرس أو الإعلان أو عند فتح الإعدادات) */
 async function checkUpdate() {
@@ -3449,18 +3463,21 @@ async function init() {
   loadConfig();
   try { await DB.open(); } catch (e) { toast('تعذر فتح قاعدة البيانات المحلية: ' + e.message, true); }
   if (fresh && await autoConfig()) { location.reload(); return; }
-  try { navigator.storage?.persist?.(); } catch { }
+  storageCheck();
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (curTab === 'sounds' && !$('#settings').hidden) rerender(); };
 
   applyTheme(); renderClock(); renderSide(true); updateTicker(true); Slides.rebuild();
 
   // هل يسمح المتصفح بالصوت تلقائياً؟ (عند التشغيل بملف start-bell.bat نعم)
-  try {
+  // أول فتح بدون بيانات (أو مسح المتصفح بياناته): اعرض زر الاسترجاع بوضوح ولا تبدأ تلقائياً
+  if (fresh) { $('#startRestore').hidden = false; $('#startOverlay').hidden = false; }
+  else try {
     const c = Audio_.ensure();
     await sleep(300);
     if (c.state === 'running') start(); else $('#startOverlay').hidden = false;
   } catch { $('#startOverlay').hidden = false; }
+  $('#restoreBtn').onclick = importBackup;
   $('#startBtn').onclick = start;
 
   setInterval(() => {

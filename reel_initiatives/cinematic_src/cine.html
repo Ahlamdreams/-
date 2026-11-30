@@ -1,0 +1,151 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Aref+Ruqaa:wght@700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden;font-family:Cairo;color:#fff}
+#st{position:absolute;inset:0;overflow:hidden}
+.a{position:absolute}
+.lb{position:absolute;left:0;right:0;height:300px;pointer-events:none}
+.cap{position:absolute;left:60px;right:60px;text-align:center;font-family:Amiri;font-size:70px;line-height:1.35;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 2px #000;opacity:0}
+.cap b{color:#f6dc8e;font-weight:700}
+.tag{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:30px;font-weight:800;letter-spacing:1px;color:#f6dc8e;text-shadow:0 2px 12px rgba(0,0,0,.8);opacity:0}
+.tag:before,.tag:after{content:'';display:inline-block;width:90px;height:2px;background:#e9c46a;vertical-align:middle;margin:0 18px}
+.gold{background:linear-gradient(100deg,#b8862f,#f6dc8e 30%,#fff6d2 42%,#e9c46a 55%,#b8862f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{background:rgba(6,14,12,.62);border:1.5px solid rgba(233,196,106,.55);border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.chip{display:inline-block;padding:10px 34px;margin:0 10px;border-radius:40px;font-size:40px;font-weight:900;background:rgba(6,14,12,.6);border:1.5px solid #e9c46a;opacity:0}
+.sc{flex:1;border-radius:18px;padding:10px 4px;text-align:center;border:2px solid;opacity:0}
+.sc b{display:block;font-size:42px;line-height:1.1}.sc span{display:block;font-size:24px;font-weight:900}.sc small{display:block;font-size:15px;font-weight:700;opacity:.9;line-height:1.3}
+.cr{display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:20px;margin-top:10px;border:1.5px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.cr .no{width:52px;height:52px;flex:none;border-radius:50%;background:#e9c46a;color:#2a1a05;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900}
+.cr .nm{font-size:29px;font-weight:900;line-height:1.3}.cr .ds{font-size:19px;font-weight:700;color:#cfe3d6;line-height:1.35}
+.bx{width:70px;height:70px;flex:none;border-radius:16px;border:2px dashed rgba(233,196,106,.7);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#f6dc8e}
+.pg{position:absolute;inset:0;opacity:0}
+.hd{position:absolute;left:44px;right:44px;top:100px;height:118px;display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-radius:28px}
+.hd .st{font-size:26px;font-weight:900;color:#2a1a05;background:#e9c46a;padding:6px 22px;border-radius:30px}
+.hd b{font-size:56px;font-weight:900}.hd span{font-size:28px;font-weight:800;color:#e8efe9}
+.host{position:absolute;left:44px;right:44px;top:240px;height:200px;display:flex;align-items:center;gap:28px;padding:0 30px;border-radius:30px;background:linear-gradient(120deg,rgba(60,42,8,.88),rgba(20,14,3,.85));border:2px solid #e9c46a;box-shadow:0 0 40px rgba(233,196,106,.25)}
+.host .ic{width:120px;height:120px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c2,#e2b04f 60%,#a8781f);display:flex;align-items:center;justify-content:center}
+.host .t1{font-size:24px;font-weight:800;color:#f6dc8e}
+.host .t2{font-size:44px;font-weight:900;line-height:1.25}
+.host .t3{font-size:25px;font-weight:800;color:#e8dcc0;margin-top:4px}
+.sec{position:absolute;left:0;right:0;text-align:center;font-size:36px;font-weight:900}
+.sec em{font-style:normal;color:#f6dc8e}
+.mem{position:absolute;width:480px;height:66px;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:800;background:rgba(6,14,12,.66);border:1.5px solid rgba(233,196,106,.6);opacity:0}
+.sch{position:absolute;width:486px;display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:16px;background:rgba(6,14,12,.6);border:1px solid rgba(255,255,255,.14);opacity:0}
+.sch .tm{flex:none;width:76px;font-size:24px;font-weight:900;color:#f6dc8e;text-align:center}
+.sch .nm{font-size:26px;font-weight:800;white-space:nowrap;overflow:hidden}.sch .nm i{font-style:normal;font-size:19px;color:#cfe3d6}
+.sch.h{background:linear-gradient(90deg,rgba(233,196,106,.95),rgba(246,220,142,.95));color:#2a1a05;border-color:#fff1c2}
+.sch.h .tm,.sch.h .nm i{color:#3a2405}
+</style></head><body><div id="st">
+<div class="lb" style="top:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent)"></div>
+<div class="lb" style="bottom:0;background:linear-gradient(0deg,rgba(0,0,0,.6),transparent)"></div>
+<div id="dimAll" class="a" style="inset:0;background:#000;opacity:0"></div>
+</div>
+<script src="../grow/days.js"></script>
+<script>
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eB=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id),st=$('st');
+const add=h=>{const d=document.createElement('div');d.innerHTML=h;while(d.firstChild)st.appendChild(d.firstChild)};
+const T={T1:12.6,T2:28.4,T3:59.6,T4:123.7,T5:131.5,END:152};
+const DL=[15.1,15.7,16.1,17.2],DS=[59.6];for(let i=1;i<4;i++)DS.push(DS[i-1]+DL[i-1]);
+const SK=[0,11.75,23.91,36.55],CK=[8.78,21.0,33.54,47.04],HK=[2.92,14.71,26.97,39.53];
+const DATA=window.DAYSDATA;
+// generic fade-in/out of element with blur rise
+function show(el,t,a,b,dy=30){const i=P(t,a,a+.6),o=P(t,b-.5,b);const v=Math.min(eO(i),1-o);el.style.opacity=v;el.style.transform=`translateY(${(1-eO(i))*dy}px)`;el.style.filter=`blur(${(1-i)*8}px)`;return v}
+// ---------- S0 + S1 ----------
+add(`<div class="tag" id="tag0">اللقاء التربوي لمجالس أولياء الأمور</div>
+<div class="cap" id="c1" style="top:1380px">في كلِّ مدرسةٍ… <b>فكرةٌ صغيرة</b></div>
+<div class="cap" id="c2" style="top:1380px">زرعَها <b>وليُّ أمرٍ</b> و<b>معلّمٌ</b> و<b>طالب</b></div>
+<div class="cap" id="c3" style="top:1380px">وحينَ تلتقي الأسرةُ بالمدرسة…<br><b>تُولَدُ المبادرة</b></div>
+<div class="a" id="n74" style="left:0;right:0;top:1180px;text-align:center;opacity:0"><div class="gold" style="font-size:230px;font-weight:900;line-height:1">٧٤</div><div style="font-size:56px;font-weight:900;text-shadow:0 4px 20px #000">مدرسة</div></div>
+<div class="a" id="wl" style="left:0;right:0;top:1560px;text-align:center"><span class="chip">شناص</span><span class="chip">صحار</span><span class="chip">الخابورة</span></div>
+<div class="cap" id="c4" style="top:1400px;font-size:62px">في <b>لقاءٍ تربويٍّ</b> واحد</div>
+<div class="a" id="ttl" style="left:0;right:0;top:640px;text-align:center;opacity:0">
+ <div class="gold" id="ttlG" style="font-family:'Aref Ruqaa';font-size:170px;line-height:1.3;filter:drop-shadow(0 6px 24px rgba(0,0,0,.8))">مبادراتٌ تُروى</div>
+ <div id="ttl2" style="font-family:Amiri;font-size:84px;color:#fff;text-shadow:0 4px 24px #000;opacity:0">غرسٌ وحصاد</div>
+ <div id="ttl3" style="font-size:32px;font-weight:800;color:#f6dc8e;margin-top:20px;opacity:0;text-shadow:0 2px 12px #000">اللقاء التربوي لمجالس أولياء الأمور</div></div>`);
+// ---------- S2 form ----------
+const SCALE=[[5,'ممتاز','متحقق بشكل تام ومتفوق','#1a8a75'],[4,'جيد جدًا','متحقق بدرجة عالية','#2c6aa3'],[3,'جيد','متحقق بشكل متوسط','#c98a1b'],[2,'مقبول','متحقق بحدود ضعيفة','#d0652a'],[1,'ضعيف','غير متحقق','#a8323e']];
+const CR=[['التوصيف الصحيح والدقيق للمبادرة وعرضها','اكتمال عناصر التوصيف وارتباطها بحاجة المدرسة الفعلية'],['الارتباط بالأهداف التربوية وبناء الشخصية','بناء الشخصية المتكاملة للطلبة وتطوير العملية التعليمية التعلمية'],['الشراكة الفاعلة وتكامل الأدوار','مشاركة أولياء الأمور وأعضاء المجلس وإشراك مؤسسات المجتمع المحلي'],['الابتكار والإبداع والأثر المتحقق','الأصالة في حلول التحديات ووضوح الأثر في تعلم الطلبة ونموهم'],['الاستدامة والتطوير المستمر','تنفيذ فصل دراسي كامل على الأقل وخطة واضحة للتقييم والتطوير']];
+const EX=[5,4,4,3,5];const CRT=[39.95,42.25,46.02,47.78,50.8];
+add(`<div class="a" id="seven" style="left:0;right:0;top:620px;text-align:center;opacity:0">
+ <svg width="420" height="420" viewBox="0 0 420 420" style="filter:drop-shadow(0 8px 30px rgba(0,0,0,.6))"><circle cx="210" cy="210" r="180" stroke="rgba(255,255,255,.18)" stroke-width="14" fill="rgba(6,14,12,.45)"/><circle id="ring" cx="210" cy="210" r="180" stroke="#e9c46a" stroke-width="14" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 210 210)"/>
+ <text x="210" y="250" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="190" fill="#f6dc8e">٧</text></svg>
+ <div style="font-size:64px;font-weight:900;text-shadow:0 4px 20px #000">دقائق <span style="color:#f6dc8e">لكلِّ مدرسة</span></div></div>
+<div class="cap" id="c5" style="top:1420px;font-size:60px">تعرضُ فيها <b>حكايةَ مبادرتِها</b></div>
+<div class="a glass" id="form" style="left:40px;right:40px;top:150px;padding:30px 28px;opacity:0">
+ <div class="gold" style="text-align:center;font-size:52px;font-weight:900">استمارة تصنيف المبادرة التربوية</div>
+ <div style="text-align:center;font-size:26px;font-weight:800;color:#cfe3d6">لمجالس أولياء الأمور | قسم إشراف الإدارة المدرسية والشراكة المجتمعية</div>
+ <div style="font-size:28px;font-weight:900;margin:22px 0 10px">مقياس التصنيف المعتمد <span style="color:#f6dc8e">(من ١ إلى ٥)</span></div>
+ <div style="display:flex;gap:10px">${SCALE.map((s,i)=>`<div class="sc" id="sc${i}" style="border-color:${s[3]};background:${s[3]}33"><b style="color:#fff">${toAr(s[0])}</b><span>${s[1]}</span><small>${s[2]}</small></div>`).join('')}</div>
+ <div style="font-size:28px;font-weight:900;margin:22px 0 0">بنود التصنيف الأساسية</div>
+ ${CR.map((c,i)=>`<div class="cr" id="cr${i}"><div class="no">${toAr(i+1)}</div><div style="flex:1;min-width:0"><div class="nm">${c[0]}</div><div class="ds">${c[1]}</div></div><div class="bx" id="eb${i}"></div></div>`).join('')}
+ <div id="eSum" style="margin-top:22px;display:flex;align-items:center;justify-content:center;gap:16px;opacity:0">
+  <div style="font-size:30px;font-weight:900">المجموع الكلي</div>
+  <div style="font-size:32px;font-weight:800;color:#cfe3d6;direction:ltr">${EX.map(toAr).join(' + ')} =</div>
+  <div style="padding:6px 26px;border-radius:18px;background:#e9c46a;color:#2a1a05;font-size:48px;font-weight:900">${toAr(21)} / ${toAr(25)}</div></div>
+ <div style="text-align:center;font-size:20px;color:#cfe3d6;font-weight:700;margin-top:6px">مثال توضيحي لاحتساب المجموع الكلي</div>
+</div>`);
+// ---------- S3 days ----------
+const HOUSE='<svg width="70" height="70" viewBox="0 0 24 24"><path d="M3 21 H21 M5 21 V10 H19 V21 M3 10 L12 3 L21 10 M10 21 V15 H14 V21" fill="none" stroke="#3a2405" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const ORD=['الأولى','الثانية','الثالثة','الرابعة'];
+add(DATA.map((d,k)=>{const m=d.m,rows=Math.ceil(m.length/2);const n=d.s.length,sr=Math.ceil(n/2);
+ const cTop=520,mTop=580,mh=78;const sTop=mTop+rows*mh+70;const rh=Math.min(80,(1850-(sTop+50))/sr);
+ return `<div class="pg" id="pg${k}">
+ <div class="hd glass" style="background:linear-gradient(90deg,${d.c}dd,rgba(6,14,12,.7))"><div style="display:flex;align-items:center;gap:22px"><b>${d.day}</b><span>${d.date}</span></div><div class="st">المحطة ${ORD[k]}</div></div>
+ <div class="host" id="ho${k}"><div class="ic">${HOUSE}</div><div><div class="t1">المدرسة المستضيفة | ولاية ${d.w}</div><div class="t2" style="${d.host.length>24?'font-size:36px':''}">مدرسة ${d.host}</div><div class="t3">${toAr(n)} مدرسة مشاركة | ${d.time}</div></div></div>
+ <div class="sec" id="ct${k}" style="top:${cTop}px;opacity:0">لجنة التصنيف <em>ليوم ${d.day}</em></div>
+ ${m.map((nm,i)=>{const odd=m.length%2&&i===m.length-1,col=i%2,r=Math.floor(i/2);return `<div class="mem" data-i="${i}" style="${odd?'left:300px':col?'left:44px':'right:44px'};top:${mTop+r*mh}px">${nm}</div>`}).join('')}
+ <div class="sec" id="sl${k}" style="top:${sTop-6}px;font-size:30px;color:#cfe3d6;opacity:0">المدارس المشاركة</div>
+ ${d.s.map((s,j)=>{const col=j<sr?0:1,r=col?j-sr:j;const h=d.host.startsWith(s[1]);const L=(s[1]+s[2]).length;return `<div class="sch${h?' h':''}" data-j="${j}" style="${col?'left:40px':'right:40px'};top:${sTop+44+r*rh}px;height:${rh-10}px"><div class="tm">${s[0]}</div><div class="nm" style="${L>30?'font-size:20px':L>24?'font-size:23px':''}">${s[1]} <i>${s[2]}</i></div></div>`}).join('')}
+ </div>`}).join(''));
+// ---------- S4 / S5 ----------
+add(`<div class="cap" id="c6" style="top:1280px;font-size:76px">خلفَ كلِّ عرضٍ…<br><b>قصّةُ شراكة</b></div>
+<div class="cap" id="c7" style="top:1280px;font-size:76px">وخلفَ كلِّ درجةٍ…<br><b>أثرٌ في طالب</b></div>
+<div class="a" id="dt" style="left:0;right:0;top:380px;text-align:center;opacity:0"><div style="font-size:34px;font-weight:800;color:#f6dc8e;text-shadow:0 2px 12px #000">من الأحد إلى الأربعاء</div><div class="gold" style="font-size:120px;font-weight:900;line-height:1.2;filter:drop-shadow(0 6px 20px rgba(0,0,0,.7))">١٣ – ١٦ ديسمبر</div><div style="font-size:44px;font-weight:900;text-shadow:0 2px 14px #000">٢٠٢٦م</div></div>
+<div class="cap" id="c8" style="top:760px;font-size:62px">نلتقي لنحصدَ <b>ما زرعناه معًا</b></div>
+<div class="a" id="fin" style="left:0;right:0;top:1000px;text-align:center;opacity:0">
+ <div class="gold" style="font-family:'Aref Ruqaa';font-size:150px;line-height:1.3;filter:drop-shadow(0 6px 24px rgba(0,0,0,.8))">مبادراتٌ تُروى</div>
+ <div id="fin2" style="font-family:Amiri;font-size:58px;text-shadow:0 4px 20px #000;opacity:0">لأنَّ الأثرَ الجميلَ لا يُنسى</div></div>
+<div class="a" id="dept" style="left:60px;right:60px;top:1440px;text-align:center;opacity:0;text-shadow:0 2px 12px #000">
+ <div style="font-size:34px;font-weight:900">قسم إشراف الإدارة المدرسية والشراكة المجتمعية</div>
+ <div style="font-size:24px;font-weight:800;color:#f6dc8e">إشراف: أ. شيخة بنت سالم بن حمدان العلوي | مشرفة تنمية علاقات مجتمعية</div></div>
+<div class="a glass" id="cred" style="left:90px;right:90px;top:1600px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;background:rgba(6,14,12,.72)">
+ <div style="font-size:28px;font-weight:800;color:#d9e4ff">تصميم</div><div class="gold" style="font-size:48px;font-weight:900;line-height:1.25">الأستاذة أحلام بنت علي الحمداني</div><div style="font-size:30px;font-weight:800">مديرة مدرسة أم مالك الأنصارية للبنات</div></div>`);
+function seek(t){
+ show($('tag0'),t,.4,T.T2-.6,0);
+ show($('c1'),t,.6,3.6);show($('c2'),t,3.9,7.9);show($('c3'),t,8.3,12.6);
+ // 74 counter
+ const v74=show($('n74'),t,13.3,15.5,0);const nn=Math.round(74*eO(P(t,13.3,14.6)));$('n74').firstElementChild.textContent=toAr(nn);
+ $('n74').style.transform=`scale(${.8+.2*eB(P(t,13.3,13.9))})`;
+ [...$('wl').children].forEach((c,i)=>{const a=15.7+i*.9;const v=Math.min(eO(P(t,a,a+.5)),1-P(t,20.6,21.0));c.style.opacity=v;c.style.transform=`translateY(${(1-eO(P(t,a,a+.5)))*40}px)`});
+ if(t>15.5&&t<21.1){$('n74').style.opacity=Math.min(1,1-P(t,20.6,21.0));$('n74').style.transform='none';$('n74').style.filter='none'}
+ show($('c4'),t,21.2,23.5);
+ const tv=show($('ttl'),t,23.8,T.T2+.2,0);$('ttl').style.transform=`scale(${.9+.1*eO(P(t,23.8,25))})`;$('ttlG').style.backgroundPosition=`${200-200*P(t,23.8,27)}% 0`;
+ show($('ttl2'),t,25.6,T.T2+.2,20);show($('ttl3'),t,26.4,T.T2+.2,10);
+ // S2
+ show($('seven'),t,29.0,34.6,0);$('ring').style.strokeDashoffset=1-eO(P(t,29.2,33.5));$('seven').style.transform=`scale(${.85+.15*eB(P(t,29,29.6))})`;
+ show($('c5'),t,32.0,34.7);
+ const fv=show($('form'),t,35.0,T.T3-.2,80);
+ SCALE.forEach((s,i)=>{const a=36.6+i*.35,p=P(t,a,a+.4);const e=$('sc'+i);e.style.opacity=eO(p);e.style.transform=`scale(${.7+.3*eB(p)})`});
+ CR.forEach((c,i)=>{const a=CRT[i],nx=i<4?CRT[i+1]:53.6;const e=$('cr'+i);const on=t>=a-.1&&t<nx-.1;const done=t>=a;e.style.background=on?'rgba(233,196,106,.22)':'rgba(255,255,255,.03)';e.style.borderColor=on?'#e9c46a':'rgba(255,255,255,.08)';e.style.opacity=t<38?0.45:(done?1:.45);
+  const b=$('eb'+i),fa=53.9+i*.4;b.textContent=t>fa?toAr(EX[i]):'';b.style.borderStyle=t>fa?'solid':'dashed';b.style.transform=`scale(${t>fa?1+.3*Math.max(0,1-(t-fa)/.3):1})`});
+ const sp=P(t,56.3,56.8);$('eSum').style.opacity=eO(sp);$('eSum').style.transform=`scale(${.8+.2*eB(sp)})`;
+ // S3 days
+ DATA.forEach((d,k)=>{const a=DS[k],b=a+DL[k],o=a+.6-SK[k];const pg=$('pg'+k);
+  const v=Math.min(eO(P(t,a,a+.6)),1-P(t,b-.5,b));pg.style.opacity=v;pg.style.transform=`translateX(${(1-eO(P(t,a,a+.6)))*-120+P(t,b-.5,b)*120}px)`;
+  const hp=P(t,o+HK[k]-.4,o+HK[k]+.3);const ho=$('ho'+k);ho.style.opacity=eO(hp);ho.style.transform=`scale(${.85+.15*eB(hp)})`;
+  const ca=o+CK[k];const cp=P(t,ca-.3,ca+.3);$('ct'+k).style.opacity=eO(cp);$('ct'+k).style.transform=`scale(${.8+.2*eB(cp)})`;
+  pg.querySelectorAll('.mem').forEach(e=>{const i=+e.dataset.i,ta=ca+.2+i*.25,p=P(t,ta,ta+.4);e.style.opacity=eO(p);e.style.transform=`translateY(${(1-eO(p))*-30}px)`;e.style.boxShadow=`0 0 ${30*Math.max(0,1-Math.abs(t-ta-.4)/.6)}px rgba(246,220,142,.6)`});
+  const s0=o+HK[k]+.6,n=d.s.length,span=Math.max(3,ca-s0-.5);$('sl'+k).style.opacity=eO(P(t,s0-.3,s0+.3));
+  pg.querySelectorAll('.sch').forEach(e=>{const j=+e.dataset.j,ta=s0+j*span/n,p=P(t,ta,ta+.35);e.style.opacity=eO(p);e.style.transform=`translateX(${(1-eO(p))*(e.style.left?-40:40)}px)`})});
+ // S4/S5
+ show($('c6'),t,124.2,127.4);show($('c7'),t,127.5,T.T5-.2);
+ show($('dt'),t,132.0,144.2,0);$('dt').style.transform=`scale(${.9+.1*eO(P(t,132,133))})`;
+ show($('c8'),t,135.7,144.2);
+ show($('fin'),t,139.0,T.END+1,0);$('fin').firstElementChild.style.backgroundPosition=`${200-200*P(t,139,142)}% 0`;show($('fin2'),t,141.0,T.END+1,20);
+ show($('dept'),t,144.6,T.END+1);show($('cred'),t,145.6,T.END+1,40);
+ $('dimAll').style.opacity=.25*P(t,T.T5,T.T5+1)+.0;
+}
+window.seek=seek;window.DURATION=T.END;document.fonts.ready.then(()=>{seek(0);window.READY=true});
+</script></body></html>

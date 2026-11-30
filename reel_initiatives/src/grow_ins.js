@@ -103,10 +103,19 @@ D.forEach((d,k)=>{const pg=document.getElementById('gp'+k);
  pg.querySelectorAll('.pill').forEach(pl=>{const nm=d.s[+pl.dataset.j][1];if(d.host.startsWith(nm)){pl.classList.add('host');pl.querySelector('.lf').outerHTML='<svg class="lf" viewBox="0 0 24 24"><path d="M3 21 H21 M5 21 V10 H19 V21 M3 10 L12 3 L21 10 M10 21 V15 H14 V21" fill="none" stroke="#3a2405" stroke-width="2" stroke-linejoin="round"/></svg>'}});
  const cb=document.getElementById('cb'+k);cb.remove()});
 const LEAF='<svg class="lf" viewBox="0 0 24 24"><path d="M12 22 C4 16 4 8 12 2 C20 8 20 16 12 22Z" fill="#3ddc84"/><path d="M12 22 V6" stroke="#0b3b29" stroke-width="1.4"/></svg>';
-const CP=document.createElement('div');CP.className='cpg';CP.id='cpg';
-CP.innerHTML=`<h3>لجنة التصنيف</h3><div class="ln"></div>`+CORE.map((m,i)=>`<div class="core" data-i="${i}" style="left:${[720,380,40][i]}px"><div class="rg"><svg width="80" height="80" viewBox="0 0 24 24"><path d="M12 2 L14.6 8.6 L21.6 9 L16.2 13.4 L18 20.2 L12 16.4 L6 20.2 L7.8 13.4 L2.4 9 L9.4 8.6Z" fill="#3a2405"/></svg></div><div class="cn">${m}</div></div>`).join('')
- +OTH.map((m,i)=>{const col=i%2,r=Math.floor(i/2);return `<div class="om" data-i="${i}" style="${col?'left:40px':'right:40px'};top:${730+r*152}px">${LEAF}<div class="on">${m}</div></div>`}).join('');
-DE.appendChild(CP);
+const STAR='<svg width="62" height="62" viewBox="0 0 24 24"><path d="M12 2 L14.6 8.6 L21.6 9 L16.2 13.4 L18 20.2 L12 16.4 L6 20.2 L7.8 13.4 L2.4 9 L9.4 8.6Z" fill="#3a2405"/></svg>';
+const css4=document.createElement('style');css4.textContent=`
+.dcm{position:absolute;inset:0;opacity:0}
+.dcm h4{position:absolute;left:0;right:0;top:640px;text-align:center;font-size:62px;font-weight:900;color:#f6dc8e;text-shadow:0 0 36px rgba(246,220,142,.45)}
+.dcm .ln{position:absolute;left:360px;right:360px;top:735px;height:3px;background:linear-gradient(90deg,transparent,#e2b04f,transparent)}
+.dcm .core{top:790px;height:300px}.dcm .core .rg{width:120px;height:120px;margin-bottom:16px}
+.dcm .om{height:120px}
+`;document.head.appendChild(css4);
+D.forEach((d,k)=>{const pg=document.getElementById('gp'+k);const ot=d.m.filter(m=>!CORE.includes(m));
+ const el=document.createElement('div');el.className='dcm';
+ el.innerHTML=`<h4>لجنة التصنيف</h4><div class="ln"></div>`+CORE.map((m,i)=>`<div class="core" data-i="${i}" style="left:${[720,380,40][i]}px"><div class="rg">${STAR}</div><div class="cn">${m}</div></div>`).join('')
+  +ot.map((m,i)=>{const col=ot.length===1?-1:i%2,r=ot.length===1?0:Math.floor(i/2);return `<div class="om" data-i="${i}" style="${col<0?'left:300px':col?'left:40px':'right:40px'};top:${1130+r*140}px">${LEAF}<div class="on">${m}</div></div>`}).join('');
+ pg.appendChild(el)});
 window.hostSeek=function(key,x){
  if(key!=='eval')E.style.opacity=0;if(key!=='days')DE.style.opacity=0;if(x<0)return;
  const Dd=window.INSD[key];const v=Math.min(eO(P(x,0,.45)),1-P(x,Dd-.45,Dd));
@@ -118,14 +127,14 @@ window.hostSeek=function(key,x){
  if(key==='days'){DE.style.opacity=v;const c=CUE.days;
    D.forEach((d,k)=>{const a=c.pg*k+.2,b=c.pg*(k+1)+.2;const pg=document.getElementById('gp'+k);const iv=P(x,a-.2,a+.4),ov=P(x,b-.35,b);
      pg.style.opacity=Math.min(eO(iv),1-ov);
-     const n=d.s.length,span=c.pg-2.6;
+     const n=d.s.length,span=c.cm-2.2;const hide=P(x,a+c.cm,a+c.cm+.6);const dc=pg.querySelector('.dcm'),cs=a+c.cm+.3;
      pg.querySelector('.med').style.transform=`scale(${eB(P(x,a,a+.6))})`;
-     pg.querySelectorAll('.vn').forEach(vn=>{const j=+vn.dataset.j;const ra=a+.8+j*span/n;vn.style.strokeDashoffset=1-eO(P(x,ra,ra+.35))});
-     pg.querySelectorAll('.pill').forEach(pl=>{const j=+pl.dataset.j;const ra=a+1.0+j*span/n;const p=P(x,ra,ra+.35);pl.style.opacity=eO(p);pl.style.transform=`scale(${(.6+.4*eB(p))*(pl.classList.contains('host')?1+.04*Math.sin(x*4):1)})`})});
-   const cs=c.cm;CP.style.opacity=eO(P(x,cs-.2,cs+.4));
-   CP.querySelector('h3').style.transform=`scale(${.7+.3*eB(P(x,cs,cs+.6))})`;CP.querySelector('.ln').style.transform=`scaleX(${eO(P(x,cs+.3,cs+1))})`;
-   CP.querySelectorAll('.core').forEach(e=>{const i=+e.dataset.i,ta=cs+1.6+i*.55,p=P(x,ta,ta+.5);e.style.opacity=eO(p);e.style.transform=`translateY(${(1-eO(p))*60}px) scale(${.8+.2*eB(p)})`});
-   CP.querySelectorAll('.om').forEach(e=>{const i=+e.dataset.i,ta=cs+3.6+i*.4,p=P(x,ta,ta+.4);e.style.opacity=eO(p);e.style.transform=`translateX(${(1-eO(p))*(i%2?-60:60)}px)`;
-     e.style.borderColor=`rgba(246,220,142,${.5+.5*Math.max(0,1-Math.abs(x-ta-.4)/.6)})`})}
+     pg.querySelectorAll('.vn').forEach(vn=>{const j=+vn.dataset.j;const ra=a+.8+j*span/n;vn.style.strokeDashoffset=1-eO(P(x,ra,ra+.35));vn.style.opacity=.55*(1-hide)});
+     pg.querySelectorAll('.pill').forEach(pl=>{const j=+pl.dataset.j;const ra=a+1.0+j*span/n;const p=P(x,ra,ra+.35);pl.style.opacity=eO(p)*(1-.92*hide);pl.style.transform=`scale(${(.6+.4*eB(p))*(pl.classList.contains('host')?1+.04*Math.sin(x*4):1)})`});
+     dc.style.opacity=eO(P(x,cs-.2,cs+.4));dc.querySelector('h4').style.transform=`scale(${.7+.3*eB(P(x,cs,cs+.6))})`;dc.querySelector('.ln').style.transform=`scaleX(${eO(P(x,cs+.3,cs+1))})`;
+     dc.querySelectorAll('.core').forEach(e=>{const i=+e.dataset.i,ta=cs+.8+i*.4,p=P(x,ta,ta+.5);e.style.opacity=eO(p);e.style.transform=`translateY(${(1-eO(p))*60}px) scale(${.8+.2*eB(p)})`});
+     dc.querySelectorAll('.om').forEach(e=>{const i=+e.dataset.i,ta=cs+2.2+i*.4,p=P(x,ta,ta+.4);e.style.opacity=eO(p);e.style.transform=`translateX(${(1-eO(p))*(i%2?-60:60)}px)`;
+       e.style.borderColor=`rgba(246,220,142,${.5+.5*Math.max(0,1-Math.abs(x-ta-.4)/.6)})`})});
+   }
 };
 })();

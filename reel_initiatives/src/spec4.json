@@ -1,0 +1,1 @@
+{"dur": 67, "inserts": [{"ti": 37.2, "d": 23.2, "key": "eval", "vo": "eval.wav", "off": 0.6}, {"ti": 50.3, "d": 54.6, "key": "days", "vo": "comm.wav", "off": 7.7}], "cues": {"eval": {"scale": 10.1, "step": 1.2, "fill": 16.3, "sum": 20.1}, "days": {"pg": 13.5, "cm": 7.2}}, "scripts": ["days.js", "grow_ins.js"]}

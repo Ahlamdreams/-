@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Initiatives Harvest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Aref+Ruqaa:wght@700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#041a14}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Cairo',sans-serif;color:#f3f7ef;
+ background:radial-gradient(110% 70% at 50% 40%,#0d4434,#072a20 55%,#03120d)}
+.abs{position:absolute}
+.t{position:absolute;left:50px;right:50px;text-align:center;opacity:0;font-weight:900;line-height:1.3;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+.gold{background:linear-gradient(100deg,#b8862f 0%,#f6dc8e 25%,#fff6d2 32%,#e9c46a 45%,#b8862f 65%,#f3d27a 85%,#b8862f 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.ruqaa{font-family:'Aref Ruqaa',serif}.amiri{font-family:'Amiri',serif}
+.chip{position:absolute;padding:10px 26px;border-radius:40px;font-weight:900;font-size:40px;white-space:nowrap;opacity:0;background:rgba(6,30,22,.78);border:1.5px solid rgba(233,196,106,.6);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lbl{position:absolute;padding:8px 18px;border-radius:24px;font-weight:900;font-size:30px;white-space:nowrap;opacity:0;background:rgba(6,30,22,.85);border:1.5px solid rgba(233,196,106,.7);transform:translate(-50%,-50%)}
+.card{position:absolute;width:470px;height:420px;border-radius:30px;overflow:hidden;opacity:0;background:rgba(6,30,22,.9);border:1.5px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.card .hd{height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card .hd b{font-size:46px;line-height:1.15}.card .hd span{font-size:26px;font-weight:700;opacity:.9}
+.card .bd{padding:18px 24px;text-align:center}
+.card .w{font-size:30px;font-weight:800;color:#a8e6c2}.card .p{font-size:36px;font-weight:900;line-height:1.3;margin-top:6px}.card .g{font-size:26px;color:#cfe3d6;font-weight:700}
+.card .n{display:inline-block;margin-top:14px;padding:6px 20px;border-radius:20px;background:rgba(233,196,106,.16);color:#f6dc8e;font-size:30px;font-weight:900}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="pol" class="abs" width="1080" height="1920" style="left:0;top:0"></canvas>
+  <div id="sunG" class="abs" style="left:240px;top:-260px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.55),rgba(255,214,120,0) 65%);opacity:0"></div>
+  <svg id="tree" class="abs" width="1080" height="1920" style="left:0;top:0;overflow:visible"></svg>
+  <div id="labels"></div>
+
+  <div id="a1" class="t" style="top:300px;font-size:78px">كلُّ مبادرةٍ…</div>
+  <div id="a2" class="t ruqaa gold" style="top:410px;font-size:140px;line-height:1.4">بذرة</div>
+  <div id="b1" class="chip" style="right:80px;top:230px"><span style="color:#a8e6c2">يغرسها</span> مجلس أولياء الأمور</div>
+  <div id="b2" class="chip" style="right:80px;top:340px"><span style="color:#7fd3ff">ترويها</span> الشراكة</div>
+  <div id="b3" class="chip" style="right:80px;top:450px"><span style="color:#f6dc8e">يرعاها</span> الشغف</div>
+  <div id="c1" class="t" style="top:240px;font-size:60px;color:#cfe3d6">واليوم…</div>
+  <div id="c2" class="t gold" style="top:330px;font-size:92px">حانَ موسمُ الحصاد</div>
+
+  <div id="d0" class="t" style="top:120px;font-size:40px;color:#a8e6c2;letter-spacing:4px">اللقاء التربوي</div>
+  <div id="d1" class="t ruqaa gold" style="top:170px;font-size:150px;line-height:1.35">مبادراتٌ تُروى</div>
+  <div id="d2" class="t amiri" style="top:380px;font-size:84px;color:#f3f7ef">غرسٌ <span style="color:#f6dc8e">وحصاد</span></div>
+
+  <div id="e0" class="t" style="top:150px;font-size:44px;color:#a8e6c2">مدرسة مشاركة</div>
+  <div id="e1" class="t gold" style="top:200px;font-size:200px;line-height:1.1;font-family:Cairo">٧٤</div>
+  <div id="w1" class="chip" style="top:1640px;left:80px">شناص</div>
+  <div id="w2" class="chip" style="top:1640px;left:400px">الخابورة</div>
+  <div id="w3" class="chip" style="top:1640px;right:80px">صحار</div>
+  <div id="e2" class="t" style="top:1760px;font-size:44px">تروي حكايةَ مبادراتها <span id="clk" style="color:#f6dc8e">⏱ ٧ دقائق لكل مدرسة</span></div>
+
+  <div id="f0" class="t" style="top:150px;font-size:70px">خمسةُ معاييرَ <span class="gold">تقيسُ الأثر</span></div>
+  <div id="f1" class="chip" style="top:250px;left:340px;right:340px;text-align:center">المجموع من <span style="color:#f6dc8e">٢٥</span></div>
+
+  <div id="dimC" class="abs" style="inset:0;background:rgba(3,14,10,.9);opacity:0"></div>
+  <div id="g0" class="t" style="top:170px;font-size:54px;white-space:nowrap">أربعةُ أيّام… <span class="gold">وأربعُ مدارسَ مستضيفة</span></div>
+  <div id="cards"></div>
+
+  <div id="h0" class="t" style="top:640px;font-size:44px;color:#a8e6c2">الفترة</div>
+  <div id="h1" class="t gold" style="top:700px;font-size:120px">١٣ – ١٦ ديسمبر</div>
+  <div id="h2" class="t" style="top:860px;font-size:80px">٢٠٢٦م</div>
+  <div id="h3" class="t" style="top:1010px;font-size:40px;color:#cfe3d6">يبدأ التصنيف يومياً الساعة ٨:٠٠ صباحاً</div>
+
+  <div id="k1" class="t amiri" style="top:170px;font-size:72px">لأنَّ ما نغرسُه اليوم…</div>
+  <div id="k2" class="t gold" style="top:290px;font-size:66px">نحصدُه أثراً في أبنائنا غداً</div>
+  <div id="z" class="abs" style="left:0;right:0;top:1300px;text-align:center;opacity:0">
+    <div style="font-size:40px;font-weight:900">قسم إشراف الإدارة المدرسية والشراكة المجتمعية</div>
+    <div style="font-size:28px;font-weight:700;color:#a8e6c2;margin-top:6px">إشراف: أ. شيخة بنت سالم بن حمدان العلوي | مشرفة تنمية علاقات مجتمعية</div>
+  </div>
+  <div id="cred" class="abs" style="left:110px;right:110px;top:1500px;height:190px;border-radius:30px;background:rgba(6,30,22,.85);border:1.5px solid rgba(233,196,106,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0">
+    <div style="font-size:28px;font-weight:800;color:#cfe3d6">تصميم</div>
+    <div class="gold" style="font-size:48px;font-weight:900">الأستاذة أحلام بنت علي الحمداني</div>
+    <div style="font-size:30px;font-weight:800">مديرة مدرسة أم مالك الأنصارية للبنات</div></div>
+</div>
+<script>
+const V=0.6,DURATION=67;
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3),eInOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eBack=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const AR='٠١٢٣٤٥٦٧٨٩';const toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+const C={s1:0+V,s2:1.81+V,b1:2.82+V,b2:5.71+V,b3:7.39+V,c1:9.19+V,c2:10.17+V,d1:12.32+V,d2:14.18+V,e:16.23+V,wl:18.3+V,e2:21.4+V,clk:23.72+V,
+ f:26.62+V,f1:29.32+V,f2:30.75+V,f3:32.29+V,f4:33.95+V,f5:35.55+V,g:36.92+V,g2:38.23+V,h1:40.7+V,h2:42.38+V,h3:44.5+V,h4:46.9+V,dt:50.07+V,yr:53.33+V,k1:55.58+V,k2:57.65+V,end:60.7+V};
+const S=[['A',0,C.c1-.3],['C',C.c1-.3,C.d1-.3],['D',C.d1-.3,C.e-.3],['E',C.e-.3,C.f-.3],['F',C.f-.3,C.g-.3],['G',C.g-.3,C.dt-.3],['H',C.dt-.3,C.k1-.3],['K',C.k1-.3,99]];
+// ---------- tree geometry ----------
+const BX=540,BY=1560;const SEG=[];const R=rng(11);
+function branch(x,y,ang,len,w,depth,t0,dur,main){const x2=x+Math.sin(ang)*len,y2=y-Math.cos(ang)*len;const cx=(x+x2)/2+Math.cos(ang)*len*.12*(R()-.5)*2,cy=(y+y2)/2;
+ SEG.push({x,y,x2,y2,cx,cy,w,t0,dur,depth,main});if(depth<=0)return [x2,y2];
+ const n=depth>=2?2:2;for(let k=0;k<n;k++){const a=ang+(k?1:-1)*(.35+R()*.3);branch(x2,y2,a,len*.68,w*.6,depth-1,t0+dur*.85,dur*.8,false)}return [x2,y2]}
+SEG.push({x:BX,y:BY,x2:BX,y2:1130,cx:BX-14,cy:1340,w:46,t0:C.b3+.4,dur:2.6,depth:9,main:'trunk'});
+const ANG=[-1.15,-.6,0,.6,1.15];const TIPS=[];
+ANG.forEach((a,i)=>{const sx=BX,sy=1150+Math.abs(a)*30;const tip=branch(sx,sy,a,a===0?300:280,22,2,C.c2+.2+i*.15,1.6,true);TIPS.push(tip)});
+// main branch tips: compute from first-level branches
+const MAINS=SEG.filter(s=>s.main===true);
+// leaves
+const LEAVES=[];(function(){const r=rng(77);const twigs=SEG.filter(s=>s.depth<=1);let i=0;while(LEAVES.length<74){const s=twigs[i%twigs.length];const u=.35+r()*.65;
+ const x=lerp(s.x,s.x2,u)+(r()-.5)*40,y=lerp(s.y,s.y2,u)+(r()-.5)*40;LEAVES.push({x,y,a:(r()-.5)*2.4,s:.75+r()*.6,c:['#3ddc84','#6fe3a0','#2bb673','#9be7b4'][LEAVES.length%4]});i++}})();
+LEAVES.sort((a,b)=>b.y-a.y);
+const CRIT=['دقّةُ التوصيف','بناءُ الشخصيّة','الشراكةُ الفاعلة','الابتكارُ والأثر','الاستدامة'];
+const CRITT=[C.f1,C.f2,C.f3,C.f4,C.f5];
+// fruit positions: tips of main branches (end of the main segments)
+const FR=MAINS.map(s=>[s.x2,s.y2]);
+// build SVG
+(function(){let h=`<defs><radialGradient id="fg"><stop offset="0" stop-color="#fff6d2"/><stop offset=".5" stop-color="#f6c64e"/><stop offset="1" stop-color="#b8862f"/></radialGradient>
+ <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a17"/><stop offset="1" stop-color="#140d06"/></linearGradient>
+ <filter id="gl"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ h+=`<path d="M0 1560 Q270 1530 540 1556 T1080 1548 V1920 H0Z" fill="url(#soil)"/>`;
+ // roots
+ const rr=rng(5);for(let i=0;i<9;i++){const a=(i-4)*.32;let d=`M540 1566`;let x=540,y=1566;for(let k=0;k<5;k++){x+=Math.sin(a)*40+(rr()-.5)*30;y+=34;d+=` L${x.toFixed(0)} ${y.toFixed(0)}`}h+=`<path class="root" d="${d}" pathLength="1" stroke="#e9c46a" stroke-width="${4-Math.abs(i-4)*.3}" fill="none" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="1" opacity=".75"/>`}
+ h+=`<g id="grass">${Array.from({length:60},(_,i)=>{const x=i*18+(i%3)*4;return `<path d="M${x} 1560 q4 -26 ${8+(i%4)} -${30+(i%5)*6}" stroke="${i%2?'#2bb673':'#1f8f57'}" stroke-width="4" fill="none" stroke-linecap="round"/>`}).join('')}</g>`;
+ SEG.forEach((s,i)=>h+=`<path class="br" data-i="${i}" d="M${s.x} ${s.y} Q${s.cx} ${s.cy} ${s.x2} ${s.y2}" pathLength="1" stroke="${s.main==='trunk'?'#7a5230':'#8a5c34'}" stroke-width="${s.w}" fill="none" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="1"/>`);
+ LEAVES.forEach((l,i)=>h+=`<path class="lf" data-i="${i}" d="M0 0 Q14 -18 0 -40 Q-14 -18 0 0Z" fill="${l.c}" transform="translate(${l.x},${l.y}) scale(0)"/>`);
+ FR.forEach((p,i)=>h+=`<g class="fr" data-i="${i}" transform="translate(${p[0]},${p[1]}) scale(0)"><circle r="34" fill="url(#fg)" filter="url(#gl)"/><path d="M0 -34 q6 -14 18 -16" stroke="#2bb673" stroke-width="5" fill="none"/><text y="12" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="34" fill="#3a2405">${toAr(i+1)}</text></g>`);
+ h+=`<g id="seed" transform="translate(540,-80)"><ellipse rx="22" ry="30" fill="url(#fg)" filter="url(#gl)"/></g>`;
+ h+=`<g id="sprout" opacity="0"><path d="M540 1556 Q536 1500 540 1460" stroke="#3ddc84" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M540 1480 Q500 1450 488 1470 Q510 1490 540 1480Z" fill="#3ddc84"/><path d="M540 1470 Q580 1440 594 1460 Q570 1480 540 1470Z" fill="#6fe3a0"/></g>`;
+ h+=`<g id="drops"></g><g id="hand" opacity="0"></g>`;
+ $('tree').innerHTML=h;
+ $('labels').innerHTML=FR.map((p,i)=>`<div class="lbl" id="cl${i}" style="left:540px;top:${1612+i*60}px;font-size:34px;background:rgba(4,20,14,.9);border:1px solid rgba(233,196,106,.35);padding:2px 18px"><span style="display:inline-block;width:44px;height:44px;line-height:44px;border-radius:50%;background:#e9c46a;color:#2a1a05;text-align:center;margin-left:12px">${toAr(i+1)}</span>${CRIT[i]}</div>`).join('');
+})();
+const BR=[...document.querySelectorAll('.br')],LF=[...document.querySelectorAll('.lf')],FRS=[...document.querySelectorAll('.fr')],ROOTS=[...document.querySelectorAll('.root')];
+// cards
+const DAYS=[['الأحد','١٣ / ١٢ / ٢٠٢٦م','شناص','النخبة','الصفوف (١–٤)','١٥','#4b1d6b'],['الاثنين','١٤ / ١٢ / ٢٠٢٦م','صحار (شمال)','فيض العلوم','الصفوف (١–٤)','١٩','#163a63'],
+ ['الثلاثاء','١٥ / ١٢ / ٢٠٢٦م','صحار (جنوب)','مسعود بن رمضان للبنين','الصفوف (١٠–١٢)','١٨','#2c6aa3'],['الأربعاء','١٦ / ١٢ / ٢٠٢٦م','الخابورة','محمد بن المعلا الكندي للبنين','الصفوف (٥–٨)','٢٢','#1a8a75']];
+$('cards').innerHTML=DAYS.map((d,i)=>`<div class="card" id="cd${i}" style="${i%2?'left:50px':'right:50px'};top:${330+Math.floor(i/2)*460}px"><div class="hd" style="background:${d[6]}"><b>${d[0]}</b><span>${d[1]}</span></div>
+ <div class="bd"><div class="w">ولاية ${d[2]}</div><div class="p" style="font-size:${d[3].length>16?30:38}px">مدرسة ${d[3]}</div><div class="g">${d[4]}</div><div class="n">${d[5]} مدرسة</div></div></div>`).join('');
+const CT=[C.h1,C.h2,C.h3,C.h4];
+// pollen
+const PO=[];(function(){const r=rng(9);for(let i=0;i<70;i++)PO.push({x:r()*1080,y:r()*1920,s:8+r()*22,p:r()*6.3,z:1+r()*2.6})})();
+function pollen(t,gold){const c=$('pol').getContext('2d');c.clearRect(0,0,1080,1920);PO.forEach(o=>{const y=((o.y-t*o.s)%1960+1960)%1960-20,x=o.x+Math.sin(t*.6+o.p)*24;
+ c.globalAlpha=(.2+.5*Math.pow(Math.sin(t*1.5+o.p),2))*(.6+gold*.4);c.fillStyle=gold>.5?'#f6dc8e':'#bff0cf';c.beginPath();c.arc(x,y,o.z,0,7);c.fill()});c.globalAlpha=1}
+function show(el,t,a,b,f=.45,dy=30,mode){const i=P(t,a,a+f),o=1-P(t,b-f,b);const v=Math.min(eOut(i),o);el.style.opacity=v;el.style.transform=mode==='zoom'?`scale(${lerp(1.4,1,eOut(i))})`:`translateY(${(1-eOut(i))*dy}px)`;el.style.filter=mode==='zoom'?`blur(${(1-eOut(i))*10}px)`:''}
+function seek(t){
+ const harvest=P(t,C.k1,C.k1+2);
+ pollen(t,harvest);
+ document.querySelectorAll('.gold').forEach(g=>g.style.backgroundPosition=`${(t*22)%300}% 0`);
+ // seed fall
+ const sf=eInOut(P(t,0,C.s2+.2));$('seed').setAttribute('transform',`translate(540,${lerp(-80,1546,sf)}) rotate(${sf*200}) scale(${1-.35*P(t,C.b1,C.b1+.6)})`);
+ $('seed').setAttribute('opacity',1-P(t,C.b3+.4,C.b3+1));
+ // roots & sprout
+ ROOTS.forEach((r,i)=>r.style.strokeDashoffset=1-eInOut(P(t,C.b1+i*.08,C.b1+1.6+i*.08)));
+ $('sprout').setAttribute('opacity',Math.min(eOut(P(t,C.b2+.6,C.b3)),1-P(t,C.b3+.6,C.b3+1.2)));
+ // rain drops (partnership)
+ let dr='';for(let i=0;i<14;i++){const ph=((t-C.b2)*1.2+i/14)%1;if(t>C.b2&&t<C.b3+.4)dr+=`<ellipse cx="${400+(i*37)%280}" cy="${lerp(700,1540,ph)}" rx="5" ry="12" fill="#7fd3ff" opacity="${.85*(1-ph)}"/>`}$('drops').innerHTML=dr;
+ $('sunG').style.opacity=Math.max(.9*Math.min(P(t,C.b3,C.b3+.6),1-P(t,C.c2+1,C.c2+2)),harvest*.9);
+ // branches growth
+ BR.forEach(b=>{const s=SEG[+b.dataset.i];b.style.strokeDashoffset=1-eInOut(P(t,s.t0,s.t0+s.dur))});
+ // leaves: first wave small on growth, then counted 74 during E
+ LF.forEach((l,i)=>{const L=LEAVES[i];const a=C.e+.2+i*(4.4/74);const p=eBack(P(t,a,a+.5));const sw=Math.sin(t*2+i)*6;
+   l.setAttribute('transform',`translate(${L.x},${L.y}) rotate(${L.a*57+sw}) scale(${p*L.s})`);l.setAttribute('fill',harvest>0?(i%3?'#e9c46a':'#f6dc8e'):L.c)});
+ // fruits criteria
+ FRS.forEach((f,i)=>{const p=eBack(P(t,CRITT[i]-.1,CRITT[i]+.4));const fp=FR[i];f.setAttribute('transform',`translate(${fp[0]},${fp[1]+Math.sin(t*2+i)*3}) scale(${Math.max(p,harvest)*(1+.06*Math.sin(t*4+i))})`)});
+ FR.forEach((_,i)=>{const el=$('cl'+i);const v=Math.min(eOut(P(t,CRITT[i],CRITT[i]+.4)),1-P(t,C.g-.6,C.g-.3));el.style.opacity=v;el.style.transform=`translate(-50%,-50%) scale(${lerp(.7,1,eBack(P(t,CRITT[i],CRITT[i]+.5)))})`});
+ // texts
+ show($('a1'),t,C.s1+.1,C.b1-.3);show($('a2'),t,C.s2,C.b1-.3,.5,0,'zoom');
+ show($('b1'),t,C.b1,C.c1-.3,.4,0);show($('b2'),t,C.b2,C.c1-.3,.4,0);show($('b3'),t,C.b3,C.c1-.3,.4,0);
+ ['b1','b2','b3'].forEach((id,i)=>{const el=$(id),a=[C.b1,C.b2,C.b3][i];el.style.transform=`translateX(${(1-eOut(P(t,a,a+.5)))*-160}px)`});
+ show($('c1'),t,C.c1,C.d1-.3);show($('c2'),t,C.c2,C.d1-.3,.5,0,'zoom');
+ show($('d0'),t,C.d1,C.e-.3);show($('d1'),t,C.d1,C.e-.3,.6,0,'zoom');show($('d2'),t,C.d2,C.e-.3);
+ show($('e0'),t,C.e,C.f-.3);show($('e1'),t,C.e,C.f-.3);$('e1').textContent=toAr(Math.round(74*eOut(P(t,C.e+.2,C.e+4.6))));
+ show($('w1'),t,C.wl,C.f-.3,.4,20);show($('w2'),t,C.wl+.25,C.f-.3,.4,20);show($('w3'),t,C.wl+.5,C.f-.3,.4,20);
+ show($('e2'),t,C.e2,C.f-.3);$('clk').style.opacity=P(t,C.clk-.1,C.clk+.3);
+ show($('f0'),t,C.f,C.g-.3);show($('f1'),t,C.f5+.6,C.g-.3,.4,20);
+ $('dimC').style.opacity=.85*Math.min(P(t,C.g-.4,C.g+.2),1-P(t,C.dt-.6,C.dt))+.85*Math.min(P(t,C.dt-.3,C.dt+.3),1-P(t,C.k1-.6,C.k1));
+ show($('g0'),t,C.g,C.dt-.4);
+ DAYS.forEach((_,i)=>{const el=$('cd'+i);const a=CT[i]-.25;const x=P(t,a,a+.55);el.style.opacity=Math.min(clamp(x*2.5),1-P(t,C.dt-.5,C.dt-.2));
+   el.style.transform=`translateY(${(1-eBack(x))*120}px) scale(${lerp(.85,1,eOut(x))})`;el.style.boxShadow=`0 20px 50px rgba(0,0,0,.45),0 0 ${30*Math.max(0,1-Math.abs(t-CT[i]-.4)/.8)}px rgba(233,196,106,.6)`});
+ // pre-cards (G2) show four mini seeds? use header only
+ show($('h0'),t,C.dt,C.k1-.4);show($('h1'),t,C.dt+.1,C.k1-.4,.5,0,'zoom');show($('h2'),t,C.yr,C.k1-.4);show($('h3'),t,C.yr+.6,C.k1-.4);
+ show($('k1'),t,C.k1,99);show($('k2'),t,C.k2,99,.6,0,'zoom');
+ show($('z'),t,C.end+.3,99);show($('cred'),t,C.end+1.2,99,.6,30);
+}
+window.seek=seek;window.DURATION=DURATION;
+document.fonts.ready.then(()=>{window.READY=true});
+</script>
+</body>
+</html>

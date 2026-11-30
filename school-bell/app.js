@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.11.29-d';
+const APP_VERSION = '2026.11.30';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -3440,9 +3440,23 @@ async function checkUpdate() {
     const t = await (await fetch('index.html?_=' + Date.now(), { cache: 'no-store' })).text();
     const v = (t.match(/app\.js\?v=([^"']+)/) || [])[1];
     if (!v || v === APP_VERSION) return;
-    const go = () => { if (Queue.busy || !$('#settings').hidden) return setTimeout(go, 30000); location.reload(); };
-    go();
+    newVersion = v;
+    $('#updFlag').hidden = false;
+    // إعادة التحميل التلقائية فقط إن كانت آمنة تماماً ولا تقطع العرض:
+    // ① المتصفح يسمح بالصوت تلقائياً (وإلا ستظهر شاشة "بدء التشغيل" وتتوقف الأجراس)
+    // ② لا يوجد ملء شاشة من الزر (يُفقد بعد إعادة التحميل)  ③ انتهى دوام اليوم (لا أجراس متبقية)
+    // ④ لم نحاول هذا الإصدار من قبل (منع التكرار)
+    const d = now(), sec = secOfDay(d);
+    const tried = sessionStorage.getItem('mj.upd') === v;
+    const safe = autoStarted && !document.fullscreenElement && !document.webkitFullscreenElement && !tried
+      && !eventsFor(d).some(e => e.t > sec - 1800) && !Queue.busy && $('#settings').hidden;
+    if (safe) applyUpdate();
   } catch { }
+}
+let newVersion = '', autoStarted = false;
+function applyUpdate() {
+  try { sessionStorage.setItem('mj.upd', newVersion); } catch { }
+  location.replace(location.pathname + '?u=' + encodeURIComponent(newVersion || Date.now()) + location.hash);
 }
 /* إبقاء الشاشة مضاءة (الآيباد والأجهزة اللوحية) */
 let wakeLock = null;
@@ -3475,9 +3489,10 @@ async function init() {
   else try {
     const c = Audio_.ensure();
     await sleep(300);
-    if (c.state === 'running') start(); else $('#startOverlay').hidden = false;
+    if (c.state === 'running') { autoStarted = true; start(); } else $('#startOverlay').hidden = false;
   } catch { $('#startOverlay').hidden = false; }
   $('#restoreBtn').onclick = importBackup;
+  $('#updFlag').onclick = () => { if (confirm('يوجد إصدار جديد من مِجْداف (' + newVersion + '). تحديث الآن؟ (قد تحتاج للضغط على "بدء التشغيل" وملء الشاشة بعده)')) applyUpdate(); };
   $('#startBtn').onclick = start;
 
   setInterval(() => {

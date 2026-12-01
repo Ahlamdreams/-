@@ -20,6 +20,7 @@ canvas{position:absolute;left:0;top:0}
 <canvas id="pc" width="1080" height="1920"></canvas>
 <svg id="fx" class="a" width="1080" height="1920" style="left:0;top:0"></svg>
 <div id="ui"></div>
+<div class="a" id="ftr" style="left:0;right:0;bottom:52px;text-align:center;font-size:27px;font-weight:700;color:rgba(255,255,255,.88);text-shadow:0 2px 8px rgba(15,0,35,.95)">مديرة المدرسة: <span style="color:#ffe3a0;font-weight:800">الأستاذة أحلام الحمداني</span></div>
 </div>
 <script src="cues.js"></script>
 <script>
@@ -110,7 +111,7 @@ ${STN.map((s,i)=>`<div class="st6" id="sn${i}" style="right:${1080-SXY[i][0]}px;
 <div class="tx" id="fin" style="top:1140px"><div class="am" style="font-size:60px;line-height:1.5">لم يكن نجاحَ يوم…</div><div class="gold am" style="font-size:72px;line-height:1.4">بل كان انتصارًا لروحِ الفريق</div></div>
 <div class="tx" id="sig" style="top:1540px"><div style="display:inline-block;padding:20px 50px;border-radius:30px;background:rgba(20,8,40,.55);border:1.5px solid rgba(255,214,140,.6)"><div style="font-size:28px;font-weight:800;color:#ffd1e3">مديرة المدرسة</div><div class="gold" style="font-size:52px;font-weight:900">أ. أحلام الحمدانية</div></div></div>`);
 function show(el,t,a,b,dy=30){const i=P(t,a,a+.4),o=P(t,b-.35,b);const v=Math.min(eO(i),1-o);el.style.opacity=v;el.style.transform=`translateY(${(1-eO(i))*dy}px)`;el.style.filter=`blur(${(1-i)*6+o*6}px)`;return v}
-function seek(t){drawBg(t);drawP(t);drawMos(t);const p=C.P,s=C.S;
+function seek(t){drawBg(t);drawP(t);drawMos(t);const p=C.P,s=C.S;$('ftr').style.opacity=Math.min(P(t,1.0,2.0),1-P(t,C.FIN+1.8,C.FIN+2.4));
  show($('o0'),t,1.2,p[0]-.6);
  show($('p0a'),t,p[0],p[1]-.2);show($('p0b'),t,s.gem,p[1]-.2);
  show($('p1a'),t,p[1],p[2]-.2);[0,1,2].forEach(i=>{const e=$('p1m'+i);show(e,t,s.mal[i],p[2]-.2,0);e.style.transform+=` scale(${.7+.3*eB(P(t,s.mal[i],s.mal[i]+.6))})`});

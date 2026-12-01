@@ -1,0 +1,111 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b0620;font-family:Cairo;color:#fff}
+#st{position:absolute;inset:0;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+.a{position:absolute}
+.tx{position:absolute;left:50px;right:50px;text-align:center;opacity:0;color:#fff;text-shadow:0 2px 4px rgba(15,0,35,.95),0 0 22px rgba(15,0,35,.95)}
+.am{font-family:Cairo;font-weight:800}
+.gold{background:linear-gradient(100deg,#ffcf5a,#ffe9a8 30%,#fffbe8 42%,#ffd977 55%,#ffcf5a);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 5px rgba(20,0,40,.85)) drop-shadow(0 0 14px rgba(20,0,40,.6))}
+.rose{color:#ffc2dc}
+.st6{position:absolute;width:300px;margin-right:-150px;text-align:center;opacity:0}
+.st6 .dot{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6dc,#f1c86b 60%,#b98428);box-shadow:0 0 40px rgba(255,214,140,.8);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#4a2c05}
+.st6 b{font-size:36px;font-weight:900;text-shadow:0 3px 14px #000}
+.tl{font-family:Cairo;font-weight:800;font-size:56px;line-height:1.5;opacity:0;margin:6px 0}
+.hex{position:absolute;width:96px;height:110px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);opacity:0}
+</style></head><body><div id="st">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="mos" class="a" style="inset:0"></div>
+<canvas id="pc" width="1080" height="1920"></canvas>
+<svg id="fx" class="a" width="1080" height="1920" style="left:0;top:0"></svg>
+<div id="ui"></div>
+<div class="a" id="ftr" style="left:0;right:0;bottom:52px;text-align:center;font-size:27px;font-weight:700;color:rgba(255,255,255,.88);text-shadow:0 2px 8px rgba(15,0,35,.95)">مديرة المدرسة: <span style="color:#ffe3a0;font-weight:800">الأستاذة أحلام الحمداني</span></div>
+</div>
+<script src="pcues.js"></script>
+<script>
+const C=window.CUES;const END=C.END;
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id);
+let rs=9;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+// ---------- background ----------
+const bg=$('bg').getContext('2d');
+const STAR=[...Array(260)].map(()=>[rnd()*1080,rnd()*1920,rnd()*1.8+.3,rnd()*6.28]);
+const NEB=[...Array(7)].map((_,i)=>[rnd()*1080,200+rnd()*1500,300+rnd()*380,['#6a2c91','#3b2a8f','#b0306a','#2a4fa0','#8c3a9a','#c25a7a','#3f2e7d'][i]]);
+const BOK=[...Array(40)].map(()=>[rnd()*1080,rnd()*1920,10+rnd()*40,rnd()*6.28,.2+rnd()*.5]);
+function drawBg(t){const warm=P(t,C.t8-2,C.t9+4);
+ const g=bg.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0b0620');g.addColorStop(.55,`rgb(${30+40*warm},${14+12*warm},${60+10*warm})`);g.addColorStop(1,`rgb(${60+90*warm},${24+50*warm},${70-10*warm})`);
+ bg.fillStyle=g;bg.fillRect(0,0,1080,1920);
+ bg.globalCompositeOperation='lighter';
+ NEB.forEach((n,i)=>{const x=n[0]+Math.sin(t*.07+i)*80,y=n[1]+Math.cos(t*.05+i)*60;const r=bg.createRadialGradient(x,y,0,x,y,n[2]);r.addColorStop(0,n[3]+'55');r.addColorStop(1,n[3]+'00');bg.fillStyle=r;bg.fillRect(x-n[2],y-n[2],n[2]*2,n[2]*2)});
+ STAR.forEach(s=>{bg.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.2+s[3]));bg.fillStyle='#fff';bg.beginPath();bg.arc(s[0],s[1],s[2],0,7);bg.fill()});
+ BOK.forEach(b=>{const y=((b[1]-t*14)%2000+2000)%2000-40;bg.globalAlpha=b[4]*(.6+.4*Math.sin(t+b[3]));const r=bg.createRadialGradient(b[0],y,0,b[0],y,b[2]);r.addColorStop(0,'rgba(255,214,160,.5)');r.addColorStop(1,'rgba(255,214,160,0)');bg.fillStyle=r;bg.beginPath();bg.arc(b[0],y,b[2],0,7);bg.fill()});
+ bg.globalAlpha=1;bg.globalCompositeOperation='source-over';
+ const f=Math.max(1-P(t,0,1.2),P(t,END-1.5,END));if(f>0){bg.fillStyle=`rgba(0,0,0,${f})`;bg.fillRect(0,0,1080,1920)}}
+// ---------- particles ----------
+const NP=900,PT=[...Array(NP)].map(()=>({s:[rnd(),rnd(),rnd(),rnd()],d:rnd()}));
+function heart(u,v,cx,cy,sc){const a=u*Math.PI*2;const x=16*Math.pow(Math.sin(a),3),y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));const k=Math.sqrt(v)*.95+.05*(v>.8?1:0);return [cx+x*sc*(v<.55?1:k),cy+y*sc*(v<.55?1:k)]}
+const SH={
+ scatter:(p)=>[p.s[0]*1080,p.s[1]*1920],
+ heart:(p,i)=>heart(p.s[0],p.s[1],540,960,18),
+ heartS:(p)=>heart(p.s[0],p.s[1],540,660,13),heartM:(p)=>heart(p.s[0],p.s[1],540,930,12),
+ heartB:(p)=>heart(p.s[0],p.s[1],540,860,25),
+ burst:(p)=>{const a=p.s[0]*6.283,r=40+Math.pow(p.s[1],.6)*290;return [540+Math.cos(a)*r,960+Math.sin(a)*r]},
+ ring:(p)=>{const a=p.s[0]*6.283,r=290+(p.s[1]-.5)*50;return [540+Math.cos(a)*r,960+Math.sin(a)*r]},
+ path:(p)=>{const u=p.s[0];const y=500+u*1200;return [540+Math.sin(u*6.283*1.25)*300+(p.s[1]-.5)*40,y]},
+ clusters:(p)=>{const k=Math.floor(p.s[2]*6);const cx=[260,820,540,240,840,540][k],cy=[620,620,900,1200,1200,1480][k];const a=p.s[0]*6.283,r=Math.sqrt(p.s[1])*110;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]},
+ one:(p)=>{const a=p.s[0]*6.283,r=Math.sqrt(p.s[1])*230;return [540+Math.cos(a)*r,960+Math.sin(a)*r]},
+ wave:(p)=>{const x=p.s[0]*1080;return [x,1000+Math.sin(x/60)*90*Math.sin(p.s[3]*3)+(p.s[1]-.5)*30]},
+ sky:(p)=>[p.s[0]*1080,p.s[1]*700+60],
+};
+// schedule: [time, shape]
+const SCH=[[0,'scatter'],[C.t1-.5,'heart'],[C.t2-.3,'scatter'],[C.t3-.2,'wave'],[C.t5-.3,'burst'],[C.t8-.3,'clusters'],[C.t8+1.6,'one'],[C.t9-.3,'heartB'],[C.FIN-.3,'heartS']];
+const pc=$('pc').getContext('2d');
+function drawP(t){pc.clearRect(0,0,1080,1920);let i=0;while(i<SCH.length-1&&SCH[i+1][0]<=t)i++;
+ const A=SH[SCH[Math.max(0,i-0)][1]],B=i<SCH.length-1?SH[SCH[i+1][1]]:A;
+ const ta=SCH[i][0],prev=i>0?SH[SCH[i-1][1]]:A;
+ pc.globalCompositeOperation='lighter';
+ PT.forEach((p,k)=>{const u=eIO(P(t,ta+p.d*.6,ta+p.d*.6+1.1));const [x0,y0]=prev(p,k),[x1,y1]=A(p,k);let x=x0+(x1-x0)*u,y=y0+(y1-y0)*u;
+  x+=Math.sin(t*1.3+p.s[2]*20)*6;y+=Math.cos(t*1.1+p.s[3]*20)*6;
+  const tw=.5+.5*Math.sin(t*3+p.s[3]*30);const r=1.2+p.s[2]*2.4;
+  pc.fillStyle=p.s[3]>.7?`rgba(255,190,220,${.55+.4*tw})`:`rgba(255,220,150,${.55+.45*tw})`;pc.beginPath();pc.arc(x,y,r,0,7);pc.fill();
+  if(p.s[2]>.93){const g=pc.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,'rgba(255,230,180,.5)');g.addColorStop(1,'rgba(255,230,180,0)');pc.fillStyle=g;pc.fillRect(x-14,y-14,28,28)}});
+ pc.globalCompositeOperation='source-over';
+ const vis=Math.min(P(t,.6,2),1-P(t,END-1.5,END));$('pc').style.opacity=vis}
+// ---------- mosaic ----------
+const MO=$('mos');const HEX=[];const COL=['#f1c86b','#e88aa8','#8d6bd8','#5aa6d8','#e9a04d','#c95d8f','#6fc3a6','#ffe3a0'];
+for(let r=0;r<12;r++)for(let c=0;c<10;c++){const x=60+c*96+(r%2)*48,y=430+r*83;const hx=(x+48-540)/22,hy=(y+55-860)/22;
+ const a=Math.atan2(-hy,hx);const inside=(()=>{const X=hx/16,Y=-hy/16;return Math.pow(X*X+Y*Y-1,3)-X*X*Y*Y*Y<=0.05})();
+ if(!inside)continue;const e=document.createElement('div');e.className='hex';e.style.left=x+'px';e.style.top=y+'px';e.style.background=`linear-gradient(135deg,${COL[(r*3+c)%8]},${COL[(r+c*5)%8]}aa)`;e._d=rnd();e._x=(rnd()-.5)*1400;e._y=(rnd()-.5)*1800;MO.appendChild(e);HEX.push(e)}
+function drawMos(t){const a=999,b=1000;HEX.forEach(e=>{const s=a+e._d*3.2;const p=eO(P(t,s,s+1.1));const o=Math.min(p,1-P(t,b-.6,b));e.style.opacity=o*.9;
+ e.style.transform=`translate(${(1-p)*e._x}px,${(1-p)*e._y}px) rotate(${(1-p)*360}deg) scale(${.4+.6*p})`;e.style.filter=`brightness(${1+.6*Math.max(0,Math.sin(t*2+e._d*9))})`})}
+// ---------- fx svg (path stations, echo rings) ----------
+const FX=$('fx');
+FX.innerHTML=`<path id="pth" d="${[...Array(101)].map((_,i)=>{const u=i/100;return (i?"L":"M")+(540+Math.sin(u*6.283*1.25)*300).toFixed(1)+" "+(500+u*1200).toFixed(1)}).join(" ")}" stroke="url(#gpth)" stroke-width="6" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+<defs><linearGradient id="gpth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#e88aa8"/></linearGradient></defs>
+<g id="echo"></g><path id="wv" d="" stroke="#ffe3a0" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const ECH=$('echo');for(let i=0;i<6;i++)ECH.insertAdjacentHTML('beforeend',`<circle cx="540" cy="1000" r="10" fill="none" stroke="#ffd1e3" stroke-width="3"/>`);
+// ---------- UI ----------
+const ui=$('ui'),add=h=>ui.insertAdjacentHTML('beforeend',h);
+add(`<div class="tx" id="h0" style="top:250px"><div class="gold" style="font-family:'Aref Ruqaa';font-size:116px;line-height:1.3">ومضةُ امتنان</div><div class="am" style="font-size:50px">إلى مجلس أولياء الأمور</div></div>
+<div class="tx" id="h1" style="top:300px"><div style="font-size:30px;font-weight:800" class="rose">في ملتقى</div><div class="gold am" style="font-size:80px;line-height:1.35">من الصَّوتِ إلى الصَّدى</div><div class="am" style="font-size:50px">شراكةٌ تتجاوزُ المدى</div></div>
+<div class="tx" id="h2" style="top:1350px"><div class="tl" id="h2a" style="font-size:64px">كنتم <span class="gold">الصوتَ</span> الذي بدأ…</div><div class="tl" id="h2b" style="font-size:64px">و<span class="gold">الصدى</span> الذي امتدّ</div></div>
+<div class="tx" id="h3" style="top:1360px">${[['حضورُكم','أضاءَ المكان'],['مبادراتُكم','ألهمتِ الجميع'],['عطاؤكم','جسّدَ أجملَ معاني الشراكة']].map((s,i)=>`<div class="tl" id="h3l${i}" style="font-size:54px;margin:6px 0"><span class="gold">${s[0]}</span> ${s[1]}</div>`).join('')}</div>
+<div class="tx" id="h4a" style="top:300px"><div class="am" style="font-size:60px;line-height:1.5"><span class="gold">المدرسةُ</span> و<span class="gold">الأسرة</span></div></div>
+<div class="tx" id="h4b" style="top:1400px"><div class="am" style="font-size:62px;line-height:1.5">يدٌ واحدة… تصنعُ <span class="gold">أثرًا لا يُنسى</span></div></div>
+<div class="tx" id="h5" style="top:220px"><div class="am" style="font-size:58px">شكرًا لكم من القلب</div><div class="gold" style="font-family:'Aref Ruqaa';font-size:104px;line-height:1.35">فأنتم شركاءُ النجاح</div></div>
+<div class="tx" id="h6" style="top:1380px"><div style="width:190px;height:190px;margin:0 auto 18px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(255,214,140,.6)"><img src="school_logo.png" style="width:150px"></div><div class="am" style="font-size:44px">مدرسة أم مالك الأنصارية للبنات</div></div>`);
+function show(el,t,a,b,dy=30){const i=P(t,a,a+.4),o=P(t,b-.35,b);const v=Math.min(eO(i),1-o);el.style.opacity=v;el.style.transform=`translateY(${(1-eO(i))*dy}px)`;el.style.filter=`blur(${(1-i)*6+o*6}px)`;return v}
+function seek(t){drawBg(t);drawP(t);drawMos(t);$('ftr').style.opacity=Math.min(P(t,1.0,2.0),1-P(t,END-1.6,END-.6));
+ show($('h0'),t,C.t1,C.t2-.2);
+ show($('h1'),t,C.t2,C.t5-.2);$('h2').style.opacity=t>C.t2&&t<C.t5?1:0;show($('h2a'),t,C.t3,C.t5-.2);show($('h2b'),t,C.t4,C.t5-.2);
+ const ev=Math.min(P(t,C.t3,C.t3+.6),1-P(t,C.t5-.6,C.t5-.1));[...ECH.children].forEach((c,i)=>{const ph=((t*.5+i/6)%1);c.setAttribute('r',40+ph*300);c.style.opacity=ev*(1-ph)*.8});
+ let d='';for(let x=60;x<=1020;x+=10){const y=1000+Math.sin(x/38+t*5)*80*Math.exp(-Math.pow((x-540)/260,2))*(.5+.5*Math.sin(t*2));d+=(x===60?'M':'L')+x+' '+y.toFixed(1)}$('wv').setAttribute('d',d);$('wv').style.opacity=ev;
+ $('h3').style.opacity=t>C.t5-.2&&t<C.t8?1:0;[C.t5,C.t6,C.t7].forEach((a,i)=>show($('h3l'+i),t,a,C.t8-.2));
+ show($('h4a'),t,C.t8,C.t9-.2);show($('h4b'),t,C.t8b,C.t9-.2);
+ show($('h5'),t,C.t9,END+1);$('h5').children[1].style.backgroundPosition=`${220-220*P(t,C.t9+1,C.t9+4)}% 0`;show($('h6'),t,C.FIN,END+1,40);
+}
+window.seek=seek;window.DURATION=END;
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=r))]).then(()=>{seek(0);window.READY=true});
+</script></body></html>

@@ -1,0 +1,1 @@
+window.CUES={"t0": 2.38, "bayt": 5.22, "jisr": 7.14, "antum": 11.94, "hudur": 14.1, "afkar": 15.14, "atai": 16.42, "sawt": 18.38, "hadir": 21.1, "thanks": 26.66, "FIN": 31.24, "END": 36.04};

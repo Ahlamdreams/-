@@ -1,0 +1,84 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Amiri:wght@700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#06222b;font-family:'Noto Naskh Arabic',Amiri;color:#fff}
+#st{position:absolute;inset:0;overflow:hidden}
+canvas,svg{position:absolute;left:0;top:0}
+.tx{font-family:Amiri;font-weight:700;position:absolute;left:50px;right:50px;text-align:center;opacity:0;text-shadow:0 2px 4px rgba(0,20,25,.95),0 0 22px rgba(0,20,25,.9)}
+.gold{background:linear-gradient(100deg,#ffcf5a,#ffe9a8 30%,#fffbe8 42%,#ffd977 55%,#ffcf5a);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 5px rgba(0,20,25,.85))}
+.tag{font-family:Amiri;position:absolute;padding:6px 30px;border-radius:40px;background:rgba(6,40,48,.75);border:2px solid #ffd977;font-size:34px;font-weight:700;color:#ffe08a;opacity:0;white-space:nowrap;box-shadow:0 0 30px rgba(255,214,120,.35)}
+</style></head><body><div id="st">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="ui"></div>
+<div id="ftr" style="position:absolute;left:0;right:0;bottom:52px;text-align:center;font-size:27px;font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 2px 8px rgba(0,20,25,.95)">مديرة المدرسة: <span style="color:#ffe3a0;font-weight:700">الأستاذة أحلام الحمداني</span></div>
+</div>
+<script src="bcues.js"></script>
+<script>
+const C=window.CUES,END=C.END;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id);let rs=4;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const bg=$('bg').getContext('2d');
+const STAR=[...Array(200)].map(()=>[rnd()*1080,rnd()*1100,rnd()*1.6+.3,rnd()*6.28]);
+const BOK=[...Array(30)].map(()=>[rnd()*1080,rnd()*1920,10+rnd()*36,rnd()*6.28,.2+rnd()*.4]);
+const GY=1250; // ground / water line
+function drawBg(t){const d=eIO(P(t,C.thanks-3,C.thanks+3));
+ const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*d)),rgb=a=>`rgb(${a})`;
+ const g=bg.createLinearGradient(0,0,0,GY);g.addColorStop(0,rgb(mix([6,28,40],[20,50,80])));g.addColorStop(.6,rgb(mix([12,70,82],[200,120,80])));g.addColorStop(1,rgb(mix([24,110,115],[255,200,120])));
+ bg.fillStyle=g;bg.fillRect(0,0,1080,GY);
+ STAR.forEach(s=>{bg.globalAlpha=(1-d)*(.3+.7*Math.abs(Math.sin(t*1.2+s[3])));bg.fillStyle='#fff';bg.beginPath();bg.arc(s[0],s[1],s[2],0,7);bg.fill()});bg.globalAlpha=1;
+ // sun / glow behind bridge
+ const sy=GY-40-d*240;const sg=bg.createRadialGradient(540,sy,10,540,sy,520);sg.addColorStop(0,`rgba(255,232,170,${.25+.7*d})`);sg.addColorStop(.3,`rgba(255,200,110,${.15+.45*d})`);sg.addColorStop(1,'rgba(255,190,100,0)');bg.fillStyle=sg;bg.fillRect(0,0,1080,GY);
+ // water
+ const w=bg.createLinearGradient(0,GY,0,1920);w.addColorStop(0,rgb(mix([14,80,90],[60,110,115])));w.addColorStop(1,'#041a20');bg.fillStyle=w;bg.fillRect(0,GY,1080,690);
+ for(let i=0;i<46;i++){const y=GY+14+i*13,wd=(260-i*4)*(1+Math.sin(t*2.5+i)*.25);bg.fillStyle=`rgba(255,215,150,${(.12+.3*d)*(1-i/46)})`;bg.fillRect(540-wd/2+Math.sin(t*1.6+i)*16,y,wd,3)}
+ bg.globalCompositeOperation='lighter';BOK.forEach(b=>{const y=((b[1]-t*12)%2000+2000)%2000-40;bg.globalAlpha=b[4]*(.6+.4*Math.sin(t+b[3]));const r=bg.createRadialGradient(b[0],y,0,b[0],y,b[2]);r.addColorStop(0,'rgba(255,220,160,.45)');r.addColorStop(1,'rgba(255,220,160,0)');bg.fillStyle=r;bg.beginPath();bg.arc(b[0],y,b[2],0,7);bg.fill()});bg.globalAlpha=1;bg.globalCompositeOperation='source-over';
+ const f=Math.max(1-P(t,0,1.0),P(t,END-1.4,END));if(f>0){bg.fillStyle=`rgba(0,0,0,${f})`;bg.fillRect(0,0,1080,1920)}}
+// ---------- SVG scene: home (right), school (left), bridge ----------
+const SV=$('sv');
+const HOME=`<g id="home" transform="translate(820 ${GY})"><path d="M-120 0 V-170 L0 -270 L120 -170 V0 Z" fill="#0b2f38" stroke="#ffd977" stroke-width="4"/><rect x="-34" y="-100" width="68" height="100" rx="34" fill="#ffd977" opacity=".9"/><rect x="-92" y="-160" width="44" height="44" rx="6" fill="#ffe9a8"/><rect x="48" y="-160" width="44" height="44" rx="6" fill="#ffe9a8"/>
+ <path d="M-30 -300 c0 -18 24 -24 30 -6 c6 -18 30 -12 30 6 c0 18 -30 34 -30 34 c0 0 -30 -16 -30 -34z" fill="#ff8fb3"/></g>`;
+const SCHOOL=`<g id="school" transform="translate(280 ${GY})"><path d="M-150 0 V-190 H150 V0 Z" fill="#0b2f38" stroke="#ffd977" stroke-width="4"/>${[...Array(7)].map((_,i)=>`<rect x="${-150+i*42}" y="-212" width="24" height="22" fill="#0b2f38" stroke="#ffd977" stroke-width="3"/>`).join('')}
+ ${[-100,0,100].map(x=>`<path d="M${x-26} -40 V-120 A26 26 0 0 1 ${x+26} -120 V-40 Z" fill="#ffe9a8" opacity=".9"/>`).join('')}<path d="M-24 0 V-46 A24 24 0 0 1 24 -46 V0Z" fill="#ffd977"/>
+ <line x1="110" y1="-212" x2="110" y2="-330" stroke="#cfd8dc" stroke-width="4"/><g transform="translate(110 -330)"><rect width="60" height="12" fill="#fff"/><rect y="12" width="60" height="12" fill="#d7262e"/><rect y="24" width="60" height="12" fill="#0f8b3a"/><rect width="18" height="36" fill="#d7262e"/></g></g>`;
+const BR=`M425 ${GY-50} Q 550 ${GY-330} 705 ${GY-50}`;
+SV.innerHTML=`<defs><linearGradient id="bgr" x1="0" x2="1"><stop offset="0" stop-color="#ffd977"/><stop offset=".5" stop-color="#fff2c6"/><stop offset="1" stop-color="#ffd977"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <g id="rip"></g>
+ <path id="ghost" d="${BR}" stroke="rgba(255,233,168,.55)" stroke-width="5" fill="none" stroke-dasharray="4 16" stroke-linecap="round"/>
+ <path id="brg" d="${BR}" stroke="url(#bgr)" stroke-width="16" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" filter="url(#gl)"/>
+ <path id="brg2" d="M425 ${GY-20} Q 550 ${GY-290} 705 ${GY-20}" stroke="#ffd977" stroke-width="5" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+ <g id="rails"></g>${HOME}${SCHOOL}`;
+SV.innerHTML=`<g id="scene" transform="translate(540 ${GY}) scale(1.3) translate(-540 ${-GY})">`+SV.innerHTML.replace(/<defs>[\s\S]*?<\/defs>/,"")+`</g>`+`<defs><linearGradient id="bgr" x1="0" x2="1"><stop offset="0" stop-color="#ffd977"/><stop offset=".5" stop-color="#fff2c6"/><stop offset="1" stop-color="#ffd977"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const RL=$('rails');for(let i=1;i<10;i++){const u=i/10;const x=(1-u)*(1-u)*425+2*u*(1-u)*550+u*u*705,y1=(1-u)*(1-u)*(GY-50)+2*u*(1-u)*(GY-330)+u*u*(GY-50),y2=(1-u)*(1-u)*(GY-20)+2*u*(1-u)*(GY-290)+u*u*(GY-20);RL.insertAdjacentHTML('beforeend',`<line data-u="${u}" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#ffd977" stroke-width="4" opacity="0"/>`)}
+const RIP=$('rip');for(let i=0;i<6;i++)RIP.insertAdjacentHTML('beforeend',`<ellipse cx="540" cy="${GY+30}" rx="10" ry="4" fill="none" stroke="#ffe9a8" stroke-width="3" opacity="0"/>`);
+// ---------- UI ----------
+const ui=$('ui'),add=h=>ui.insertAdjacentHTML('beforeend',h);
+add(`<div class="tx" id="a0" style="top:230px"><div style="font-size:34px;font-weight:700;color:#ffc2dc">ومضةُ امتنان 💛</div><div class="gold" style="font-family:Amiri;font-weight:700;font-size:108px;line-height:1.3">إلى مجلس أولياء الأمور</div></div>
+<div class="tx" id="a1" style="top:250px"><div style="font-size:60px;font-weight:700;line-height:1.5">بينَ <span class="gold">البيتِ</span> و<span class="gold">المدرسة</span>…</div><div id="a1b" style="font-size:52px;font-weight:700;line-height:1.5;opacity:0">جسرٌ لا يُرى… لكنّه يصنعُ كلَّ شيء</div></div>
+<div class="tx" id="a2" style="top:260px"><div style="font-size:58px;font-weight:700;line-height:1.5">أنتم من <span class="gold">بنيتُم هذا الجسر</span></div></div>
+<div class="tag" id="g0" style="right:110px;top:1500px">بحضورِكم</div><div class="tag" id="g1" style="left:420px;top:1610px">بأفكارِكم</div><div class="tag" id="g2" style="left:110px;top:1500px">بعطائِكم</div>
+<div class="tx" id="a3" style="top:230px"><div style="font-size:30px;font-weight:700;color:#ffc2dc">وفي ملتقى</div><div class="gold" style="font-size:84px;font-weight:700;line-height:1.35">من الصَّوتِ إلى الصَّدى</div><div style="font-size:46px;font-weight:700">شراكةٌ تتجاوزُ المدى</div></div>
+<div class="tx" id="a4" style="top:1480px"><div style="font-size:50px;font-weight:700;line-height:1.55">كان <span class="gold">صوتُكم</span> حاضرًا…<br>و<span class="gold">صداه</span> باقيًا في كلِّ قلب</div></div>
+<div class="tx" id="a5" style="top:220px"><div style="font-size:60px;font-weight:700">شكرًا…</div><div class="gold" style="font-family:Amiri;font-weight:700;font-size:96px;line-height:1.35">لأنكم شركاءُ الرحلة</div><div style="font-size:54px;font-weight:700">وأملُ الغد</div></div>
+<div class="tx" id="a6" style="top:1470px"><div style="width:180px;height:180px;margin:0 auto 16px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(255,214,140,.6)"><img src="school_logo.png" style="width:140px"></div><div style="font-size:40px;font-weight:700">مدرسة أم مالك الأنصارية للبنات</div></div>`);
+function show(el,t,a,b,dy=30){const i=P(t,a,a+.45),o=P(t,b-.35,b);const v=Math.min(eO(i),1-o);el.style.opacity=v;el.style.transform=`translateY(${(1-eO(i))*dy}px)`;el.style.filter=`blur(${(1-i)*6+o*6}px)`;return v}
+function seek(t){drawBg(t);
+ $('ftr').style.opacity=Math.min(P(t,1,2),1-P(t,C.FIN-.6,C.FIN));
+ // scene buildings
+ const hv=eB(P(t,C.bayt-.2,C.bayt+.5)),sv=eB(P(t,C.bayt+.5,C.bayt+1.2));
+ $('home').setAttribute('transform',`translate(820 ${GY}) scale(${Math.max(.001,hv)})`);$('school').setAttribute('transform',`translate(280 ${GY}) scale(${Math.max(.001,sv)})`);
+ $('ghost').style.opacity=Math.min(P(t,C.jisr,C.jisr+.6),1-P(t,C.antum+1.5,C.antum+2.2));
+ const bp=eIO(P(t,C.antum,C.atai+1.2));$('brg').setAttribute('stroke-dashoffset',1-bp);$('brg2').setAttribute('stroke-dashoffset',1-bp);
+ [...RL.children].forEach(l=>{l.setAttribute('opacity',bp>=+l.dataset.u?.9:0)});
+ [C.hudur,C.afkar,C.atai].forEach((a,i)=>{const e=$('g'+i);const p=P(t,a,a+.4);e.style.opacity=Math.min(eO(p),1-P(t,C.sawt-.5,C.sawt));e.style.transform=`scale(${.6+.4*eB(p)})`});
+ const rv=Math.min(P(t,C.sawt,C.sawt+.6),1-P(t,C.thanks-.6,C.thanks));[...RIP.children].forEach((c,i)=>{const ph=((t*.45+i/6)%1);c.setAttribute('rx',40+ph*520);c.setAttribute('ry',12+ph*120);c.setAttribute('opacity',rv*(1-ph)*.9)});
+ show($('a0'),t,C.t0,C.bayt-.2);
+ show($('a1'),t,C.bayt,C.antum-.2);$('a1b').style.opacity=eO(P(t,C.jisr,C.jisr+.5));
+ show($('a2'),t,C.antum,C.sawt-.2);
+ show($('a3'),t,C.sawt,C.thanks-.2);show($('a4'),t,C.hadir,C.thanks-.2);
+ show($('a5'),t,C.thanks,END+1);$('a5').children[1].style.backgroundPosition=`${220-220*P(t,C.thanks+1,C.thanks+4)}% 0`;
+ show($('a6'),t,C.FIN,END+1,40);
+}
+window.seek=seek;window.DURATION=END;
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=r))]).then(()=>{seek(0);window.READY=true});
+</script></body></html>

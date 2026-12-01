@@ -122,7 +122,7 @@ function cam(t){let i=0;while(i<CAM.length-1&&CAM[i+1][0]<=t)i++;const a=CAM[i],
 const ui=$('ui');const add=h=>ui.insertAdjacentHTML('beforeend',h);
 add(`<div class="cap" id="i1" style="top:180px"><span class="pill" style="font-size:52px">تخيّلوا خريطةً صغيرة…</span></div>
 <div class="a" id="i2" style="left:0;right:0;top:300px;text-align:center;opacity:0">${['٤ مدارس','٤ أيّام','٧٤ حكاية'].map((s,i)=>`<span class="pill q" style="font-size:44px;margin:0 8px;color:${['#1f5a9a','#13917a','#c27a12'][i]};opacity:0">${s}</span>`).join('')}</div>
-<div class="cap" id="i3" style="top:1560px"><span class="pill" style="font-size:44px">تُبنى المبادراتُ <span style="color:#13917a">لبنةً لبنة</span></span><br><span class="pill" style="font-size:36px;margin-top:16px">بأيدي أولياءِ الأمورِ والمعلّمين</span></div>
+<div class="cap" id="i3" style="top:1560px"><span class="pill" style="font-size:44px">تُبنى المبادراتُ <span style="color:#13917a">لبنةً لبنة</span></span><br><span class="pill" style="font-size:36px;margin-top:16px">بأيدي مجالسِ أولياءِ الأمورِ والمدارس</span></div>
 <div class="cap" id="ttl" style="top:200px"><div class="big3d" style="font-size:170px;line-height:1.2">مبادراتٌ تُروى</div><div style="margin-top:10px"><span class="pill" style="font-size:50px;color:#13917a">غرسٌ وحصاد</span></div><div style="margin-top:16px;font-size:30px;font-weight:900;color:#1d2b44">اللقاء التربوي لمجالس أولياء الأمور</div></div>`);
 // form
 const SCALE=[[5,'ممتاز','متحقق بشكل تام ومتفوق','#13917a'],[4,'جيد جدًا','متحقق بدرجة عالية','#2f86c9'],[3,'جيد','متحقق بشكل متوسط','#e0a526'],[2,'مقبول','متحقق بحدود ضعيفة','#e07a2e'],[1,'ضعيف','غير متحقق','#c9424f']];
@@ -178,7 +178,7 @@ function seek(t){
  RT.setAttribute('stroke-dashoffset',1-eIO(P(t,TOUT+.6,TOUT+5.5)));
  // intro UI
  show($('i1'),t,.8,9.4);const i2=$('i2');i2.style.opacity=t>2&&t<9.5?1:0;[...i2.children].forEach((c,i)=>{const a=[3.4,5.6,7.4][i];const p=P(t,a,a+.45);c.style.opacity=Math.min(eO(p),1-P(t,9.0,9.4));c.style.display='inline-block';c.style.transform=`translateY(${(1-eO(p))*40}px) scale(${.7+.3*eB(p)})`});
- show($('i3'),t,10.4,17.6);show($('ttl'),t,17.9,23.1,0);$('ttl').firstElementChild.style.transform=`scale(${.7+.3*eB(P(t,17.9,18.6))})`;
+ show($('i3'),t,10.4,17.6);show($('ttl'),t,18.1,23.1,0);$('ttl').firstElementChild.style.transform=`scale(${.7+.3*eB(P(t,18.1,18.8))})`;
  // form
  $('sv').style.filter=`blur(${8*Math.min(P(t,23,23.8),1-P(t,55.0,55.6))}px)`;
  show($('form'),t,23.8,55.6,120);

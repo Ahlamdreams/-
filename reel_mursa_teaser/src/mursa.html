@@ -19,12 +19,26 @@ canvas{position:absolute;left:0;top:0}
 </style></head><body><div id="st">
 <canvas id="cv" width="1080" height="1920"></canvas>
 <div id="ui"></div>
+<div class="a" id="intro" style="inset:0;background:#000">
+ <canvas id="nz" width="270" height="480" style="width:1080px;height:1920px;opacity:.12;image-rendering:pixelated"></canvas>
+ <svg class="a" id="rad" style="left:190px;top:560px;opacity:0" width="700" height="700" viewBox="0 0 700 700">
+  <circle cx="350" cy="350" r="330" fill="none" stroke="rgba(90,200,255,.35)" stroke-width="2"/><circle cx="350" cy="350" r="220" fill="none" stroke="rgba(90,200,255,.25)" stroke-width="2"/><circle cx="350" cy="350" r="110" fill="none" stroke="rgba(90,200,255,.2)" stroke-width="2"/>
+  <line x1="20" y1="350" x2="680" y2="350" stroke="rgba(90,200,255,.18)"/><line x1="350" y1="20" x2="350" y2="680" stroke="rgba(90,200,255,.18)"/>
+  <path id="sweep" d="M350 350 L350 20 A330 330 0 0 1 583 117 Z" fill="url(#sg)"/><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(90,200,255,0)"/><stop offset="1" stop-color="rgba(90,200,255,.45)"/></linearGradient></defs>
+  <circle id="blip" cx="470" cy="230" r="12" fill="#f6dc8e"/><circle id="blipr" cx="470" cy="230" r="12" fill="none" stroke="#f6dc8e" stroke-width="3"/></svg>
+ <div class="ln" id="d0" style="top:300px;font-size:30px;font-weight:800;letter-spacing:4px;color:#5ac8ff;font-family:monospace,Cairo"></div>
+ <div class="ln" id="d1" style="top:1380px;font-family:Amiri;font-size:74px"></div>
+ <div class="ln" id="d2" style="top:1380px;font-family:Amiri;font-size:66px;line-height:1.4"></div>
+ <div class="ln" id="d3" style="top:760px;font-size:120px;font-weight:900;letter-spacing:10px;color:#f6dc8e;text-shadow:0 0 40px rgba(246,220,142,.6)">؟</div>
+ <div class="ln" id="d4" style="top:1400px;font-family:Amiri;font-size:70px"></div>
+ <div class="a" id="flash" style="inset:0;background:#fff;opacity:0"></div>
+</div>
 <div class="a" id="cr" style="left:0;right:0;bottom:46px;text-align:center;font-size:25px;font-weight:700;color:rgba(255,255,255,.82);letter-spacing:.5px;text-shadow:0 2px 8px rgba(0,0,0,.8)">تصميم: <span style="color:#f6dc8e;font-weight:800">أ. أحلام بنت علي الحمداني</span></div>
 </div>
 <script>
 const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
-const $=id=>document.getElementById(id);const END=48;
+const $=id=>document.getElementById(id);const END=41.7,I=10,TOT=END+I;
 const cv=$('cv'),cx=cv.getContext('2d');
 let rs=5;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
 const BUB=[...Array(70)].map(()=>[rnd()*1080,rnd()*1920,2+rnd()*9,.4+rnd(),rnd()*6.28]);
@@ -85,11 +99,6 @@ add(`<div class="ln" id="t1" style="top:620px;font-family:Amiri;font-size:82px;l
  <div id="tA" style="font-family:Amiri;font-size:100px;line-height:1.3;margin-top:24px">من عمقِ البصيرة…</div>
  <div id="tB" class="gold" style="font-family:Amiri;font-size:112px;line-height:1.3">إلى استدامةِ المسيرة</div>
  <div id="tC" style="font-size:40px;font-weight:800;line-height:1.5;margin-top:18px;color:#eaf2ff">البحث الإجرائي الاستكشافي<br>مدخلًا لتحسين الأداء المدرسي</div></div>
-<div class="a glass" id="pres" style="left:70px;right:70px;top:1180px;height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0">
- <div style="width:190px;height:190px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(246,220,142,.4)"><img src="school_logo.png" style="width:150px"></div>
- <div style="font-size:28px;font-weight:800;color:#bcd3ec;margin-top:16px">تقدّمها</div>
- <div class="gold" style="font-size:50px;font-weight:900;line-height:1.3">أ. أحلام بنت علي بن عبدالله الحمداني</div>
- <div style="font-size:32px;font-weight:800">مديرة مدرسة أم مالك الأنصارية للبنات</div></div>
 <div class="a" id="frm" style="left:0;right:0;top:180px;text-align:center;opacity:0">
  <div style="position:relative;display:inline-block;padding:10px"><div style="position:absolute;left:-120px;right:-120px;top:-90px;bottom:-90px;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,248,230,.75) 55%,rgba(255,240,210,0))"></div><img src="forum_t.png" style="position:relative;width:640px;display:block"></div>
  <div style="display:inline-block;margin-top:26px;padding:16px 44px;border-radius:30px;background:rgba(4,14,32,.72);border:1.5px solid #e9c46a"><div style="font-size:46px;font-weight:900">ملتقى <span style="color:#f6dc8e">مرسى الإتقان</span></div><div style="font-size:30px;font-weight:800;color:#bcd3ec">ضمن محور «مرسى التطوير»</div></div></div>
@@ -99,23 +108,34 @@ add(`<div class="ln" id="t1" style="top:620px;font-family:Amiri;font-size:82px;l
 <div class="ln" id="t9" style="top:1600px"><div style="font-family:Amiri;font-size:84px">لا تفوّتوا <span class="gold">الرحلة</span></div></div>
 <div class="a" id="anc" style="left:470px;top:1500px;opacity:0"><svg width="140" height="160" viewBox="0 0 24 28"><circle cx="12" cy="4" r="2.6" fill="none" stroke="#e9c46a" stroke-width="1.8"/><path d="M12 6.5 V25 M6 11 H18 M3 17 C3 23 9 25 12 25 C15 25 21 23 21 17" fill="none" stroke="#e9c46a" stroke-width="1.8" stroke-linecap="round"/></svg></div>`);
 function show(el,t,a,b,dy=30){const i=P(t,a,a+.55),o=P(t,b-.45,b);const v=Math.min(eO(i),1-o);el.style.opacity=v;el.style.transform=`translateY(${(1-eO(i))*dy}px)`;el.style.filter=`blur(${(1-i)*8+o*8}px)`;return v}
-function seek(t){draw(t);$('cr').style.opacity=P(t,1.2,2.2)*(1-P(t,END-1.2,END));
+const GL='ابتثجحخدذرزسشصضطظعغفقكلمنهوي٠١٢٣٤٥٦٧٨٩#*';
+function scr(txt,p,seed){const n=txt.length,k=Math.floor(n*p);let o='';for(let i=0;i<n;i++){const ch=txt[i];if(i<k||ch===' '||ch==='…')o+=ch;else{const r=Math.abs(Math.sin((i+1)*12.9898+seed*78.233+Math.floor(p*30))*43758.5453)%1;o+=GL[Math.floor(r*GL.length)]}}return o}
+function intro(T){const iv=$('intro');iv.style.display=T<I+.6?'block':'none';if(T>=I+.6)return;iv.style.opacity=1-P(T,I,I+.6);
+ const nz=$('nz').getContext('2d');const id=nz.createImageData(270,480);let sd=Math.floor(T*30)*977+1;for(let i=0;i<id.data.length;i+=4){sd=(sd*16807)%2147483647;const v=sd%255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}nz.putImageData(id,0,0);
+ const d0=$('d0');d0.textContent=scr('إشارة من الأعماق ... ١٢٠٣',P(T,.6,2.6),1);d0.style.opacity=(T>.5&&T<9)?(.55+.45*((Math.floor(T*8)%2))*(T<2.6?1:0)+(T>=2.6?.45:0)):0;
+ const r=$('rad');r.style.opacity=Math.min(P(T,1.4,2.4),1-P(T,7.4,8.0))*.95;$('sweep').setAttribute('transform',`rotate(${T*140} 350 350)`);
+ const bl=((T-3)%1.5+1.5)%1.5/1.5;$('blip').style.opacity=T>3?(.4+.6*Math.abs(Math.sin(T*5))):0;$('blipr').setAttribute('r',12+bl*60);$('blipr').style.opacity=T>3?1-bl:0;
+ const w=[[2.6,'صهٍ… استمعوا جيدًا','d1',5.0],[5.1,'تحتَ السطح… شيءٌ لا يراهُ الجميع','d2',7.6],[7.8,'إشارةٌ… تقتربُ','d4',9.6]];
+ w.forEach(([a,txt,id,b])=>{const e=$(id);e.textContent=scr(txt,P(T,a,a+1.2),id.length);const v=Math.min(P(T,a,a+.3),1-P(t2(T),b-.3,b));e.style.opacity=v*(1-(Math.random?0:0))*(T>a&&Math.floor(T*14)%9===0?.5:1)});
+ const q=$('d3');const qv=Math.min(P(T,7.6,8.0),1-P(T,9.3,9.6));q.style.opacity=qv*(Math.floor(T*12)%5===0?.35:1);q.style.transform=`scale(${1+.15*Math.sin(T*9)}) translateX(${(Math.floor(T*20)%7===0?14:0)}px)`;
+ $('flash').style.opacity=Math.max(0,1-Math.abs(T-9.7)/.35)*(T>9.35?1:0)}
+function t2(T){return T}
+function seek(T){intro(T);const t=Math.max(0,T-I);draw(t);$('cr').style.opacity=P(T,1.2,2.2)*(1-P(T,TOT-1.2,TOT));
  show($('t1'),t,1.0,5.4);show($('t2'),t,5.6,10.1);
  [10.44,11.64,13.24].forEach((a,i)=>{const e=$('q'+i);const p=P(t,a,a+.5);const v=Math.min(eO(p),1-P(t,14.6,15.1));e.style.opacity=v;e.style.transform=`scale(${.6+.4*eB(p)})`;
   const ph=((t-a)%1.6+1.6)%1.6/1.6;e.querySelector('.r1').setAttribute('r',150+ph*60);e.querySelector('.r1').style.opacity=1-ph;const ph2=(ph+.5)%1;e.querySelector('.r2').setAttribute('r',150+ph2*60);e.querySelector('.r2').style.opacity=1-ph2});
  const cv1=show($('cmp'),t,15.3,23.5,0);$('ndl').setAttribute('transform',`rotate(${-720*eO(P(t,15.3,18.5))+45*eO(P(t,18.5,19.5))} 100 100)`);$('cmp').style.transform=`scale(${.7+.3*eB(P(t,15.3,16))})`;
  show($('t3'),t,16.0,23.5);$('t3').children[1].style.backgroundPosition=`${220-220*P(t,16,19)}% 0`;
  [18.72,20.12,21.96].forEach((a,i)=>{const e=$('b'+i),p=P(t,a,a+.5);const v=Math.min(eO(p),1-P(t,23.1,23.6));e.style.opacity=v;e.style.transform=`translateY(${(1-eO(p))*80+Math.sin(t*2+i)*8}px)`});
- show($('ttl'),t,23.8,34.6,0);
+ show($('ttl'),t,23.8,28.4,0);
  const pa=P(t,23.88,24.5);$('tA').style.opacity=eO(pa);$('tA').style.transform=`translateY(${(1-eO(pa))*60}px)`;
  const pb=P(t,25.5,26.2);$('tB').style.opacity=eO(pb);$('tB').style.transform=`scale(${.8+.2*eB(pb)})`;$('tB').style.backgroundPosition=`${220-220*P(t,25.5,28.5)}% 0`;
  $('tC').style.opacity=eO(P(t,26.6,27.3));
- show($('pres'),t,27.5,34.6,80);
- show($('frm'),t,34.8,END+1,0);$('frm').style.transform=`scale(${.85+.15*eB(P(t,34.8,35.5))})`;
- show($('c0'),t,36.9,END+1,40);show($('c1'),t,39.6,END+1,40);
- const ai=P(t,41.9,42.7);$('anc').style.opacity=eO(ai)*0;
- show($('t9'),t,42.0,END+1,30);$('info').style.transform=`translateY(${-60*eIO(P(t,41.8,42.6))}px)`;
+ show($('frm'),t,28.5,END+1,0);$('frm').style.transform=`scale(${.85+.15*eB(P(t,28.5,29.2))})`;
+ show($('c0'),t,30.6,END+1,40);show($('c1'),t,33.3,END+1,40);
+ const ai=P(t,35.6,36.4);$('anc').style.opacity=eO(ai)*0;
+ show($('t9'),t,35.7,END+1,30);$('info').style.transform=`translateY(${-60*eIO(P(t,35.5,36.3))}px)`;
 }
-window.seek=seek;window.DURATION=END;
+window.seek=seek;window.DURATION=TOT;
 Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=r))]).then(()=>{seek(0);window.READY=true});
 </script></body></html>

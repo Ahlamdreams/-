@@ -38,7 +38,7 @@ canvas{position:absolute;left:0;top:0}
 <script>
 const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
-const $=id=>document.getElementById(id);const END=41.7,I=10,TOT=END+I;
+const $=id=>document.getElementById(id);const END=47.6,I=10,TOT=END+I;
 const cv=$('cv'),cx=cv.getContext('2d');
 let rs=5;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
 const BUB=[...Array(70)].map(()=>[rnd()*1080,rnd()*1920,2+rnd()*9,.4+rnd(),rnd()*6.28]);
@@ -98,7 +98,7 @@ add(`<div class="ln" id="t1" style="top:620px;font-family:Amiri;font-size:82px;l
  <div style="display:inline-block;padding:8px 30px;border-radius:30px;background:rgba(6,20,40,.6);border:1.5px solid #e9c46a;font-size:30px;font-weight:900;color:#f6dc8e">ورقة عمل</div>
  <div id="tA" style="font-family:Amiri;font-size:100px;line-height:1.3;margin-top:24px">من عمقِ البصيرة…</div>
  <div id="tB" class="gold" style="font-family:Amiri;font-size:112px;line-height:1.3">إلى استدامةِ المسيرة</div>
- <div id="tC" style="font-size:40px;font-weight:800;line-height:1.5;margin-top:18px;color:#eaf2ff">البحث الإجرائي الاستكشافي<br>مدخلًا لتحسين الأداء المدرسي</div></div>
+ <div id="tC" style="font-size:46px;font-weight:900;line-height:1.5;margin-top:18px;color:#f6dc8e">البحث الإجرائي الاستكشافي<br>مدخلًا لتحسين الأداء المدرسي</div></div>
 <div class="a" id="frm" style="left:0;right:0;top:180px;text-align:center;opacity:0">
  <div style="position:relative;display:inline-block;padding:10px"><div style="position:absolute;left:-120px;right:-120px;top:-90px;bottom:-90px;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,248,230,.75) 55%,rgba(255,240,210,0))"></div><img src="forum_t.png" style="position:relative;width:640px;display:block"></div>
  <div style="display:inline-block;margin-top:26px;padding:16px 44px;border-radius:30px;background:rgba(4,14,32,.72);border:1.5px solid #e9c46a"><div style="font-size:46px;font-weight:900">ملتقى <span style="color:#f6dc8e">مرسى الإتقان</span></div><div style="font-size:30px;font-weight:800;color:#bcd3ec">ضمن محور «مرسى التطوير»</div></div></div>
@@ -115,7 +115,7 @@ function intro(T){const iv=$('intro');iv.style.display=T<I+.6?'block':'none';if(
  const d0=$('d0');d0.textContent=scr('إشارة من الأعماق ... ١٢٠٣',P(T,.6,2.6),1);d0.style.opacity=(T>.5&&T<9)?(.55+.45*((Math.floor(T*8)%2))*(T<2.6?1:0)+(T>=2.6?.45:0)):0;
  const r=$('rad');r.style.opacity=Math.min(P(T,1.4,2.4),1-P(T,7.4,8.0))*.95;$('sweep').setAttribute('transform',`rotate(${T*140} 350 350)`);
  const bl=((T-3)%1.5+1.5)%1.5/1.5;$('blip').style.opacity=T>3?(.4+.6*Math.abs(Math.sin(T*5))):0;$('blipr').setAttribute('r',12+bl*60);$('blipr').style.opacity=T>3?1-bl:0;
- const w=[[2.6,'صهٍ… استمعوا جيدًا','d1',5.0],[5.1,'تحتَ السطح… شيءٌ لا يراهُ الجميع','d2',7.6],[7.8,'إشارةٌ… تقتربُ','d4',9.6]];
+ const w=[[3.0,'تحتَ السطح… شيءٌ لا يراهُ الجميع','d2',6.4],[6.6,'إشارةٌ… تقتربُ','d4',9.6]];
  w.forEach(([a,txt,id,b])=>{const e=$(id);e.textContent=scr(txt,P(T,a,a+1.2),id.length);const v=Math.min(P(T,a,a+.3),1-P(t2(T),b-.3,b));e.style.opacity=v*(1-(Math.random?0:0))*(T>a&&Math.floor(T*14)%9===0?.5:1)});
  const q=$('d3');const qv=Math.min(P(T,7.6,8.0),1-P(T,9.3,9.6));q.style.opacity=qv*(Math.floor(T*12)%5===0?.35:1);q.style.transform=`scale(${1+.15*Math.sin(T*9)}) translateX(${(Math.floor(T*20)%7===0?14:0)}px)`;
  $('flash').style.opacity=Math.max(0,1-Math.abs(T-9.7)/.35)*(T>9.35?1:0)}
@@ -127,14 +127,14 @@ function seek(T){intro(T);const t=Math.max(0,T-I);draw(t);$('cr').style.opacity=
  const cv1=show($('cmp'),t,15.3,23.5,0);$('ndl').setAttribute('transform',`rotate(${-720*eO(P(t,15.3,18.5))+45*eO(P(t,18.5,19.5))} 100 100)`);$('cmp').style.transform=`scale(${.7+.3*eB(P(t,15.3,16))})`;
  show($('t3'),t,16.0,23.5);$('t3').children[1].style.backgroundPosition=`${220-220*P(t,16,19)}% 0`;
  [18.72,20.12,21.96].forEach((a,i)=>{const e=$('b'+i),p=P(t,a,a+.5);const v=Math.min(eO(p),1-P(t,23.1,23.6));e.style.opacity=v;e.style.transform=`translateY(${(1-eO(p))*80+Math.sin(t*2+i)*8}px)`});
- show($('ttl'),t,23.8,28.4,0);
+ show($('ttl'),t,23.8,34.3,0);
  const pa=P(t,23.88,24.5);$('tA').style.opacity=eO(pa);$('tA').style.transform=`translateY(${(1-eO(pa))*60}px)`;
- const pb=P(t,25.5,26.2);$('tB').style.opacity=eO(pb);$('tB').style.transform=`scale(${.8+.2*eB(pb)})`;$('tB').style.backgroundPosition=`${220-220*P(t,25.5,28.5)}% 0`;
- $('tC').style.opacity=eO(P(t,26.6,27.3));
- show($('frm'),t,28.5,END+1,0);$('frm').style.transform=`scale(${.85+.15*eB(P(t,28.5,29.2))})`;
- show($('c0'),t,30.6,END+1,40);show($('c1'),t,33.3,END+1,40);
- const ai=P(t,35.6,36.4);$('anc').style.opacity=eO(ai)*0;
- show($('t9'),t,35.7,END+1,30);$('info').style.transform=`translateY(${-60*eIO(P(t,35.5,36.3))}px)`;
+ const pb=P(t,25.7,26.4);$('tB').style.opacity=eO(pb);$('tB').style.transform=`scale(${.8+.2*eB(pb)})`;$('tB').style.backgroundPosition=`${220-220*P(t,25.5,28.5)}% 0`;
+ $('tC').style.opacity=eO(P(t,28.0,28.7));$('tC').style.transform=`scale(${.9+.1*eB(P(t,28.0,28.7))})`;
+ show($('frm'),t,34.4,END+1,0);$('frm').style.transform=`scale(${.85+.15*eB(P(t,34.4,35.1))})`;
+ show($('c0'),t,36.5,END+1,40);show($('c1'),t,39.2,END+1,40);
+ const ai=P(t,41.5,42.3);$('anc').style.opacity=eO(ai)*0;
+ show($('t9'),t,41.6,END+1,30);$('info').style.transform=`translateY(${-60*eIO(P(t,41.4,42.2))}px)`;
 }
 window.seek=seek;window.DURATION=TOT;
 Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=r))]).then(()=>{seek(0);window.READY=true});

@@ -5,7 +5,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b0620
 #st{position:absolute;inset:0;overflow:hidden}
 canvas{position:absolute;left:0;top:0}
 .a{position:absolute}
-.tx{position:absolute;left:60px;right:60px;text-align:center;opacity:0;text-shadow:0 4px 30px rgba(10,0,30,.85)}
+.tx{position:absolute;left:60px;right:60px;text-align:center;opacity:0;text-shadow:0 0 18px rgba(10,0,30,.95),0 4px 30px rgba(10,0,30,.9)}
 .am{font-family:Amiri;font-weight:700}
 .gold{background:linear-gradient(100deg,#c48a2c,#ffe3a0 30%,#fff8e2 42%,#f1c86b 55%,#c48a2c);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 .rose{color:#ffd1e3}
@@ -47,11 +47,11 @@ const NP=900,PT=[...Array(NP)].map(()=>({s:[rnd(),rnd(),rnd(),rnd()],d:rnd()}));
 function heart(u,v,cx,cy,sc){const a=u*Math.PI*2;const x=16*Math.pow(Math.sin(a),3),y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));const k=Math.sqrt(v)*.95+.05*(v>.8?1:0);return [cx+x*sc*(v<.55?1:k),cy+y*sc*(v<.55?1:k)]}
 const SH={
  scatter:(p)=>[p.s[0]*1080,p.s[1]*1920],
- heart:(p,i)=>heart(p.s[0],p.s[1],540,820,24),
- heartS:(p)=>heart(p.s[0],p.s[1],540,700,15),
- heartB:(p)=>heart(p.s[0],p.s[1],540,900,30),
- burst:(p)=>{const a=p.s[0]*6.283,r=60+Math.pow(p.s[1],.6)*520;return [540+Math.cos(a)*r,880+Math.sin(a)*r]},
- ring:(p)=>{const a=p.s[0]*6.283,r=330+(p.s[1]-.5)*60;return [540+Math.cos(a)*r,900+Math.sin(a)*r]},
+ heart:(p,i)=>heart(p.s[0],p.s[1],540,960,18),
+ heartS:(p)=>heart(p.s[0],p.s[1],540,660,13),heartM:(p)=>heart(p.s[0],p.s[1],540,930,12),
+ heartB:(p)=>heart(p.s[0],p.s[1],540,860,25),
+ burst:(p)=>{const a=p.s[0]*6.283,r=40+Math.pow(p.s[1],.6)*290;return [540+Math.cos(a)*r,960+Math.sin(a)*r]},
+ ring:(p)=>{const a=p.s[0]*6.283,r=290+(p.s[1]-.5)*50;return [540+Math.cos(a)*r,960+Math.sin(a)*r]},
  path:(p)=>{const u=p.s[0];const y=500+u*1200;return [540+Math.sin(u*6.283*1.25)*300+(p.s[1]-.5)*40,y]},
  clusters:(p)=>{const k=Math.floor(p.s[2]*6);const cx=[260,820,540,240,840,540][k],cy=[620,620,900,1200,1200,1480][k];const a=p.s[0]*6.283,r=Math.sqrt(p.s[1])*110;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]},
  one:(p)=>{const a=p.s[0]*6.283,r=Math.sqrt(p.s[1])*230;return [540+Math.cos(a)*r,960+Math.sin(a)*r]},
@@ -59,7 +59,7 @@ const SH={
  sky:(p)=>[p.s[0]*1080,p.s[1]*700+60],
 };
 // schedule: [time, shape]
-const SCH=[[0,'scatter'],[C.P[0]-.5,'heart'],[C.P[1]-.3,'burst'],[C.P[2]-.3,'ring'],[C.P[3]-.3,'sky'],[C.P[4]-.3,'path'],[C.P[5]-.3,'scatter'],[C.P[6]-.3,'clusters'],[C.P[6]+(C.P[7]-C.P[6])*.55,'one'],[C.P[7]-.2,'heartB'],[C.P[8]-.3,'wave'],[C.P[9]-.3,'heart'],[C.FIN-.3,'heartS']];
+const SCH=[[0,'scatter'],[C.P[0]-.5,'heart'],[C.P[1]-.3,'burst'],[C.P[2]-.3,'ring'],[C.P[3]-.3,'scatter'],[C.P[4]-.3,'ring'],[C.P[5]-.3,'heartM'],[C.P[6]-.3,'clusters'],[C.P[6]+(C.P[7]-C.P[6])*.55,'one'],[C.P[7]-.2,'heartB'],[C.P[8]-.3,'wave'],[C.P[9]-.3,'heart'],[C.FIN-.3,'heartS']];
 const pc=$('pc').getContext('2d');
 function drawP(t){pc.clearRect(0,0,1080,1920);let i=0;while(i<SCH.length-1&&SCH[i+1][0]<=t)i++;
  const A=SH[SCH[Math.max(0,i-0)][1]],B=i<SCH.length-1?SH[SCH[i+1][1]]:A;
@@ -92,20 +92,20 @@ add(`<div class="tx am" id="o0" style="top:760px;font-size:72px;line-height:1.55
 <div class="tx" id="p0a" style="top:260px"><div style="font-size:40px;font-weight:800" class="rose">💛</div><div class="gold" style="font-family:'Aref Ruqaa';font-size:120px;line-height:1.3">ومضةُ امتنان</div><div class="am" style="font-size:58px">من القلب</div></div>
 <div class="tx am" id="p0b" style="top:1300px;font-size:62px;line-height:1.5">لأنَّ وراءَ كلِّ أثرٍ جميل…<br><span class="gold">قلوبًا عظيمة</span></div>
 <div class="tx am" id="p1a" style="top:300px;font-size:56px;line-height:1.5">اليوم… لم نشهدْ ملتقًى فحسب<br>بل شهدنا</div>
-${['ملحمةً من الإبداع','ملحمةً من التعاون','ملحمةً من البذلِ والعطاء'].map((s,i)=>`<div class="tx am" id="p1m${i}" style="top:${720+i*190}px;font-size:76px"><span class="gold">${s}</span></div>`).join('')}
+${['ملحمةً من الإبداع','ملحمةً من التعاون','ملحمةً من البذلِ والعطاء'].map((s,i)=>`<div class="tx am" id="p1m${i}" style="top:${1330+i*150}px;font-size:70px"><span class="gold">${s}</span></div>`).join('')}
 <div class="tx" id="p2" style="top:640px">${[['الجمالُ','حاضرًا في كلِّ زاوية'],['الإتقانُ','في كلِّ تفصيلة'],['روحُ الفريق','تتجلّى في كلِّ مشهد']].map((s,i)=>`<div class="tl" id="p2l${i}" style="font-size:60px;margin:34px 0"><span class="gold" style="font-size:80px">${s[0]}</span><br>${s[1]}</div>`).join('')}</div>
 <div class="tx" id="p3h" style="top:150px"><div class="gold" style="font-family:'Aref Ruqaa';font-size:104px">فسيفساءُ الأثر</div><div class="am" style="font-size:46px">لم تكن معرضًا للإبداعات… بل لوحةً استثنائية</div></div>
 <div class="tx" id="p3" style="top:1490px">${['نسجتْها أناملُكنّ','أكملتْها جهودُكنّ','أضاءتْها بصماتُكنّ'].map((s,i)=>`<div class="tl" id="p3l${i}" style="font-size:54px;margin:2px 0">${s}</div>`).join('')}</div>
 ${STN.map((s,i)=>`<div class="st6" id="sn${i}" style="right:${1080-SXY[i][0]}px;top:${SXY[i][1]-42}px"><div class="dot">${toAr(i+1)}</div><b>${s}</b></div>`).join('')}
-<div class="tx am" id="p4b" style="top:180px;font-size:56px;line-height:1.5">أيادٍ تعملُ بإخلاص…<br><span class="gold">وقلوبٌ تمنحُ بلا حدود</span></div>
+<div class="tx am" id="p4b" style="top:260px;font-size:56px;line-height:1.5">أيادٍ تعملُ بإخلاص…<br><span class="gold">وقلوبٌ تمنحُ بلا حدود</span></div>
 <div class="tx" id="p5h" style="top:180px"><div style="width:220px;height:220px;margin:0 auto 20px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 0 60px rgba(255,214,140,.7)"><img src="school_logo.png" style="width:170px"></div>
  <div class="am" style="font-size:52px">إلى الهيئةِ التعليمية</div><div class="gold" style="font-size:58px;font-weight:900">مدرسة أم مالك الأنصارية للبنات</div></div>
-<div class="tx" id="p5" style="top:1000px">${['شكرًا لكلِّ فكرةٍ أبدعت','ولكلِّ يدٍ ساعدت','ولكلِّ جهدٍ بُذل','ولكلِّ من بادرَ وساندَ وأسهم'].map((s,i)=>`<div class="tl" id="p5l${i}" style="font-size:58px;margin:10px 0">${s.replace('شكرًا','<span class="gold">شكرًا</span>')}</div>`).join('')}</div>
+<div class="tx" id="p5" style="top:1250px">${['شكرًا لكلِّ فكرةٍ أبدعت','ولكلِّ يدٍ ساعدت','ولكلِّ جهدٍ بُذل','ولكلِّ من بادرَ وساندَ وأسهم'].map((s,i)=>`<div class="tl" id="p5l${i}" style="font-size:58px;margin:10px 0">${s.replace('شكرًا','<span class="gold">شكرًا</span>')}</div>`).join('')}</div>
 <div class="tx am" id="p6a" style="top:230px;font-size:54px;line-height:1.5">الإنجازُ لا تصنعُه الجهودُ الفرديةُ وحدَها</div>
 <div class="tx am" id="p6b" style="top:1420px;font-size:60px;line-height:1.5">بل تصنعُه <span class="gold">القلوبُ حينَ تتكاتف</span><br>و<span class="gold">العزائمُ حينَ تتّحد</span></div>
 <div class="tx" id="p7" style="top:1420px"><div class="gold" style="font-family:'Aref Ruqaa';font-size:110px;line-height:1.3">فخورةٌ بكنَّ جميعًا</div><div class="am" style="font-size:64px">… وبلا استثناء</div></div>
 <div class="tx" id="p8h" style="top:240px"><div style="font-size:30px;font-weight:800;color:#ffd1e3">ملتقانا</div><div class="gold am" style="font-size:78px;line-height:1.35">من الصَّوتِ إلى الصَّدى</div><div class="am" style="font-size:52px">شراكةٌ تتجاوزُ المدى</div></div>
-<div class="tx" id="p8" style="top:1250px">${[['عطاؤكنّ','أجملُ صدى'],['تعاونُكنّ','أصدقُ شراكة'],['إنجازُكنّ','أثرٌ يستحقُّ أن يُروى']].map((s,i)=>`<div class="tl" id="p8l${i}" style="font-size:56px;margin:8px 0">${s[0]}… <span class="gold">${s[1]}</span></div>`).join('')}</div>
+<div class="tx" id="p8" style="top:1380px">${[['عطاؤكنّ','أجملُ صدى'],['تعاونُكنّ','أصدقُ شراكة'],['إنجازُكنّ','أثرٌ يستحقُّ أن يُروى']].map((s,i)=>`<div class="tl" id="p8l${i}" style="font-size:56px;margin:8px 0">${s[0]}… <span class="gold">${s[1]}</span></div>`).join('')}</div>
 <div class="tx" id="p9" style="top:250px"><div class="am" style="font-size:62px">فمن القلب…</div><div class="gold" style="font-family:'Aref Ruqaa';font-size:118px;line-height:1.35">شكرًا بحجمِ عطائكنّ</div><div class="am" style="font-size:52px;line-height:1.5">وامتنانًا يليقُ بروعةِ ما صنعتُنّ</div></div>
 <div class="tx" id="fin" style="top:1140px"><div class="am" style="font-size:60px;line-height:1.5">لم يكن نجاحَ يوم…</div><div class="gold am" style="font-size:72px;line-height:1.4">بل كان انتصارًا لروحِ الفريق</div></div>
 <div class="tx" id="sig" style="top:1540px"><div style="display:inline-block;padding:20px 50px;border-radius:30px;background:rgba(20,8,40,.55);border:1.5px solid rgba(255,214,140,.6)"><div style="font-size:28px;font-weight:800;color:#ffd1e3">مديرة المدرسة</div><div class="gold" style="font-size:52px;font-weight:900">أ. أحلام الحمدانية</div></div></div>`);
@@ -116,16 +116,16 @@ function seek(t){drawBg(t);drawP(t);drawMos(t);const p=C.P,s=C.S;
  show($('p1a'),t,p[1],p[2]-.2);[0,1,2].forEach(i=>{const e=$('p1m'+i);show(e,t,s.mal[i],p[2]-.2,0);e.style.transform+=` scale(${.7+.3*eB(P(t,s.mal[i],s.mal[i]+.6))})`});
  [0,1,2].forEach(i=>show($('p2l'+i),t,s.p2[i],p[3]-.2));$('p2').style.opacity=t>p[2]-.2&&t<p[3]?1:0;
  show($('p3h'),t,p[3],p[4]-.2);$('p3').style.opacity=t>p[3]&&t<p[4]?1:0;[0,1,2].forEach(i=>show($('p3l'+i),t,s.p3[i],p[4]-.2));
- $('pth').setAttribute('stroke-dashoffset',1-eIO(P(t,p[4],s.p4b-.4)));$('pth').style.opacity=Math.min(P(t,p[4],p[4]+.5),1-P(t,p[5]-.7,p[5]-.2));
- STN.forEach((_,i)=>{const a=s.st[i];const e=$('sn'+i);show(e,t,a,p[5]-.2,0);e.style.transform=`scale(${.5+.5*eB(P(t,a,a+.6))})`});
+ $('pth').setAttribute('stroke-dashoffset',1-eIO(P(t,p[4],s.p4b-.4)));$('pth').style.opacity=0;
+ STN.forEach((_,i)=>{$('sn'+i).style.opacity=0});
  show($('p4b'),t,s.p4b,p[5]-.2);
  show($('p5h'),t,p[5],p[6]-.2);$('p5').style.opacity=t>p[5]&&t<p[6]?1:0;[0,1,2,3].forEach(i=>show($('p5l'+i),t,s.p5[i],p[6]-.2));
  show($('p6a'),t,p[6],p[7]-.2);show($('p6b'),t,s.p6b,p[7]-.2);
  show($('p7'),t,p[7],p[8]-.2);
  show($('p8h'),t,p[8],p[9]-.2);$('p8').style.opacity=t>p[8]&&t<p[9]?1:0;[0,1,2].forEach(i=>show($('p8l'+i),t,s.p8[i],p[9]-.2));
  // echo rings + wave
- const ev=Math.min(P(t,p[8],p[8]+.6),1-P(t,p[9]-.7,p[9]-.2));[...ECH.children].forEach((c,i)=>{const ph=((t*.5+i/6)%1);c.setAttribute('r',40+ph*420);c.style.opacity=ev*(1-ph)*.8});
- let d='';for(let x=60;x<=1020;x+=10){const y=1000+Math.sin(x/38+t*5)*90*Math.exp(-Math.pow((x-540)/260,2))*(.5+.5*Math.sin(t*2));d+=(x===60?'M':'L')+x+' '+y.toFixed(1)}$('wv').setAttribute('d',d);$('wv').style.opacity=ev;
+ const ev=Math.min(P(t,p[8],p[8]+.6),1-P(t,p[9]-.7,p[9]-.2));[...ECH.children].forEach((c,i)=>{const ph=((t*.5+i/6)%1);c.setAttribute('r',40+ph*270);c.style.opacity=ev*(1-ph)*.8});
+ let d='';for(let x=60;x<=1020;x+=10){const y=1000+Math.sin(x/38+t*5)*70*Math.exp(-Math.pow((x-540)/260,2))*(.5+.5*Math.sin(t*2));d+=(x===60?'M':'L')+x+' '+y.toFixed(1)}$('wv').setAttribute('d',d);$('wv').style.opacity=ev;
  show($('p9'),t,p[9],C.FIN-.2);$('p9').children[1].style.backgroundPosition=`${220-220*P(t,p[9]+1,p[9]+4)}% 0`;
  show($('fin'),t,C.FIN,END+1);show($('sig'),t,C.FIN+2.2,END+1,40);
 }

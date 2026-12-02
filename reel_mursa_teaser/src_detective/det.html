@@ -1,0 +1,104 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Aref+Ruqaa:wght@700&family=Amiri:wght@700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#120c08;font-family:Cairo;color:#2a1d12}
+#st{position:absolute;inset:0;overflow:hidden}
+canvas,svg{position:absolute;left:0;top:0}
+.a{position:absolute}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#c62828 60%,#7f1212);box-shadow:0 4px 6px rgba(0,0,0,.5);z-index:5}
+.it{position:absolute;opacity:0;transform-origin:50% 0}
+.note{width:300px;min-height:200px;padding:28px 22px;box-sizing:border-box;background:#fff27a;box-shadow:4px 10px 18px rgba(0,0,0,.5);font-family:'Aref Ruqaa';font-size:44px;line-height:1.35;text-align:center;color:#2a1d12}
+.card{width:320px;padding:22px 20px;box-sizing:border-box;background:#fbf6ea;box-shadow:4px 10px 18px rgba(0,0,0,.5);text-align:center}
+.card b{display:block;font-size:40px;font-weight:900;color:#7f1212}.card span{font-size:26px;font-weight:700}
+.pol{width:300px;padding:16px 16px 60px;box-sizing:border-box;background:#fff;box-shadow:4px 10px 18px rgba(0,0,0,.5);text-align:center}
+.pol .ph{height:200px;background:#2f3b45;display:flex;align-items:center;justify-content:center}
+.pol .cp{font-family:'Aref Ruqaa';font-size:34px;margin-top:10px}
+.cap{position:absolute;left:60px;right:60px;text-align:center;font-weight:900;color:#fff;opacity:0;text-shadow:0 3px 10px #000,0 0 30px #000}
+.stamp{position:absolute;border:8px solid #c62828;color:#c62828;font-weight:900;padding:6px 30px;border-radius:14px;opacity:0;font-family:Cairo;letter-spacing:2px;mix-blend-mode:multiply}
+.file{position:absolute;left:70px;right:70px;top:300px;height:1180px;background:linear-gradient(180deg,#e7c98f,#d9b574);border-radius:12px 12px 16px 16px;box-shadow:0 30px 60px rgba(0,0,0,.6);opacity:0}
+.file:before{content:'';position:absolute;right:60px;top:-46px;width:320px;height:60px;background:#e7c98f;border-radius:14px 14px 0 0}
+.tw{font-family:'Courier New',Cairo;font-weight:800}
+</style></head><body><div id="st">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<svg id="str" width="1080" height="1920"></svg>
+<div id="board" class="a" style="inset:0"></div>
+<canvas id="lamp" width="1080" height="1920"></canvas>
+<div id="ui" class="a" style="inset:0"></div>
+<div id="ftr" class="a" style="left:0;right:0;bottom:44px;text-align:center;font-size:25px;font-weight:700;color:rgba(255,255,255,.8);text-shadow:0 2px 6px #000">تصميم: <span style="color:#ffcf66;font-weight:800">أ. أحلام بنت علي الحمداني</span></div>
+</div>
+<script src="dcues.js"></script>
+<script>
+const C=window.CUES,END=C.END;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id);let rs=7;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+// cork board
+(()=>{const g=$('bg').getContext('2d');const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#a8743f');gr.addColorStop(1,'#8a5a2c');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+ for(let i=0;i<26000;i++){const x=rnd()*1080,y=rnd()*1920,c=rnd();g.fillStyle=c>.5?`rgba(60,30,8,${.15+rnd()*.25})`:`rgba(230,180,110,${.1+rnd()*.2})`;g.fillRect(x,y,1+rnd()*3,1+rnd()*2)}
+ g.strokeStyle='#4a2f15';g.lineWidth=40;g.strokeRect(0,0,1080,1920)})();
+// items on board: [id,x,y,rot,html,appearKey,offset]
+const IT=[
+ ['i0',120,250,-6,`<div class="pol"><div class="ph"><svg width="150" height="120" viewBox="0 0 24 20"><path d="M2 18 H22 M4 18 V8 H20 V18 M2 8 L12 2 L22 8" fill="none" stroke="#ffcf66" stroke-width="1.6"/><rect x="10" y="12" width="4" height="6" fill="#ffcf66"/></svg></div><div class="cp">المدرسة</div></div>`,'c0',0],
+ ['i1',640,330,5,`<div class="note">؟<br>لماذا يحدث هذا؟</div>`,'c0b',.0],
+ ['i2',90,840,4,`<div class="card"><b>ملاحظة</b><span>سلوكٌ يتكرّر في الصف</span></div>`,'c1',0],
+ ['i3',660,820,-5,`<div class="pol"><div class="ph"><svg width="170" height="130" viewBox="0 0 24 18"><path d="M2 16 H22" stroke="#9fb4c4" stroke-width="1"/><rect x="4" y="9" width="3" height="7" fill="#ffcf66"/><rect x="9" y="5" width="3" height="11" fill="#ff8a80"/><rect x="14" y="11" width="3" height="5" fill="#ffcf66"/><rect x="19" y="3" width="3" height="13" fill="#7fd0ff"/></svg></div><div class="cp">رقمٌ هناك</div></div>`,'c2b',0],
+ ['i4',380,1180,-3,`<div class="note" style="background:#ffd1e3">سؤالٌ<br>لا يهدأ…</div>`,'c2c',0],
+ ['i5',100,1460,6,`<div class="card"><b>الأدلّة</b><span>مقابلات • استبانات • ملاحظات</span></div>`,'c3',0],
+ ['i6',660,1440,-4,`<div class="card"><b>الفرضية</b><span>ماذا لو جرّبنا…؟</span></div>`,'c3c',0],
+];
+const PINS=[[270,262],[790,342],[250,852],[810,832],[530,1192],[260,1472],[820,1452]];
+const B=$('board');IT.forEach(([id,x,y,r,h])=>{B.insertAdjacentHTML('beforeend',`<div class="it" id="${id}" style="left:${x}px;top:${y}px;--r:${r}deg">${h}</div>`)});
+PINS.forEach((p,i)=>B.insertAdjacentHTML('beforeend',`<div class="pin" id="p${i}" style="left:${p[0]}px;top:${p[1]}px;opacity:0"></div>`));
+// strings
+const LINKS=[[0,1],[0,2],[1,3],[2,4],[3,4],[4,5],[4,6],[5,6]];
+$('str').innerHTML=LINKS.map(([a,b],i)=>{const A=PINS[a],Bp=PINS[b];const mx=(A[0]+Bp[0])/2,my=(A[1]+Bp[1])/2+40;return `<path id="s${i}" d="M${A[0]} ${A[1]} Q ${mx} ${my} ${Bp[0]} ${Bp[1]}" stroke="#d32f2f" stroke-width="5" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))"/>`}).join('');
+// lamp
+const lp=$('lamp').getContext('2d');
+function lamp(t,x,y,r,dark){lp.clearRect(0,0,1080,1920);lp.fillStyle=`rgba(5,3,2,${dark})`;lp.fillRect(0,0,1080,1920);lp.globalCompositeOperation='destination-out';const g=lp.createRadialGradient(x,y,r*.2,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');lp.fillStyle=g;lp.fillRect(0,0,1080,1920);lp.globalCompositeOperation='source-over';
+ const w=lp.createRadialGradient(x,y,0,x,y,r);w.addColorStop(0,'rgba(255,200,120,.12)');w.addColorStop(1,'rgba(255,200,120,0)');lp.fillStyle=w;lp.fillRect(0,0,1080,1920);
+ const f=Math.max(1-P(t,0,1),P(t,END-1.2,END));if(f>0){lp.fillStyle=`rgba(0,0,0,${f})`;lp.fillRect(0,0,1080,1920)}}
+// UI
+const ui=$('ui'),add=h=>ui.insertAdjacentHTML('beforeend',h);
+add(`<div class="cap" id="k0" style="top:120px;font-size:58px">في كلِّ مدرسة…</div>
+<div class="cap" id="k1" style="top:1700px;font-size:60px">لغزٌ ينتظرُ <span style="color:#ffcf66">من يحلُّه</span></div>
+<div class="cap" id="k2" style="top:110px;font-size:56px">نجمعُ الأدلّة… نربطُ الخيوط</div>
+<div class="cap" id="k3" style="top:1730px;font-size:54px">حتى تتكشّفَ <span style="color:#ffcf66">الحقيقة</span>… وتولدَ <span style="color:#ffcf66">الحلول</span></div>
+<svg class="a" id="mag" width="300" height="300" style="opacity:0"><circle cx="120" cy="120" r="90" fill="rgba(200,230,255,.15)" stroke="#2b2b2b" stroke-width="18"/><circle cx="120" cy="120" r="90" fill="none" stroke="#c9a14a" stroke-width="6"/><line x1="185" y1="185" x2="280" y2="280" stroke="#2b2b2b" stroke-width="30" stroke-linecap="round"/></svg>
+<div class="file" id="file"><div style="position:absolute;top:60px;left:0;right:0;text-align:center"><div class="tw" style="font-size:34px;color:#5a3a10">ملفّ القضية رقم ١٢٠٣</div>
+ <div style="width:640px;height:3px;background:#5a3a10;margin:16px auto"></div>
+ <div id="f1" style="font-family:Amiri;font-size:86px;line-height:1.35;color:#2a1d12;opacity:0">من عمقِ البصيرة…</div>
+ <div id="f2" style="font-family:Amiri;font-size:92px;line-height:1.35;color:#7f1212;opacity:0">إلى استدامةِ المسيرة</div>
+ <div id="f3" style="font-size:48px;font-weight:900;margin-top:40px;opacity:0;color:#2a1d12">البحث الإجرائي الاستكشافي</div>
+ <div id="f4" style="font-size:38px;font-weight:700;opacity:0;color:#2a1d12">مدخلًا لتحسين الأداء المدرسي</div>
+ <div id="f5" class="tw" style="font-size:38px;margin-top:70px;line-height:1.8;color:#5a1010;opacity:0;text-align:right;padding-right:110px"></div></div>
+ <div class="stamp" id="sp1" style="left:60px;top:40px;font-size:46px;transform:rotate(-14deg)">سرّي</div>
+ <div class="stamp" id="sp2" style="right:60px;top:930px;font-size:54px;transform:rotate(-10deg)">تمّ الكشف</div>
+ <div id="fl" style="position:absolute;left:50px;bottom:40px;width:300px;opacity:0"><div style="position:relative"><div style="position:absolute;inset:-40px;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))"></div><img src="forum_t.png" style="position:relative;width:300px"></div></div></div>
+<div class="cap" id="k9" style="top:1560px;font-size:70px"><span style="color:#ffcf66">القضيةُ</span>… لم تُغلقْ بعد</div>`);
+const TYPED=['◆ الخميس | ٣ ديسمبر ٢٠٢٦م','◆ مدرسة خديجة الكبرى','◆ ملتقى مرسى الإتقان'];
+function seek(t){
+ $('ftr').style.opacity=Math.min(P(t,1,2),1-P(t,END-1,END));
+ // items appear: pin drop
+ IT.forEach(([id,x,y,r,,k,off],i)=>{const a=C[k]+off;const p=P(t,a,a+.35);const e=$(id);const fo=1-P(t,C.case-.8,C.case);e.style.opacity=Math.min(p>0?1:0,fo);e.style.transform=`translateY(${(1-eO(p))*-120}px) rotate(${r+(1-eO(p))*12}deg) scale(${1+(1-eO(p))*.2})`;$('p'+i).style.opacity=Math.min(P(t,a+.25,a+.35),fo)});
+ LINKS.forEach((l,i)=>{const a=C.c3b+i*.32;$('s'+i).setAttribute('stroke-dashoffset',1-eIO(P(t,a,a+.5)));$('s'+i).style.opacity=1-P(t,C.case-.8,C.case)});
+ // magnifier path
+ const mv=Math.min(P(t,C.c2-.3,C.c2),1-P(t,C.c3b,C.c3b+.4));const m=$('mag');m.style.opacity=mv;const mt=t-C.c2;m.style.left=(380+260*Math.sin(mt*.9))+'px';m.style.top=(800+300*Math.sin(mt*.6+1))+'px';
+ // lamp spot follows
+ let lx=540,ly=600,lr=520,dk=.8;
+ if(t<C.c1+1.6){lx=300;ly=400;lr=380+200*P(t,.5,2);}else if(t<C.c3){lx=540+260*Math.sin((t-C.c2)*.9)+120;ly=900+300*Math.sin((t-C.c2)*.6+1)+120;lr=520}else if(t<C.case){lx=540;ly=1000;lr=420+900*eIO(P(t,C.c3,C.c3+3));dk=.8-.3*P(t,C.c3b,C.c4)}else{lx=540;ly=900;lr=1400;dk=.35}
+ lamp(t,lx,ly,lr,dk);
+ const cap=(id,a,b)=>{const i=P(t,a,a+.4),o=P(t,b-.3,b);$(id).style.opacity=Math.min(eO(i),1-o);$(id).style.transform=`translateY(${(1-eO(i))*20}px)`};
+ cap('k0',C.c0,C.c1+1.4);cap('k1',C.c0b,C.c2-.1);cap('k2',C.c3,C.case-.4);cap('k3',C.c4,C.case-.4);
+ // case file
+ const fp=P(t,C.case-.4,C.case+.4);const fe=$('file');fe.style.opacity=eO(fp);fe.style.transform=`translateY(${(1-eO(fp))*900}px) rotate(${(1-eO(fp))*8}deg)`;
+ const sp1=P(t,C.case+.3,C.case+.5);$('sp1').style.opacity=sp1>0?1-P(t,C.t1,C.t1+.4)*.6:0;$('sp1').style.transform=`rotate(-14deg) scale(${2-eO(sp1)})`;
+ const ap=(id,a)=>{const p=P(t,a,a+.5);$(id).style.opacity=eO(p);$(id).style.transform=`translateY(${(1-eO(p))*20}px)`};
+ ap('f1',C.t1);ap('f2',C.t2);ap('f3',C.r1);ap('f4',C.r2);
+ const sp2=P(t,C.r2+.9,C.r2+1.1);$('sp2').style.opacity=sp2>0?1:0;$('sp2').style.transform=`rotate(-10deg) scale(${2.2-1.2*eO(sp2)})`;$('sp2').style.opacity=sp2>0?1:0;
+ const f5=$('f5');f5.style.opacity=t>C.f-.1?1:0;const lines=[[C.day,TYPED[0]],[C.place,TYPED[1]],[C.f,TYPED[2]]].sort((a,b)=>a[0]-b[0]);
+ f5.innerHTML=lines.map(([a,s])=>{const n=Math.floor(s.length*P(t,a,a+1.1));return s.slice(0,n)+(n>0&&n<s.length&&Math.floor(t*4)%2?'|':'')}).join('<br>');
+ const flp=P(t,C.f,C.f+.5);$('fl').style.opacity=eO(flp);$('fl').style.transform=`scale(${.6+.4*eB(flp)}) rotate(-4deg)`;
+ const k9=P(t,C.end,C.end+.5);$('k9').style.opacity=eO(k9);
+}
+window.seek=seek;window.DURATION=END;
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=r))]).then(()=>{seek(0);window.READY=true});
+</script></body></html>

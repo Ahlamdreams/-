@@ -1,0 +1,217 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Cairo;color:#1d2b44}
+body{background:linear-gradient(180deg,#bfe6f5 0%,#e3f4f2 45%,#f6efe0 100%)}
+#st{position:absolute;inset:0;overflow:hidden}
+#sv{position:absolute;left:0;top:0}
+.a{position:absolute}
+.pill{display:inline-block;background:#fff;border-radius:999px;padding:12px 38px;box-shadow:0 10px 30px rgba(29,43,68,.15);font-weight:900}
+.cap{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.big3d{font-family:Lalezar;color:#fff;text-shadow:0 2px 0 #e2a83a,0 4px 0 #d39627,0 6px 0 #c28620,0 8px 0 #b07719,0 10px 0 #9c6814,0 18px 30px rgba(29,43,68,.35)}
+.card{background:#fff;border-radius:30px;box-shadow:0 18px 50px rgba(29,43,68,.16)}
+.cr{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:20px;margin-top:10px;background:#f4f8fb;border:2px solid transparent}
+.cr .no{width:50px;height:50px;flex:none;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;background:#2c6aa3}
+.cr .nm{font-size:28px;font-weight:900;line-height:1.3}.cr .ds{font-size:18px;font-weight:700;color:#5b6b82;line-height:1.35}
+.bx{width:66px;height:66px;flex:none;border-radius:16px;border:3px dashed #b9c6d6;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#1d2b44}
+.pp{position:absolute;left:0;right:0;top:0;bottom:0;opacity:0}
+.chipd{position:absolute;left:40px;right:40px;top:730px;height:96px;border-radius:26px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;color:#fff;box-shadow:0 12px 30px rgba(29,43,68,.2)}
+.chipd b{font-size:46px;font-weight:900}.chipd span{font-size:26px;font-weight:800}
+.chipd .st{background:#fff;color:#1d2b44;border-radius:30px;padding:4px 20px;font-size:24px;font-weight:900}
+.hcard{position:absolute;left:40px;right:40px;top:842px;height:128px;display:flex;align-items:center;gap:22px;padding:0 26px}
+.hcard .ic{width:88px;height:88px;flex:none;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.hcard .t1{font-size:22px;font-weight:800;color:#5b6b82}.hcard .t2{font-size:38px;font-weight:900;line-height:1.25}
+.hcard .cnt{margin-inline-start:auto;text-align:center;flex:none}.hcard .cnt b{display:block;font-size:46px;font-weight:900;line-height:1}.hcard .cnt small{font-size:20px;font-weight:800;color:#5b6b82}
+.sec{position:absolute;left:40px;right:40px;font-size:30px;font-weight:900;display:flex;align-items:center;gap:14px}
+.sec:after{content:'';flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,#d6e1ec,transparent)}
+.sec .dot{width:16px;height:16px;border-radius:5px;flex:none}
+.mem{position:absolute;width:488px;height:54px;border-radius:16px;background:#fff;box-shadow:0 6px 16px rgba(29,43,68,.1);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:23px;font-weight:800;opacity:0}
+.mem i{width:12px;height:30px;border-radius:6px;flex:none}
+.sch{position:absolute;width:490px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(29,43,68,.08);opacity:0}
+.sch .tm{flex:none;width:66px;font-size:21px;font-weight:900;text-align:center}
+.sch .nm{font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden}.sch .nm i{font-style:normal;font-size:16px;color:#5b6b82}
+.sch.h{color:#fff}.sch.h .nm i{color:#eef}
+</style></head><body><div id="st">
+<svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8e4"/><stop offset="1" stop-color="#4fa9cf"/></linearGradient>
+ <filter id="sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#1d2b44" flood-opacity=".25"/></filter>
+</defs><g id="cam"><g id="world"></g></g></svg>
+<div id="ui"></div>
+<div id="nite" style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(8,12,45,.5),rgba(4,6,24,.98) 75%);opacity:0;pointer-events:none"></div>
+<div id="tz" style="position:absolute;inset:0;pointer-events:none"></div>
+</div>
+<script src="tzc.js"></script>
+<script src="../grow/days.js"></script>
+<script>
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const DATA=window.DAYSDATA;const COLS=['#7b3fa8','#1f5a9a','#2f86c9','#13917a'];
+// ---------- iso world ----------
+const S=44,iso=(x,y,z=0)=>[(x-y)*S*.866,(x+y)*S*.5-z*S];
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+const W=$('world');const OBJ=[];
+function grp(order,appear,base){const g=document.createElementNS(NS,'g');g._o=order;g._a=appear;g._b=base;OBJ.push(g);return g}
+function poly(g,p,fill,extra=''){g.insertAdjacentHTML('beforeend',`<polygon points="${pts(p)}" fill="${fill}" ${extra}/>`)}
+function box(g,x,y,w,d,h,top,left,right,z0=0){
+ poly(g,[iso(x,y+d,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)],left);
+ poly(g,[iso(x+w,y,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x+w,y,z0+h)],right);
+ poly(g,[iso(x,y,z0+h),iso(x+w,y,z0+h),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)],top)}
+const N=15;
+// sea plate
+{const g=grp(-10,0,iso(7.5,7.5));poly(g,[iso(-3,-3,-.2),iso(N+3,-3,-.2),iso(N+3,N+3,-.2),iso(-3,N+3,-.2)],'url(#sea)');W.appendChild(g)}
+// schools
+const SP=[[3,2.4],[9.6,3.2],[4.4,9.2],[10.4,10.4]];
+const ROAD=new Set();
+function road(a,b){let [x,y]=a.map(Math.floor),[x2,y2]=b.map(Math.floor);while(x!==x2){ROAD.add(x+','+y);x+=Math.sign(x2-x)}while(y!==y2){ROAD.add(x+','+y);y+=Math.sign(y2-y)}ROAD.add(x+','+y)}
+for(let i=0;i<3;i++)road([SP[i][0]+1,SP[i][1]+2.2],[SP[i+1][0]+1,SP[i+1][1]+2.2]);
+// tiles
+for(let i=0;i<N;i++)for(let j=0;j<N;j++){const dc=Math.hypot(i-7,j-7);const g=grp(i+j-.5,.3+dc*.12,iso(i+.5,j+.5));
+ const r=ROAD.has(i+','+j);const c=r?'#e9dcc2':((i+j)%2?'#a6d98a':'#b5e19a');
+ box(g,i,j,1,1,.25,c,r?'#d6c6a6':'#87c06b',r?'#c7b593':'#77ae5d',-.25);W.appendChild(g)}
+// trees & houses
+let rs=11;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const occ=(x,y)=>ROAD.has(Math.floor(x)+','+Math.floor(y))||SP.some(s=>x>s[0]-1.4&&x<s[0]+3.6&&y>s[1]-1.4&&y<s[1]+3.6);
+function tree(x,y,ap){const g=grp(x+y,ap,iso(x,y));box(g,x-.06,y-.06,.12,.12,.5,'#9a6b3f','#8a5d33','#7a5029');
+ const [cx,cy]=iso(x,y,.85);g.insertAdjacentHTML('beforeend',`<ellipse cx="${cx}" cy="${cy}" rx="${S*.42}" ry="${S*.36}" fill="#3e9b57"/><ellipse cx="${cx-6}" cy="${cy-8}" rx="${S*.25}" ry="${S*.2}" fill="#5cbf6f"/>`);W.appendChild(g)}
+function palm(x,y,ap){const g=grp(x+y,ap,iso(x,y));const [bx,by]=iso(x,y),[tx,ty]=iso(x,y,1.5);g.insertAdjacentHTML('beforeend',`<path d="M${bx} ${by} Q ${bx+8} ${(by+ty)/2} ${tx} ${ty}" stroke="#a0703f" stroke-width="7" fill="none" stroke-linecap="round"/>`+
+ [0,60,120,180,240,300].map(a=>{const r=a*Math.PI/180;return `<path d="M${tx} ${ty} q ${Math.cos(r)*22} ${Math.sin(r)*10-14} ${Math.cos(r)*40} ${Math.sin(r)*18+4}" stroke="#2f8f4e" stroke-width="7" fill="none" stroke-linecap="round"/>`}).join(''));W.appendChild(g)}
+function house(x,y,ap,roof='#f0a35e'){const g=grp(x+y+.5,ap,iso(x+.3,y+.3));box(g,x,y,.6,.6,.55,'#fbf4e6','#eadcc2','#d9c8a8');box(g,x,y,.6,.6,.06,roof,roof,roof,.55);
+ const [wx,wy]=iso(x+.3,y+.6,.3);g.insertAdjacentHTML('beforeend',`<rect x="${wx-4}" y="${wy-6}" width="8" height="10" rx="3" fill="#8bb8d6"/>`);W.appendChild(g)}
+for(let k=0;k<70;k++){const x=rnd()*N,y=rnd()*N;if(occ(x,y)||x<.4||y<.4||x>N-.4||y>N-.4)continue;const ap=2+rnd()*4;(k%3===0?house(x-.3,y-.3,ap):k%3===1?palm(x,y,ap):tree(x,y,ap))}
+// school buildings
+const SCH=[];
+SP.forEach(([x,y],k)=>{const g=grp(x+y+1.4,0,iso(x+1,y+1));const c=COLS[k];
+ box(g,x-.3,y-.3,2.6,2.6,.12,'#ece3d1','#ddd1b8','#cfc1a4');
+ box(g,x,y,2,2,1.5,'#fbf8f1','#ece4d4','#dcd1bc');
+ // crenellations
+ for(let i=0;i<5;i++){box(g,x+i*.42,y+2-.18,.18,.18,.18,'#fbf8f1','#ece4d4','#dcd1bc',1.5);box(g,x+2-.18,y+i*.42,.18,.18,.18,'#fbf8f1','#ece4d4','#dcd1bc',1.5)}
+ // color band
+ poly(g,[iso(x,y+2,1.18),iso(x+2,y+2,1.18),iso(x+2,y+2,1.3),iso(x,y+2,1.3)],c);poly(g,[iso(x+2,y,1.18),iso(x+2,y+2,1.18),iso(x+2,y+2,1.3),iso(x+2,y,1.3)],c);
+ // arched windows on left face
+ for(let i=0;i<4;i++){const u=x+.22+i*.45;const p=[iso(u,y+2,.45),iso(u+.22,y+2,.45),iso(u+.22,y+2,.85),iso(u+.11,y+2,.98),iso(u,y+2,.85)];poly(g,p,'#7fb3d5')}
+ for(let i=0;i<4;i++){const v=y+.22+i*.45;const p=[iso(x+2,v,.45),iso(x+2,v+.22,.45),iso(x+2,v+.22,.85),iso(x+2,v+.11,.98),iso(x+2,v,.85)];poly(g,p,'#6aa0c4')}
+ // door
+ poly(g,[iso(x+.8,y+2,0),iso(x+1.2,y+2,0),iso(x+1.2,y+2,.55),iso(x+1,y+2,.7),iso(x+.8,y+2,.55)],'#8a5a2b');
+ // flag
+ const [fx,fy]=iso(x+.3,y+.3,1.5),[fx2,fy2]=iso(x+.3,y+.3,2.6);
+ g.insertAdjacentHTML('beforeend',`<line x1="${fx}" y1="${fy}" x2="${fx2}" y2="${fy2}" stroke="#8792a2" stroke-width="3"/>
+  <g transform="translate(${fx2},${fy2})"><rect x="0" y="0" width="34" height="8" fill="#fff"/><rect x="0" y="8" width="34" height="8" fill="#d7262e"/><rect x="0" y="16" width="34" height="8" fill="#0f8b3a"/><rect x="0" y="0" width="10" height="24" fill="#d7262e"/></g>`);
+ W.appendChild(g);SCH.push(g);
+ // pin
+ const [px,py]=iso(x+1,y+1,3.4);const pin=grp(999,0,[px,py]);pin.id='pin'+k;
+ pin.innerHTML=`<g filter="url(#sh)"><path d="M${px} ${py+52} C ${px-26} ${py+20}, ${px-34} ${py-6}, ${px-34} ${py-18} A 34 34 0 1 1 ${px+34} ${py-18} C ${px+34} ${py-6}, ${px+26} ${py+20}, ${px} ${py+52}Z" fill="${c}"/><circle cx="${px}" cy="${py-18}" r="22" fill="#fff"/><text x="${px}" y="${py-8}" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="30" fill="${c}">؟</text></g>`;
+ W.appendChild(pin);
+ // participating mini houses ring
+ const n=DATA[k].s.length;const ring=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=2.6+(i%2)*.7;ring.push([x+1+Math.cos(a)*r-.2,y+1+Math.sin(a)*r-.2])}
+ ring.forEach(([hx,hy],i)=>{const g2=grp(hx+hy+.5,0,iso(hx+.2,hy+.2));g2.classList.add('mh'+k);g2.dataset.i=i;
+  box(g2,hx,hy,.42,.42,.42,'#ffffff','#e8edf3','#d5dde8');box(g2,hx,hy,.42,.42,.07,c,c,c,.42);W.appendChild(g2)})});
+// golden route
+const RT=document.createElementNS(NS,'path');{const p=SP.map(([x,y])=>iso(x+1,y+1,.05));RT.setAttribute('d','M'+p.map(q=>q.join(' ')).join(' L '));RT.setAttribute('stroke','#f2b636');RT.setAttribute('stroke-width','10');RT.setAttribute('fill','none');RT.setAttribute('stroke-linecap','round');RT.setAttribute('stroke-linejoin','round');RT.setAttribute('pathLength','1');RT.setAttribute('stroke-dasharray','1');RT.setAttribute('stroke-dashoffset','1');RT._o=998;RT._a=0;RT._b=[0,0];OBJ.push(RT);W.appendChild(RT)}
+OBJ.sort((a,b)=>a._o-b._o).forEach(o=>W.appendChild(o));
+// ---------- timeline ----------
+const DSg=[[0,11.46],[11.96,22.56],[23.06,33.77],[34.26,46.24]],CK=[8.73,19.77,30.98,43.14],HK=[2.48,13.93,24.61,36.23];
+const DL=DSg.map(([s,e])=>e-s+1.6+4.2),DS=[55.6];for(let i=1;i<4;i++)DS.push(DS[i-1]+DL[i-1]);const TOUT=DS[3]+DL[3],END=TOUT+24.5;
+const FO=23.6,CRT=[7.73,11.85,15.74,19.03,22.49].map(v=>v+FO);
+// camera keys: [t, tx(gridx), ty(gridy), zoom, cy]
+const ctr=[7.5,7.5];const CAM=[[0,7.5,7.5,.55,960],[3,7.5,7.5,1.0,900],[11,7.5,7.5,1.1,880],[22,7.5,7.5,1.45,900],[40,7.5,7.5,1.6,900]];
+DS.forEach((d,k)=>{const [x,y]=SP[k];CAM.push([d+.05,7.5,7.5,1.0,820]);CAM.push([d+1.6,x+1,y+1,2.1,430]);CAM.push([d+DL[k]-.3,x+1,y+1,2.25,420])});
+CAM.push([TOUT+.2,7.5,7.5,1.0,800],[TOUT+2.2,7.5,7.5,1.08,760],[END,7.5,7.5,1.12,720]);
+CAM.sort((a,b)=>a[0]-b[0]);
+function cam(t){let i=0;while(i<CAM.length-1&&CAM[i+1][0]<=t)i++;const a=CAM[i],b=CAM[Math.min(i+1,CAM.length-1)];const u=b[0]>a[0]?eIO(P(t,a[0],b[0])):0;
+ const L=(k)=>a[k]+(b[k]-a[k])*u;const [px,py]=iso(L(1),L(2));const z=L(3),cy=L(4);
+ $('cam').setAttribute('transform',`translate(${540} ${cy}) scale(${z}) translate(${-px} ${-py})`)}
+// ---------- UI ----------
+const ui=$('ui');const add=h=>ui.insertAdjacentHTML('beforeend',h);
+add(`<div class="cap" id="i1" style="top:180px"><span class="pill" style="font-size:52px">تخيّلوا خريطةً صغيرة…</span></div>
+<div class="a" id="i2" style="left:0;right:0;top:300px;text-align:center;opacity:0">${['٤ مدارس','٤ أيّام','٧٤ حكاية'].map((s,i)=>`<span class="pill q" style="font-size:44px;margin:0 8px;color:${['#1f5a9a','#13917a','#c27a12'][i]};opacity:0">${s}</span>`).join('')}</div>
+<div class="cap" id="i3" style="top:1560px"><span class="pill" style="font-size:44px">تُبنى المبادراتُ <span style="color:#13917a">لبنةً لبنة</span></span><br><span class="pill" style="font-size:36px;margin-top:16px">بأيدي مجالسِ أولياءِ الأمورِ والمدارس</span></div>
+<div class="cap" id="ttl" style="top:200px"><div class="big3d" style="font-size:170px;line-height:1.2">مبادراتٌ تُروى</div><div style="margin-top:10px"><span class="pill" style="font-size:50px;color:#13917a">غرسٌ وحصاد</span></div><div style="margin-top:16px;font-size:30px;font-weight:900;color:#1d2b44">اللقاء التربوي لمجالس أولياء الأمور</div></div>`);
+// form
+const SCALE=[[5,'ممتاز','متحقق بشكل تام ومتفوق','#13917a'],[4,'جيد جدًا','متحقق بدرجة عالية','#2f86c9'],[3,'جيد','متحقق بشكل متوسط','#e0a526'],[2,'مقبول','متحقق بحدود ضعيفة','#e07a2e'],[1,'ضعيف','غير متحقق','#c9424f']];
+const CR=[['التوصيف الصحيح والدقيق للمبادرة وعرضها','اكتمال عناصر التوصيف وارتباطها بحاجة المدرسة الفعلية'],['الارتباط بالأهداف التربوية وبناء الشخصية','بناء الشخصية المتكاملة للطلبة وتطوير العملية التعليمية التعلمية'],['الشراكة الفاعلة وتكامل الأدوار','مشاركة أولياء الأمور وأعضاء المجلس وإشراك مؤسسات المجتمع المحلي'],['الابتكار والإبداع والأثر المتحقق','الأصالة في حلول التحديات ووضوح الأثر في تعلم الطلبة ونموهم'],['الاستدامة والتطوير المستمر','تنفيذ فصل دراسي كامل على الأقل وخطة واضحة للتقييم والتطوير']];
+const EX=[5,4,4,3,5];
+function cube(c,h){const s=26,w=s*.866;let o='';for(let i=0;i<h;i++){const y=150-i*s;o+=`<polygon points="${0},${y} ${w},${y+s/2} ${w},${y+s/2+s} 0,${y+s}" fill="${c}" opacity=".85"/><polygon points="${w},${y+s/2} ${2*w},${y} ${2*w},${y+s} ${w},${y+s/2+s}" fill="${c}" opacity=".65"/><polygon points="0,${y} ${w},${y-s/2} ${2*w},${y} ${w},${y+s/2}" fill="${c}"/>`}
+ return `<svg width="${2*w}" height="${190}" viewBox="0 0 ${2*w} 190" style="position:static;overflow:visible">${o}</svg>`}
+add(`<div class="a card" id="form" style="left:36px;right:36px;top:130px;padding:28px 26px;opacity:0">
+ <div style="text-align:center"><span style="display:inline-block;background:#1d2b44;color:#fff;border-radius:16px;padding:4px 22px;font-size:22px;font-weight:900">أداة القياس</span></div>
+ <div style="text-align:center;font-size:48px;font-weight:900;margin-top:6px">استمارة تصنيف المبادرة التربوية</div>
+ <div style="text-align:center;font-size:23px;font-weight:800;color:#5b6b82">لمجالس أولياء الأمور | قسم إشراف الإدارة المدرسية والشراكة المجتمعية</div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;padding:0 6px">${SCALE.map((s,i)=>`<div class="scl" id="sc${i}" style="text-align:center;width:180px;opacity:0">${cube(s[3],s[0])}<div style="font-size:30px;font-weight:900;color:${s[3]};line-height:1.1">${toAr(s[0])} ${s[1]}</div><div style="font-size:15px;font-weight:800;color:#5b6b82">${s[2]}</div></div>`).join('')}</div>
+ <div style="font-size:28px;font-weight:900;margin:16px 0 0">بنود التصنيف الأساسية</div>
+ ${CR.map((c,i)=>`<div class="cr" id="cr${i}"><div class="no" style="background:${SCALE[i][3]}">${toAr(i+1)}</div><div style="flex:1;min-width:0"><div class="nm">${c[0]}</div><div class="ds">${c[1]}</div></div><div class="bx" id="eb${i}"></div></div>`).join('')}
+ <div id="eSum" style="margin-top:20px;display:flex;align-items:center;justify-content:center;gap:16px;opacity:0">
+  <div style="font-size:30px;font-weight:900">المجموع الكلي</div><div style="font-size:30px;font-weight:800;color:#5b6b82;direction:ltr">${EX.map(toAr).join(' + ')} =</div>
+  <div style="padding:6px 26px;border-radius:18px;background:#13917a;color:#fff;font-size:46px;font-weight:900">${toAr(21)} / ${toAr(25)}</div></div>
+ <div style="text-align:center;font-size:19px;color:#5b6b82;font-weight:700;margin-top:6px">مثال توضيحي لاحتساب المجموع الكلي</div></div>`);
+// day panels
+const ORD=['الأولى','الثانية','الثالثة','الرابعة'];
+add(DATA.map((d,k)=>{const c=COLS[k],m=d.m,mr=Math.ceil(m.length/2),n=d.s.length,sr=Math.ceil(n/2);
+ const cT=990,mT=1040,mh=62,sT=mT+mr*mh+20;const rh=Math.min(56,(1890-(sT+50))/sr);
+ return `<div class="pp" id="pp${k}">
+ <div class="a" style="left:0;right:0;top:690px;bottom:0;background:linear-gradient(180deg,rgba(244,248,251,0),rgba(244,248,251,.95) 70px,rgba(244,248,251,.97))"></div>
+ <div class="chipd" style="background:${c}"><div><b>${d.day}</b> &nbsp;<span>${d.date} | ولاية ${d.w}</span></div><div class="st">المحطة ${ORD[k]}</div></div>
+ <div class="hcard card" id="hc${k}"><div class="ic" style="background:${c}22"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M3 21 H21 M5 21 V10 H19 V21 M3 10 L12 3 L21 10 M10 21 V15 H14 V21" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg></div>
+  <div style="min-width:0"><div class="t1">المدرسة المستضيفة | ${d.time}</div><div class="t2" style="${d.host.length>24?'font-size:31px':''}">مدرسة ${d.host}</div></div>
+  <div class="cnt" style="color:${c}"><b>${toAr(n)}</b><small>مدرسة</small></div></div>
+ <div class="sec" id="cs${k}" style="top:${cT}px;opacity:0"><span class="dot" style="background:${c}"></span>لجنة التصنيف ليوم ${d.day}</div>
+ ${m.map((nm,i)=>{const odd=m.length%2&&i===m.length-1,col=i%2,r=Math.floor(i/2);return `<div class="mem" data-i="${i}" style="${odd?'left:296px':col?'left:40px':'right:40px'};top:${mT+r*mh}px"><i style="background:${c}"></i>${nm}</div>`}).join('')}
+ <div class="sec" id="ss${k}" style="top:${sT}px;font-size:26px;opacity:0"><span class="dot" style="background:#a6d98a"></span>المدارس المشاركة</div>
+ ${d.s.map((s,j)=>{const col=j<sr?0:1,r=col?j-sr:j;const h=d.host.startsWith(s[1]);const L=(s[1]+s[2]).length;return `<div class="sch${h?' h':''}" data-j="${j}" style="${col?'left:40px':'right:40px'};top:${sT+48+r*rh}px;height:${rh-8}px;${h?'background:'+c:''}"><div class="tm" style="color:${h?'#fff':c}">${s[0]}</div><div class="nm" style="${L>30?'font-size:17px':L>24?'font-size:19px':''}">${s[1]} <i>${s[2]}</i></div></div>`}).join('')}
+ </div>`}).join(''));
+add(`<div class="cap" id="o1" style="top:170px"><span class="pill" style="font-size:50px">أربعُ محطّات… <span style="color:#c27a12">وخريطةٌ واحدة</span></span></div>
+<div class="cap" id="o2" style="top:290px"><span class="pill" style="font-size:40px;color:#13917a">تكتملُ بكلِّ مبادرة</span></div>
+<div class="cap" id="o3" style="top:1330px"><div style="font-size:30px;font-weight:900">من الأحد إلى الأربعاء</div><div class="big3d" style="font-size:110px;line-height:1.2">١٣ – ١٦ ديسمبر ٢٠٢٦م</div></div>
+<div class="cap" id="o4" style="top:150px"><div class="big3d" style="font-size:150px;line-height:1.2">مبادراتٌ تُروى</div><div><span class="pill" style="font-size:42px">لأنَّ ما نبنيه معًا… <span style="color:#13917a">يبقى</span></span></div></div>
+<div class="cap" id="o5" style="top:1520px"><div style="font-size:31px;font-weight:900">قسم إشراف الإدارة المدرسية والشراكة المجتمعية</div><div style="font-size:22px;font-weight:800;color:#5b6b82">إشراف: أ. شيخة بنت سالم بن حمدان العلوي | مشرفة تنمية علاقات مجتمعية</div></div>
+<div class="a card" id="cred" style="left:110px;right:110px;top:1640px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0">
+ <div style="font-size:24px;font-weight:800;color:#5b6b82">تصميم</div><div style="font-size:44px;font-weight:900;color:#c27a12;line-height:1.25">الأستاذة أحلام بنت علي الحمداني</div><div style="font-size:27px;font-weight:800">مديرة مدرسة أم مالك الأنصارية للبنات</div></div>`);
+function show(el,t,a,b,dy=30){const i=P(t,a,a+.5),o=P(t,b-.45,b);const v=Math.min(eO(i),1-o);el.style.opacity=v;el.style.transform=`translateY(${(1-eO(i))*dy}px) scale(${.92+.08*eB(i)})`;return v}
+function seek(t){
+ cam(t);
+ // world objects grow
+ OBJ.forEach(o=>{if(o===RT)return;const a=o._a;if(a<=0&&!o.classList.contains('mh0')&&!o.classList.contains('mh1')&&!o.classList.contains('mh2')&&!o.classList.contains('mh3')&&!(o.id||'').startsWith('pin'))return;});
+ OBJ.forEach(o=>{if(o===RT||o.classList.length||o.id)return;if(o._a<=0)return;const p=P(t,o._a,o._a+.6);const [bx,by]=o._b;
+  o.setAttribute('transform',p>=1?'':`translate(${bx} ${by}) scale(${eB(p)||0.0001}) translate(${-bx} ${-by})`);o.style.opacity=p>0?1:0});
+ SCH.forEach((g,k)=>{const a=3.5+k*.45,p=P(t,a,a+.8);const [bx,by]=g._b;g.setAttribute('transform',`translate(${bx} ${by}) scale(1 ${Math.max(.001,eB(p))}) translate(${-bx} ${-by})`);g.style.opacity=p>0?1:0});
+ SP.forEach((s,k)=>{const pin=$('pin'+k);const [bx,by]=pin._b;let v=P(t,5.0+k*.3,5.6+k*.3);const act=t>=DS[k]&&t<DS[k]+DL[k];const bob=act?Math.sin(t*4)*8:0;
+  const sc=act?1.25:1;pin.setAttribute('transform',`translate(${bx} ${by+bob-(1-eO(v))*80}) scale(${sc}) translate(${-bx} ${-by})`);pin.style.opacity=v;
+  const d=DATA[k];document.querySelectorAll('.mh'+k).forEach(g=>{const i=+g.dataset.i;const s0=DS[k]+1.6+HK[k]-DSg[k][0]+.6,span=Math.max(3,CK[k]-HK[k]-1.2);const a=s0+i*span/d.s.length,p=P(t,a,a+.4);const [hx,hy]=g._b;
+   g.setAttribute('transform',`translate(${hx} ${hy}) scale(${Math.max(.0001,eB(p))}) translate(${-hx} ${-hy})`);g.style.opacity=p>0?1:0})});
+ RT.setAttribute('stroke-dashoffset',1-eIO(P(t,TOUT+.6,TOUT+5.5)));
+ // intro UI
+ show($('i1'),t,.8,9.4);const i2=$('i2');i2.style.opacity=t>2&&t<9.5?1:0;[...i2.children].forEach((c,i)=>{const a=[3.4,5.6,7.4][i];const p=P(t,a,a+.45);c.style.opacity=Math.min(eO(p),1-P(t,9.0,9.4));c.style.display='inline-block';c.style.transform=`translateY(${(1-eO(p))*40}px) scale(${.7+.3*eB(p)})`});
+ $('i3').style.opacity=0;$('ttl').style.opacity=0;teaseFx(t);$('ttl').firstElementChild.style.transform=`scale(${.7+.3*eB(P(t,18.1,18.8))})`;
+ // form
+ $('sv').style.filter=`blur(${8*Math.min(P(t,23,23.8),1-P(t,55.0,55.6))}px)`;
+ show($('form'),t,23.8,55.6,120);
+ SCALE.forEach((s,i)=>{const a=26.0+i*.3,p=P(t,a,a+.5);const e=$('sc'+i);e.style.opacity=eO(p);e.style.transform=`translateY(${(1-eO(p))*50}px)`});
+ CR.forEach((c,i)=>{const a=CRT[i],nx=i<4?CRT[i+1]:FO+25.5;const e=$('cr'+i);const on=t>=a-.1&&t<nx-.1;e.style.borderColor=on?SCALE[i][3]:'transparent';e.style.background=on?'#fff':'#f4f8fb';e.style.boxShadow=on?'0 8px 24px rgba(29,43,68,.15)':'none';e.style.transform=on?'scale(1.02)':'none';
+  const b=$('eb'+i),fa=FO+25.6+i*.45;b.textContent=t>fa?toAr(EX[i]):'';b.style.borderStyle=t>fa?'solid':'dashed';b.style.borderColor=t>fa?SCALE[i][3]:'#b9c6d6';b.style.transform=`scale(${t>fa?1+.3*Math.max(0,1-(t-fa)/.3):1})`});
+ const sp=P(t,FO+28.6,FO+29.1);$('eSum').style.opacity=eO(sp);$('eSum').style.transform=`scale(${.8+.2*eB(sp)})`;
+ // days
+ DATA.forEach((d,k)=>{const a=DS[k],b=a+DL[k],o=a+1.6-DSg[k][0];const pp=$('pp'+k);
+  const v=Math.min(eO(P(t,a+.9,a+1.5)),1-P(t,b-.5,b));pp.style.opacity=v;pp.style.transform=`translateY(${(1-eO(P(t,a+.9,a+1.5)))*80}px)`;
+  const hp=P(t,o+HK[k]-.5,o+HK[k]+.2);$('hc'+k).style.transform=`scale(${.85+.15*eB(hp)})`;$('hc'+k).style.opacity=.3+.7*eO(hp);
+  const ca=o+CK[k];$('cs'+k).style.opacity=eO(P(t,ca-.3,ca+.3));
+  pp.querySelectorAll('.mem').forEach(e=>{const i=+e.dataset.i,ta=ca+.2+i*.22,p=P(t,ta,ta+.4);e.style.opacity=eO(p);e.style.transform=`translateY(${(1-eO(p))*24}px) scale(${.9+.1*eB(p)})`});
+  const s0=o+HK[k]+.6,span=Math.max(3,CK[k]-HK[k]-1.2);$('ss'+k).style.opacity=eO(P(t,s0-.3,s0+.3));
+  pp.querySelectorAll('.sch').forEach(e=>{const j=+e.dataset.j,ta=s0+j*span/d.s.length,p=P(t,ta,ta+.35);e.style.opacity=eO(p);e.style.transform=`scale(${.8+.2*eB(p)})`})});
+ // outro
+ const T=TOUT+.85;show($('o1'),t,T,T+6.4);show($('o2'),t,T+3.8,T+6.4);show($('o3'),t,T+6.6,END+1);show($('o4'),t,T+10.3,END+1,0);$('o4').firstElementChild.style.transform=`scale(${.7+.3*eB(P(t,T+10.3,T+11))})`;
+ show($('o5'),t,T+15.2,END+1);show($('cred'),t,T+16.2,END+1,40);
+}
+const TZ=document.getElementById('tz');TZ.innerHTML=`
+<div id="z1" style="position:absolute;left:0;right:0;top:220px;text-align:center;opacity:0;font-family:Cairo;font-weight:900;font-size:64px;color:#fff;text-shadow:0 0 30px rgba(120,180,255,.8)">شيءٌ ما… يُبنى</div>
+<div id="z2" style="position:absolute;left:0;right:0;top:1460px;text-align:center;opacity:0;font-family:Cairo;font-weight:800;font-size:52px;color:#e6ecff;text-shadow:0 0 20px #000">والحكايةُ… لم تبدأ بعد</div>
+<div id="z3" style="position:absolute;left:0;right:0;top:1580px;text-align:center;opacity:0"><span style="display:inline-block;padding:14px 60px;border-radius:999px;border:3px solid #ffd977;color:#ffd977;font-family:Cairo;font-weight:900;font-size:66px;letter-spacing:6px;box-shadow:0 0 40px rgba(255,217,119,.5)">ترقّبوا</span></div>
+<div id="z4" style="position:absolute;left:0;right:0;top:1740px;text-align:center;opacity:0;font-family:Cairo;font-weight:800;font-size:38px;color:#aab6e8;letter-spacing:8px">قريبًا…</div>`;
+function teaseFx(t){const T0=TZC.w;const n=Math.min(P(t,T0-1.2,T0+.8),1);document.getElementById('nite').style.opacity=n*.95;
+ document.getElementById('i1').style.opacity*=1-n;document.getElementById('i2').style.opacity=t>2&&t<T0?1:0;
+ const sh=(id,a,b)=>{const e=document.getElementById(id);const p=P(t,a,a+.6),o=b?P(t,b-.4,b):0;e.style.opacity=Math.min(eO(p),1-o);e.style.transform=`translateY(${(1-eO(p))*20}px)`;e.style.filter=`blur(${(1-p)*8}px)`};
+ sh('z1',TZC.w,TZC.h-.1);sh('z2',TZC.h,0);sh('z3',TZC.r,0);document.getElementById('z3').style.transform+=` scale(${1+.04*Math.sin(t*4)})`;sh('z4',TZC.r+1.2,0);
+ // pins glow pulse on night
+ SP.forEach((s,k)=>{const pin=document.getElementById('pin'+k);pin.style.filter=n>0?`drop-shadow(0 0 ${12+8*Math.sin(t*3+k)}px rgba(255,217,119,${.9*n}))`:''});
+ const f=P(t,END2-1.2,END2);if(f>0)document.getElementById('nite').style.background=`rgba(0,0,0,${f})`;}
+window.seek=seek;window.DURATION=END2;window.TL={DS,DL,TOUT,END,FO};document.fonts.ready.then(()=>{seek(0);window.READY=true});
+</script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Cairo;color:#fff}
+canvas{position:absolute;left:0;top:0}
+#glow{filter:blur(14px);opacity:.85}
+.zz{position:absolute;left:0;right:0;text-align:center;opacity:0;font-family:Amiri;font-weight:700;color:#f3f0ff;text-shadow:0 0 18px rgba(0,0,0,.9)}
+</style></head><body>
+<canvas id="glow" width="1080" height="1920"></canvas>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="ui"></div>
+<script src="ic.js"></script>
+<script>
+const C=window.IC,END=C.END;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+let rs=21;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const cv=document.getElementById('cv').getContext('2d'),gl=document.getElementById('glow').getContext('2d');
+// sample glyph targets
+function glyph(txt,size,cx,cy,n){const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');g.fillStyle='#fff';g.font=`900 ${size}px Cairo`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,cx,cy);
+ const d=g.getImageData(0,0,1080,1920).data;const pts=[];for(let y=0;y<1920;y+=5)for(let x=0;x<1080;x+=5)if(d[(y*1080+x)*4+3]>128)pts.push([x,y]);const out=[];for(let i=0;i<n;i++)out.push(pts[Math.floor(rnd()*pts.length)]||[cx,cy]);return out}
+// drops: [time,x,y,colorA,colorB]
+const DROPS=[[C.d1,540,900,'255,200,90','255,120,60'],[C.d2,330,700,'80,220,255','40,120,255'],[C.d3,760,1150,'255,110,170','170,60,255'],[C.d4,540,560,'120,255,200','40,200,160']];
+const NP=1400;const PART=[];const SPR={};function spr(c){if(SPR[c])return;const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,`rgba(${c},1)`);r.addColorStop(.4,`rgba(${c},.55)`);r.addColorStop(1,`rgba(${c},0)`);g.fillStyle=r;g.fillRect(0,0,64,64);SPR[c]=k}
+DROPS.forEach((d,k)=>{for(let i=0;i<NP;i++){const a=rnd()*6.283,sp=Math.pow(rnd(),.6);const c=rnd()<.6?d[3]:d[4];spr(c);PART.push({k,t0:d[0],x:d[1],y:d[2],a,sp,r1:rnd(),r2:rnd(),r3:rnd(),ph:rnd()*6.28,c})}});
+// symbol phases: particles of all drops gather
+let SY=[];
+function buildSym(){const n=PART.length;const S=[[C.s1,C.s2,glyph('٤',560,540,960,n)],[C.s2,C.s3,glyph('٤',560,540,960,n)],[C.s3,C.s4,glyph('٧٤',520,540,960,n)],[C.s4,C.s5,glyph('؟',760,540,940,n)]];SY=S}
+function flow(p,age){ // curl-like drift
+ const R=40+380*p.sp*(1-Math.exp(-age*.7));const tw=age*.35;
+ let x=p.x+Math.cos(p.a+Math.sin(tw+p.ph)*.6)*R, y=p.y+Math.sin(p.a+Math.sin(tw+p.ph)*.6)*R*0.9+age*14*(p.r3-.3);
+ x+=Math.sin(y/140+age*.7+p.ph)*40*Math.min(1,age*.5);y+=Math.cos(x/160-age*.6+p.ph)*40*Math.min(1,age*.5);return [x,y]}
+function seek(t){
+ cv.globalCompositeOperation='source-over';cv.fillStyle='#000';cv.fillRect(0,0,1080,1920);gl.clearRect(0,0,1080,1920);
+ // falling drop streaks
+ DROPS.forEach(d=>{const p=P(t,d[0]-.6,d[0]);if(p>0&&p<1){const y=d[2]*eIO(p);cv.fillStyle=`rgba(${d[3]},1)`;cv.beginPath();cv.ellipse(d[1],y,7,16,0,0,7);cv.fill();gl.fillStyle=`rgba(${d[3]},.9)`;gl.beginPath();gl.arc(d[1],y,24,0,7);gl.fill()}
+  const rp=P(t,d[0],d[0]+2.2);if(rp>0&&rp<1){for(let i=0;i<3;i++){const q=cl(rp-i*.15);if(q<=0)continue;cv.strokeStyle=`rgba(${d[3]},${(1-q)*.5})`;cv.lineWidth=2;cv.beginPath();cv.ellipse(d[1],d[2],20+q*380,10+q*140,0,0,7);cv.stroke()}}});
+ cv.globalCompositeOperation='lighter';gl.globalCompositeOperation='lighter';
+ let attr=0,tgt=null,tgtPrev=null;
+ for(let i=0;i<SY.length;i++){const [a,b,T]=SY[i];if(t>=a-.2&&t<b){const g=Math.min(eIO(P(t,a-.2,a+.9)),1-eIO(P(t,b-.8,b)));attr=g;tgt=T}}
+ PART.forEach((p,i)=>{const age=t-p.t0;if(age<=0)return;let [x,y]=flow(p,age);
+  if(tgt&&attr>0){const [tx,ty]=tgt[i];const j=Math.sin(t*2+p.ph)*4;const w=attr*(.85+.15*p.r1);x=x+(tx+j-x)*w;y=y+(ty+j-y)*w}
+  const fade=Math.min(1,age*1.5)*(1-P(t,END-1.6,END));const big=(8+30*p.r1*Math.min(1,age*.45))*(1-attr*.75)+3;const al=(.05+.07*p.r2)*fade*(1+attr*.9);
+  cv.globalAlpha=Math.min(1,al);cv.drawImage(SPR[p.c],x-big,y-big,big*2,big*2);cv.globalAlpha=1;
+  if(i%4===0){gl.globalAlpha=Math.min(1,al*.8);gl.drawImage(SPR[p.c],x-big*2,y-big*2,big*4,big*4);gl.globalAlpha=1}});
+ cv.globalCompositeOperation='source-over';
+ const sh=(id,a,b)=>{const e=document.getElementById(id);const p=P(t,a,a+.7),o=b?P(t,b-.5,b):0;e.style.opacity=Math.min(eO(p),1-o);e.style.filter=`blur(${(1-p)*8+o*8}px)`};
+ sh('w1',C.a1,C.a2-.2);sh('w2',C.a2,C.a3-.2);sh('w3',C.a3,C.a4-.2);sh('w4',C.a4,C.a5-.2);sh('w5',C.a5,0);sh('w6',C.a5+1.1,0);
+ const f=P(t,END-1.2,END);document.body.style.opacity=1-f*0;}
+document.getElementById('ui').innerHTML=`<div id="w1" class="zz" style="top:1560px;font-size:64px">قطرةٌ… تلوَ قطرة</div>
+<div id="w2" class="zz" style="top:1560px;font-size:60px">تتّسعُ الدائرة… وتمتدُّ الحكاية</div>
+<div id="w3" class="zz" style="top:1560px;font-size:52px;font-family:Cairo;font-weight:800">أربعةُ أماكن… أربعةُ أيام… وأربعٌ وسبعونَ أثرًا</div>
+<div id="w4" class="zz" style="top:1560px;font-size:64px">شيءٌ ما… <span style="color:#ffd27a">يتشكّل</span></div>
+<div id="w5" class="zz" style="top:1540px;font-family:Cairo"><span style="display:inline-block;padding:12px 60px;border-radius:999px;border:3px solid #ffd27a;color:#ffd27a;font-weight:900;font-size:66px;letter-spacing:6px;box-shadow:0 0 40px rgba(255,210,122,.5)">ترقّبوا</span></div>
+<div id="w6" class="zz" style="top:1700px;font-size:40px;font-family:Cairo;color:#b9c2ee;letter-spacing:8px">قريبًا…</div>`;
+window.seek=seek;window.DURATION=END;document.fonts.ready.then(()=>{buildSym();seek(0);window.READY=true});
+</script></body></html>

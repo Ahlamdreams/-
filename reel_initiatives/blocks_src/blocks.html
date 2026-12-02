@@ -1,0 +1,78 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#03050c;font-family:Cairo;color:#fff}
+#st{position:absolute;inset:0;overflow:hidden}
+canvas,svg{position:absolute;left:0;top:0}
+.zz{position:absolute;left:0;right:0;text-align:center;opacity:0;font-weight:900;color:#e6ecff;text-shadow:0 0 24px rgba(0,0,0,.95),0 0 30px rgba(126,232,255,.3)}
+</style></head><body><div id="st">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>
+ <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="spot" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7ee8ff" stop-opacity=".22"/><stop offset="1" stop-color="#7ee8ff" stop-opacity="0"/></radialGradient></defs>
+ <g id="cam"><g id="grid"></g><g id="blk"></g><g id="fx"></g></g></svg>
+<canvas id="vg" width="1080" height="1920"></canvas>
+<div id="ui"></div>
+</div>
+<script src="bc.js"></script>
+<script>
+const C=window.BC,END=C.END;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';let rs=13;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const S=58,iso=(x,y,z=0)=>[(x-y)*S*.866,(x+y)*S*.5-z*S];
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+// ground grid
+const N=12;let gh='';for(let i=0;i<=N;i++){const a=iso(i,0),b=iso(i,N),c=iso(0,i),d=iso(N,i);gh+=`<line class="gl" data-i="${i}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><line class="gl" data-i="${i}" x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}"/>`}
+$('grid').innerHTML=`<polygon points="${pts([iso(0,0),iso(N,0),iso(N,N),iso(0,N)])}" fill="url(#spot)"/>`+gh;
+document.head.insertAdjacentHTML('beforeend','<style>.gl{stroke:#7ee8ff;stroke-width:1.4;opacity:0}</style>');
+// block list
+const BL=[];const CORN=[[1,1],[8.5,1],[1,8.5],[8.5,8.5]];
+const LAY=[[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],[[.5,.5],[1.5,.5],[.5,1.5],[1.5,1.5]],[[.5,.5],[1.5,.5],[.5,1.5],[1.5,1.5]],[[1,1]]];
+LAY.forEach((L,z)=>CORN.forEach((c,k)=>L.forEach(([x,y])=>BL.push({x:c[0]+x,y:c[1]+y,z,k}))));
+BL.push({x:5.25,y:5.25,z:0,k:4},{x:5.25,y:5.25,z:1,k:4,last:1});
+// timing: land order
+BL.forEach((b,i)=>{b.ord=i});const n=BL.length; // 74
+BL.forEach((b,i)=>{const t0=C.s0+(C.s1-C.s0)*Math.pow(i/(n-1),.9);b.t=t0;b.fx=(rnd()-.5)*2600;b.fy=-900-rnd()*900;b.r=(rnd()-.5)*540;b.col=b.k==4?'#ffd977':['#c9a46a','#b98f55','#d6b27a','#c29a60'][b.k]});
+const G=$('blk');
+function face(c,a,l){return `hsl(from ${c} h s calc(l * ${l}))`}
+BL.forEach((b,i)=>{const g=document.createElementNS(NS,'g');const {x,y,z}=b;const w=1,d=1,h=.6,z0=z*.6;
+ const top=[iso(x,y,z0+h),iso(x+w,y,z0+h),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)],lf=[iso(x,y+d,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)],rt=[iso(x+w,y,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x+w,y,z0+h)];
+ const c=b.col;g.innerHTML=`<polygon points="${pts(lf)}" fill="${c}" style="filter:brightness(.72)" stroke="#7ee8ff" stroke-opacity=".5" stroke-width="1.2"/><polygon points="${pts(rt)}" fill="${c}" style="filter:brightness(.52)" stroke="#7ee8ff" stroke-opacity=".5" stroke-width="1.2"/><polygon points="${pts(top)}" fill="${c}" stroke="#bff3ff" stroke-opacity=".8" stroke-width="1.4"/>`;
+ const cx=iso(x+.5,y+.5,z0+.3);b.c=cx;b.g=g;b.dep=z*100+(x+y);});
+BL.slice().sort((a,b)=>a.dep-b.dep).forEach(b=>G.appendChild(b.g));
+const FX=$('fx');BL.forEach(b=>{const r=document.createElementNS(NS,'ellipse');r.setAttribute('cx',b.c[0]);r.setAttribute('cy',b.c[1]+20);r.setAttribute('fill','none');r.setAttribute('stroke','#7ee8ff');r.setAttribute('stroke-width','3');b.ring=r;FX.appendChild(r)});
+// bg
+const bg=$('bg').getContext('2d');const DUST=[...Array(120)].map(()=>[rnd()*1080,rnd()*1920,rnd()*6.28,.5+rnd()*1.5]);
+function drawBg(t){bg.fillStyle='#03050c';bg.fillRect(0,0,1080,1920);const g=bg.createRadialGradient(540,1000,50,540,1000,900);g.addColorStop(0,`rgba(40,80,120,${.25+.15*P(t,C.s1-2,C.s1+1)})`);g.addColorStop(1,'rgba(3,5,12,0)');bg.fillStyle=g;bg.fillRect(0,0,1080,1920);
+ DUST.forEach(d=>{const y=((d[1]-t*20*d[3])%1960+1960)%1960-20;bg.fillStyle='#9fdcff';bg.globalAlpha=.15+.25*Math.abs(Math.sin(t+d[2]));bg.fillRect(d[0]+Math.sin(t*.5+d[2])*10,y,2,2)});bg.globalAlpha=1}
+const vg=$('vg').getContext('2d');
+function vig(t){vg.clearRect(0,0,1080,1920);const g=vg.createRadialGradient(540,960,350,540,960,1150);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');vg.fillStyle=g;vg.fillRect(0,0,1080,1920);
+ const sh=Math.max(0,...BL.map(b=>Math.max(0,1-Math.abs(t-b.t)/.08)))*.06;if(sh>0){vg.fillStyle=`rgba(126,232,255,${sh})`;vg.fillRect(0,0,1080,1920)}
+ const f=Math.max(1-P(t,0,1.2),P(t,END-1.3,END));if(f>0){vg.fillStyle=`rgba(0,0,0,${f})`;vg.fillRect(0,0,1080,1920)}}
+// UI
+$('ui').innerHTML=`<div id="w1" class="zz" style="top:230px;font-size:70px">قطعةٌ… <span style="color:#7ee8ff">تلوَ قطعة</span></div>
+<div id="w2" class="zz" style="top:1500px;font-size:60px">شيءٌ يُبنى… <span style="color:#7ee8ff">بصمت</span></div>
+<div id="w3" class="zz" style="top:1500px;font-size:54px">لا أحدَ يعرفُ ما هو… <span style="color:#ffd977">حتى الآن</span></div>
+<div id="cnt" class="zz" style="top:200px;font-size:40px;color:#9fb4d6;letter-spacing:4px"></div>
+<div id="w4" class="zz" style="top:1480px;font-size:58px">أربعةُ أركان… و<span style="color:#ffd977">٧٤</span> قطعة</div>
+<div id="w5" class="zz" style="top:1480px;font-size:60px">وحينَ تكتملُ الصورة… <span style="color:#ffd977">ستعرفون</span></div>
+<div id="w6" class="zz" style="top:1560px"><span style="display:inline-block;padding:14px 60px;border-radius:999px;border:3px solid #ffd977;color:#ffd977;font-weight:900;font-size:68px;letter-spacing:6px;box-shadow:0 0 40px rgba(255,217,119,.5)">ترقّبوا</span></div>
+<div id="w7" class="zz" style="top:1720px;font-size:38px;color:#aab6e8;letter-spacing:8px">قريبًا…</div>`;
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+function seek(t){drawBg(t);vig(t);
+ const z=.95+.1*eIO(P(t,0,END));const [cx,cy]=iso(6,6,.6);$('cam').setAttribute('transform',`translate(540 1020) scale(${z}) translate(${-cx} ${-cy})`);
+ document.querySelectorAll('.gl').forEach(l=>{const i=+l.dataset.i;l.style.opacity=.35*eO(P(t,.8+Math.abs(i-6)*.12,1.6+Math.abs(i-6)*.12))});
+ let landed=0;
+ BL.forEach(b=>{const fly=1.1;const p=P(t,b.t-fly,b.t);const e=eIO(p);
+  if(b.last){const hv=P(t,b.t-fly,b.t);const yb=-120-20*Math.sin(t*2.2);b.g.setAttribute('transform',`translate(${(1-eO(hv))*b.fx*.3} ${yb*eO(hv)+(1-eO(hv))*b.fy})`);b.g.style.opacity=hv>0?1:0;b.g.style.filter=`drop-shadow(0 0 ${18+10*Math.sin(t*3)}px rgba(255,217,119,.9))`;b.ring.style.opacity=0;return}
+  if(p<=0){b.g.style.opacity=0;b.ring.style.opacity=0;return}
+  if(p>=1)landed++;
+  const dx=(1-e)*b.fx,dy=(1-e)*b.fy;const rot=(1-e)*b.r;const bounce=p>=1?Math.max(0,1-(t-b.t)/.25)*Math.sin((t-b.t)*30)*4:0;
+  b.g.setAttribute('transform',`translate(${dx} ${dy+bounce}) rotate(${rot} ${b.c[0]} ${b.c[1]})`);b.g.style.opacity=Math.min(1,p*3);
+  const rp=P(t,b.t,b.t+.5);b.ring.setAttribute('rx',10+rp*70);b.ring.setAttribute('ry',5+rp*35);b.ring.style.opacity=rp>0&&rp<1?(1-rp)*.9:0});
+ $('cnt').textContent=t>C.s0&&t<C.a4-.2?toAr(String(landed).padStart(2,'0'))+' / ؟؟':'';$('cnt').style.opacity=t>C.s0&&t<C.a4-.2?1:0;
+ const sh=(id,a,b)=>{const e=$(id);const p=P(t,a,a+.6),o=b?P(t,b-.4,b):0;e.style.opacity=Math.min(eO(p),1-o);e.style.transform=`translateY(${(1-eO(p))*16}px)`;e.style.filter=`blur(${(1-p)*8+o*8}px)`};
+ sh('w1',C.a1,C.a2-.1);sh('w2',C.a2,C.a3-.1);sh('w3',C.a3,C.a4-.1);sh('w4',C.a4,C.a5-.1);sh('w5',C.a5,C.a6-.1);sh('w6',C.a6,0);$('w6').style.transform+=` scale(${1+.04*Math.sin(t*4)})`;sh('w7',C.a6+1,0);
+}
+window.seek=seek;window.DURATION=END;document.fonts.ready.then(()=>{seek(0);window.READY=true});
+</script></body></html>

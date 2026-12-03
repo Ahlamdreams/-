@@ -1,0 +1,81 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#07061a;font-family:Cairo;color:#fff}
+#st{position:absolute;inset:0;overflow:hidden}
+canvas,svg{position:absolute;left:0;top:0}
+.sc{position:absolute;inset:0;opacity:0}
+.lbl{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:52px;font-weight:800;letter-spacing:10px;color:#7ee8ff}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:900}
+.gold{color:#ffd166}
+</style></head><body><div id="st">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="scenes"></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+</div>
+<script src="rc.js"></script>
+<script>
+const C=window.RC,END=C.END;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.8;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id);let rs=5;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+// jigsaw path generator (piece size s at x,y; tabs: [top,right,bottom,left] -1/0/1)
+function piece(x,y,s,tb){const q=s/3,k=s*.22;const e=(x1,y1,x2,y2,t,nx,ny)=>{if(!t)return `L${x2} ${y2}`;const mx=(x1+x2)/2,my=(y1+y2)/2,dx=(x2-x1)/3,dy=(y2-y1)/3;return `L${x1+dx} ${y1+dy} C ${x1+dx+nx*k*t*1.6} ${y1+dy+ny*k*t*1.6}, ${x2-dx+nx*k*t*1.6} ${y2-dy+ny*k*t*1.6}, ${x2-dx} ${y2-dy} L${x2} ${y2}`};
+ return `M${x} ${y} `+e(x,y,x+s,y,tb[0],0,-1)+e(x+s,y,x+s,y+s,tb[1],1,0)+e(x+s,y+s,x,y+s,tb[2],0,1)+e(x,y+s,x,y,tb[3],-1,0)+'Z'}
+const PS=300,PX=240,PY=640;const TABS=[[0,1,1,0],[0,0,-1,-1],[-1,-1,0,0],[1,0,0,1]];const POS=[[0,0],[1,0],[0,1],[1,1]];const COLS=['#ffd166','#7ee8ff','#ff6b9a','#9b7bff'];
+const SC=$('scenes');
+SC.innerHTML=`
+<div class="sc" id="s0"><div class="big" id="t0" style="top:800px;font-size:160px">لغزٌ…</div><div class="big" id="t0b" style="top:1040px;font-size:72px;color:#b9c2ee">ينتظرُ من يحلّه</div></div>
+<div class="sc" id="s1"><div class="lbl">الدليل ١</div>
+ <svg width="1080" height="1920">${POS.map((p,i)=>`<path id="pz${i}" d="${piece(PX+p[0]*PS,PY+p[1]*PS,PS,TABS[i])}" fill="${COLS[i]}22" stroke="${COLS[i]}" stroke-width="6"/>`).join('')}
+ <text id="pzq" x="540" y="1060" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="320" fill="#ffd166" stroke="#07061a" stroke-width="10" paint-order="stroke" opacity="0">٤</text></svg>
+ <div class="big" id="t1" style="top:1380px;font-size:70px">أربعُ <span class="gold">قطع</span></div></div>
+<div class="sc" id="s2"><div class="lbl">الدليل ٢</div>
+ <div id="cal" style="position:absolute;left:290px;top:560px;width:500px;height:600px;perspective:1600px">${[3,2,1,0].map(i=>`<div class="pg" id="pg${i}" style="position:absolute;inset:0;border-radius:36px;background:linear-gradient(180deg,#ff6b9a 0 130px,#fffaf2 130px);box-shadow:0 30px 60px rgba(0,0,0,.5);transform-origin:50% 0;display:flex;flex-direction:column;align-items:center"><div style="height:130px;display:flex;align-items:center;font-size:44px;font-weight:900;color:#fff">يوم</div><div style="font-size:300px;font-weight:900;color:#1b1340;line-height:1.3">${toAr(i+1)}</div></div>`).join('')}</div>
+ <div class="big" id="t2" style="top:1380px;font-size:70px">أربعةُ <span class="gold">أيام</span></div></div>
+<div class="sc" id="s3"><div class="lbl">الدليل ٣</div><svg width="1080" height="1920" id="dots"></svg>
+ <div class="big" id="t3n" style="top:1300px;font-size:200px;color:#ffd166;line-height:1">٠</div><div class="big" id="t3" style="top:1520px;font-size:58px">أثرٌ… ينتظرُ أن يُروى</div></div>
+<div class="sc" id="s4"><div class="lbl">اجمعوا القطع</div>
+ <div id="crx" style="position:absolute;left:140px;right:140px;top:820px;height:260px;display:flex;gap:18px;justify-content:center">${[0,1,2].map(i=>`<div style="width:230px;height:260px;border-radius:26px;background:linear-gradient(180deg,#1b1340,#2d1f66 45%,#1b1340);border:3px solid #7ee8ff;overflow:hidden;position:relative"><div class="reel" id="r${i}" style="position:absolute;left:0;right:0;top:0;text-align:center;font-size:120px;font-weight:900;line-height:260px;color:#fff">${['٤','٤','٧٤','؟','٤','٧٤','؟','٤','٤','؟'].map(x=>`<div style="height:260px">${x}</div>`).join('')}</div></div>`).join('')}</div>
+ <div class="big" id="t4" style="top:1200px;font-size:60px">واكتشفوا <span class="gold">السرّ</span></div></div>
+<div class="sc" id="s5"><svg width="1080" height="1920"><defs><radialGradient id="lg"><stop offset="0" stop-color="#fff7d6"/><stop offset=".4" stop-color="#ffd166" stop-opacity=".8"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs>
+ <rect id="glow" x="140" y="380" width="800" height="1000" fill="url(#lg)" opacity="0"/>
+ <g id="doorL"><rect x="290" y="560" width="250" height="640" rx="16" fill="#1b1340" stroke="#ffd166" stroke-width="6"/><circle cx="510" cy="880" r="12" fill="#ffd166"/></g>
+ <g id="doorR"><rect x="540" y="560" width="250" height="640" rx="16" fill="#1b1340" stroke="#ffd166" stroke-width="6"/><circle cx="570" cy="880" r="12" fill="#ffd166"/></g>
+ <text id="kq" x="540" y="940" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="220" fill="#ffd166">؟</text></svg>
+ <div class="big" id="t5" style="top:1330px"><span style="display:inline-block;padding:14px 64px;border-radius:999px;border:3px solid #ffd166;color:#ffd166;font-weight:900;font-size:72px;letter-spacing:6px;box-shadow:0 0 40px rgba(255,209,102,.5)">ترقّبوا</span></div>
+ <div class="big" id="t5b" style="top:1500px;font-size:40px;color:#b9c2ee;letter-spacing:10px">قريبًا…</div></div>`;
+// dots 74
+const DT=$('dots');let dh='';for(let i=0;i<74;i++){const c=i%9,r=Math.floor(i/9);dh+=`<circle class="dt" data-i="${i}" cx="${180+c*90+(r%2)*45}" cy="${520+r*90}" r="20" fill="#7ee8ff"/>`}DT.innerHTML=dh;
+// bg
+const bg=$('bg').getContext('2d');const ST=[...Array(150)].map(()=>[rnd()*1080,rnd()*1920,rnd()*2,rnd()*6.28]);
+function drawBg(t){const g=bg.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#07061a');g.addColorStop(1,'#140c33');bg.fillStyle=g;bg.fillRect(0,0,1080,1920);
+ bg.strokeStyle='rgba(126,232,255,.05)';bg.lineWidth=1;for(let x=0;x<1080;x+=60){bg.beginPath();bg.moveTo(x,0);bg.lineTo(x,1920);bg.stroke()}for(let y=(t*30)%60;y<1920;y+=60){bg.beginPath();bg.moveTo(0,y);bg.lineTo(1080,y);bg.stroke()}
+ ST.forEach(s=>{bg.globalAlpha=.3+.5*Math.abs(Math.sin(t*1.5+s[3]));bg.fillStyle='#fff';bg.fillRect(s[0],s[1],s[2],s[2])});bg.globalAlpha=1}
+// transitions on fx canvas
+const fx=$('fx').getContext('2d');
+function trans(t){fx.clearRect(0,0,1080,1920);
+ // iris open at start
+ const ir=P(t,.2,1.4);if(ir<1){fx.fillStyle='#000';fx.beginPath();fx.rect(0,0,1080,1920);fx.arc(540,960,1200*eIO(ir)+1,0,7,true);fx.fill()}
+ // whip flashes at scene boundaries
+ [C.b1,C.b2,C.b3,C.b4,C.b5].forEach((b,i)=>{const d=Math.abs(t-b);if(d<.18){const a=(1-d/.18);fx.fillStyle=`rgba(${i%2?'126,232,255':'255,209,102'},${a*.35})`;fx.fillRect(0,0,1080,1920);
+  for(let k=0;k<14;k++){fx.fillStyle=`rgba(255,255,255,${a*.25})`;fx.fillRect(0,(k*137+b*999)%1920,1080,4+k%3*6)}}});
+ const f=P(t,END-1.2,END);if(f>0){fx.fillStyle=`rgba(0,0,0,${f})`;fx.fillRect(0,0,1080,1920)}}
+// scene visibility with whip transform
+function scene(id,a,b,dir){const e=$(id);if(t_<a-.25||t_>b+.25){e.style.opacity=0;return}const i=P(t_,a-.25,a+.15),o=P(t_,b-.15,b+.25);e.style.opacity=Math.min(i,1-o);
+ const dx=(1-eO(i))*dir*700-eIO(o)*dir*700;e.style.transform=`translateX(${dx}px) scale(${1+(1-i)*.15+o*.15})`;e.style.filter=`blur(${(1-i)*14+o*14}px)`}
+let t_=0;
+function pop(id,t,a,from=1.5){const e=$(id);const p=P(t,a,a+.35);e.style.opacity=p>0?Math.min(1,p*3):0;e.style.transform=`scale(${from-(from-1)*eO(p)})`}
+function seek(t){t_=t;drawBg(t);
+ scene('s0',0,C.b1,1);pop('t0',t,C.a0,1.6);pop('t0b',t,C.a0+.9,1.3);
+ scene('s1',C.b1,C.b2,-1);POS.forEach((p,i)=>{const a=C.b1+.1+i*.28,q=eB(P(t,a,a+.5));const e=$('pz'+i);const fxp=[[-600,-500],[700,-400],[-700,500],[600,600]][i];e.setAttribute('transform',`translate(${(1-q)*fxp[0]} ${(1-q)*fxp[1]}) rotate(${(1-q)*[90,-120,140,-80][i]} ${PX+p[0]*PS+150} ${PY+p[1]*PS+150})`);e.style.opacity=P(t,a,a+.1)});
+  const lk=P(t,C.a1,C.a1+.4);$('pzq').setAttribute('opacity',eO(lk));$('pzq').setAttribute('transform',`translate(540 940) scale(${1.6-.6*eO(lk)}) translate(-540 -940)`);pop('t1',t,C.a1,1.4);
+ scene('s2',C.b2,C.b3,1);[0,1,2].forEach(i=>{const a=C.b2+.45+i*.45,p=eIO(P(t,a,a+.45));const e=$('pg'+i);e.style.transform=`rotateX(${p*-110}deg) translateY(${p*40}px)`;e.style.opacity=1-P(t,a+.3,a+.45)});pop('t2',t,C.a2,1.4);
+ scene('s3',C.b3,C.b4,-1);let n=0;document.querySelectorAll('.dt').forEach(d=>{const i=+d.dataset.i;const a=C.b3+.15+i*.03;const p=eB(P(t,a,a+.3));d.setAttribute('r',Math.max(0,20*p));if(t>a+.15)n++;d.setAttribute('fill',t>C.a3?(i%7==0?'#ffd166':'#7ee8ff'):'#7ee8ff')});
+  $('t3n').textContent=toAr(Math.min(74,n));$('t3n').style.transform=`scale(${1+.08*Math.max(0,1-Math.abs(t-C.a3)/.4)})`;pop('t3',t,C.a3+.6,1.2);
+ scene('s4',C.b4,C.b5,1);[0,1,2].forEach(i=>{const st=C.b4+.1,sp=C.a4+.6+i*.4;const p=P(t,st,sp);const tgt=[0,1,2][i];const off=(1-eO(p))*(9*260)+tgt*260;$('r'+i).style.transform=`translateY(${-(off%(10*260))}px)`;$('r'+i).style.filter=`blur(${(1-eO(p))*8}px)`});pop('t4',t,C.a4,1.3);
+ scene('s5',C.b5,END+1,-1);const dp=eIO(P(t,C.a5+.2,C.a5+1.4));$('doorL').setAttribute('transform',`translate(${-dp*230} 0)`);$('doorR').setAttribute('transform',`translate(${dp*230} 0)`);$('glow').setAttribute('opacity',dp*.9);$('kq').setAttribute('opacity',1-dp);
+  pop('t5',t,C.a5+.6,1.6);pop('t5b',t,C.a5+1.6,1.2);
+ trans(t)}
+window.seek=seek;window.DURATION=END;document.fonts.ready.then(()=>{seek(0);window.READY=true});
+</script></body></html>

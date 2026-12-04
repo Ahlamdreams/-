@@ -1,0 +1,218 @@
+/**
+ * من القرار إلى الأثر — الخادم (Google Apps Script)
+ * تصميم وإعداد: د. نعيمة بنت حميد العلوي — مشرفة الإدارة المدرسية
+ *
+ * التشغيل:
+ * 1) أنشئي Google Sheet جديداً ← الإضافات ← Apps Script.
+ * 2) الصقي هذا الملف في Code.gs، وأضيفي ملف HTML باسم index والصقي فيه index.html.
+ * 3) شغّلي الدالة setup() مرة واحدة (تُنشئ الأوراق والإعدادات ومجلد الشواهد).
+ * 4) نشر ← نشر جديد ← تطبيق ويب: التنفيذ باسمي، والوصول: أي شخص.
+ *
+ * الخصوصية: كل طلب يمر بالرمز المؤقت (token)، والخادم يُرجع لكل مدرسة بياناتها فقط.
+ */
+
+const SH = { SCHOOLS: 'المدارس', DEC: 'القرارات', EV: 'الشواهد', SET: 'الإعدادات' };
+const STAGE_NAMES = ['القرار','المبرر','الممارسة','التغيير','الأثر','التحسين','إبراز الأثر'];
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('من القرار إلى الأثر')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* ======================= الإعداد الأولي ======================= */
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const mk = (name, head) => {
+    let sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name);
+    if (sh.getLastRow() === 0) { sh.appendRow(head); sh.setFrozenRows(1); sh.setRightToLeft(true); sh.getRange(1,1,1,head.length).setFontWeight('bold').setBackground('#0f4c5c').setFontColor('#fff'); }
+    return sh;
+  };
+  mk(SH.SCHOOLS, ['id','اسم المدرسة','الرمز','فعالة']);
+  mk(SH.DEC, ['id','schoolId','المدرسة','عنوان القرار','النوع','المراحل المكتملة (من 7)','القبلي','البعدي','الأثر','مرشح','معتمد ⭐','آخر تحديث','data']);
+  mk(SH.EV, ['id','decisionId','schoolId','المدرسة','المرحلة','العنوان','النوع','الرابط','التاريخ','data']);
+  const set = mk(SH.SET, ['المفتاح','القيمة']);
+  if (set.getLastRow() === 1) {
+    const folder = DriveApp.createFolder('شواهد — من القرار إلى الأثر');
+    [
+      ['title', 'من القرار إلى الأثر'],
+      ['slogan', 'قرار فاعل، ممارسة متطورة، تعلم أفضل'],
+      ['year', '2026/2027'],
+      ['adminCode', 'ADMIN-' + Math.floor(1000 + Math.random() * 9000)],
+      ['types', JSON.stringify(['تحسين التحصيل الدراسي','مجتمعات التعلم المهنية','الزيارات الصفية وجولات التعلم','الحصص العلاجية','الخطط العلاجية والإثرائية','توزيع الأدوار والمسؤوليات','أخرى'])],
+      ['ticker', JSON.stringify(['مبادرة «من القرار إلى الأثر»','قرار فاعل، ممارسة متطورة، تعلم أفضل'])],
+      ['folderId', folder.getId()]
+    ].forEach(r => set.appendRow(r));
+  }
+  Logger.log('رمز المشرفة: ' + getSettings_().adminCode);
+}
+
+/* ======================= أدوات ======================= */
+const sheet_ = n => SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n);
+const uid_ = () => 'x' + Utilities.getUuid().replace(/-/g, '').slice(0, 9); // حرف في البداية حتى لا يحوّله Sheets إلى رقم
+const now_ = () => new Date().toISOString();
+function rows_(name) {
+  const sh = sheet_(name), v = sh.getDataRange().getValues(); v.shift();
+  return v.map((r, i) => ({ r, row: i + 2 }));
+}
+function getSettings_() {
+  const o = {};
+  rows_(SH.SET).forEach(({ r }) => { let v = r[1]; try { if (/^[\[{]/.test(v)) v = JSON.parse(v); } catch (e) {} o[r[0]] = v; });
+  return o;
+}
+function putSetting_(k, v) {
+  const sh = sheet_(SH.SET), f = rows_(SH.SET).find(x => x.r[0] === k), val = typeof v === 'string' ? v : JSON.stringify(v);
+  if (f) sh.getRange(f.row, 2).setValue(val); else sh.appendRow([k, val]);
+}
+function newCode_() {
+  const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return L[Math.floor(Math.random()*24)] + L[Math.floor(Math.random()*24)] + '-' + Math.floor(1000 + Math.random() * 9000);
+}
+function schools_() { return rows_(SH.SCHOOLS).map(({ r, row }) => ({ id: String(r[0]), name: r[1], code: String(r[2]), active: r[3] !== false && r[3] !== 'لا', row })); }
+
+/* ---------- الجلسات ---------- */
+function newToken_(obj) { const t = Utilities.getUuid(); CacheService.getScriptCache().put('t_' + t, JSON.stringify(obj), 21600); return t; }
+function sess_(token) {
+  const v = token && CacheService.getScriptCache().get('t_' + token);
+  if (!v) throw new Error('انتهت الجلسة، يرجى الدخول مجدداً');
+  return JSON.parse(v);
+}
+function admin_(token) { const s = sess_(token); if (s.role !== 'admin') throw new Error('غير مصرح'); return s; }
+function canTouch_(s, schoolId) { if (s.role !== 'admin' && s.schoolId !== schoolId) throw new Error('غير مصرح'); }
+function withLock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
+
+/* ---------- تحويل القرارات ---------- */
+function decisions_() { return rows_(SH.DEC).map(({ r, row }) => Object.assign(JSON.parse(r[12] || '{}'), { id: String(r[0]), schoolId: String(r[1]), _row: row })); }
+function evidence_() { return rows_(SH.EV).map(({ r, row }) => Object.assign(JSON.parse(r[9] || '{}'), { id: String(r[0]), decisionId: String(r[1]), schoolId: String(r[2]), _row: row })); }
+const clean_ = o => { const c = Object.assign({}, o); delete c._row; return c; };
+function decRow_(d) {
+  const sc = schools_().find(s => s.id === d.schoolId) || {};
+  const has = d.pre !== '' && d.pre != null && d.post !== '' && d.post != null;
+  return [d.id, d.schoolId, sc.name || '', d.title || '', d.type || '', d.stage || 0, has ? d.pre : '', has ? d.post : '', has ? d.post - d.pre : '',
+    d.nominate ? 'نعم' : '', d.approved ? 'نعم' : '', d.updated, JSON.stringify(clean_(d))];
+}
+
+/* ======================= دوال الواجهة ======================= */
+function getPublicSettings() { const s = getSettings_(); return { title: s.title, slogan: s.slogan, year: s.year, ticker: s.ticker || [], types: s.types || [] }; }
+function listSchools() { return schools_().filter(s => s.active).map(s => ({ id: s.id, name: s.name })); }
+
+function schoolLogin(id, code) {
+  const s = schools_().find(x => x.id === String(id) && x.active);
+  if (!s || String(code).trim().toUpperCase() !== s.code.toUpperCase()) throw new Error('الرمز غير صحيح');
+  return { token: newToken_({ role: 'school', schoolId: s.id }), school: { id: s.id, name: s.name } };
+}
+function adminLogin(code) {
+  if (String(code).trim() !== String(getSettings_().adminCode)) throw new Error('رمز المشرفة غير صحيح');
+  return { token: newToken_({ role: 'admin' }) };
+}
+
+function getSchoolData(token) {
+  const { schoolId } = sess_(token), s = schools_().find(x => x.id === schoolId);
+  return {
+    school: { id: s.id, name: s.name },
+    decisions: decisions_().filter(d => d.schoolId === schoolId).map(clean_),
+    evidence: evidence_().filter(e => e.schoolId === schoolId).map(clean_)
+  };
+}
+
+function saveDecision(token, d) {
+  const s = sess_(token);
+  return withLock_(() => {
+    const sh = sheet_(SH.DEC), old = d.id && decisions_().find(x => x.id === d.id);
+    if (old) {
+      canTouch_(s, old.schoolId);
+      d.schoolId = old.schoolId;
+      if (s.role === 'school') { d.approved = old.approved; d.supFeedback = old.supFeedback; } // حقول المشرفة لا تعدّلها المدرسة
+      d.created = old.created; d.updated = now_();
+      sh.getRange(old._row, 1, 1, 13).setValues([decRow_(d)]);
+    } else {
+      if (s.role !== 'school') throw new Error('الإضافة من حساب المدرسة');
+      d.id = uid_(); d.schoolId = s.schoolId; d.created = d.updated = now_(); d.approved = false; d.supFeedback = '';
+      sh.appendRow(decRow_(d));
+    }
+    return d;
+  });
+}
+
+function deleteDecision(token, id) {
+  const s = sess_(token);
+  return withLock_(() => {
+    const d = decisions_().find(x => x.id === id); if (!d) return true;
+    canTouch_(s, d.schoolId);
+    evidence_().filter(e => e.decisionId === id).reverse().forEach(e => { trashFile_(e.fileId); sheet_(SH.EV).deleteRow(e._row); });
+    sheet_(SH.DEC).deleteRow(d._row);
+    return true;
+  });
+}
+
+function schoolFolder_(schoolId) {
+  const root = DriveApp.getFolderById(getSettings_().folderId);
+  const it = root.getFoldersByName(schoolId);
+  return it.hasNext() ? it.next() : root.createFolder(schoolId);
+}
+function trashFile_(id) { if (id) try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+
+function addEvidence(token, e) {
+  const s = sess_(token);
+  const d = decisions_().find(x => x.id === e.decisionId);
+  if (!d) throw new Error('احفظي القرار أولاً');
+  canTouch_(s, d.schoolId);
+  const ev = { id: uid_(), decisionId: d.id, schoolId: d.schoolId, stage: +e.stage, title: e.title, kind: e.kind, url: e.url || '', fileName: e.fileName || '', note: e.note || '', date: now_().slice(0, 10) };
+  if (e.fileData) {
+    const blob = Utilities.newBlob(Utilities.base64Decode(e.fileData), e.mime, e.fileName);
+    const f = schoolFolder_(d.schoolId).createFile(blob);
+    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // للعرض بالرابط فقط
+    ev.fileId = f.getId(); ev.url = f.getUrl();
+    if (/^image\//.test(e.mime)) ev.thumb = 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w400';
+  }
+  const sc = schools_().find(x => x.id === d.schoolId) || {};
+  withLock_(() => sheet_(SH.EV).appendRow([ev.id, ev.decisionId, ev.schoolId, sc.name || '', STAGE_NAMES[ev.stage - 1], ev.title, ev.kind, ev.url, ev.date, JSON.stringify(ev)]));
+  return ev;
+}
+
+function deleteEvidence(token, id) {
+  const s = sess_(token);
+  return withLock_(() => {
+    const e = evidence_().find(x => x.id === id); if (!e) return true;
+    canTouch_(s, e.schoolId); trashFile_(e.fileId); sheet_(SH.EV).deleteRow(e._row); return true;
+  });
+}
+
+/* ======================= المشرفة ======================= */
+function getAdminData(token) {
+  admin_(token);
+  const st = getSettings_(); delete st.folderId;
+  return { settings: st, schools: schools_().map(s => ({ id: s.id, name: s.name, code: s.code, active: s.active })), decisions: decisions_().map(clean_), evidence: evidence_().map(clean_) };
+}
+function adminReview(token, id, r) {
+  admin_(token);
+  return withLock_(() => {
+    const d = decisions_().find(x => x.id === id);
+    d.supFeedback = r.supFeedback || ''; d.approved = !!r.approved; d.updated = now_();
+    sheet_(SH.DEC).getRange(d._row, 1, 1, 13).setValues([decRow_(d)]);
+    return clean_(d);
+  });
+}
+function adminSaveSchool(token, s) {
+  admin_(token);
+  withLock_(() => {
+    const sh = sheet_(SH.SCHOOLS);
+    if (s.id) { const x = schools_().find(y => y.id === s.id); sh.getRange(x.row, 2, 1, 3).setValues([[s.name, x.code, s.active !== false]]); }
+    else sh.appendRow([uid_(), s.name, newCode_(), true]);
+  });
+  return getAdminData(token).schools;
+}
+function adminNewCode(token, id) {
+  admin_(token);
+  const x = schools_().find(y => y.id === id), c = newCode_();
+  sheet_(SH.SCHOOLS).getRange(x.row, 3).setValue(c);
+  return c;
+}
+function adminSaveSettings(token, s) {
+  admin_(token);
+  ['title', 'slogan', 'year', 'adminCode'].forEach(k => s[k] != null && putSetting_(k, String(s[k])));
+  ['types', 'ticker'].forEach(k => s[k] && putSetting_(k, s[k]));
+  const st = getSettings_(); delete st.folderId; return st;
+}

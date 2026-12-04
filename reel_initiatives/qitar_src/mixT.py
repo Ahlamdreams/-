@@ -18,10 +18,10 @@ g=0.5-0.32*np.clip(sm/0.05,0,1);M*=(g/np.abs(M).max())[:,None]
 def eio(x):x=np.clip(x,0,1);return np.where(x<.5,4*x**3,1-(-2*x+2)**3/2)
 t=np.arange(N)/SR;vf=np.ones(N)
 for k in range(4):
-    a=card('dayA',k)['t0'];b=card('dayB',k)['t0'];e=card('sch',k)['t0']+.9
+    a=card('dayA',k)['t0'];b=card('dayB',k)['t0'];cm=card('com',k);e=cm['t0']+cm['dur']+.4
     m=(t>=a)&(t<b);vf[m]=1-eio((t[m]-a)/(b-a))
     m=(t>=b)&(t<e);vf[m]=0
-    m=(t>=e)&(t<e+2.2);vf[m]=.03+.97*eio((t[m]-e)/2.2)
+    m=(t>=e)&(t<e+1.6);vf[m]=.03+.97*eio((t[m]-e)/1.6)
 cl=rd('clack.mp3');L=len(cl);xf=int(.15*SR)
 loop=cl.copy();loop[:xf]*=np.linspace(0,1,xf)[:,None];loop[-xf:]*=np.linspace(1,0,xf)[:,None]
 CL=np.zeros((N,2),np.float32);step=L-xf
@@ -29,7 +29,8 @@ for s in range(0,N,step):n=min(L,N-s);CL[s:s+n]+=loop[:n]
 CL*=(0.10*vf/max(1e-6,np.abs(cl).max()))[:,None]
 HN=rd('horn.mp3');HN*=0.22/np.abs(HN).max()
 for k in range(4):
-    for at in (card('dayB',k)['t0']-1.3,card('sch',k)['t0']+.8):
+    cm=card('com',k)
+    for at in (card('dayB',k)['t0']-1.3,cm['t0']+cm['dur']+.3):
         a=int(at*SR);n=min(len(HN),N-a);V[a:a+n]+=HN[:n]
 fo=int(2.5*SR);M[-fo:]*=np.linspace(1,0,fo)[:,None];CL[-fo:]*=np.linspace(1,0,fo)[:,None]
 out=V+M+CL;out/=max(1,np.abs(out).max()/0.95)

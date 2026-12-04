@@ -1,0 +1,71 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900;1000&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#111;font-family:Cairo}
+.cd{position:absolute;inset:0;overflow:hidden;display:none}
+.shape{position:absolute;border-radius:50%}
+.c{position:absolute;left:70px;right:70px;text-align:center;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.h1{font-weight:1000;line-height:1.05}
+.pill{display:inline-block;padding:10px 34px;border-radius:999px;font-weight:900}
+.bar{position:absolute;left:0;right:0;top:0;height:14px;display:flex;gap:8px;padding:30px 40px 0}
+.bar i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+.bar i b{position:absolute;inset:0;width:0;background:#fff}
+.nm{font-size:30px;font-weight:800;line-height:1.25;padding:14px 14px;border-radius:14px;text-align:center}
+</style></head><body>
+<div id="root"></div>
+<div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none"></div>
+<script src="days.js"></script><script src="wc.js"></script>
+<script>
+const W=window.WC,CARDS=W.cards,END=W.END,D=window.DAYSDATA;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+const DAYC=[['#6a2bd9','#ffd93d','#ff7ab6'],['#1957d6','#ff8a5c','#7ff0ff'],['#0f9f7a','#ffe066','#c3a6ff'],['#ff5a36','#1d1f5e','#ffd1dc']];
+const MISC=[['#ff3d81','#ffe14d','#4b2bd9'],['#121212','#c6ff3d','#ff3d81'],['#4b2bd9','#7cf3d0','#ffe14d']];
+const ORD=['الأولى','الثانية','الثالثة','الرابعة'];
+const CR=[['التوصيف الصحيح والدقيق للمبادرة وعرضها'],['الارتباط بالأهداف التربوية وبناء الشخصية'],['الشراكة الفاعلة وتكامل الأدوار'],['الابتكار والإبداع والأثر المتحقق'],['الاستدامة والتطوير المستمر']];
+const CRC=[['#ff3d81','#fff'],['#ffe14d','#1d1f5e'],['#2bd9a0','#0c2b22'],['#4b8bff','#fff'],['#ff8a3d','#fff']];
+const PAT=[['الأستاذ','سيف بن مبارك الجلنداني','المدير العام للمديرية العامة للتعليم بمحافظة شمال الباطنة'],['الدكتور','عبدالرحمن بن محمد العوضي','مدير دائرة المنشآت التعليمية والخدمات'],['الأستاذ','سيف بن حارب الغافري','المدير العام المساعد للشؤون الإدارية والمالية'],['الدكتور','فاضل بن سلطان المزيني','مدير دائرة تطوير الأداء المدرسي']];
+const SC=['#ff3d81','#ffe14d','#2bd9a0','#4b8bff','#ff8a3d'];
+function pal(c){if(c.k!=null)return DAYC[c.k];if(c.kind=='crit')return [CRC[c.i][0],CRC[c.i][1],'#fff'];if(c.kind.startsWith('form')||c.kind=='scale'||c.kind=='sum')return MISC[1];if(c.kind=='stat')return MISC[c.bg];if(c.kind.startsWith('out'))return MISC[2];return MISC[0]}
+const root=document.getElementById('root');
+function shapes(p,seed){let s='';for(let i=0;i<5;i++){const sz=180+((seed*37+i*91)%5)*90;s+=`<div class="shape sh" data-i="${i}" style="width:${sz}px;height:${sz}px;left:${(i%2?-sz*.55:1080-sz*.45)+((seed*37+i*13)%60)}px;top:${[-120,180,1350,1600,40][i]+((seed*71+i*97)%220)}px;background:${i%2?p[1]:p[2]};opacity:${i%2?.55:.3}"></div>`}
+ s+=`<div class="shape ring" style="width:900px;height:900px;left:${(seed*53)%400-300}px;top:${(seed*97)%900+400}px;border:40px solid ${p[1]};background:transparent;opacity:.18"></div>`;return s}
+CARDS.forEach((c,ix)=>{const p=pal(c);const el=document.createElement('div');el.className='cd';el.id='cd'+ix;el.style.background=p[0];let h=shapes(p,ix+3);
+ const fg=(c.kind=='crit')?p[1]:(p[0]=='#121212'?'#fff':'#fff');
+ if(c.kind=='title')h+=`<div class="c" style="top:640px;color:#fff"><div class="h1 a1" style="font-size:160px">مبادراتٌ</div><div class="h1 a2" style="font-size:190px;color:${p[1]}">تُروى</div><div class="a3"><span class="pill" style="background:#fff;color:${p[0]};font-size:60px;margin-top:30px">غرسٌ وحصاد</span></div></div>`;
+ if(c.kind=='stat')h+=`<div class="c" style="top:520px;color:#fff"><div class="h1 a1 cnt" data-n="${c.n}" style="font-size:520px;color:${p[1]}">${c.n}</div><div class="h1 a2" style="font-size:96px">${c.lab}</div>${c.sub?`<div class="a3" style="font-size:52px;font-weight:800;margin-top:30px">${c.sub}</div>`:''}</div>`;
+ if(c.kind=='formT')h+=`<div class="c" style="top:560px;color:#fff"><div class="a1" style="font-size:52px;font-weight:800;color:${p[1]}">أداة القياس</div><div class="h1 a2" style="font-size:130px">استمارة<br>التصنيف</div><div class="a3" style="margin-top:40px"><span class="pill" style="background:${p[1]};color:#121212;font-size:64px">٥ بنود</span></div></div>`;
+ if(c.kind=='crit')h+=`<div class="c" style="top:420px;color:${p[1]}"><div class="a1" style="font-size:50px;font-weight:900;opacity:.8">البند</div><div class="h1 a2" style="font-size:560px">${toAr(c.i+1)}</div><div class="h1 a3" style="font-size:78px;line-height:1.3">${CR[c.i][0]}</div></div>`;
+ if(c.kind=='scale')h+=`<div class="c" style="top:360px;color:#fff"><div class="h1 a1" style="font-size:96px">لكلِّ بند</div><div class="a2" style="display:flex;align-items:flex-end;justify-content:center;gap:22px;height:700px;margin-top:40px">${[1,2,3,4,5].map(i=>`<div class="sb" data-i="${i}" style="width:130px;height:${i*130}px;border-radius:24px;background:${SC[i-1]};display:flex;align-items:flex-start;justify-content:center;font-size:80px;font-weight:1000;color:#121212;padding-top:10px;transform-origin:50% 100%">${toAr(i)}</div>`).join('')}</div><div class="h1 a3" style="font-size:72px;margin-top:40px">من <span style="color:${p[1]}">١</span> إلى <span style="color:${p[1]}">٥</span></div></div>`;
+ if(c.kind=='sum')h+=`<div class="c" style="top:560px;color:#fff"><div class="h1 a1" style="font-size:90px">والمجموع</div><div class="h1 a2 cnt" data-n="٢٥" style="font-size:480px;color:${p[1]}">٢٥</div><div class="h1 a3" style="font-size:70px">درجة</div></div>`;
+ if(c.kind=='dayA'){const d=D[c.k];h+=`<div class="c" style="top:560px;color:#fff"><div class="a1"><span class="pill" style="background:${p[1]};color:${p[0]};font-size:52px">المحطة ${ORD[c.k]}</span></div><div class="h1 a2" style="font-size:250px;margin-top:40px">${d.day}</div></div>`}
+ if(c.kind=='dayB'){const d=D[c.k];h+=`<div class="c" style="top:360px;color:#fff"><div class="a1" style="font-size:48px;font-weight:900;color:${p[1]}">المدرسة المستضيفة</div><div class="h1 a2" style="font-size:${d.host.length>24?92:118}px;line-height:1.25;margin-top:20px">مدرسة ${d.host}</div><div class="a2" style="font-size:52px;font-weight:800;margin-top:10px">ولاية ${d.w}</div><div class="h1 a3 cnt" data-n="${toAr(d.s.length)}" style="font-size:380px;color:${p[1]};margin-top:30px">${toAr(d.s.length)}</div><div class="h1 a3" style="font-size:80px">مدرسة مشاركة</div></div>`}
+ if(c.kind=='pat'){const q=PAT[c.k];h+=`<div class="c" style="top:470px;color:#fff"><div class="a1" style="font-family:'Aref Ruqaa';font-size:150px;color:${p[1]};line-height:1.1">برعاية</div><div class="a2" style="font-size:56px;font-weight:800;margin-top:40px">الفاضل ${q[0]}</div><div class="h1 a2" style="font-size:${q[1].length>20?100:110}px;line-height:1.25">${q[1]}</div><div class="a3" style="width:300px;height:8px;border-radius:4px;background:${p[1]};margin:40px auto"></div><div class="a3" style="font-size:52px;font-weight:800;line-height:1.5">${q[2]}</div></div>`}
+ if(c.kind=='com'){const d=D[c.k];h+=`<div class="c" style="top:330px;color:#fff"><div class="h1 a1" style="font-size:96px">لجنة التصنيف</div><div class="a1" style="font-size:52px;font-weight:900;color:${p[1]}">ليوم ${d.day}</div><div style="margin-top:50px;display:flex;flex-direction:column;gap:20px">${d.m.map((m,i)=>`<div class="mm" data-i="${i}" style="font-size:44px;font-weight:900;padding:16px 20px;border-radius:24px;background:${i%2?p[1]:'#fff'};color:${i%2?(c.k==3?'#fff':p[0]):p[0]}">${m}</div>`).join('')}</div></div>`}
+ if(c.kind=='sch'){const d=D[c.k];h+=`<div class="c" style="top:300px;color:#fff;left:40px;right:40px"><div class="h1 a1" style="font-size:80px">المدارس المشاركة</div><div class="a1" style="font-size:44px;font-weight:900;color:${p[1]}">${toAr(d.s.length)} مدرسة | ${d.day}</div><div style="margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:12px">${d.s.map((s,j)=>`<div class="nm sn" data-j="${j}" style="background:${d.host.startsWith(s[1])?p[1]:'rgba(255,255,255,.16)'};color:${d.host.startsWith(s[1])?p[0]:'#fff'};font-size:${(s[1]).length>20?28:34}px">${s[1]}</div>`).join('')}</div></div>`}
+ if(c.kind=='out1')h+=`<div class="c" style="top:600px;color:#fff"><div class="h1 a1 cnt" data-n="٤" style="font-size:420px;color:${p[1]}">٤</div><div class="h1 a2" style="font-size:110px">أيام…</div><div class="h1 a3" style="font-size:80px;margin-top:20px">وحكاياتٌ لا تنتهي</div></div>`;
+ if(c.kind=='out2')h+=`<div class="c" style="top:460px;color:#fff"><div class="h1 a1" style="font-size:140px">مبادراتٌ</div><div class="h1 a1" style="font-size:170px;color:${p[1]}">تُروى</div><div class="a2" style="font-size:54px;font-weight:800;margin-top:30px;line-height:1.5">لأنَّ الأثرَ الجميلَ<br>يستحقُّ أن يُروى</div>
+  <div class="a3" style="margin-top:90px;font-size:36px;font-weight:900">قسم إشراف الإدارة المدرسية والشراكة المجتمعية</div><div class="a3" style="font-size:28px;font-weight:800;opacity:.85">إشراف: أ. شيخة بنت سالم بن حمدان العلوي | مشرفة تنمية علاقات مجتمعية</div>
+  <div class="a4" style="margin-top:60px;display:inline-block;padding:22px 50px;border-radius:30px;background:#fff;color:${p[0]}"><div style="font-size:28px;font-weight:800">تصميم</div><div style="font-size:50px;font-weight:1000">الأستاذة أحلام بنت علي الحمداني</div><div style="font-size:30px;font-weight:800">مديرة مدرسة أم مالك الأنصارية للبنات</div></div></div>`;
+ h+=`<div class="bar">${CARDS.map((_,j)=>'').join('')}</div>`;
+ el.innerHTML=h;root.appendChild(el);c.el=el});
+// progress bars (story-like): 6 segments: intro, form, 4 days
+const SEG=[[0,CARDS.find(c=>c.kind=='formT').t0]];
+function seek(t){let fl=0;
+ CARDS.forEach((c,ix)=>{const el=c.el;const a=c.t0,b=c.t0+c.dur;if(t<a-.0001||t>=b+.45){el.style.display='none';return}el.style.display='block';
+  const lt=t-a;const enter=P(t,a,a+.45);
+  // wipe-in via circle clip from corner
+  const r=eIO(enter)*2400;const cx=ix%2?980:100,cy=ix%3?1820:120;el.style.clipPath=ix===0?'none':`circle(${r}px at ${cx}px ${cy}px)`;el.style.zIndex=ix;
+  el.querySelectorAll('.sh').forEach(s=>{const i=+s.dataset.i;s.style.transform=`translate(${Math.sin(t*.8+i)*40}px,${Math.cos(t*.7+i*2)*50}px) scale(${.9+.15*Math.sin(t*1.3+i)})`});
+  const rg=el.querySelector('.ring');if(rg)rg.style.transform=`rotate(${t*20}deg) scale(${1+.05*Math.sin(t*2)})`;
+  const pop=(sel,d)=>el.querySelectorAll(sel).forEach(e=>{const p=P(lt,d,d+.4);e.style.opacity=p>0?1:0;e.style.transform=`translateY(${(1-eO(p))*80}px) scale(${.6+.4*eB(p)})`});
+  pop('.a1',.15);pop('.a2',.45);pop('.a3',.8);pop('.a4',1.6);
+  el.querySelectorAll('.mm').forEach(e=>{const i=+e.dataset.i,p=P(lt,.5+i*.22,.9+i*.22);e.style.opacity=p>0?1:0;e.style.transform=`translateX(${(1-eO(p))*(i%2?-600:600)}px) rotate(${(1-eO(p))*(i%2?-6:6)}deg)`});
+  el.querySelectorAll('.sn').forEach(e=>{const j=+e.dataset.j,p=P(lt,.35+j*.07,.65+j*.07);e.style.opacity=p>0?1:0;e.style.transform=`scale(${.4+.6*eB(p)})`});
+  el.querySelectorAll('.sb').forEach(e=>{const i=+e.dataset.i,p=P(lt,.5+i*.18,.9+i*.18);e.style.transform=`scaleY(${Math.max(.001,eB(p))})`});
+  el.querySelectorAll('.cnt').forEach(e=>{e.style.transform+=` rotate(${Math.sin(lt*3)*2}deg)`});
+  const out=P(t,b,b+.45);if(out>0)el.style.transform=`scale(${1-out*.08})`;else el.style.transform='none';
+  if(Math.abs(t-a)<.12&&ix>0)fl=Math.max(fl,(1-Math.abs(t-a)/.12)*.25)});
+ document.getElementById('flash').style.opacity=Math.max(fl,P(t,END-1,END));document.getElementById('flash').style.background=t>END-1.2?'#000':'#fff';}
+window.seek=seek;window.DURATION=END;document.fonts.ready.then(()=>{seek(0);window.READY=true});
+</script></body></html>

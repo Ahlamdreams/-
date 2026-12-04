@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1160,height:1000},deviceScaleFactor:1});
+for(let i=1;i<=5;i++){await p.goto('file://'+__dirname+'/board.html#'+i);await p.reload();await p.waitForFunction(()=>window.READY);await p.waitForTimeout(400);await p.screenshot({path:`idea${i}.jpg`,fullPage:true,type:'jpeg',quality:88})}await b.close()})();

@@ -1,0 +1,132 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Cairo}
+canvas{position:absolute;left:0;top:0}
+#tx{position:absolute;left:0;right:0;top:0;height:1000px}
+.zc{position:absolute;left:60px;right:60px;top:110px;bottom:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#13254d}
+.zc.lt>*{text-shadow:0 0 18px rgba(255,255,255,.85),0 0 4px rgba(255,255,255,.6)}
+.zc.dk{color:#fff}.zc.dk>*{text-shadow:0 2px 20px rgba(10,10,40,.8)}
+.am{font-family:Amiri;font-weight:700}.ruq{font-family:'Aref Ruqaa';font-weight:700}
+.acc{color:#b5542a}.dk .acc{color:#ffd27a}
+.ln{width:280px;height:4px;margin:22px auto;border-radius:2px;background:#b5542a}
+.board{position:relative;width:920px;background:#fff;border:10px solid #0e4c8a;border-radius:24px;box-shadow:0 30px 60px rgba(10,30,60,.35);padding:30px 30px 34px;box-sizing:border-box;text-shadow:none!important}
+.dep{position:relative;width:960px;background:#151a22;border:8px solid #2b3442;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.4);padding:24px 30px 30px;box-sizing:border-box;color:#ffcf4a;text-shadow:none!important}
+.dep .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2b3442;padding-bottom:14px;margin-bottom:10px}
+.dep .gr{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
+.dep .gr div{background:#0d1117;border-radius:6px;padding:8px 14px;font-size:29px;font-weight:700;text-align:right;transform-origin:50% 50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="tx"></div><div id="fade"></div>
+<script src="days.js"></script><script src="wc.js"></script>
+<script>
+const W=window.WC,C=W.cards,END=W.END,D=window.DAYSDATA;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const card=(kind,k,i)=>C.find(c=>c.kind==kind&&(k==null||c.k==k)&&(i==null||c.i==i));
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+const ORD=['الأولى','الثانية','الثالثة','الرابعة'];
+const CR=['التوصيفُ الصحيحُ والدقيقُ<br>للمبادرة وعرضُها','الارتباطُ بالأهدافِ التربوية<br>وبناءُ الشخصية','الشراكةُ الفاعلة<br>وتكاملُ الأدوار','الابتكارُ والإبداع<br>والأثرُ المتحقق','الاستدامةُ<br>والتطويرُ المستمر'];
+const PAT=[['الأستاذ','سيف بن مبارك الجلنداني','المدير العام للمديرية العامة للتعليم<br>بمحافظة شمال الباطنة'],['الدكتور','عبدالرحمن بن محمد العوضي','مدير دائرة المنشآت التعليمية والخدمات'],['الأستاذ','سيف بن حارب الغافري','المدير العام المساعد<br>للشؤون الإدارية والمالية'],['الدكتور','فاضل بن سلطان المزيني','مدير دائرة تطوير الأداء المدرسي']];
+// ---------- speed / distance model
+const V=380;
+const STOPS=[0,1,2,3].map(k=>{const a=card('dayA',k),b=card('dayB',k),s=card('sch',k);return {a:a.t0,b:b.t0,e:s.t0+.2,k}});
+function vf(t){for(const s of STOPS){if(t>=s.a&&t<s.b)return 1-eIO(P(t,s.a,s.b));if(t>=s.b&&t<s.e)return 0;if(t>=s.e&&t<s.e+2.2)return .03+.97*eIO(P(t,s.e,s.e+2.2))}return 1}
+const DT=1/120,OFF=[0];for(let i=1;i<=Math.ceil((END+2)/DT);i++)OFF.push(OFF[i-1]+V*vf((i-.5)*DT)*DT);
+const off=t=>{const f=t/DT,i=Math.max(0,Math.min(OFF.length-2,Math.floor(f)));return OFF[i]+(OFF[i+1]-OFF[i])*(f-i)};
+STOPS.forEach(s=>s.X=off(s.b));
+// ---------- colors over time
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const KEY=[[0,'#3a3a72','#f6a27a','#8a6a8e'],[18,'#5aa2e0','#ffe0b6','#a59ab4'],[50,'#4b9fe6','#d6eefc','#9fb0c8'],[110,'#4f98dc','#e9f2f6','#a2b0c4'],[140,'#5b86c8','#ffe0b0','#b19aac'],[156,'#4a3f80','#ff9e6a','#7a5a7e'],[172,'#1e2350','#c8607a','#3e2e52']];
+function mix(a,b,q){const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*q)).join(',')})`}
+function pal(t){for(let i=0;i<KEY.length-1;i++){const [t0,...a]=KEY[i],[t1,...b]=KEY[i+1];if(t<=t1){const q=eIO(P(t,t0,t1));return a.map((c,j)=>mix(c,b[j],q))}}const l=KEY[KEY.length-1];return [l[1],l[2],l[3]].map(c=>mix(c,c,0))}
+const hsh=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const g=document.getElementById('cv').getContext('2d');
+// ---------- landscape layers
+function ridge(o,par,base,amp,seed,col,step){g.fillStyle=col;g.beginPath();g.moveTo(0,1920);const s=o*par;for(let x=-20;x<=1100;x+=step){const w=(x-s)/step;const i=Math.floor(w),f=w-i;const h1=hsh(i+seed),h2=hsh(i+1+seed);const h=h1+(h2-h1)*f;g.lineTo(x,base-h*amp)}g.lineTo(1100,1920);g.closePath();g.fill()}
+function palm(x,y,s,col){g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle=col;g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-8,-110,6,-220);g.stroke();g.fillStyle=col;[-2.6,-2.1,-1.6,-1.1,-.6,-3.1,-.1].forEach(a=>{g.save();g.translate(6,-220);g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(50,-26,104,6);g.quadraticCurveTo(50,-8,0,0);g.fill();g.restore()});g.restore()}
+function station(x,k,alpha){if(x<-500||x>1600)return;g.save();g.globalAlpha=alpha;
+ // building (Omani fort-like)
+ const L=x-380,R=x+380,T=1180,B=1470;g.fillStyle='#f4ecdc';g.fillRect(L,T,R-L,B-T);g.fillStyle='#e6d9bf';g.fillRect(L,B-40,R-L,40);
+ for(let cx=L;cx<R;cx+=38){g.fillStyle='#f4ecdc';g.fillRect(cx,T-26,22,26)}
+ g.fillStyle='#e9dfc8';g.fillRect(x-90,T-90,180,90);for(let cx=x-90;cx<x+90;cx+=36)g.fillRect(cx,T-112,20,22);
+ g.fillStyle='#0e4c8a';for(let i=-3;i<=3;i++){if(i==0)continue;const ax=x+i*105;g.beginPath();g.moveTo(ax-30,B-40);g.lineTo(ax-30,T+70);g.arc(ax,T+70,30,Math.PI,0);g.lineTo(ax+30,B-40);g.fill()}
+ g.fillStyle='#8a5a2a';g.beginPath();g.moveTo(x-46,B);g.lineTo(x-46,T+90);g.arc(x,T+90,46,Math.PI,0);g.lineTo(x+46,B);g.fill();
+ // flag
+ g.fillStyle='#666';g.fillRect(x+70,T-230,6,140);[['#fff',0],['#c8102e',1],['#009a44',2]].forEach(([c,i])=>{g.fillStyle=c;g.fillRect(x+76,T-230+i*16,80,16)});g.fillStyle='#c8102e';g.fillRect(x+76,T-230,24,48);
+ // platform canopy line
+ g.fillStyle='#c9b48e';g.fillRect(L-60,B,R-L+120,14);
+ // sign on posts
+ g.fillStyle='#555';g.fillRect(x-250,1010,12,180);g.fillRect(x+238,1010,12,180);
+ g.fillStyle='#0e4c8a';g.strokeStyle='#fff';g.lineWidth=6;rr(x-300,920,600,140,16);g.fill();g.stroke();
+ g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='700 64px Amiri';g.fillText('محطة '+D[k].w,x,990);g.font='700 30px Cairo';g.fillStyle='#ffd27a';g.fillText('المحطة '+ORD[k],x,1040);
+ g.restore()}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function train(o,mv){const bob=mv?Math.sin(o*.045)*1.6:0;g.save();g.translate(0,bob);
+ const Y=1318,H=212;
+ // carriages
+ for(let c=0;c<3;c++){const x=486+c*414;g.fillStyle='#1d4478';rr(x,Y+10,400,H-10,18);g.fill();g.fillStyle='#fff';g.fillRect(x,Y+128,400,16);g.fillStyle='#f2c200';g.fillRect(x,Y+148,400,12);
+  for(let w=0;w<4;w++){g.fillStyle='#cfe8ff';rr(x+26+w*92,Y+38,70,70,10);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x+32+w*92,Y+44,18,58)}
+  g.fillStyle='#163866';g.fillRect(x+400,Y+60,14,120)}
+ // locomotive (front on the left)
+ g.fillStyle='#1d4478';g.beginPath();g.moveTo(470,Y);g.lineTo(150,Y);g.quadraticCurveTo(40,Y+6,30,Y+120);g.lineTo(26,Y+H);g.lineTo(470,Y+H);g.closePath();g.fill();
+ g.fillStyle='#cfe8ff';g.beginPath();g.moveTo(150,Y+22);g.quadraticCurveTo(70,Y+28,58,Y+100);g.lineTo(190,Y+100);g.lineTo(190,Y+22);g.closePath();g.fill();
+ for(let w=0;w<2;w++){g.fillStyle='#cfe8ff';rr(240+w*100,Y+30,76,70,10);g.fill()}
+ g.fillStyle='#fff';g.fillRect(30,Y+128,440,16);g.fillStyle='#f2c200';g.fillRect(28,Y+148,442,12);
+ g.fillStyle='#fff';g.font='800 30px Cairo';g.textAlign='center';g.direction='rtl';g.fillText('قطارُ المبادرات',330,Y+192);
+ // headlight
+ const hl=g.createRadialGradient(40,Y+170,0,40,Y+170,120);hl.addColorStop(0,'rgba(255,250,210,.95)');hl.addColorStop(1,'rgba(255,250,210,0)');g.fillStyle=hl;g.fillRect(-80,Y+50,240,240);
+ // wheels
+ const wx=[];[90,190,330,430].forEach(x=>wx.push(x));for(let c=0;c<3;c++){wx.push(486+c*414+70,486+c*414+150,486+c*414+250,486+c*414+330)}
+ wx.forEach(x=>{g.fillStyle='#222';g.beginPath();g.arc(x,Y+H+14,26,0,7);g.fill();g.strokeStyle='#888';g.lineWidth=3;g.save();g.translate(x,Y+H+14);g.rotate(o/26);for(let i=0;i<3;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(-20,0);g.lineTo(20,0);g.stroke()}g.restore()});
+ g.restore()}
+function seek(t){const o=off(t),[top,bot,mt]=pal(t);const mv=vf(t)>0.02;
+ const sk=g.createLinearGradient(0,0,0,1250);sk.addColorStop(0,top);sk.addColorStop(1,bot);g.fillStyle=sk;g.fillRect(0,0,1080,1920);
+ // sun travelling along horizon right->left
+ const sp=t/END,sx=900-760*sp,sy=1010-80*Math.sin(sp*Math.PI);const sg=g.createRadialGradient(sx,sy,0,sx,sy,260);sg.addColorStop(0,'rgba(255,240,190,.95)');sg.addColorStop(.18,'rgba(255,225,160,.8)');sg.addColorStop(.2,'rgba(255,220,150,.35)');sg.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=sg;g.fillRect(sx-260,sy-260,520,520);
+ // birds
+ for(let i=0;i<5;i++){const bx=((i*230+t*40)%1300)-100,by=930+Math.sin(t+i)*14+i*8;g.strokeStyle='rgba(40,40,70,.55)';g.lineWidth=2.5;g.beginPath();g.moveTo(bx-12,by);g.quadraticCurveTo(bx-6,by-8,bx,by);g.quadraticCurveTo(bx+6,by-8,bx+12,by);g.stroke()}
+ ridge(o,.05,1150,170,3,mt,140);
+ ridge(o,.14,1260,120,19,mix(mt.replace(/rgb\((.*)\)/,(m,a)=>'#'+a.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join('')),'#c79a6a',.55),110);
+ ridge(o,.3,1380,70,41,'#d6b483',90);
+ // palms (parallax .5)
+ const ps=o*.5;for(let i=Math.floor((-200-ps)/260);i<Math.floor((1300-ps)/260)+1;i++){const x=i*260+ps+hsh(i)*120;const s=.7+hsh(i+5)*.5;palm(x,1440,s,'#2f4a2a')}
+ // stations, billboard posts
+ STOPS.forEach(s=>{const x=540+(o-s.X);const al=1;station(x,s.k,al)});
+ // ground
+ const gr=g.createLinearGradient(0,1470,0,1920);gr.addColorStop(0,'#e2c393');gr.addColorStop(1,'#c49a64');g.fillStyle=gr;g.fillRect(0,1470,1080,450);
+ // board posts (patron / departures) behind train
+ C.forEach(c=>{if(c.kind!='pat')return;const a=eO(P(t,c.t0,c.t0+.6))*(1-P(t,c.t0+c.dur-.2,c.t0+c.dur+.4));if(a<=0)return;g.globalAlpha=a;g.fillStyle='#4a4f58';g.fillRect(250,960,16,520);g.fillRect(814,960,16,520);g.globalAlpha=1});
+ // track
+ g.fillStyle='#9c8a72';g.fillRect(0,1556,1080,36);const so=o%60;for(let x=-60+so;x<1100;x+=60){g.fillStyle='#6b4f36';g.fillRect(x,1560,34,22)}g.fillStyle='#5a5f66';g.fillRect(0,1552,1080,8);
+ train(o,mv);
+ // foreground stones & shrubs (parallax 1.3) + crit signposts
+ const fs=o*1.3;for(let i=Math.floor((-100-fs)/170);i<Math.floor((1200-fs)/170)+1;i++){const x=i*170+fs+hsh(i+11)*90,y=1650+hsh(i+3)*220;g.fillStyle=hsh(i+7)>.5?'#a98457':'#7d8a4a';g.beginPath();g.ellipse(x,y,14+hsh(i)*24,8+hsh(i+2)*10,0,0,7);g.fill()}
+ for(let i=0;i<5;i++){const cc=card('crit',null,i);const X=off(cc.t0+1.6);const x=540+(o-X)*1.0;if(x<-200||x>1300)continue;g.fillStyle='#555';g.fillRect(x-5,1640,10,170);g.fillStyle='#1d7a3a';g.strokeStyle='#fff';g.lineWidth=5;rr(x-70,1600,140,110,14);g.fill();g.stroke();g.fillStyle='#fff';g.font='700 76px Amiri';g.textAlign='center';g.fillText(toAr(i+1),x,1680)}
+ seekText(t);
+ document.getElementById('fade').style.opacity=Math.max(1-P(t,0,.7),P(t,END-1.3,END))}
+// ---------- text in the sky
+function H(c){const k=c.k,d=k!=null?D[k]:null;switch(c.kind){
+case 'title':return `<div class="am s1" style="font-size:160px;line-height:1.15">مبادراتٌ تُروى</div><div class="s2" style="font-size:52px;font-weight:800">رحلةٌ في أربعِ محطات</div>`;
+case 'stat':return `<div class="am s1 acc" style="font-size:300px;line-height:1">${c.n}</div><div class="s2" style="font-size:84px;font-weight:900">${c.lab}</div>${c.sub?`<div class="am s3" style="font-size:62px;margin-top:10px">${c.sub}</div>`:''}`;
+case 'formT':return `<div class="s1 acc" style="font-size:46px;font-weight:800">قبلَ الوصول… أداةُ القياس</div><div class="am s2" style="font-size:140px;line-height:1.2">استمارةُ التصنيف</div><div class="s3" style="font-size:52px;font-weight:800;margin-top:14px">خمسُ علاماتٍ على الطريق</div>`;
+case 'crit':return `<div class="s1 acc" style="font-size:48px;font-weight:900">العلامة ${toAr(c.i+1)}</div><div class="am s2" style="font-size:84px;line-height:1.5;margin-top:10px">${CR[c.i]}</div>`;
+case 'scale':return `<div class="am s1" style="font-size:100px">لكلِّ بند</div><div class="s2" style="display:flex;gap:22px;margin:34px 0;direction:ltr">${[1,2,3,4,5].map(i=>`<div style="width:96px;height:96px;border-radius:18px;background:#1d7a3a;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Amiri;font-size:60px;font-weight:700;border:4px solid #fff;text-shadow:none">${toAr(i)}</div>`).join('')}</div><div class="am s3" style="font-size:84px">درجةٌ من <span class="acc">١</span> إلى <span class="acc">٥</span></div>`;
+case 'sum':return `<div class="am s1" style="font-size:100px">والمجموع</div><div class="am s2 acc" style="font-size:300px;line-height:1">٢٥</div><div class="am s3" style="font-size:90px">درجة</div>`;
+case 'dayA':return `<div class="s1" style="font-size:50px;font-weight:900;color:#0e4c8a">المحطةُ ${ORD[k]}</div><div class="am s2" style="font-size:230px;line-height:1.2">${d.day}</div><div class="s3" style="font-size:44px;font-weight:800">القطارُ يقتربُ من ${d.w}…</div>`;
+case 'dayB':return `<div class="s1 acc" style="font-size:48px;font-weight:900">المدرسةُ المستضيفة</div><div class="am s1" style="font-size:${d.host.length>22?80:100}px;line-height:1.3;white-space:nowrap">مدرسة ${d.host}</div><div class="s2" style="font-size:50px;font-weight:800">ولاية ${d.w}</div><div class="ln s2"></div><div class="s3" style="font-size:60px;font-weight:900"><span class="am acc" style="font-size:130px">${toAr(d.s.length)}</span> مدرسة على متن الرحلة</div>`;
+case 'pat':{const q=PAT[k];return `<div class="board s1"><div class="ruq" style="font-size:80px;color:#0e4c8a;line-height:1.05">برعاية</div><img src="ph${k}.jpg" style="width:420px;height:560px;object-fit:cover;border-radius:14px;margin:16px auto 10px;display:block;box-shadow:0 10px 24px rgba(0,0,0,.2)"><div class="s2" style="font-size:40px;font-weight:800;color:#b5542a">الفاضل ${q[0]}</div><div class="am s2" style="font-size:${q[1].length>22?62:70}px;line-height:1.3;white-space:nowrap;color:#13254d">${q[1]}</div><div class="s3" style="font-size:32px;font-weight:700;line-height:1.5;color:#444;margin-top:6px">${q[2]}</div></div>`}
+case 'com':return `<div class="am s1" style="font-size:110px">لجنةُ التصنيف</div><div class="s1 acc" style="font-size:44px;font-weight:900">محطة ${d.day}</div><div class="ln s1"></div>${d.m.map((m,i)=>`<div class="mm am" data-i="${i}" style="font-size:52px;line-height:1.75;white-space:nowrap">${m}</div>`).join('')}`;
+case 'sch':return `<div class="dep s1"><div class="hd"><div style="font-size:38px;font-weight:900">✦ المدارس المشاركة</div><div style="font-size:32px;font-weight:800;color:#fff">${d.day} | ${toAr(d.s.length)} مدرسة</div></div><div class="gr">${d.s.map((s,j)=>`<div class="fl" data-j="${j}" style="${d.host.startsWith(s[1])?'color:#7fe0ff':''};${s[1].length>20?'font-size:23px':''}">${s[1]}</div>`).join('')}</div></div>`;
+case 'out1':return `<div class="am s1" style="font-size:140px;line-height:1.3">أربعُ محطات…</div><div class="am s2 acc" style="font-size:110px">وحكاياتٌ لا تنتهي</div>`;
+case 'out2':return `<div class="am s1" style="font-size:140px;line-height:1.1">مبادراتٌ <span class="acc">تُروى</span></div><div class="am s2" style="font-size:58px;margin-top:16px">لأنَّ الأثرَ الجميلَ يستحقُّ أن يُروى</div><div class="ln s3" style="background:#ffd27a"></div><div class="s3" style="font-size:34px;font-weight:800">قسم إشراف الإدارة المدرسية والشراكة المجتمعية</div><div class="s3" style="font-size:29px;font-weight:700;opacity:.9">إشراف: أ. شيخة بنت سالم بن حمدان العلوي</div><div class="s4" style="margin-top:30px;font-size:30px;font-weight:700;color:#ffd27a">تصميم</div><div class="am s4" style="font-size:62px">الأستاذة أحلام بنت علي الحمداني</div><div class="s4" style="font-size:30px;font-weight:700">مديرة مدرسة أم مالك الأنصارية للبنات</div>`;
+}return ''}
+const TX=document.getElementById('tx');
+C.forEach(c=>{const e=document.createElement('div');if(c.kind=='pat'){e.style.top='40px';e.style.bottom='-80px'}e.className='zc '+((c.kind=='out1'||c.kind=='out2'||c.t0<3)?'dk':'lt');e.innerHTML=H(c);TX.appendChild(e);c.el=e;c.parts=[...e.querySelectorAll('.s1,.s2,.s3,.s4')]});
+function seekText(t){C.forEach(c=>{const a=c.t0,b=c.t0+c.dur;if(t<a-.05||t>b+.05){c.el.style.display='none';return}c.el.style.display='flex';const out=P(t,b-.4,b);c.el.style.opacity=1-out;const lt=t-a;
+ c.parts.forEach(p=>{const d=p.classList.contains('s1')?.05:p.classList.contains('s2')?.4:p.classList.contains('s3')?.8:1.3;const q=eO(P(lt,d,d+.7));p.style.opacity=q;p.style.transform=p.classList.contains('board')||p.classList.contains('dep')?`translateY(${(1-q)*-60}px) scale(${.92+.08*q})`:`translateY(${(1-q)*26}px)`});
+ c.el.querySelectorAll('.mm').forEach(p=>{const q=eO(P(lt,.6+(+p.dataset.i)*.28,1.2+(+p.dataset.i)*.28));p.style.opacity=q;p.style.transform=`translateX(${(1-q)*-40}px)`});
+ c.el.querySelectorAll('.fl').forEach(p=>{const j=+p.dataset.j,q=P(lt,.6+j*.09,.95+j*.09);p.style.transform=`scaleY(${q<1?Math.abs(Math.cos(q*Math.PI*1.5))*q+.02:1})`;p.style.opacity=q>0?1:0})})}
+window.seek=seek;window.DURATION=END;
+Promise.all([document.fonts.ready,document.fonts.load('700 64px Amiri'),document.fonts.load('800 30px Cairo'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{seek(0);window.READY=true});
+</script></body></html>

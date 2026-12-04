@@ -1,0 +1,131 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;width:1160px;background:#0a0f24;font-family:Cairo;color:#fff}
+#hd{padding:34px 40px 10px;text-align:center}
+#hd .n{display:inline-block;background:#ffd27a;color:#0a0f24;font-weight:900;font-size:30px;border-radius:999px;padding:2px 26px}
+#hd h1{font-family:Amiri;font-size:64px;margin:10px 0 0;color:#ffe3a3}
+#hd p{font-size:24px;color:#b8c3ea;margin:4px 0 0;font-weight:600}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px;padding:20px 40px 40px}
+.cell{display:flex;flex-direction:column;align-items:center}
+.pw{width:525px;height:933px;overflow:hidden;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.6);position:relative;border:2px solid rgba(255,255,255,.12)}
+.pn{width:1080px;height:1920px;transform:scale(.4861);transform-origin:0 0;position:absolute;left:0;top:0;overflow:hidden}
+.pn canvas{position:absolute;left:0;top:0}
+.ov{position:absolute;inset:0}
+.cap{margin-top:12px;font-size:23px;font-weight:700;color:#d9e0ff;text-align:center;line-height:1.5;width:525px}
+.cap b{color:#ffd27a}
+.t{position:absolute;left:60px;right:60px;text-align:center;text-shadow:0 0 30px rgba(0,0,0,.8)}
+.am{font-family:Amiri;font-weight:700}
+.gold{color:#ffd27a}
+.ruq{font-family:'Aref Ruqaa'}
+</style></head><body>
+<div id="hd"></div><div id="grid"></div>
+<script src="days.js"></script>
+<script>
+const D=window.DAYSDATA;
+let rs=7;const R=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+function sky(g,c1,c2,c3){const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,c1);gr.addColorStop(.55,c2);gr.addColorStop(1,c3);g.fillStyle=gr;g.fillRect(0,0,1080,1920)}
+function glow(g,x,y,r,col,a=1){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(.35,`rgba(${col},${a*.35})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function dust(g,n,col,ymin=0,ymax=1920){for(let i=0;i<n;i++){const x=R()*1080,y=ymin+R()*(ymax-ymin);glow(g,x,y,3+R()*10,col,.3+R()*.6)}}
+function stars(g,n){for(let i=0;i<n;i++){g.fillStyle=`rgba(255,255,255,${.2+R()*.7})`;g.beginPath();g.arc(R()*1080,R()*1920,R()*2.2+.3,0,7);g.fill()}}
+function panel(cap,draw,html){const c=document.createElement('div');c.className='cell';c.innerHTML=`<div class="pw"><div class="pn"><canvas width="1080" height="1920"></canvas><div class="ov">${html||''}</div></div></div><div class="cap">${cap}</div>`;document.getElementById('grid').appendChild(c);draw(c.querySelector('canvas').getContext('2d'))}
+const P0=['الأستاذ','سيف بن مبارك الجلنداني','المدير العام للمديرية العامة للتعليم<br>بمحافظة شمال الباطنة'];
+const D0=D[0];
+// ---------- branch helper
+function branch(g,x,y,a,len,w,depth,col,leaf){if(depth==0||len<8){if(leaf)leaf(x,y);return}const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+x2)/2+Math.sin(a)*len*.12,(y+y2)/2,x2,y2);g.stroke();
+ branch(g,x2,y2,a-.35-R()*.25,len*.74,w*.68,depth-1,col,leaf);branch(g,x2,y2,a+.3+R()*.25,len*.72,w*.68,depth-1,col,leaf)}
+const IDEAS={
+1:{name:'شجرةُ الحكاية',sub:'بذرةٌ من نور تنبت… أربعة أغصان = أربعة أيام… وكل مدرسة ثمرةٌ تضيء',
+P:[
+['<b>١</b> بذرة ذهبية تسقط في أرضٍ داكنة، وتمتد منها جذور من ضوء',g=>{sky(g,'#040a1f','#0b1d4a','#1a1030');stars(g,160);g.fillStyle='#0a0716';g.beginPath();g.moveTo(0,1350);g.quadraticCurveTo(540,1280,1080,1350);g.lineTo(1080,1920);g.lineTo(0,1920);g.fill();
+ g.globalCompositeOperation='lighter';for(let k=0;k<9;k++){g.strokeStyle=`rgba(255,200,110,${.25+R()*.4})`;g.lineWidth=2+R()*4;g.beginPath();let x=540,y=1360;g.moveTo(x,y);for(let s=0;s<14;s++){x+=(R()-.5)*90;y+=25+R()*25;g.lineTo(x,y)}g.stroke()}glow(g,540,1350,260,'255,190,90',.9);glow(g,540,1350,60,'255,240,200',1);dust(g,60,'255,210,140',900,1500)},
+`<div class="t am" style="top:640px;font-size:92px">من بذرةٍ صغيرة…</div><div class="t" style="top:780px;font-size:44px;color:#b8c8ff;font-weight:800">تبدأ الحكاية</div>`],
+['<b>٢</b> تنمو الشجرة، ويضيء الغصن الأول: يوم الأحد والمدرسة المستضيفة',g=>{sky(g,'#040a1f','#0d2457','#162a5e');stars(g,120);g.fillStyle='#0a0f26';g.fillRect(0,1650,1080,300);
+ g.globalCompositeOperation='lighter';rs=11;branch(g,540,1660,-Math.PI/2,330,30,7,'rgba(120,160,255,.35)',(x,y)=>glow(g,x,y,14,'150,190,255',.5));
+ glow(g,330,640,190,'255,200,100',.9);glow(g,330,640,50,'255,245,210',1);dust(g,50,'160,200,255')},
+`<div class="t" style="top:170px"><span style="font-size:40px;font-weight:900;background:#ffd27a;color:#0a0f24;border-radius:999px;padding:4px 34px">الغصن الأول</span><div class="am" style="font-size:120px;margin-top:20px">الأحد</div></div>
+<div class="t" style="top:1700px;font-size:46px;font-weight:900">مدرسة ${D0.host}<div style="font-size:34px;color:#b8c8ff;font-weight:700">ولاية ${D0.w}</div></div>`],
+['<b>٣</b> صفحة الرعاية: شمسٌ ذهبية فوق الشجرة، ومن ضوئها يظهر الاسم والمسمى',g=>{sky(g,'#1a1240','#2a1f5c','#0b1640');stars(g,80);g.globalCompositeOperation='lighter';glow(g,540,560,520,'255,190,90',.75);glow(g,540,560,150,'255,240,200',1);
+ for(let i=0;i<48;i++){const a=i/48*6.283;g.strokeStyle='rgba(255,210,130,.18)';g.lineWidth=3;g.beginPath();g.moveTo(540+Math.cos(a)*170,560+Math.sin(a)*170);g.lineTo(540+Math.cos(a)*(420+R()*200),560+Math.sin(a)*(420+R()*200));g.stroke()}
+ g.globalCompositeOperation='source-over';g.fillStyle='rgba(5,8,25,.92)';rs=4;g.save();g.translate(0,0);g.globalAlpha=.7;branch(g,540,2000,-Math.PI/2,300,40,6,'#060a1e');g.restore();dust(g,40,'255,220,160')},
+`<div class="t ruq gold" style="top:470px;font-size:130px">برعاية</div><div class="t" style="top:900px;font-size:48px;font-weight:800;color:#ffe9c4">الفاضل ${P0[0]}</div><div class="t am" style="top:970px;font-size:96px">${P0[1]}</div><div class="t" style="top:1150px"><div style="width:280px;height:4px;margin:0 auto;background:linear-gradient(90deg,transparent,#ffd27a,transparent)"></div></div><div class="t" style="top:1190px;font-size:40px;font-weight:700;line-height:1.5;color:#dfe6ff">${P0[2]}</div>`],
+['<b>٤</b> الأغصان تحمل ثمارًا مضيئة؛ كل ثمرة مدرسة، وفي الختام شجرةٌ بـ٧٤ ثمرة',g=>{sky(g,'#050b22','#0e2a63','#1b2350');stars(g,140);g.fillStyle='#0a0f26';g.fillRect(0,1700,1080,300);g.globalCompositeOperation='lighter';rs=23;let n=0;const cols=['255,200,100','120,200,255','130,240,190','255,140,110'];
+ branch(g,540,1710,-Math.PI/2,340,34,8,'rgba(120,160,255,.32)',(x,y)=>{n++;if(R()<.3){glow(g,x,y,34,cols[n%4],.95);glow(g,x,y,9,'255,255,240',1)}});dust(g,40,'200,220,255')},
+`<div class="t am" style="top:120px;font-size:120px">مبادراتٌ <span class="gold">تُروى</span></div><div class="t" style="top:300px;font-size:40px;font-weight:800;color:#cfe0ff">٧٤ مدرسة… ٧٤ ثمرة</div>`]
+]},
+2:{name:'كوكبةُ الأثر',sub:'سماء شمال الباطنة ليلًا… كل مدرسة نجمة، وكل يوم كوكبة تتصل خطوطها، والرعاية هلالٌ يضيء',
+P:[
+['<b>١</b> سماء صافية، ثم تومض نجمة واحدة… فثانية… فثالثة',g=>{sky(g,'#01030d','#06123a','#0c2a5c');stars(g,420);g.globalCompositeOperation='lighter';glow(g,540,820,140,'190,215,255',.9);glow(g,540,820,18,'255,255,255',1);
+ g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;[[0,1],[1.57,1],[.78,.5],[2.35,.5]].forEach(([a,l])=>{g.beginPath();g.moveTo(540-Math.cos(a)*90*l,820-Math.sin(a)*90*l);g.lineTo(540+Math.cos(a)*90*l,820+Math.sin(a)*90*l);g.stroke()});
+ g.globalCompositeOperation='source-over';g.fillStyle='#02040c';g.beginPath();g.moveTo(0,1700);for(let x=0;x<=1080;x+=60)g.lineTo(x,1640+Math.sin(x/90)*30+R()*20);g.lineTo(1080,1920);g.lineTo(0,1920);g.fill()},
+`<div class="t am" style="top:1180px;font-size:76px">في سماءِ شمالِ الباطنة…</div><div class="t" style="top:1310px;font-size:42px;color:#a9bdf5;font-weight:700">نجومٌ تنتظرُ أن تُروى حكايتُها</div>`],
+['<b>٢</b> نجوم يوم الأحد تتصل بخطوط ضوء لتكوّن كوكبة، والمدرسة المستضيفة هي النجمة الأكبر',g=>{sky(g,'#01030d','#0a1748','#123a78');stars(g,300);g.globalCompositeOperation='lighter';rs=5;const pts=[];for(let i=0;i<15;i++){const a=i/15*6.283,r=230+R()*170;pts.push([540+Math.cos(a)*r,900+Math.sin(a)*r*1.1])}
+ g.strokeStyle='rgba(150,200,255,.55)';g.lineWidth=2.5;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.stroke();pts.forEach((p,i)=>{if(i%3==0){g.beginPath();g.moveTo(...p);g.lineTo(540,900);g.stroke()}});
+ pts.forEach(p=>{glow(g,p[0],p[1],40,'170,210,255',.9);glow(g,p[0],p[1],7,'255,255,255',1)});glow(g,540,900,170,'255,205,120',.95);glow(g,540,900,22,'255,250,230',1)},
+`<div class="t" style="top:170px"><div class="am" style="font-size:110px">الأحد</div><div style="font-size:36px;color:#a9bdf5;font-weight:800">١٥ نجمة… ١٥ مدرسة</div></div><div class="t" style="top:1440px;font-size:50px;font-weight:900">مدرسة ${D0.host}<div style="font-size:34px;color:#ffd27a;font-weight:800">النجمة المستضيفة | ${D0.w}</div></div>`],
+['<b>٣</b> صفحة الرعاية: هلالٌ ذهبي يشرق، والاسم يكتب نفسه بنور القمر',g=>{sky(g,'#02040f','#0b1744','#1a2c66');stars(g,300);g.globalCompositeOperation='lighter';glow(g,540,560,420,'255,210,130',.55);g.globalCompositeOperation='source-over';
+ g.fillStyle='#ffe2a0';g.shadowColor='#ffcf70';g.shadowBlur=80;{const o=document.createElement('canvas');o.width=1080;o.height=1200;const q=o.getContext('2d');q.fillStyle='#ffe2a0';q.beginPath();q.arc(540,560,170,0,7);q.fill();q.globalCompositeOperation='destination-out';q.beginPath();q.arc(615,515,158,0,7);q.fill();g.drawImage(o,0,0)}g.shadowBlur=0;g.globalCompositeOperation='lighter';dust(g,30,'255,220,160',300,900)},
+`<div class="t ruq gold" style="top:820px;font-size:120px">برعاية</div><div class="t" style="top:1050px;font-size:46px;font-weight:800;color:#ffe9c4">الفاضل ${P0[0]}</div><div class="t am" style="top:1115px;font-size:92px">${P0[1]}</div><div class="t" style="top:1290px;font-size:38px;font-weight:700;line-height:1.5;color:#dfe6ff">${P0[2]}</div>`],
+['<b>٤</b> الختام: أربع كوكبات بألوان الأيام تملأ السماء… ٧٤ نجمة',g=>{sky(g,'#01030d','#0a1a4e','#173d7c');stars(g,300);g.globalCompositeOperation='lighter';rs=9;const C=[[300,640,'255,200,110'],[790,760,'120,200,255'],[330,1200,'140,240,190'],[780,1330,'255,140,160']];
+ C.forEach(([cx,cy,col],k)=>{const pts=[];const n=[15,19,18,22][k];for(let i=0;i<n;i++){const a=R()*6.283,r=40+R()*190;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}g.strokeStyle=`rgba(${col},.35)`;g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();pts.forEach(p=>{glow(g,p[0],p[1],26,col,.9);glow(g,p[0],p[1],5,'255,255,255',1)})})},
+`<div class="t am" style="top:120px;font-size:116px">مبادراتٌ <span class="gold">تُروى</span></div><div class="t" style="top:1640px;font-size:42px;font-weight:800">أربع كوكبات… وأربعٌ وسبعون نجمة</div>`]
+]},
+3:{name:'كتابُ الحكايات',sub:'كتاب قديم يُفتح، كل يوم فصل، والمدارس تنبثق من الصفحات كمجسّمات ورقية (Pop-up)',
+P:[
+['<b>١</b> كتاب مغلق بغلاف أزرق مذهّب يتوهج على طاولة في الظلام',g=>{sky(g,'#03060f','#0a1532','#0d0d1a');g.globalCompositeOperation='lighter';glow(g,540,1000,600,'90,130,255',.35);g.globalCompositeOperation='source-over';
+ g.save();g.translate(540,1020);g.rotate(-.05);g.fillStyle='#0f2a6b';g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=60;g.fillRect(-300,-400,600,800);g.shadowBlur=0;g.fillStyle='#e9e2cc';g.fillRect(300,-390,22,780);g.strokeStyle='#ffd27a';g.lineWidth=6;g.strokeRect(-260,-360,520,720);g.lineWidth=2;g.strokeRect(-240,-340,480,680);
+ for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);g.beginPath();g.moveTo(0,-120);g.lineTo(28,-60);g.lineTo(0,0);g.lineTo(-28,-60);g.closePath();g.stroke();g.restore()}g.restore();g.globalCompositeOperation='lighter';dust(g,50,'255,210,140')},
+`<div class="t am gold" style="top:1180px;font-size:84px;transform:rotate(-3deg)">مبادراتٌ تُروى</div><div class="t" style="top:1560px;font-size:42px;color:#b8c8ff;font-weight:700">كتابٌ… لكلِّ صفحةٍ فيه أثر</div>`],
+['<b>٢</b> الكتاب يُفتح على «الفصل الأول: الأحد» وتنبثق مدرسة ورقية من بين الصفحتين',g=>{sky(g,'#03060f','#0b1838','#10122a');g.globalCompositeOperation='lighter';glow(g,540,1100,520,'255,200,120',.3);g.globalCompositeOperation='source-over';
+ g.fillStyle='#efe6cf';g.beginPath();g.moveTo(80,1250);g.quadraticCurveTo(300,1180,540,1240);g.lineTo(540,1700);g.quadraticCurveTo(300,1640,80,1700);g.fill();g.fillStyle='#e6dcc0';g.beginPath();g.moveTo(1000,1250);g.quadraticCurveTo(780,1180,540,1240);g.lineTo(540,1700);g.quadraticCurveTo(780,1640,1000,1700);g.fill();
+ g.fillStyle='#f6efdc';g.strokeStyle='#c7b48a';g.lineWidth=3;g.beginPath();g.rect(340,940,400,310);g.fill();g.stroke();g.beginPath();g.moveTo(320,950);g.lineTo(540,800);g.lineTo(760,950);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#1f4b9a';for(let r=0;r<2;r++)for(let c=0;c<4;c++)g.fillRect(370+c*92,990+r*110,56,70);g.fillStyle='#ffd27a';g.fillRect(510,1150,60,100);g.globalCompositeOperation='lighter';dust(g,40,'255,220,150',700,1300)},
+`<div class="t" style="top:240px"><div style="font-size:40px;font-weight:900;color:#ffd27a">الفصل الأول</div><div class="am" style="font-size:130px">الأحد</div></div><div class="t" style="top:1740px;font-size:46px;font-weight:900">مدرسة ${D0.host} | ${D0.w}</div>`],
+['<b>٣</b> صفحة الرعاية كصفحة «إهداء» مزخرفة بإطار عماني، والاسم بخط النسخ',g=>{g.fillStyle='#efe6cf';g.fillRect(0,0,1080,1920);const gr=g.createRadialGradient(540,960,200,540,960,1100);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(60,40,10,.45)');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+ g.strokeStyle='#1f4b9a';g.lineWidth=8;g.strokeRect(90,240,900,1440);g.strokeStyle='#b8902f';g.lineWidth=3;g.strokeRect(115,265,850,1390);for(const[x,y]of[[115,265],[965,265],[115,1655],[965,1655]]){g.save();g.translate(x,y);g.fillStyle='#b8902f';g.rotate(Math.PI/4);g.fillRect(-22,-22,44,44);g.restore()}
+ g.strokeStyle='#b8902f';g.lineWidth=2;for(let i=0;i<12;i++){g.save();g.translate(540,520);g.rotate(i*Math.PI/6);g.beginPath();g.ellipse(0,-50,16,50,0,0,7);g.stroke();g.restore()}},
+`<div class="t ruq" style="top:640px;font-size:120px;color:#1f4b9a;text-shadow:none">برعاية</div><div class="t" style="top:880px;font-size:46px;font-weight:800;color:#6b5320;text-shadow:none">الفاضل ${P0[0]}</div><div class="t am" style="top:950px;font-size:94px;color:#13254d;text-shadow:none">${P0[1]}</div><div class="t" style="top:1130px;font-size:38px;font-weight:700;line-height:1.5;color:#4a3d22;text-shadow:none">${P0[2]}</div>`],
+['<b>٤</b> الصفحات تتقلب بسرعة، وتتطاير منها أسماء المدارس كأوراق مضيئة نحو السماء',g=>{sky(g,'#04081a','#0d1f4f','#141836');g.globalCompositeOperation='lighter';glow(g,540,1500,600,'255,200,120',.35);g.globalCompositeOperation='source-over';rs=31;
+ for(let i=0;i<26;i++){const x=120+R()*840,y=200+R()*1150,a=(R()-.5)*.8,w=150+R()*60;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=`rgba(246,239,220,${.55+R()*.4})`;g.shadowColor='#ffd27a';g.shadowBlur=30;g.fillRect(-w/2,-34,w,68);g.restore()}g.shadowBlur=0;
+ g.fillStyle='#efe6cf';g.beginPath();g.moveTo(120,1500);g.quadraticCurveTo(330,1430,540,1490);g.lineTo(540,1800);g.quadraticCurveTo(330,1740,120,1800);g.fill();g.fillStyle='#e3d8bb';g.beginPath();g.moveTo(960,1500);g.quadraticCurveTo(750,1430,540,1490);g.lineTo(540,1800);g.quadraticCurveTo(750,1740,960,1800);g.fill()},
+`<div class="t am" style="top:110px;font-size:110px">مبادراتٌ <span class="gold">تُروى</span></div>`+['الدعائم','النهضة','أم الزبير','درب العُلا','ذي قار','شناص','طلائع الفكر','كعب بن مالك'].map((s,i)=>`<div style="position:absolute;left:${[180,620,300,700,160,560,780,380][i]}px;top:${[420,520,700,860,1000,1120,1260,1330][i]}px;font-size:30px;font-weight:900;color:#13254d;transform:rotate(${[-8,6,-3,9,-6,4,-10,5][i]}deg)">${s}</div>`).join('')]
+]},
+4:{name:'نهرُ الأثر',sub:'قطرة ضوء تسقط على خريطة شمال الباطنة، فتتفرع أنهارًا تصل إلى الولايات، وعلى ضفافها تضيء المدارس كفوانيس',
+P:[
+['<b>١</b> قطرة ضوء زرقاء تسقط في الظلام، وتنتشر منها دوائر ماء',g=>{sky(g,'#000208','#020a22','#03102e');g.globalCompositeOperation='lighter';for(let i=0;i<7;i++){g.strokeStyle=`rgba(120,190,255,${.6-i*.08})`;g.lineWidth=3;g.beginPath();g.ellipse(540,1100,60+i*80,22+i*30,0,0,7);g.stroke()}
+ glow(g,540,1100,200,'90,170,255',.9);glow(g,540,1100,30,'230,245,255',1);g.fillStyle='rgba(200,230,255,.9)';g.beginPath();g.ellipse(540,800,10,26,0,0,7);g.fill();glow(g,540,800,50,'120,190,255',.8);dust(g,40,'120,180,255')},
+`<div class="t am" style="top:420px;font-size:90px">قطرةٌ واحدة…</div><div class="t" style="top:1400px;font-size:44px;color:#a9c8ff;font-weight:800">تكفي لتبدأ الحكاية</div>`],
+['<b>٢</b> الماء يجري أنهارًا مضيئة على الخريطة حتى يصل إلى شناص، فتضيء المدرسة المستضيفة',g=>{sky(g,'#010614','#041638','#06204a');g.globalCompositeOperation='lighter';rs=3;
+ g.strokeStyle='rgba(120,170,255,.18)';g.lineWidth=3;g.beginPath();g.moveTo(120,1700);g.bezierCurveTo(300,1300,600,900,980,250);g.stroke();
+ for(let r=0;r<4;r++){g.strokeStyle=`rgba(100,190,255,${.55-r*.1})`;g.lineWidth=10-r*2;g.beginPath();let x=540,y=1500;g.moveTo(x,y);const tx=[820,300,650,200][r],ty=[420,700,1000,1250][r];for(let s=1;s<=20;s++){const p=s/20;g.lineTo(540+(tx-540)*p+Math.sin(p*9+r)*40,1500+(ty-1500)*p)}g.stroke();glow(g,tx,ty,r==0?150:70,r==0?'255,200,110':'120,190,255',.95);glow(g,tx,ty,14,'255,255,240',1)}dust(g,50,'120,190,255')},
+`<div class="t" style="top:1560px"><div class="am" style="font-size:110px">الأحد</div></div><div style="position:absolute;left:520px;top:540px;text-align:center;font-size:42px;font-weight:900;width:480px;text-shadow:0 0 20px #000">مدرسة ${D0.host}<div style="font-size:32px;color:#ffd27a">ولاية ${D0.w}</div></div>`],
+['<b>٣</b> صفحة الرعاية: ينعكس الاسم على سطح ماء ساكن بلون ذهبي، مع تموّج هادئ',g=>{sky(g,'#020818','#081a44','#020818');g.globalCompositeOperation='lighter';glow(g,540,780,520,'255,200,120',.4);g.globalCompositeOperation='source-over';g.fillStyle='rgba(3,12,35,.85)';g.fillRect(0,1240,1080,680);
+ g.globalCompositeOperation='lighter';for(let i=0;i<14;i++){g.strokeStyle=`rgba(255,210,140,${.25-i*.015})`;g.lineWidth=2;g.beginPath();g.ellipse(540,1300+i*40,200+i*40,6+i*2,0,0,7);g.stroke()}dust(g,30,'255,220,160',200,1200)},
+`<div class="t ruq gold" style="top:430px;font-size:120px">برعاية</div><div class="t" style="top:660px;font-size:46px;font-weight:800;color:#ffe9c4">الفاضل ${P0[0]}</div><div class="t am" style="top:730px;font-size:92px">${P0[1]}</div><div class="t" style="top:910px;font-size:38px;font-weight:700;line-height:1.5;color:#dfe6ff">${P0[2]}</div><div class="t am" style="top:1290px;font-size:92px;transform:scaleY(-1);opacity:.22;filter:blur(3px)">${P0[1]}</div>`],
+['<b>٤</b> الختام: شبكة أنهار تغطي المحافظة، و٧٤ فانوسًا مضيئًا على ضفافها',g=>{sky(g,'#010614','#05183e','#072452');g.globalCompositeOperation='lighter';rs=17;const cols=['255,200,110','120,200,255','130,240,190','255,140,160'];let n=0;
+ for(let r=0;r<4;r++){g.strokeStyle=`rgba(${cols[r]},.45)`;g.lineWidth=6;g.beginPath();let pts=[];for(let s=0;s<=24;s++){const p=s/24;pts.push([100+880*p+Math.sin(p*7+r*2)*60,500+r*300+Math.sin(p*5+r)*120])}pts.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();
+ const c=[15,19,18,22][r];for(let i=0;i<c;i++){const q=pts[Math.floor(i/c*24)];glow(g,q[0]+(R()-.5)*50,q[1]+(R()-.5)*50,28,cols[r],.95)}}},
+`<div class="t am" style="top:120px;font-size:116px">مبادراتٌ <span class="gold">تُروى</span></div><div class="t" style="top:1700px;font-size:42px;font-weight:800">أربعةُ أنهار… و٧٤ فانوسًا</div>`]
+]},
+5:{name:'خيوطُ النسيج',sub:'خطوط ملوّنة تتداخل وتنسج زخرفة عُمانية؛ كل يوم خيط بلون، وينتهي العمل بسجادة الحكاية',
+P:[
+['<b>١</b> خيط ذهبي واحد يدخل الشاشة ويتلوّى في الظلام',g=>{sky(g,'#03050f','#0a1436','#0a0f24');g.globalCompositeOperation='lighter';for(let k=0;k<3;k++){g.strokeStyle=`rgba(255,200,110,${.9-k*.3})`;g.lineWidth=6-k*1.5;g.beginPath();for(let x=-20;x<=760;x+=8){const y=960+Math.sin(x/90+k*.3)*160*Math.sin(x/400);x<0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}glow(g,760,960+Math.sin(760/90)*160*Math.sin(1.9),80,'255,220,150',1);dust(g,40,'255,210,140')},
+`<div class="t am" style="top:520px;font-size:88px">خيطٌ… يبحث عن خيط</div>`],
+['<b>٢</b> خيوط يوم الأحد تتشابك وتنسج نقشة عُمانية تتوسطها المدرسة المستضيفة',g=>{sky(g,'#03050f','#0b1840','#0c1230');g.globalCompositeOperation='lighter';const cx=540,cy=960;
+ for(let i=0;i<16;i++){const a=i/16*6.283;g.strokeStyle=i%2?'rgba(255,200,110,.6)':'rgba(140,110,255,.6)';g.lineWidth=4;g.beginPath();for(let t=0;t<=1;t+=.02){const r=380*t,an=a+Math.sin(t*6.283)*0.6;const x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r;t?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let r=1;r<=3;r++){g.strokeStyle='rgba(255,210,140,.5)';g.lineWidth=3;g.beginPath();for(let i=0;i<=8;i++){const a=i/8*6.283+r*.2;const x=cx+Math.cos(a)*r*120,y=cy+Math.sin(a)*r*120;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}glow(g,cx,cy,140,'255,200,110',.8)},
+`<div class="t" style="top:200px"><div class="am" style="font-size:110px">الأحد</div><div style="font-size:36px;color:#c7b8ff;font-weight:800">١٥ خيطًا… ١٥ مدرسة</div></div><div class="t" style="top:1480px;font-size:48px;font-weight:900">مدرسة ${D0.host}<div style="font-size:34px;color:#ffd27a">${D0.w}</div></div>`],
+['<b>٣</b> صفحة الرعاية: الخيوط الذهبية تنسج إطارًا مزخرفًا حول الاسم',g=>{sky(g,'#060818','#121a48','#060818');g.globalCompositeOperation='lighter';glow(g,540,960,560,'255,190,100',.25);g.strokeStyle='rgba(255,205,120,.85)';g.lineWidth=4;
+ const fr=(m)=>{g.beginPath();g.moveTo(110+m,420+m);for(let x=110+m;x<=970-m;x+=40)g.lineTo(x,420+m+(x/40%2?14:0));for(let y=420+m;y<=1500-m;y+=40)g.lineTo(970-m-(y/40%2?14:0),y);for(let x=970-m;x>=110+m;x-=40)g.lineTo(x,1500-m-(x/40%2?14:0));for(let y=1500-m;y>=420+m;y-=40)g.lineTo(110+m+(y/40%2?14:0),y);g.stroke()};fr(0);g.strokeStyle='rgba(150,120,255,.6)';fr(30);dust(g,30,'255,220,160')},
+`<div class="t ruq gold" style="top:560px;font-size:120px">برعاية</div><div class="t" style="top:800px;font-size:46px;font-weight:800;color:#ffe9c4">الفاضل ${P0[0]}</div><div class="t am" style="top:870px;font-size:90px">${P0[1]}</div><div class="t" style="top:1060px;font-size:37px;font-weight:700;line-height:1.5;color:#dfe6ff;left:150px;right:150px">${P0[2]}</div>`],
+['<b>٤</b> الختام: أربعة خيوط بألوان الأيام تكمل سجادة كاملة فيها ٧٤ عقدة مضيئة',g=>{sky(g,'#03050f','#0b1840','#0c1230');g.globalCompositeOperation='lighter';const cols=['255,200,110','120,190,255','130,240,190','255,140,160'];
+ for(let i=0;i<24;i++){g.strokeStyle=`rgba(${cols[i%4]},.5)`;g.lineWidth=5;g.beginPath();for(let y=380;y<=1560;y+=10){const x=150+i*33+Math.sin(y/60+i)*14;y==380?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+ for(let j=0;j<30;j++){g.strokeStyle=`rgba(${cols[j%4]},.45)`;g.lineWidth=5;g.beginPath();for(let x=150;x<=930;x+=10){const y=390+j*39+Math.sin(x/60+j)*12;x==150?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+ rs=2;for(let k=0;k<74;k++)glow(g,170+R()*740,400+R()*1140,20,cols[k%4],.9)},
+`<div class="t am" style="top:110px;font-size:110px">مبادراتٌ <span class="gold">تُروى</span></div><div class="t" style="top:1640px;font-size:42px;font-weight:800">نسيجٌ واحد… من ٧٤ خيطًا</div>`]
+]}};
+const id=+location.hash.slice(1)||1,I=IDEAS[id];
+document.getElementById('hd').innerHTML=`<span class="n">الفكرة ${'١٢٣٤٥'[id-1]}</span><h1>${I.name}</h1><p>${I.sub}</p>`;
+I.P.forEach(p=>panel(p[0],p[1],p[2]));
+document.fonts.ready.then(()=>window.READY=true);
+</script></body></html>

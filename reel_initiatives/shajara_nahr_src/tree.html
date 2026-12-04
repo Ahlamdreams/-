@@ -1,0 +1,80 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#030a20}canvas{position:absolute;left:0;top:0}#fade{position:absolute;inset:0;background:#000;opacity:0}</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script src="days.js"></script><script src="wc.js"></script>
+<script>window.TXTOPT={zoneBottom:1150,tag:'من غرسٍ… إلى حصاد',dayCol:['#ffd27a','#8fd0ff','#8ff0c4','#ffa3b8']};</script>
+<script src="txt.js"></script>
+<div id="fade"></div>
+<script>
+const W=window.WC,C=W.cards,END=W.END,D=window.DAYSDATA;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const card=(kind,k,i)=>C.find(c=>c.kind==kind&&(k==null||c.k==k)&&(i==null||c.i==i));
+const g=document.getElementById('cv').getContext('2d');
+const COL=['255,205,110','140,205,255','140,240,195','255,160,185'];
+const hsh=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+// static star field + dust
+const ST=[];for(let i=0;i<260;i++)ST.push([hsh(i)*1080,hsh(i+999)*1500,hsh(i+77)*1.8+.3,hsh(i+5)*6.28]);
+const SPR={};function spr(c){if(SPR[c])return SPR[c];const k=document.createElement('canvas');k.width=k.height=128;const q=k.getContext('2d');const r=q.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,`rgba(${c},1)`);r.addColorStop(.25,`rgba(${c},.5)`);r.addColorStop(1,`rgba(${c},0)`);q.fillStyle=r;q.fillRect(0,0,128,128);return SPR[c]=k}
+function glow(x,y,r,c,a){if(a<=0||r<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(spr(c),x-r,y-r,r*2,r*2);g.globalAlpha=1}
+const GY=1800,TX=540,TOP=1535;
+const ANG=[-0.62,-1.2,-1.94,-2.52];
+// tree geometry
+function grow(t){const segs=[],leaves=[[],[],[],[]],mids=[[],[],[],[]];
+ const sway=d=>Math.sin(t*.6+d)*.025*d;
+ function rec(k,x,y,a,len,w,d,id){const aa=a+sway(d+k);const x2=x+Math.cos(aa)*len,y2=y+Math.sin(aa)*len;segs.push({k,x,y,x2,y2,w,d});if(d>=1&&d<=3)mids[k].push([(x+x2)/2,(y+y2)/2]);
+  if(d==4){leaves[k].push([x2,y2]);return}const sp=.36+hsh(id)*.16;rec(k,x2,y2,a-sp,len*.74,w*.68,d+1,id*2+1);rec(k,x2,y2,a+sp,len*.72,w*.68,d+1,id*2+2)}
+ ANG.forEach((a,k)=>rec(k,TX,TOP,a,k==1||k==2?135:125,15,0,k+10));
+ leaves.forEach(l=>l.sort((p,q)=>Math.atan2(p[1]-TOP,p[0]-TX)-Math.atan2(q[1]-TOP,q[0]-TX)));return {segs,leaves,mids}}
+function fruitsOf(L,n){const out=[];for(let i=0;i<n;i++)out.push(L[Math.floor((i+.5)*L.length/n)]);return out}
+function hostIdx(k){const d=D[k];return d.s.findIndex(s=>d.host.startsWith(s[1]))}
+function seek(t){
+ const sk=g.createLinearGradient(0,0,0,1920);sk.addColorStop(0,'#020716');sk.addColorStop(.45,'#071a45');sk.addColorStop(.8,'#0d2a66');sk.addColorStop(1,'#0a1d48');g.fillStyle=sk;g.fillRect(0,0,1080,1920);
+ // soft dark top for legibility
+ const tv=g.createLinearGradient(0,0,0,1150);tv.addColorStop(0,'rgba(1,4,14,.55)');tv.addColorStop(1,'rgba(1,4,14,0)');g.fillStyle=tv;g.fillRect(0,0,1080,1150);
+ ST.forEach(s=>{g.fillStyle=`rgba(225,235,255,${(.25+.45*(.5+.5*Math.sin(t*1.4+s[3])))*.8})`;g.beginPath();g.arc(s[0],s[1],s[2],0,7);g.fill()});
+ g.globalCompositeOperation='lighter';
+ // halo behind tree grows with story
+ const story=P(t,14,160);glow(TX,1450,520+story*120,'90,140,255',.22+story*.18);
+ // ground
+ g.globalCompositeOperation='source-over';const gg=g.createLinearGradient(0,GY-40,0,1920);gg.addColorStop(0,'#081230');gg.addColorStop(1,'#02050f');g.fillStyle=gg;g.beginPath();g.moveTo(0,GY+30);g.quadraticCurveTo(540,GY-60,1080,GY+30);g.lineTo(1080,1920);g.lineTo(0,1920);g.fill();
+ g.strokeStyle='rgba(140,180,255,.25)';g.lineWidth=2;g.beginPath();g.moveTo(0,GY+30);g.quadraticCurveTo(540,GY-60,1080,GY+30);g.stroke();
+ g.globalCompositeOperation='lighter';
+ // seed fall
+ const sf=P(t,.3,1.7);if(t<4){const y=1150+(GY-15-1150)*eIO(sf);glow(TX,y,70*(1-P(t,2.5,4))+20,'255,210,130',1-P(t,3,4)*.6);glow(TX,y,14,'255,250,230',1-P(t,3,4))}
+ // roots: 5 criteria roots
+ const rootG=P(t,1.7,6);for(let i=0;i<5;i++){const cc=card('crit',null,i);const lit=cc?P(t,cc.t0,cc.t0+1.2):0;const ax=[-330,-170,0,170,330][i];
+  const rg=rootG;if(rg<=0)continue;g.strokeStyle=lit>0?`rgba(255,205,120,${.35+.55*lit})`:'rgba(140,180,255,.3)';g.lineWidth=3+lit*3;g.beginPath();g.moveTo(TX,GY-10);
+  const n=24*rg;for(let s=1;s<=n;s++){const p=s/24;g.lineTo(TX+ax*p+Math.sin(p*7+i)*26,GY-10+p*(110+Math.abs(ax)*.08))}g.stroke();
+  if(lit>0){const p=Math.min(1,lit*1.2);glow(TX+ax*(1-p)+Math.sin((1-p)*7+i)*26,GY-10+(1-p)*(110+Math.abs(ax)*.08),40,'255,210,130',(1-P(t,cc.t0+1.2,cc.t0+2.5))*.9+.2)}}
+ // trunk growth
+ const tr=eIO(P(t,1.8,13.5));const ty=GY-10-(GY-10-TOP)*tr;
+ const sc=card('scale'),su=card('sum');const pulse=Math.max(sc?P(t,sc.t0,sc.t0+3)*(1-P(t,sc.t0+2.5,sc.t0+3)):0,su?Math.sin(P(t,su.t0,su.t0+3.5)*Math.PI):0);
+ if(tr>0){g.strokeStyle=`rgba(${pulse>0?'255,215,140':'150,190,255'},${.55+pulse*.35})`;g.lineCap='round';g.lineWidth=26;g.beginPath();g.moveTo(TX,GY-10);g.lineTo(TX,ty);g.stroke();g.lineWidth=10;g.strokeStyle='rgba(230,240,255,.5)';g.stroke();glow(TX,ty,60,'255,220,160',.7*(1-P(t,13,16)));}
+ if(sc){for(let i=0;i<5;i++){const q=P(t,sc.t0+.6+i*.4,sc.t0+1+i*.4)*(1-P(t,su.t0+3,su.t0+3.8));if(q>0){const y=GY-30-i*50;g.strokeStyle=`rgba(255,215,140,${q*.8})`;g.lineWidth=4;g.beginPath();g.ellipse(TX,y,22+q*20,7,0,0,7);g.stroke()}}}
+ if(su)glow(TX,1660,260*pulse,'255,205,120',pulse*.6);
+ // branches
+ const T=grow(t);const gk=[0,1,2,3].map(k=>{const a=card('dayA',k);return eIO(P(t,a.t0+.2,a.t0+3.6))});
+ const goldK=[0,1,2,3].map(k=>{const p=card('pat',k);return Math.sin(P(t,p.t0,p.t0+p.dur+.6)*Math.PI)});
+ const active=k=>{const a=card('dayA',k),s=card('sch',k);return t>=a.t0&&t<s.t0+s.dur};
+ T.segs.forEach(s=>{const v=cl(gk[s.k]*5-s.d);if(v<=0)return;const x2=s.x+(s.x2-s.x)*v,y2=s.y+(s.y2-s.y)*v;const gd=goldK[s.k];
+  const base=active(s.k)?.75:.5;g.strokeStyle=gd>0?`rgba(255,${215-gd*15},${160-gd*50},${base+gd*.2})`:`rgba(${COL[s.k]},${base*.85})`;g.lineWidth=s.w;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(x2,y2);g.stroke();
+  if(v<1)glow(x2,y2,30,COL[s.k],.9)});
+ // golden light (patron) : soft beams descending onto the branch, starting below text zone
+ for(let k=0;k<4;k++){const gd=goldK[k];if(gd<=0)continue;const L=T.leaves[k];const cx=L[Math.floor(L.length/2)];glow(cx[0],cx[1]-40,330,'255,200,110',.35*gd);for(let b=0;b<26;b++){const life=(t*.35+hsh(b+k*40))%1;const x=cx[0]+(hsh(b+7)-.5)*360,y=1180+life*(cx[1]-1180+60);glow(x,y,8+hsh(b)*8,'255,215,140',gd*Math.sin(life*Math.PI)*.9)}
+  T.leaves[k].forEach((p,i)=>glow(p[0],p[1],34,'255,210,130',gd*.5*(.6+.4*Math.sin(t*3+i))))}
+ // committee leaves
+ for(let k=0;k<4;k++){const c=card('com',k);const M=T.mids[k];for(let i=0;i<6;i++){const q=eB(P(t,c.t0+.6+i*.25,c.t0+1.1+i*.25));if(q<=0)continue;const p=M[Math.floor((i+.5)*M.length/6)];const r=active(k)?1:.5;
+  g.save();g.translate(p[0],p[1]);g.rotate(-.6+i*.4+Math.sin(t+i)*.1);g.fillStyle=`rgba(${COL[k]},${.75*r})`;g.beginPath();g.ellipse(0,0,22*q,9*q,0,0,7);g.fill();g.restore();glow(p[0],p[1],30*q,COL[k],.5*r)}}
+ // fruits
+ const fr=[];for(let k=0;k<4;k++){const d=D[k],n=d.s.length,F=fruitsOf(T.leaves[k],n),hi=hostIdx(k);const b=card('dayB',k),s=card('sch',k);
+  F.forEach((p,j)=>{let q;if(j===hi)q=eB(P(t,b.t0+.5,b.t0+1.3));else q=eB(P(t,s.t0+.5+j*.1,s.t0+.9+j*.1));if(q<=0)return;fr.push([p,j===hi,k,q])})}
+ const o1=card('out1'),o2=card('out2');const fin=P(t,o1.t0,o1.t0+2);
+ fr.forEach(([p,h,k,q],i)=>{const tw=.75+.25*Math.sin(t*2.2+i*1.7)+fin*.15;const R=(h?30:18)*q;glow(p[0],p[1],R*2.4,h?'255,205,110':COL[k],.38*tw);g.fillStyle=h?'rgba(255,225,160,.95)':`rgba(${COL[k]},.95)`;g.beginPath();g.arc(p[0],p[1],R*.5,0,7);g.fill();glow(p[0],p[1],R*.55,'255,255,240',.6)});
+ // fireflies in finale & ambient dust near tree
+ for(let i=0;i<70;i++){const life=(t*.12+hsh(i))%1;const x=TX+(hsh(i+3)-.5)*900+Math.sin(t*.5+i)*30,y=1820-life*620;const a=Math.sin(life*Math.PI)*(.2+fin*.35)*P(t,10,14);glow(x,y,10+hsh(i+8)*10,i%4==0?'255,210,140':'160,200,255',a)}
+ g.globalCompositeOperation='source-over';
+ document.getElementById('fade').style.opacity=Math.max(1-P(t,0,.6),P(t,END-1.2,END));
+ seekText(t)}
+window.seek=seek;window.DURATION=END;document.fonts.ready.then(()=>{seek(0);window.READY=true});
+</script></body></html>

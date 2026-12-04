@@ -31,18 +31,10 @@ body{padding-bottom:56px}
 .who .tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 12px;border-radius:999px}
 .yr{background:var(--gold);color:#3a2d00;font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:999px}
 
-/* ===== ticker (fixed) ===== */
-.ticker{position:fixed;inset:auto 0 0 0;height:44px;background:#0b3a47;color:#fff;display:flex;z-index:50;border-top:3px solid var(--gold)}
-.tk-name{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:#2d2300;font-weight:800;font-size:14px;white-space:nowrap;position:relative}
-.tk-name:after{content:"";position:absolute;left:-14px;top:0;border-top:22px solid transparent;border-bottom:22px solid transparent;border-right:14px solid var(--gold)}
-.tk-name small{font-weight:500;opacity:.85}
-.tk-view{flex:1;overflow:hidden;position:relative}
-.tk-track{position:absolute;left:0;top:0;height:100%;display:flex;direction:ltr;animation:tk 60s linear infinite}
-.tk-view:hover .tk-track{animation-play-state:paused}
-.tk-copy{display:flex;align-items:center;direction:rtl;min-width:100vw;white-space:nowrap}
-.tk-copy span{padding:0 26px;font-size:14px}
-.tk-copy span:before{content:"◆";color:var(--gold);margin-left:12px;font-size:10px}
-@keyframes tk{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+/* ===== الشريط السفلي الثابت ===== */
+.credit{position:fixed;inset:auto 0 0 0;height:44px;background:#0b3a47;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;z-index:50;border-top:3px solid var(--gold);font-size:14.5px;padding:0 12px;text-align:center}
+.credit b{color:var(--gold);font-weight:800}
+.credit span{opacity:.85}
 
 /* ===== layout ===== */
 .wrap{max-width:1240px;margin:auto;padding:22px 20px}
@@ -55,7 +47,7 @@ h3{font-size:16px;margin:0 0 10px}
 .grid{display:grid;gap:16px}
 .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:1fr 1fr}
 @media(max-width:900px){.g4,.g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
-@media(max-width:560px){.g4,.g3{grid-template-columns:1fr}.tk-name small{display:none}}
+@media(max-width:560px){.g4,.g3{grid-template-columns:1fr}.credit span{display:none}}
 
 .btn{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{background:var(--teal2)}
@@ -158,6 +150,22 @@ textarea.in{min-height:84px;resize:vertical}
 .sup{background:var(--gold-soft);border:1px solid #ecd88f;border-radius:14px;padding:14px;margin-top:18px}
 .ro .in:disabled{background:#f6f7f6;opacity:1;cursor:default}
 
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.mini div{background:var(--teal-soft);border-radius:10px;padding:8px 12px}
+.mini b{display:block;font-size:19px;color:var(--teal)} .mini small{font-size:12px}
+.mini span{font-size:12.5px;color:var(--muted)}
+@media(max-width:700px){.mini{grid-template-columns:1fr 1fr}}
+.pair{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center;font-size:13px}
+.pair .tr{display:flex;flex-direction:column;gap:3px}
+.pair i{display:block;height:9px;border-radius:5px;background:#b9cfd3;min-width:2px}
+.pair i.a{background:var(--teal2)}
+.narr{background:#fff;border-right:4px solid var(--gold);padding:10px 14px;border-radius:8px;margin-top:14px;font-size:14px}
+.ana-out{margin-bottom:14px;border:1px solid #cfe0e2}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.names span{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 10px;font-size:12.5px}
+.names.ok span{background:var(--ok-soft);color:var(--ok)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:6px 0 14px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
 /* charts */
 .bars{display:flex;flex-direction:column;gap:9px}
 .bar{display:grid;grid-template-columns:170px 1fr 36px;gap:10px;align-items:center;font-size:13.5px}
@@ -183,7 +191,7 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 .filters select{width:auto;min-width:170px}
 
 @media print{
-  .top,.ticker,.tabs,.noprint,.filters{display:none!important}
+  .top,.credit,.tabs,.noprint,.filters{display:none!important}
   body{background:#fff;padding:0}
   .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
   .printhead{display:block!important}
@@ -211,11 +219,8 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 
 <main id="app"></main>
 
-<!-- الشريط الدائم: الاسم ثابت لا يتغير ولا يُعدّل من الإعدادات -->
-<footer class="ticker" aria-label="شريط المبادرة">
-  <div class="tk-name">تصميم وإعداد: د. نعيمة بنت حميد العلوي <small>| مشرفة الإدارة المدرسية</small></div>
-  <div class="tk-view"><div class="tk-track" id="tkTrack"></div></div>
-</footer>
+<!-- الشريط السفلي: ثابت ولا يُعدّل من الإعدادات -->
+<footer class="credit">تصميم وإعداد: <b>الأستاذة أحلام بنت علي الحمداني</b><span>— مديرة مدرسة أم مالك الأنصارية للبنات</span></footer>
 
 <script>
 /* =====================================================================
@@ -253,7 +258,7 @@ function stageDone(d){
 }
 const doneCount = d => stageDone(d).filter(Boolean).length;
 const pct = d => Math.round(doneCount(d)/7*100);
-const delta = d => (d.pre!=='' && d.pre!=null && d.post!=='' && d.post!=null) ? (+d.post - +d.pre) : null;
+const delta = d => (d.pre!=='' && d.pre!=null && d.post!=='' && d.post!=null) ? Math.round((+d.post - +d.pre)*10)/10 : null;
 
 /* =====================================================================
    طبقة الاتصال: نفس أسماء الدوال في Code.gs
@@ -265,7 +270,7 @@ function api(fn, ...args){
 
 /* ---------- الوضع التجريبي ---------- */
 const Demo = (()=>{
-  const KEY='qarar_athar_demo_v1';
+  const KEY='qarar_athar_demo_v2';
   const uid=()=>Math.random().toString(36).slice(2,10);
   const now=()=>new Date().toISOString();
   function seed(){
@@ -286,7 +291,7 @@ const Demo = (()=>{
         before:'تدريس القراءة بطريقة تقليدية وغياب المتابعة المنتظمة.',after:'توظيف استراتيجيات متنوعة لتنمية مهارات القراءة في 85٪ من الحصص المزارة.',changeLevel:'ملحوظ',
         indicator:'نسبة إتقان مهارات القراءة',tool:'اختبار قبلي/بعدي موحّد',pre:48,post:71,students:124,impactNotes:'تحسن واضح في الطلاقة والفهم القرائي.',
         successes:'جولات التعلم القصيرة والتغذية الراجعة الفورية.',challenges:'ضيق وقت المعلمين.',recommendations:'تعميم التجربة على الصفين 6 و7.',improvements:'استمرار المتابعة وتعميم الممارسات الناجحة.',
-        nominate:true,story:'من خلال الزيارات المنتظمة تحوّل القرار إلى ممارسة يومية، فارتفعت نسبة الإتقان 23 نقطة.',approved:true,supFeedback:'تجربة متميزة تستحق العرض في اللقاء الإشرافي القادم.'}),
+        nominate:true,story:'من خلال الزيارات المنتظمة تحوّل القرار إلى ممارسة يومية، وارتفعت نسبة الطالبات المتقنات للقراءة بوضوح.',approved:true,supFeedback:'تجربة متميزة تستحق العرض في اللقاء الإشرافي القادم.'}),
       D({id:'d2',schoolId:'s1',type:types[1],title:'تفعيل مجتمعات التعلم المهنية',date:'2026-09-20',owner:'فريق الإنماء المهني',
         problem:'تباين ممارسات المعلمين التدريسية.',sources:['التقويم الذاتي','الزيارات الصفية'],target:'معلمو الرياضيات والعلوم',goal:'توحيد استراتيجيات تدريس حل المشكلات.',
         practices:[{text:'تحديد أولويات الإنماء المهني',status:'done'},{text:'لقاءات تخصصية أسبوعية',status:'doing'},{text:'تبادل الزيارات الصفية',status:'todo'}],
@@ -313,6 +318,10 @@ const Demo = (()=>{
         practices:[{text:'15 دقيقة قراءة يومياً',status:'done'}],before:'لا يوجد وقت مخصص للقراءة.',after:'قراءة يومية منتظمة.',
         indicator:'الطلاقة القرائية',tool:'بطاقة ملاحظة',pre:52,post:64,students:80})
     ];
+    // بيانات تجريبية لملف نتائج (124 طالبة) لإظهار التحليل التلقائي
+    (function(){ let x=7; const rnd=()=>(x=(x*16807)%2147483647)/2147483647; const rows=[['اسم الطالبة','الصف','القبلي','البعدي']];
+      for(let i=1;i<=124;i++){ const pre=Math.round(30+rnd()*50), g=Math.round(-4+rnd()*30); rows.push(['طالبة '+i,['3/1','4/1','5/1','5/2'][i%4],pre,Math.min(100,pre+g+(i%4===2?6:0))]); }
+      const a=analyzeRows(rows,100,65); a.src='نتائج-القراءة.xlsx'; const d=decisions[0]; d.analysis=a; d.anaBasis='mastery'; d.pre=a.mPre; d.post=a.mPost; d.students=a.n; })();
     const E=(o)=>Object.assign({id:uid(),date:now().slice(0,10),note:''},o);
     const evidence=[
       E({decisionId:'d1',schoolId:'s1',stage:3,title:'جدول جولات التعلم',kind:'pdf',fileName:'جدول-الجولات.pdf'}),
@@ -381,12 +390,6 @@ const fmtDate = s=>s?new Date(s).toLocaleDateString('ar-OM',{day:'numeric',month
 function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
 function fail(e){ toast('⚠️ '+(e&&e.message||e)); }
 
-function renderTicker(){
-  const items=(S.pub&&S.pub.ticker||[]).filter(Boolean);
-  if(S.role==='admin' && S.data){ const d=S.data; items.push(`${d.schools.filter(s=>s.active).length} مدرسة مشاركة`,`${d.decisions.length} قراراً موثقاً`,`${d.evidence.length} شاهداً`); }
-  const one='<div class="tk-copy">'+items.concat(items).map(x=>`<span>${h(x)}</span>`).join('')+'</div>';
-  $('#tkTrack').innerHTML=one+one;
-}
 function renderHeader(){
   if(S.pub){ $('#hTitle').textContent=S.pub.title; $('#hSlogan').textContent=S.pub.slogan; $('#hYear').textContent=S.pub.year; document.title=S.pub.title; }
   $('#who').innerHTML = !S.role ? '' :
@@ -398,7 +401,7 @@ function renderHeader(){
    ===================================================================== */
 async function boot(){
   try{ S.pub=await api('getPublicSettings'); }catch(e){ S.pub={title:'من القرار إلى الأثر',slogan:'',year:'',ticker:[],types:[]} }
-  renderHeader(); renderTicker();
+  renderHeader();
   const saved=sessionStorage.getItem('qa_sess');
   if(saved){ try{ Object.assign(S,JSON.parse(saved)); await loadData(); return; }catch(e){ sessionStorage.removeItem('qa_sess'); S.role=null; } }
   renderLogin();
@@ -450,12 +453,12 @@ async function doLogin(){
     await loadData();
   }catch(e){ $('#lgErr').textContent=e.message||e; }
 }
-function logout(){ sessionStorage.removeItem('qa_sess'); Object.assign(S,{role:null,token:null,school:null,data:null,ed:null}); renderHeader(); renderTicker(); renderLogin(); }
+function logout(){ sessionStorage.removeItem('qa_sess'); Object.assign(S,{role:null,token:null,school:null,data:null,ed:null}); renderHeader(); renderLogin(); }
 
 async function loadData(){
   S.data = await api(S.role==='admin'?'getAdminData':'getSchoolData', S.token);
   if(S.role==='admin'){ const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,ticker:s.ticker,types:s.types}; }
-  renderHeader(); renderTicker(); render();
+  renderHeader(); render();
 }
 function render(){ if(S.role==='admin') renderAdmin(); else renderSchool(); if(S.ed) renderEditor(); }
 
@@ -537,6 +540,8 @@ function stageBody(k){
       ${fld('التغير في أداء المعلمين / استجابة الطلبة','changeNotes')}
     </div>`;
   case 5: { const dl=delta(d); return `
+    ${anaInput(d)}${anaView(d.analysis,S.role==='admin')}
+    <div class="or">أو أدخل/ي القياس يدوياً</div>
     <div class="grid g3">${fld('المؤشر / المهارة المقاسة','indicator','text','placeholder="مثال: نسبة إتقان مهارات القراءة"')}${fld('أداة القياس','tool')}${fld('عدد الطلبة المستهدفين','students','number')}</div>
     <div class="grid g2">
       <div>${fld('القياس القبلي (٪)','pre','number','min="0" max="100"')}${fld('القياس البعدي (٪)','post','number','min="0" max="100"')}</div>
@@ -590,6 +595,7 @@ function renderEditor(){
   const body=$('#edBody');
   if(ro){ body.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true); body.querySelectorAll('.noro').forEach(x=>x.remove()); body.querySelectorAll('.sup input,.sup textarea,.sup button').forEach(x=>x.disabled=false); return; }
   body.addEventListener('input',onEdInput); body.addEventListener('change',onEdInput);
+  const evF=$('#evF'); if(evF) evF.addEventListener('change',()=>{ const f=evF.files[0]; if(!f) return; $('#evK').value=guessKind(f.name); if(!$('#evT').value) $('#evT').value=f.name.replace(/\.[^.]+$/,''); });
 }
 function evCard(e){
   const [l,ic]=EV_KINDS[e.kind]||['شاهد','📎'];
@@ -631,20 +637,166 @@ async function saveDecision(silent){
 async function delDecision(){ if(!confirm('حذف القرار وجميع شواهده؟')) return; try{ await api('deleteDecision',S.token,S.ed.d.id); S.ed=null; $('#ov').remove(); await loadData(); toast('تم الحذف'); }catch(e){fail(e)} }
 
 function readFile(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(f); }); }
+async function uploadEvidence(file,title,kind,stage,url){
+  if(file && file.size>20*1024*1024) throw 'حجم الملف أكبر من 20 ميجابايت';
+  if(S.ed.isNew||S.ed.dirty) await saveDecision(true);
+  const payload={decisionId:S.ed.d.id,stage:stage||S.ed.stage,title,kind,url:url||''};
+  if(file){ payload.fileName=file.name; payload.mime=file.type||'application/octet-stream'; payload.fileData=await readFile(file); }
+  toast('جارٍ الرفع…');
+  const ev=await api('addEvidence',S.token,payload); S.data.evidence.push(ev);
+  renderSchool(); keepScroll(renderEditor); toast('تمت إضافة الشاهد ✓');
+}
 async function addEv(){
   try{
     const title=$('#evT').value.trim(), kind=$('#evK').value, file=$('#evF').files[0], url=$('#evU').value.trim();
     if(!title) throw 'اكتب/ي عنوان الشاهد'; if(!file&&!url) throw 'أرفق/ي ملفاً أو رابطاً';
-    if(file && file.size>20*1024*1024) throw 'حجم الملف أكبر من 20 ميجابايت';
-    if(S.ed.isNew||S.ed.dirty) await saveDecision(true);
-    const payload={decisionId:S.ed.d.id,stage:S.ed.stage,title,kind,url};
-    if(file){ payload.fileName=file.name; payload.mime=file.type||'application/octet-stream'; payload.fileData=await readFile(file); }
-    toast('جارٍ الرفع…');
-    const ev=await api('addEvidence',S.token,payload); S.data.evidence.push(ev);
-    renderSchool(); keepScroll(renderEditor); toast('تمت إضافة الشاهد ✓');
+    await uploadEvidence(file,title,kind,null,url);
   }catch(e){ if(e!=='no-title') fail(e); }
 }
 async function delEv(id){ if(!confirm('حذف الشاهد؟')) return; try{ await api('deleteEvidence',S.token,id); S.data.evidence=S.data.evidence.filter(x=>x.id!==id); renderSchool(); keepScroll(renderEditor); }catch(e){fail(e)} }
+
+/* =====================================================================
+   التحليل التلقائي لنتائج الطلبة (حسابات فقط — بدون ذكاء اصطناعي)
+   يقرأ ملف Excel / CSV أو جدولاً ملصوقاً، ويحسب: المتوسطات، نسبة الإتقان،
+   المتحسنين، توزيع المستويات، المقارنة حسب الصف، والطلبة دون حد الإتقان.
+   ===================================================================== */
+function toNum(v){
+  if(v==null) return NaN; if(typeof v==='number') return v;
+  var t=String(v).replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[٫,]/g,'.').replace(/[%٪\s]/g,'');
+  return t===''?NaN:+t;
+}
+function r1(x){ return Math.round(x*10)/10; }
+function parseText(text){
+  var lines=String(text).replace(/\r/g,'').split('\n').filter(function(l){return l.trim()});
+  var sample=lines.slice(0,5).join('\n');
+  var del= sample.indexOf('\t')>=0?'\t' : (sample.split(';').length>sample.split(',').length?';':',');
+  return lines.map(function(l){ return l.split(del).map(function(c){ return c.trim().replace(/^"|"$/g,''); }); });
+}
+function analyzeRows(rows, max, thr){
+  rows=rows.filter(function(r){ return r && r.some(function(c){ return String(c==null?'':c).trim()!==''; }); });
+  var isTxt=function(c){ var s=String(c==null?'':c).trim(); return s!=='' && isNaN(toNum(s)); };
+  var hi=rows.findIndex(function(r){ return r.filter(isTxt).length>=2; }); if(hi>5) hi=-1;
+  var head=hi>=0?rows[hi].map(function(c){return String(c==null?'':c).trim()}):[], body=rows.slice(hi+1);
+  var find=function(re){ return head.findIndex(function(x){return re.test(x)}); };
+  var pre=find(/قبل|pre|before/i), post=find(/بعد|post|after/i), nm=find(/اسم|name/i), cl=find(/صف|شعبة|فصل|class|grade/i);
+  if(pre<0||post<0){
+    var w=Math.max.apply(null,body.map(function(r){return r.length})), num=[];
+    for(var c=0;c<w;c++){ if(c===nm||c===cl||/رقم|id|م$/i.test(head[c]||'')) continue;
+      var k=body.filter(function(r){return !isNaN(toNum(r[c]))}).length; if(k>=body.length*0.6) num.push(c); }
+    if(num.length>=2){ pre=num[num.length-2]; post=num[num.length-1]; }
+  }
+  if(pre<0||post<0) throw 'لم أجد عمودَي القياس القبلي والبعدي. اكتبي في رأس الجدول كلمتي «القبلي» و«البعدي».';
+  var st=body.map(function(r){ return {name:nm>=0?String(r[nm]==null?'':r[nm]).trim():'', cls:cl>=0?String(r[cl]==null?'':r[cl]).trim():'', pre:toNum(r[pre]), post:toNum(r[post])}; })
+             .filter(function(s){ return !isNaN(s.pre)&&!isNaN(s.post); });
+  if(st.length<2) throw 'عدد الصفوف التي تحتوي درجات قليل جداً';
+  var obs=Math.max.apply(null,st.map(function(s){return Math.max(s.pre,s.post)}));
+  var note=''; max=+max||100; if(obs>max){ note='تم رفع الدرجة العظمى تلقائياً إلى '+obs; max=obs; }
+  thr=+thr||65;
+  var P=function(v){return v/max*100}, n=st.length, sum=function(a){return a.reduce(function(x,y){return x+y},0)};
+  var avgPre=r1(sum(st.map(function(s){return P(s.pre)}))/n), avgPost=r1(sum(st.map(function(s){return P(s.post)}))/n);
+  var improved=st.filter(function(s){return s.post>s.pre}).length, declined=st.filter(function(s){return s.post<s.pre}).length;
+  var mPre=r1(st.filter(function(s){return P(s.pre)>=thr}).length/n*100), mPost=r1(st.filter(function(s){return P(s.post)>=thr}).length/n*100);
+  var B=[[0,50,'أقل من 50٪'],[50,65,'50–64٪'],[65,75,'65–74٪'],[75,90,'75–89٪'],[90,1e9,'90٪ فأكثر']];
+  var bands=B.map(function(b){ var f=function(v){ v=P(v); return v>=b[0]&&v<b[1]; }; return {l:b[2], pre:st.filter(function(s){return f(s.pre)}).length, post:st.filter(function(s){return f(s.post)}).length}; });
+  var classes={}; st.forEach(function(s){ if(s.cls){ (classes[s.cls]=classes[s.cls]||[]).push(s); } });
+  var byClass=Object.keys(classes).length>1?Object.keys(classes).sort().map(function(c){ var L=classes[c];
+      return {c:c, n:L.length, pre:r1(sum(L.map(function(s){return P(s.pre)}))/L.length), post:r1(sum(L.map(function(s){return P(s.post)}))/L.length)}; }):[];
+  var belowAll=st.filter(function(s){return P(s.post)<thr});
+  var below=belowAll.slice(0,150).map(function(s){return s.name||('طالب/ة بدرجة '+s.post)});
+  var top=st.slice().sort(function(a,b){return (b.post-b.pre)-(a.post-a.pre)}).slice(0,5).filter(function(s){return s.name}).map(function(s){return {name:s.name,gain:r1(P(s.post)-P(s.pre))}});
+  var diff=r1(avgPost-avgPre);
+  var txt='شمل القياس '+n+' طالباً/طالبة. '+(diff>=0?'ارتفع':'انخفض')+' متوسط الأداء من '+avgPre+'٪ إلى '+avgPost+'٪ ('+(diff>0?'+':'')+diff+' نقطة). '+
+    'تحسّن أداء '+improved+' ('+Math.round(improved/n*100)+'٪)، وثبت '+(n-improved-declined)+'، وتراجع '+declined+'. '+
+    'نسبة الإتقان ('+thr+'٪ فأكثر) '+(mPost>=mPre?'ارتفعت':'انخفضت')+' من '+mPre+'٪ إلى '+mPost+'٪. ';
+  if(byClass.length){ var bc=byClass.slice().sort(function(a,b){return (b.post-b.pre)-(a.post-a.pre)})[0]; txt+='أعلى تحسن في الصف '+bc.c+' (+'+r1(bc.post-bc.pre)+' نقطة). '; }
+  txt+= belowAll.length? ('ما زال '+belowAll.length+' دون حد الإتقان ويحتاجون إلى متابعة أو خطة علاجية.') : 'بلغ جميع الطلبة حد الإتقان.';
+  return {n:n,max:max,thr:thr,avgPre:avgPre,avgPost:avgPost,diff:diff,improved:improved,declined:declined,same:n-improved-declined,mPre:mPre,mPost:mPost,
+          bands:bands,byClass:byClass,below:below,belowCount:belowAll.length,top:top,text:txt,note:note,
+          cols:{pre:head[pre]||'عمود '+(pre+1),post:head[post]||'عمود '+(post+1)}};
+}
+var _xlsx;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve();
+  return _xlsx||(_xlsx=new Promise(function(res,rej){ var sc=document.createElement('script'); sc.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    sc.onload=res; sc.onerror=function(){ _xlsx=null; rej('تعذّر تحميل قارئ Excel — احفظي الملف بصيغة CSV وأعيدي المحاولة'); }; document.head.appendChild(sc); }));
+}
+async function readTable(file){
+  if(/\.(xlsx|xlsm|xls|ods)$/i.test(file.name)){
+    await loadXLSX(); var wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  }
+  var buf=await file.arrayBuffer(), t=new TextDecoder('utf-8').decode(buf);
+  if(t.indexOf('�')>=0){ try{ t=new TextDecoder('windows-1256').decode(buf); }catch(e){} }
+  return parseText(t.replace(/^﻿/,''));
+}
+function extractPercents(text){
+  var m=String(text).replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).match(/\d+(?:[.٫]\d+)?\s*[%٪]/g);
+  return m&&m.length>=2 ? [toNum(m[0]),toNum(m[1])] : null;
+}
+function anaView(a, ro){
+  if(!a) return '';
+  var mx=Math.max.apply(null,a.bands.map(function(b){return Math.max(b.pre,b.post)}).concat([1]));
+  return `<div class="card ana-out"><div class="row"><h3 class="grow" style="margin:0">📈 نتيجة التحليل التلقائي</h3><span class="sub">${a.src?'المصدر: '+h(a.src)+' · ':''}الأعمدة: ${h(a.cols.pre)} / ${h(a.cols.post)}</span></div>
+    <div class="mini"><div><b>${a.n}</b><span>طالباً/طالبة</span></div><div><b>${a.avgPre}٪ ← ${a.avgPost}٪</b><span>متوسط الأداء (${a.diff>0?'+':''}${a.diff})</span></div>
+      <div><b>${a.improved} <small>(${Math.round(a.improved/a.n*100)}٪)</small></b><span>تحسّن أداؤهم</span></div><div><b>${a.mPre}٪ ← ${a.mPost}٪</b><span>نسبة الإتقان (${a.thr}٪ فأكثر)</span></div></div>
+    <div class="grid g2">
+      <div><h3 style="font-size:14px">توزيع المستويات <span class="sub">(فاتح: قبلي · داكن: بعدي)</span></h3><div class="pair">${a.bands.map(b=>`<span>${b.l}</span><span class="tr"><i style="width:${b.pre/mx*100}%" title="قبلي ${b.pre}"></i><i class="a" style="width:${b.post/mx*100}%" title="بعدي ${b.post}"></i></span>`).join('')}</div></div>
+      <div>${a.byClass.length?`<h3 style="font-size:14px">حسب الصف</h3><table class="t"><tr><th>الصف</th><th>العدد</th><th>قبلي</th><th>بعدي</th><th>الفرق</th></tr>${a.byClass.map(c=>`<tr><td>${h(c.c)}</td><td>${c.n}</td><td>${c.pre}٪</td><td>${c.post}٪</td><td class="delta ${c.post<c.pre?'neg':''}">${c.post-c.pre>0?'+':''}${r1(c.post-c.pre)}</td></tr>`).join('')}</table>`
+        :`<h3 style="font-size:14px">اتجاه التغير</h3><div class="pair"><span>تحسّن</span><span class="tr"><i class="a" style="width:${a.improved/a.n*100}%"></i></span><span>ثبات</span><span class="tr"><i style="width:${a.same/a.n*100}%"></i></span><span>تراجع</span><span class="tr"><i style="width:${a.declined/a.n*100}%;background:#e0a39c"></i></span></div>`}
+        ${a.top.length?`<h3 style="font-size:14px;margin-top:12px">الأكثر تحسناً</h3><div class="names ok">${a.top.map(t=>`<span>${h(t.name)} +${t.gain}</span>`).join('')}</div>`:''}</div>
+    </div>
+    <div class="narr"><b>الخلاصة:</b> ${h(a.text)} ${a.note?`<span class="sub">(${h(a.note)})</span>`:''}
+      ${ro?'':`<div style="margin-top:6px"><button class="btn sm ghost noro" onclick="useNarr()">إدراج الخلاصة في الملاحظات</button></div>`}</div>
+    ${a.belowCount?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">⚠️ ${a.belowCount} دون حد الإتقان بعد التنفيذ — يحتاجون خطة علاجية</summary><div class="names">${a.below.map(x=>`<span>${h(x)}</span>`).join('')}</div></details>`:''}
+  </div>`;
+}
+function anaInput(d){
+  return `<div class="card noro" style="margin-bottom:14px"><h3>📊 حلّل/ي نتائج الطلبة تلقائياً</h3>
+    <p class="sub" style="margin-top:-6px">ارفع/ي ملف Excel أو CSV فيه درجات الطلبة قبل التنفيذ وبعده، أو الصق/ي الجدول من Excel، أو اكتب/ي جملة فيها النسبتان (مثل: «ارتفعت النسبة من 48٪ إلى 71٪»). يحسب الموقع النتائج بنفسه دون ذكاء اصطناعي.</p>
+    <div class="grid g3">
+      <div class="fld"><label class="f">ملف النتائج (xlsx / csv)</label><input class="in" id="anF" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" style="padding:6px"></div>
+      <div class="fld"><label class="f">الدرجة العظمى للاختبار</label><input class="in" id="anMax" type="number" value="${(d.analysis&&d.analysis.max)||100}"></div>
+      <div class="fld"><label class="f">حد الإتقان (٪)</label><input class="in" id="anThr" type="number" value="${(d.analysis&&d.analysis.thr)||65}"></div>
+    </div>
+    <textarea class="in" id="anTxt" style="min-height:70px" placeholder="أو الصق/ي هنا الجدول المنسوخ من Excel (اسم الطالب، الصف، القبلي، البعدي) أو اكتب/ي النتيجة نصاً…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <select class="in" id="anBasis" style="width:auto"><option value="mastery">القياس المعتمد: نسبة الإتقان</option><option value="avg" ${d.anaBasis==='avg'?'selected':''}>القياس المعتمد: متوسط الدرجات</option></select>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13.5px"><input type="checkbox" id="anKeep" checked> حفظ الملف ضمن الشواهد</label>
+      <div class="grow"></div>
+      <a href="#" onclick="dlTemplate();return false" class="sub">⬇️ تنزيل قالب جاهز</a>
+      <button class="btn" onclick="runAnalysis()">تحليل</button>
+    </div></div>`;
+}
+async function runAnalysis(){
+  const d=S.ed.d, file=$('#anF').files[0], txt=$('#anTxt').value.trim(), basis=$('#anBasis').value;
+  try{
+    if(!file&&!txt) throw 'ارفع/ي ملفاً أو الصق/ي البيانات';
+    let a=null;
+    if(file){ a=analyzeRows(await readTable(file),$('#anMax').value,$('#anThr').value); a.src=file.name; }
+    else { try{ a=analyzeRows(parseText(txt),$('#anMax').value,$('#anThr').value); a.src='بيانات ملصوقة'; }
+      catch(e){ const p=extractPercents(txt); if(!p) throw e;
+        d.analysis=null; d.pre=p[0]; d.post=p[1]; if(!d.impactNotes) d.impactNotes=txt; S.ed.dirty=true; keepScroll(renderEditor);
+        return toast(`استُخرج من النص: القبلي ${p[0]}٪ والبعدي ${p[1]}٪`); } }
+    d.analysis=a; d.anaBasis=basis;
+    d.pre= basis==='avg'?a.avgPre:a.mPre; d.post= basis==='avg'?a.avgPost:a.mPost; d.students=a.n;
+    if(!d.indicator) d.indicator= basis==='avg'?'متوسط نتائج الطلبة':'نسبة الطلبة المتقنين';
+    if(!d.tool) d.tool='ملف نتائج القياس القبلي والبعدي';
+    if(!d.impactNotes) d.impactNotes=a.text;
+    S.ed.dirty=true; keepScroll(renderEditor); toast('تم التحليل ✓ — لا تنسي الحفظ');
+    if(file && $('#anKeep')&&$('#anKeep').checked!==false && S.role==='school'){
+      try{ await uploadEvidence(file,'ملف نتائج الطلبة (قبلي/بعدي)','data',5); }catch(e){ if(e!=='no-title') fail(e); }
+    }
+  }catch(e){ fail(e); }
+}
+function useNarr(){ S.ed.d.impactNotes=S.ed.d.analysis.text; S.ed.dirty=true; keepScroll(renderEditor); }
+function dlTemplate(){
+  const csv='﻿'+'اسم الطالب,الصف,القبلي,البعدي\n'+'مثال: طالبة 1,5/1,45,70\nمثال: طالبة 2,5/1,60,72\nمثال: طالبة 3,5/2,38,55\n';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='قالب-نتائج-الطلبة.csv'; a.click();
+}
+function guessKind(name){
+  const e=(name.split('.').pop()||'').toLowerCase();
+  return /^(png|jpe?g|gif|webp|heic|bmp)$/.test(e)?'img': /^(mp4|mov|avi|mkv|webm)$/.test(e)?'video': /^(xlsx?|xlsm|csv|ods)$/.test(e)?'data':'pdf';
+}
 
 /* =====================================================================
    لوحة المشرفة
@@ -670,7 +822,8 @@ function renderAdmin(){
     const evKind=Object.entries(EV_KINDS).map(([k,[l,ic]])=>[ic+' '+l,evidence.filter(e=>e.kind===k).length]).filter(r=>r[1]);
     const top=decisions.filter(d=>delta(d)!=null).sort((a,b)=>delta(b)-delta(a)).slice(0,5);
     body=`${kpis([[part.length+' / '+active.length,'مدارس بدأت التوثيق'],[decisions.length,'قرارات مسجلة'],[evidence.length,'شواهد مرفوعة'],[(dl.length?'+'+avg(dl):'—'),'متوسط الأثر على الطلبة (نقطة)']])}
-      ${kpis([[avg(decisions.map(pct))+'٪','متوسط اكتمال رحلة القرار'],[decisions.filter(d=>delta(d)!=null).length,'قرارات قيس أثرها'],[decisions.filter(d=>d.nominate&&!d.approved).length,'ترشيحات بانتظار الاعتماد'],[decisions.filter(d=>d.approved).length,'قرارات صنعت أثراً ⭐']])}
+      ${(()=>{ const A=decisions.map(d=>d.analysis).filter(Boolean), nS=A.reduce((x,a)=>x+a.n,0), nI=A.reduce((x,a)=>x+a.improved,0);
+        return kpis([[avg(decisions.map(pct))+'٪','متوسط اكتمال رحلة القرار'],[nS||'—','طلبة شملهم التحليل التلقائي'],[nS?Math.round(nI/nS*100)+'٪':'—','نسبة الطلبة المتحسّنين'],[decisions.filter(d=>d.approved).length,'قرارات صنعت أثراً ⭐']]); })()}
       <div class="grid g2">
         <div class="card"><h3>أنواع القرارات</h3>${byType.length?bars(byType):'<span class="sub">لا بيانات</span>'}</div>
         <div class="card"><h3>وصول القرارات إلى كل مرحلة</h3>${bars(reach,'gold')}</div>
@@ -710,7 +863,7 @@ function renderAdmin(){
   if(S.tab==='impact'){
     const L=decisions.filter(d=>d.approved||d.nominate).sort((a,b)=>(b.approved-a.approved)||((delta(b)||0)-(delta(a)||0)));
     body=`<div class="row noprint" style="margin-bottom:14px"><div class="grow sub">سجل إلكتروني للقرارات التي أحدثت تغييراً إيجابياً — للعرض في اللقاءات الإشرافية وتبادل الخبرات.</div><button class="btn ghost" onclick="window.print()">🖨️ طباعة السجل</button></div>
-      <div class="printhead"><h2>سجل «قرارات صنعت أثراً» — ${h(settings.title)} ${h(settings.year)}</h2><div>إعداد: د. نعيمة بنت حميد العلوي — مشرفة الإدارة المدرسية</div></div>
+      <div class="printhead"><h2>سجل «قرارات صنعت أثراً» — ${h(settings.title)} ${h(settings.year)}</h2><div>تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني — مديرة مدرسة أم مالك الأنصارية للبنات</div></div>
       <div class="hl">${L.map(d=>`<div class="card hlc"><div class="row"><span class="chip">${h(d.type)}</span>${d.approved?'<span class="chip gold">⭐ معتمد</span>':'<span class="chip warn">مرشّح — <a href="#" onclick="openEditor(\''+d.id+'\');return false">مراجعة</a></span>'}</div>
         <h3 style="margin:10px 0 2px">${h(d.title)}</h3><div class="sub">🏫 ${h(schoolName(d.schoolId))}</div>
         <dl class="chain"><dt>المبرر</dt><dd>${h(d.problem||'—')}</dd><dt>الممارسة</dt><dd>${h((d.practices||[]).map(p=>p.text).filter(Boolean).join('، ')||'—')}</dd>
@@ -731,8 +884,6 @@ function renderAdmin(){
         <div class="fld"><label class="f">الشعار</label><input class="in" id="stSlogan" value="${h(settings.slogan)}"></div>
         <div class="fld"><label class="f">العام الدراسي</label><input class="in" id="stYear" value="${h(settings.year)}"></div>
         <div class="fld"><label class="f">أنواع القرارات (نوع في كل سطر)</label><textarea class="in" id="stTypes" rows="7">${h((settings.types||[]).join('\n'))}</textarea></div>
-        <div class="fld"><label class="f">رسائل الشريط المتحرك (رسالة في كل سطر)</label><textarea class="in" id="stTicker">${h((settings.ticker||[]).join('\n'))}</textarea>
-          <div class="lock">🔒 اسم «د. نعيمة بنت حميد العلوي — مشرفة الإدارة المدرسية» ثابت في الشريط ولا يتغير.</div></div>
         <div class="fld"><label class="f">رمز دخول المشرفة</label><input class="in" id="stAdmin" value="${h(settings.adminCode)}" style="direction:ltr"></div>
         <button class="btn gold" onclick="saveSettings()">💾 حفظ الإعدادات</button></div>
     </div>`;
@@ -746,8 +897,8 @@ async function newCode(id){ if(!confirm('سيتوقف الرمز القديم ع
 function copyCode(c){ navigator.clipboard&&navigator.clipboard.writeText(c); toast('نُسخ الرمز '+c); }
 async function saveSettings(){
   const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
-  try{ S.data.settings=await api('adminSaveSettings',S.token,{title:$('#stTitle').value,slogan:$('#stSlogan').value,year:$('#stYear').value,types:lines('#stTypes'),ticker:lines('#stTicker'),adminCode:$('#stAdmin').value.trim()||S.data.settings.adminCode});
-    const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,ticker:s.ticker,types:s.types}; renderHeader(); renderTicker(); toast('تم حفظ الإعدادات ✓'); }catch(e){fail(e)}
+  try{ S.data.settings=await api('adminSaveSettings',S.token,{title:$('#stTitle').value,slogan:$('#stSlogan').value,year:$('#stYear').value,types:lines('#stTypes'),adminCode:$('#stAdmin').value.trim()||S.data.settings.adminCode});
+    const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,ticker:s.ticker,types:s.types}; renderHeader(); toast('تم حفظ الإعدادات ✓'); }catch(e){fail(e)}
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.ed) closeEditor(); });
 boot();

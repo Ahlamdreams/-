@@ -147,12 +147,12 @@ function saveDecision(token, d) {
     if (old) {
       canTouch_(s, old.schoolId);
       d.schoolId = old.schoolId;
-      if (s.role === 'school') { d.approved = old.approved; d.supFeedback = old.supFeedback; } // حقول المشرفة لا تعدّلها المدرسة
+      if (s.role === 'school') { d.approved = old.approved; d.supFeedback = old.supFeedback; d.supNote = old.supNote; } // حقول المشرفة لا تعدّلها المدرسة
       d.created = old.created; d.updated = now_();
       sh.getRange(old._row, 1, 1, 13).setValues([decRow_(d)]);
     } else {
       if (s.role !== 'school') throw new Error('الإضافة من حساب المدرسة');
-      d.id = uid_(); d.schoolId = s.schoolId; d.created = d.updated = now_(); d.approved = false; d.supFeedback = '';
+      d.id = uid_(); d.schoolId = s.schoolId; d.created = d.updated = now_(); d.approved = false; d.supFeedback = ''; d.supNote = '';
       sh.appendRow(decRow_(d));
     }
     return d;
@@ -182,7 +182,7 @@ function addEvidence(token, e) {
   const d = decisions_().find(x => x.id === e.decisionId);
   if (!d) throw new Error('احفظي القرار أولاً');
   canTouch_(s, d.schoolId);
-  const ev = { id: uid_(), decisionId: d.id, schoolId: d.schoolId, stage: +e.stage, title: e.title, kind: e.kind, url: e.url || '', fileName: e.fileName || '', note: e.note || '', date: now_().slice(0, 10) };
+  const ev = { id: uid_(), by: s.role, decisionId: d.id, schoolId: d.schoolId, stage: +e.stage, title: e.title, kind: e.kind, url: e.url || '', fileName: e.fileName || '', note: e.note || '', date: now_().slice(0, 10) };
   if (e.fileData) {
     const blob = Utilities.newBlob(Utilities.base64Decode(e.fileData), e.mime, e.fileName);
     const f = schoolFolder_(d.schoolId).createFile(blob);
@@ -199,7 +199,7 @@ function deleteEvidence(token, id) {
   const s = sess_(token);
   return withLock_(() => {
     const e = evidence_().find(x => x.id === id); if (!e) return true;
-    canTouch_(s, e.schoolId); trashFile_(e.fileId); sheet_(SH.EV).deleteRow(e._row); return true;
+    canTouch_(s, e.schoolId); if (s.role === 'school' && e.by === 'admin') throw new Error('لا يمكن حذف ما أضافته المشرفة'); trashFile_(e.fileId); sheet_(SH.EV).deleteRow(e._row); return true;
   });
 }
 
@@ -213,7 +213,7 @@ function adminReview(token, id, r) {
   admin_(token);
   return withLock_(() => {
     const d = decisions_().find(x => x.id === id);
-    d.supFeedback = r.supFeedback || ''; d.approved = !!r.approved; d.updated = now_();
+    d.supFeedback = r.supFeedback || ''; d.approved = !!r.approved; d.supNote = r.supNote || ''; d.updated = now_();
     sheet_(SH.DEC).getRange(d._row, 1, 1, 13).setValues([decRow_(d)]);
     return clean_(d);
   });

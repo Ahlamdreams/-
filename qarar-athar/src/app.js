@@ -116,18 +116,18 @@ const Demo = (()=>{
       return {school:{id:s.id,name:s.name},decisions:db.decisions.filter(d=>d.schoolId===schoolId),evidence:db.evidence.filter(e=>e.schoolId===schoolId)} },
     saveDecision:(t,d)=>{ const s=sess(t); if(s.role==='school') d.schoolId=s.schoolId;
       const i=db.decisions.findIndex(x=>x.id===d.id);
-      if(i>=0){ owns(t,db.decisions[i].schoolId); if(s.role==='school'){ d.approved=db.decisions[i].approved; d.supFeedback=db.decisions[i].supFeedback; } db.decisions[i]=Object.assign(db.decisions[i],d,{updated:now()}); }
+      if(i>=0){ owns(t,db.decisions[i].schoolId); if(s.role==='school'){ d.approved=db.decisions[i].approved; d.supFeedback=db.decisions[i].supFeedback; d.supNote=db.decisions[i].supNote; } db.decisions[i]=Object.assign(db.decisions[i],d,{updated:now()}); }
       else { d.id=d.id||uid(); d.created=d.updated=now(); db.decisions.push(d); }
       save(); return db.decisions.find(x=>x.id===d.id) },
     deleteDecision:(t,id)=>{ const d=db.decisions.find(x=>x.id===id); if(!d) return true; owns(t,d.schoolId);
       db.decisions=db.decisions.filter(x=>x.id!==id); db.evidence=db.evidence.filter(e=>e.decisionId!==id); save(); return true },
     addEvidence:(t,e)=>{ const d=db.decisions.find(x=>x.id===e.decisionId); if(!d) throw 'احفظي القرار أولاً'; owns(t,d.schoolId);
-      const ev={id:uid(),decisionId:d.id,schoolId:d.schoolId,stage:e.stage,title:e.title,kind:e.kind,url:e.url||'',fileName:e.fileName||'',note:e.note||'',date:now().slice(0,10)};
+      const ev={id:uid(),by:sess(t).role,decisionId:d.id,schoolId:d.schoolId,stage:e.stage,title:e.title,kind:e.kind,url:e.url||'',fileName:e.fileName||'',note:e.note||'',date:now().slice(0,10)};
       if(e.fileData && /^image\//.test(e.mime) && e.fileData.length<450000) ev.thumb='data:'+e.mime+';base64,'+e.fileData;
       db.evidence.push(ev); save(); return ev },
-    deleteEvidence:(t,id)=>{ const e=db.evidence.find(x=>x.id===id); if(!e) return true; owns(t,e.schoolId); db.evidence=db.evidence.filter(x=>x.id!==id); save(); return true },
+    deleteEvidence:(t,id)=>{ const e=db.evidence.find(x=>x.id===id); if(!e) return true; owns(t,e.schoolId); if(sess(t).role==='school'&&e.by==='admin') throw 'لا يمكن حذف ما أضافته المشرفة'; db.evidence=db.evidence.filter(x=>x.id!==id); save(); return true },
     getAdminData:(t)=>{ needAdmin(t); return {settings:Object.assign({},db.settings),schools:db.schools,decisions:db.decisions,evidence:db.evidence} },
-    adminReview:(t,id,r)=>{ needAdmin(t); const d=db.decisions.find(x=>x.id===id); d.supFeedback=r.supFeedback; d.approved=!!r.approved; d.updated=now(); save(); return d },
+    adminReview:(t,id,r)=>{ needAdmin(t); const d=db.decisions.find(x=>x.id===id); d.supFeedback=r.supFeedback||''; d.approved=!!r.approved; d.supNote=r.supNote||''; d.updated=now(); save(); return d },
     adminSaveSchool:(t,s)=>{ needAdmin(t);
       if(s.id){ const x=db.schools.find(y=>y.id===s.id); x.name=s.name; x.active=s.active!==false; }
       else db.schools.push({id:uid(),name:s.name,active:true,code:code()});
@@ -345,15 +345,6 @@ async function renderLogin(){
      <br><a href="#" onclick="Demo._reset();location.reload();return false">إعادة البيانات التجريبية</a></div>` : '';
   $('#app').innerHTML = `
   <div class="login"><div class="lg-box">
-    <div class="lg-side">
-      <h1 style="font-size:24px">كيف تعمل المنصة؟</h1>
-      <div class="easy">
-        <div><i>✍️</i><span>اكتبوا القرار ومبرره وما فعلتموه وأثره</span></div>
-        <div><i>📎</i><span>أو ارفعوا ملفاً أو صورة أو رابطاً (Canva، Drive…)</span></div>
-        <div><i>📊</i><span>ملف نتائج الطلبة يُقرأ ويُحسب أثره تلقائياً</span></div>
-      </div>
-      <p style="font-size:13.5px;opacity:.8;margin-top:auto">كل قرار في مكان واحد، وبخطوة واحدة.</p>
-    </div>
     <div class="lg-form">
       <div class="seg">
         <button class="${S.loginMode==='school'?'on':''}" onclick="S.loginMode='school';renderLogin()">دخول المدرسة</button>
@@ -451,7 +442,7 @@ function schoolName(id){ const s=(S.data.schools||[]).find(x=>x.id===id); return
 function decisionCard(d, showSchool){
   const done=stageDone(d), ev=S.data.evidence.filter(e=>e.decisionId===d.id).length, dl=delta(d), cur=done.indexOf(false);
   return `<div class="card dc" onclick="openEditor('${d.id}')">
-    <div class="row"><span class="chip">${h(d.type||'قرار')}</span>${d.approved?'<span class="chip gold">⭐ قرار صنع أثراً</span>':d.nominate?'<span class="chip warn">مرشّح</span>':''}</div>
+    <div class="row"><span class="chip">${h(d.type||'قرار')}</span>${d.approved?'<span class="chip gold">⭐ قرار صنع أثراً</span>':''}</div>
     <div class="t">${h(d.title||'قرار بدون عنوان')}</div>
     ${showSchool?`<div class="sub">${h(schoolName(d.schoolId))}</div>`:''}
     <div class="steps">${done.map((x,i)=>`<b class="${x?'d':''}" title="${STAGES[i].n}"></b>`).join('')}</div>
@@ -507,10 +498,10 @@ function renderEditor(){
         ${fld('ماذا فعلنا؟ <small>الممارسة</small>','practice','area','placeholder="مثال: جولات تعلم أسبوعية، وزيارات صفية مع تغذية راجعة"')}
         ${fld('ماذا تحقق؟ <small>الأثر</small>','impactNotes','area','placeholder="مثال: ارتفعت نسبة الإتقان من 48٪ إلى 71٪"')}
       </div>
-      ${ro?'':`<div class="drop" id="evDrop" onclick="$('#evF').click()"><div class="dz-ic">📤</div><b>ارفعي الملفات والصور هنا</b>
+      ${ro?'':`<div class="drop" id="evDrop" onclick="$('#evF').click()"><div class="dz-ic">📤</div><b>ارفعي الملفات والصور هنا — يمكن اختيار أكثر من ملف معاً</b>
         <span>اسحبيها أو اضغطي للاختيار — صور، PDF، Word، Excel، فيديو. وملف نتائج الطلبة (Excel أو PDF) يُحسب أثره تلقائياً.</span>
         <input type="file" id="evF" multiple hidden onchange="addFiles(this.files)"></div>
-      <div class="linkrow"><span>🔗</span><input class="in" id="evU" placeholder="أو الصقي رابطاً: Canva، Google Drive، يوتيوب…" style="direction:ltr;text-align:right"><button class="btn" onclick="addLink()">إضافة</button></div>`}
+      <div class="linkrow"><span>🔗</span><input class="in" id="evU" placeholder="أو الصقي رابطاً أو أكثر: Canva، Google Drive، يوتيوب… (افصلي بين الروابط بمسافة)" style="direction:ltr;text-align:right"><button class="btn" onclick="addLink()">إضافة</button></div>`}
       ${ev.length?`<div class="ev">${ev.map(evCard).join('')}</div>`:(ro?'<p class="sub">لا توجد ملفات أو روابط.</p>':'')}
       ${anaView(d.analysis,ro)}
       ${!d.analysis&&dl!=null?`<div class="pp-line">الأثر بالأرقام: قبل <b>${h(d.pre)}٪</b> ← بعد <b>${h(d.post)}٪</b> <span class="delta ${dl<0?'neg':''}">(${dl>0?'+':''}${dl} نقطة)</span></div>`:''}
@@ -519,8 +510,7 @@ function renderEditor(){
           <div style="width:120px">${fld('قبل (٪)','pre','number')}</div><div style="width:120px">${fld('بعد (٪)','post','number')}</div>
           <a href="#" onclick="dlTemplate();return false" style="margin-bottom:22px">⬇️ نموذج ملف نتائج جاهز</a>
         </div></details>
-      <label class="nom"><input type="checkbox" data-k="nominate" ${d.nominate?'checked':''}> ترشيح القرار لسجل «قرارات صنعت أثراً»</label>
-      ${d.approved?'<div class="chip gold" style="font-size:14px;padding:6px 14px;margin-top:10px">⭐ اعتمدته المشرفة ضمن «قرارات صنعت أثراً»</div>':''}
+      ${d.approved&&!ro?`<div class="sup"><b>⭐ اختارت المشرفة هذا القرار ضمن «قرارات صنعت أثراً»</b>${d.supNote?`<div style="margin-top:6px">${h(d.supNote)}</div>`:''}</div>`:''}
       ${ro?supPanel(d):(d.supFeedback?`<div class="sup"><b>💬 ملاحظات المشرفة:</b><div>${h(d.supFeedback)}</div></div>`:'')}
     </div>
     ${ro?'':`<div class="ed-foot">${S.ed.isNew?'':`<button class="btn sm danger" onclick="delDecision()">حذف القرار</button>`}<div class="grow"></div>
@@ -548,7 +538,8 @@ function evCard(e){
   const [l,ic]=EV_KINDS[e.kind]||['شاهد','📎'];
   return `<div class="evc" onclick="viewEv('${e.id}')" title="عرض"><div class="th" ${e.thumb?`style="background-image:url('${e.thumb}')"`:''}>${e.thumb?'':ic}<span class="eye">👁 عرض</span></div>
     <div class="bd"><b>${h(e.title)}</b><span class="sub">${l} · ${h(e.date)}</span>
-    ${S.role==='school'?`<a href="#" class="del" onclick="event.stopPropagation();delEv('${e.id}');return false">حذف</a>`:''}</div></div>`;
+    ${e.by==='admin'?'<span class="sub" style="color:#8a6d00">أضافته المشرفة</span>':''}
+    ${(S.role==='school'&&e.by!=='admin')||(S.role==='admin'&&e.by==='admin')?`<a href="#" class="del" onclick="event.stopPropagation();delEv('${e.id}');return false">حذف</a>`:''}</div></div>`;
 }
 function viewEv(id){
   const e=S.data.evidence.find(x=>x.id===id); if(!e) return;
@@ -562,10 +553,33 @@ function viewEv(id){
   v.addEventListener('click',ev=>{ if(ev.target===v) v.remove(); }); document.body.appendChild(v);
 }
 function supPanel(d){
-  return `<div class="sup"><h3>ملاحظات المشرفة</h3>
+  return `<div class="sup"><h3>رأي المشرفة</h3>
+    <label class="f">ملاحظات وتوصيات للمدرسة</label>
     <textarea class="in" id="supF" placeholder="ملاحظات وتوصيات للمدرسة…">${h(d.supFeedback||'')}</textarea>
-    <div class="row" style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="supA" ${d.approved?'checked':''}> اعتماد ضمن «قرارات صنعت أثراً» ⭐</label>
-    <div class="grow"></div><button class="btn gold" onclick="saveReview('${d.id}')">حفظ</button></div></div>`;
+    <label class="star-pick"><input type="checkbox" id="supA" ${d.approved?'checked':''}> اختيار القرار ضمن «قرارات صنعت أثراً» ⭐</label>
+    <label class="f">ما تكتبه المشرفة عن القرار وأثره في السجل</label>
+    <textarea class="in" id="supN" placeholder="مثال: قرار نوعي رفع نسبة الإتقان بوضوح، ويُعمَّم على المدارس…">${h(d.supNote||'')}</textarea>
+    ${supAttach(d.id)}
+    <div class="row" style="margin-top:10px"><div class="grow"></div><button class="btn gold" onclick="saveReview('${d.id}')">حفظ</button></div></div>`;
+}
+/* مرفقات المشرفة: عدة ملفات وصور وروابط */
+function supAttach(id){
+  return `<label class="f">مرفقات المشرفة (ملفات، صور، روابط — أكثر من واحد)</label>
+    <div class="row"><button class="btn ghost" onclick="$('#supFiles_${id}').click()">📎 إرفاق ملفات أو صور</button>
+      <input type="file" id="supFiles_${id}" multiple hidden onchange="adminAttach('${id}',this.files,'')">
+      <input class="in grow" id="supL_${id}" placeholder="روابط Canva أو Drive أو يوتيوب… (افصلي بمسافة)" style="direction:ltr;text-align:right;flex:1;min-width:200px">
+      <button class="btn ghost" onclick="adminAttach('${id}',null,$('#supL_${id}').value)">إضافة الروابط</button></div>`;
+}
+async function adminAttach(id,files,links){
+  files=files?[...files]:[]; const L=splitLinks(links);
+  if(L.some(u=>!/^https?:\/\//i.test(u))) return toast('كل رابط يجب أن يبدأ بـ https://');
+  const n=files.length+L.length; if(!n) return;
+  try{ let k=0;
+    for(const f of files){ toast(`جارٍ الرفع ${++k} من ${n}…`); if(f.size>20*1024*1024) throw 'حجم الملف «'+f.name+'» أكبر من 20 ميجابايت';
+      S.data.evidence.push(await api('addEvidence',S.token,{decisionId:id,stage:3,title:f.name.replace(/\.[^.]+$/,''),kind:guessKind(f.name),fileName:f.name,mime:f.type||'application/octet-stream',fileData:await readFile(f)})); }
+    for(const u of L){ toast(`جارٍ الإضافة ${++k} من ${n}…`); S.data.evidence.push(await api('addEvidence',S.token,{decisionId:id,stage:3,title:linkTitle(u),kind:linkKind(u),url:u})); }
+    if(S.ed) keepScroll(renderEditor); else renderAdmin(); toast(`تمت إضافة ${n} ✓`);
+  }catch(e){ fail(e); }
 }
 function onEdInput(e){
   const t=e.target, d=S.ed.d; if(!t.dataset.k) return; S.ed.dirty=true;
@@ -606,13 +620,15 @@ async function addFiles(files){
     toast(got?'تم الرفع، وقُرئت النتائج وحُسب الأثر تلقائياً ✓':(files.length>1?`تم رفع ${files.length} ملفات ✓`:'تم الرفع ✓'));
   }catch(e){ if(e!=='no-title') fail(e); }
 }
+function splitLinks(t){ return String(t||'').split(/\s+/).map(x=>x.trim()).filter(Boolean); }
+function linkTitle(u){ return {canva:'تصميم Canva',drive:'ملف Google Drive',video:'فيديو',link:'رابط'}[linkKind(u)]; }
 async function addLink(){
-  const u=$('#evU').value.trim(); if(!u) return;
-  if(!/^https?:\/\//i.test(u)) return toast('الرابط يجب أن يبدأ بـ https://');
-  const k=linkKind(u), t={canva:'تصميم Canva',drive:'ملف Google Drive',video:'فيديو',link:'رابط'}[k];
-  try{ await uploadEvidence(null,t,k,null,u); toast('تمت إضافة الرابط ✓ — اضغطي عليه لعرضه'); }catch(e){ if(e!=='no-title') fail(e); }
+  const L=splitLinks($('#evU').value); if(!L.length) return;
+  const bad=L.filter(u=>!/^https?:\/\//i.test(u)); if(bad.length) return toast('كل رابط يجب أن يبدأ بـ https://');
+  try{ for(const u of L) await uploadEvidence(null,linkTitle(u),linkKind(u),null,u);
+    toast(L.length>1?`تمت إضافة ${L.length} روابط ✓`:'تمت إضافة الرابط ✓ — اضغطي عليه لعرضه'); }catch(e){ if(e!=='no-title') fail(e); }
 }
-async function delEv(id){ if(!confirm('حذف الشاهد؟')) return; try{ await api('deleteEvidence',S.token,id); S.data.evidence=S.data.evidence.filter(x=>x.id!==id); renderSchool(); keepScroll(renderEditor); }catch(e){fail(e)} }
+async function delEv(id){ if(!confirm('حذف الملف/الرابط؟')) return; try{ await api('deleteEvidence',S.token,id); S.data.evidence=S.data.evidence.filter(x=>x.id!==id); if(S.role==='admin') renderAdmin(); else renderSchool(); if(S.ed) keepScroll(renderEditor); }catch(e){fail(e)} }
 
 /* =====================================================================
    لوحة المشرفة
@@ -679,11 +695,11 @@ function renderAdmin(){
     </table></div>`;
   }
   if(S.tab==='decisions'){
-    const f=S.f; let L=decisions.filter(d=>(!f.school||d.schoolId===f.school)&&(!f.type||d.type===f.type)&&(!f.st||(f.st==='imp'?delta(d)!=null:f.st==='star'?d.approved:f.st==='nom'?(d.nominate&&!d.approved):true)));
+    const f=S.f; let L=decisions.filter(d=>(!f.school||d.schoolId===f.school)&&(!f.type||d.type===f.type)&&(!f.st||(f.st==='imp'?delta(d)!=null:f.st==='star'?d.approved:true)));
     body=`<div class="filters">
       <select class="in" onchange="S.f.school=this.value;renderAdmin()"><option value="">كل المدارس</option>${schools.map(s=>`<option value="${s.id}" ${f.school===s.id?'selected':''}>${h(s.name)}</option>`).join('')}</select>
       <select class="in" onchange="S.f.type=this.value;renderAdmin()"><option value="">كل الأنواع</option>${(settings.types||[]).map(t=>`<option ${f.type===t?'selected':''}>${h(t)}</option>`).join('')}</select>
-      <select class="in" onchange="S.f.st=this.value;renderAdmin()"><option value="">كل الحالات</option><option value="imp" ${f.st==='imp'?'selected':''}>قيس أثرها</option><option value="nom" ${f.st==='nom'?'selected':''}>مرشحة بانتظار الاعتماد</option><option value="star" ${f.st==='star'?'selected':''}>معتمدة ⭐</option></select>
+      <select class="in" onchange="S.f.st=this.value;renderAdmin()"><option value="">كل الحالات</option><option value="imp" ${f.st==='imp'?'selected':''}>قيس أثرها</option><option value="star" ${f.st==='star'?'selected':''}>معتمدة ⭐</option></select>
       <span class="sub" style="align-self:center">${L.length} قرار</span></div>
       ${L.length?`<div class="dlist">${L.map(d=>decisionCard(d,true)).join('')}</div>`:'<div class="card empty">لا توجد قرارات مطابقة</div>'}`;
   }
@@ -696,14 +712,26 @@ function renderAdmin(){
       <div class="ev">${L.map(e=>{ const d=decisions.find(x=>x.id===e.decisionId)||{}; return evCard(e).replace('<div class="bd">',`<div class="bd"><span class="sub">${h(schoolName(e.schoolId))}</span><a href="#" onclick="openEditor('${d.id}');return false" class="sub">${h(d.title||'')}</a>`); }).join('')||'<div class="card empty">لا توجد شواهد</div>'}</div>`;
   }
   if(S.tab==='impact'){
-    const L=decisions.filter(d=>d.approved||d.nominate).sort((a,b)=>(b.approved-a.approved)||((delta(b)||0)-(delta(a)||0)));
-    body=`<div class="row noprint" style="margin-bottom:14px"><div class="grow sub">القرارات التي أحدثت تغييراً إيجابياً — للعرض في اللقاءات الإشرافية وتبادل الخبرات.</div><button class="btn ghost" onclick="window.print()">🖨️ طباعة السجل</button></div>
+    const L=decisions.filter(d=>d.approved).sort((a,b)=>(delta(b)||0)-(delta(a)||0));
+    const rest=decisions.filter(d=>!d.approved);
+    const adminEv=id=>evidence.filter(e=>e.decisionId===id&&e.by==='admin');
+    body=`<div class="card noprint pickcard"><h3>⭐ إضافة قرار إلى السجل</h3>
+        <p class="sub" style="margin-top:0">اختاري القرار، واكتبي رأيك فيه وأثره، ويمكنك إرفاق ملفات وصور وروابط بعد الإضافة.</p>
+        <select class="in" id="impPick"><option value="">— اختاري القرار —</option>${schools.map(s=>{ const ds=rest.filter(d=>d.schoolId===s.id); return ds.length?`<optgroup label="${h(s.name)}">${ds.map(d=>`<option value="${d.id}">${h(d.title||'قرار بدون عنوان')}${delta(d)!=null?' ('+(delta(d)>0?'+':'')+delta(d)+' نقطة)':''}</option>`).join('')}</optgroup>`:''; }).join('')}</select>
+        <textarea class="in" id="impNote" style="margin-top:10px" placeholder="ما تكتبه المشرفة عن القرار وأثره…"></textarea>
+        <div class="row" style="margin-top:10px"><div class="grow"></div><button class="btn gold" onclick="addToRecord()">إضافة إلى السجل ⭐</button></div></div>
+      <div class="row noprint" style="margin:16px 0 14px"><div class="grow sub">القرارات التي اختارتها المشرفة — للعرض في اللقاءات الإشرافية وتبادل الخبرات.</div><button class="btn ghost" onclick="window.print()">🖨️ طباعة السجل</button></div>
       <div class="printhead"><h2>سجل «قرارات صنعت أثراً» — ${h(settings.title)} ${h(settings.year)}</h2><div>فكرة: الدكتورة نعيمة بنت حميد العلوي — مشرفة إدارة مدرسية · تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني</div></div>
-      <div class="hl">${L.map(d=>`<div class="card hlc"><div class="row"><span class="chip">${h(d.type)}</span>${d.approved?'<span class="chip gold">⭐ معتمد</span>':'<span class="chip warn">مرشّح — <a href="#" onclick="openEditor(\''+d.id+'\');return false">مراجعة</a></span>'}</div>
+      <div class="hl">${L.map(d=>`<div class="card hlc"><div class="row"><span class="chip">${h(d.type)}</span><span class="chip gold">⭐ صنع أثراً</span></div>
         <h3 style="margin:10px 0 2px">${h(d.title)}</h3><div class="sub">${h(schoolName(d.schoolId))}</div>
         <dl class="chain"><dt>المبرر</dt><dd>${h(d.problem||'—')}</dd><dt>الممارسة</dt><dd>${h(practiceText(d)||'—')}</dd>
-        <dt>الأثر</dt><dd>${delta(d)!=null?`<b>${d.pre}٪ ← ${d.post}٪</b> <span class="delta">(+${delta(d)})</span> `:''}${h(d.indicator||'')}</dd></dl>
-        ${d.impactNotes?`<p style="background:var(--gold-soft);padding:10px;border-radius:10px;margin:10px 0 0">${h(d.impactNotes)}</p>`:''}</div>`).join('')||'<div class="card empty">لا توجد ترشيحات بعد</div>'}</div>`;
+        <dt>الأثر</dt><dd>${delta(d)!=null?`<b>${d.pre}٪ ← ${d.post}٪</b> <span class="delta">(+${delta(d)})</span> `:''}${h(d.indicator||d.impactNotes||'')}</dd></dl>
+        <div class="supnote"><b>✍️ رأي المشرفة</b><textarea class="in" id="note_${d.id}" placeholder="اكتبي رأيك في القرار وأثره…">${h(d.supNote||'')}</textarea><span class="pnote">${h(d.supNote||'')}</span></div>
+        ${adminEv(d.id).length?`<div class="ev">${adminEv(d.id).map(evCard).join('')}</div>`:''}
+        <div class="noprint" style="margin-top:8px">${supAttach(d.id)}</div>
+        <div class="row noprint" style="margin-top:10px"><button class="btn sm ghost" onclick="openEditor('${d.id}')">عرض القرار كاملاً</button><div class="grow"></div>
+          <button class="btn sm danger" onclick="recordSet('${d.id}',false)">إزالة من السجل</button>
+          <button class="btn sm gold" onclick="recordSet('${d.id}',true)">حفظ الرأي</button></div></div>`).join('')||'<div class="card empty">لم تُضِف المشرفة أي قرار بعد</div>'}</div>`;
   }
   if(S.tab==='settings'){
     body=`<div class="card" style="max-width:720px"><h3>بيانات المبادرة</h3>
@@ -736,7 +764,18 @@ function printCodes(){
   w.document.close(); setTimeout(()=>w.print(),300);
 }
 async function renameSchool(id){ const s=S.data.schools.find(x=>x.id===id); const n=prompt('اسم المدرسة',s.name); if(n&&n.trim()) saveSchool(id,n.trim(),s.active); }
-async function saveReview(id){ try{ const d=await api('adminReview',S.token,id,{supFeedback:$('#supF').value,approved:$('#supA').checked}); const i=S.data.decisions.findIndex(x=>x.id===id); S.data.decisions[i]=d; S.ed.d=JSON.parse(JSON.stringify(d)); renderAdmin(); renderEditor(); toast('تم الحفظ ✓'); }catch(e){fail(e)} }
+async function reviewSave_(id,r){ const d=await api('adminReview',S.token,id,r); const i=S.data.decisions.findIndex(x=>x.id===id); S.data.decisions[i]=d; return d; }
+async function addToRecord(){
+  const id=$('#impPick').value; if(!id) return toast('اختاري القرار أولاً');
+  const d=S.data.decisions.find(x=>x.id===id);
+  try{ await reviewSave_(id,{supFeedback:d.supFeedback||'',approved:true,supNote:$('#impNote').value}); renderAdmin(); toast('أُضيف القرار إلى السجل ⭐'); }catch(e){fail(e)}
+}
+async function recordSet(id,keep){
+  if(!keep&&!confirm('إزالة القرار من السجل؟')) return;
+  const d=S.data.decisions.find(x=>x.id===id), n=$('#note_'+id);
+  try{ await reviewSave_(id,{supFeedback:d.supFeedback||'',approved:keep,supNote:n?n.value:(d.supNote||'')}); renderAdmin(); toast(keep?'تم الحفظ ✓':'أُزيل من السجل'); }catch(e){fail(e)}
+}
+async function saveReview(id){ try{ const d=await api('adminReview',S.token,id,{supFeedback:$('#supF').value,approved:$('#supA').checked,supNote:$('#supN').value}); const i=S.data.decisions.findIndex(x=>x.id===id); S.data.decisions[i]=d; S.ed.d=JSON.parse(JSON.stringify(d)); renderAdmin(); renderEditor(); toast('تم الحفظ ✓'); }catch(e){fail(e)} }
 async function saveSchool(id,name,active){ try{ const s=S.data.schools.find(x=>x.id===id); S.data.schools=await api('adminSaveSchool',S.token,{id,name:name??s.name,active}); renderAdmin(); toast('تم ✓'); }catch(e){fail(e)} }
 async function newCode(id){ if(!confirm('سيتوقف الرمز القديم عن العمل. متابعة؟')) return; try{ const c=await api('adminNewCode',S.token,id); S.data.schools.find(x=>x.id===id).code=c; renderAdmin(); toast('الرمز الجديد: '+c); }catch(e){fail(e)} }
 function copyCode(c){ navigator.clipboard&&navigator.clipboard.writeText(c); toast('نُسخ الرمز '+c); }

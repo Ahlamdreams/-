@@ -268,7 +268,8 @@ function readDocx(buf) {
 /* استخراج المرشحات من الأوراق */
 /* رمز الشعبة مثل 10/2 أو 10-2 أو ١٠/٢ ← رقم الصف */
 function classGrade(txt) {
-  const m = toLatinDigits(txt).match(/(?:^|[^\d])(1[0-2]|[1-9])\s*[\/\\\-]\s*\d{1,2}(?:[^\d]|$)/);
+  const t = toLatinDigits(txt); if (/\d:\d/.test(t) || /\d[\/\\\-.]\d{1,2}[\/\\\-.]\d{2,4}/.test(t)) return null; // وقت مثل 11:00 أو تاريخ مثل 11/20/2026
+  const m = t.match(/(?:^|[^\d])(1[0-2]|[1-9])\s*[\/\\]\s*\d{1,2}(?:[^\d]|$)/);
   if (m) return +m[1];
   const n = norm(txt);
   return /(^|\s)(الصف|صف)\s/.test(' ' + n) || (n.split(' ').length <= 3 && /عشر|عاشر|تاسع|ثامن|سابع|سادس|خامس|رابع|ثالث/.test(n)) ? gradeNum(n) : null;

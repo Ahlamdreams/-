@@ -18,7 +18,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;font-size:15px;line-height:1.6}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 a{color:var(--teal2)}
-body{padding-bottom:56px}
+body{padding-bottom:60px}
 
 /* ===== header ===== */
 .top{background:linear-gradient(120deg,#0b3a47,#0f4c5c 55%,#16697a);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.12)}
@@ -26,15 +26,62 @@ body{padding-bottom:56px}
 .logo{width:42px;height:42px;flex:none}
 .brand b{display:block;font-size:20px;font-weight:800;letter-spacing:.2px}
 .brand span{font-size:12.5px;opacity:.8}
+.brand span,.top .yr{display:none}
+.top-in{padding:8px 20px}
 .top .sp{flex:1}
 .who{display:flex;align-items:center;gap:10px;font-size:14px}
 .who .tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 12px;border-radius:999px}
 .yr{background:var(--gold);color:#3a2d00;font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:999px}
 
-/* ===== الشريط السفلي الثابت ===== */
-.credit{position:fixed;inset:auto 0 0 0;height:44px;background:#0b3a47;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;z-index:50;border-top:3px solid var(--gold);font-size:14.5px;padding:0 12px;text-align:center}
-.credit b{color:var(--gold);font-weight:800}
-.credit span{opacity:.85}
+/* ===== البانر ===== */
+.banner{position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(900px 260px at 85% -40%,rgba(201,162,39,.35),transparent 60%),radial-gradient(600px 240px at 0% 120%,rgba(22,105,122,.9),transparent 70%),linear-gradient(120deg,#0b3a47,#0f4c5c 50%,#16697a)}
+.banner:before{content:"";position:absolute;inset:0;opacity:.09;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Ccircle cx='28' cy='28' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+.banner:after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,transparent,var(--gold),#f3dc8a,var(--gold),transparent);background-size:200% 100%;animation:slide 8s linear infinite}
+.bn-in{position:relative;z-index:1;max-width:1240px;margin:auto;padding:26px 20px 30px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.bn-text{flex:1;min-width:260px;animation:rise .8s ease both}
+.bn-kicker{display:inline-block;font-size:12.5px;font-weight:700;color:#2d2300;background:var(--gold);padding:2px 12px;border-radius:999px}
+.bn-text h1{margin:8px 0 2px;font-size:34px;font-weight:800;letter-spacing:.3px}
+.bn-text p{margin:0;opacity:.85;font-size:16px}
+.bn-idea{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 26px;border-radius:18px;
+  background:rgba(255,255,255,.08);border:1.5px solid rgba(201,162,39,.75);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.06);backdrop-filter:blur(4px);animation:rise .8s .15s ease both}
+.bn-idea small{color:#f3dc8a;font-weight:700;font-size:13px;letter-spacing:.5px}
+.bn-idea b{font-size:24px;font-weight:800;line-height:1.35}
+.bn-idea span{opacity:.85;font-size:14.5px}
+.bn-idea:after{content:"";position:absolute;top:-50%;bottom:-50%;width:60px;left:-120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:rotate(18deg);animation:sweep 6s ease-in-out infinite}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);opacity:.35;animation:float 12s ease-in-out infinite}
+.o1{width:120px;height:120px;background:radial-gradient(circle,rgba(201,162,39,.6),transparent 70%);top:-30px;left:18%}
+.o2{width:70px;height:70px;background:radial-gradient(circle,rgba(255,255,255,.45),transparent 70%);bottom:-10px;left:42%;animation-delay:-4s}
+.o3{width:160px;height:160px;background:radial-gradient(circle,rgba(22,105,122,.9),transparent 70%);top:-40px;right:30%;animation-delay:-8s}
+@media(max-width:700px){.bn-text h1{font-size:26px}.bn-idea b{font-size:19px}}
+.shimmer{display:inline-block;padding:.2em 0 .1em;line-height:1.5;background:linear-gradient(100deg,#f3dc8a 0%,#c9a227 30%,#fff6d0 50%,#c9a227 70%,#f3dc8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+
+/* ===== الشريط السفلي المتحرك ببطء ===== */
+.credit{position:fixed;inset:auto 0 0 0;height:46px;background:linear-gradient(90deg,#0b3a47,#0f4c5c,#0b3a47);color:#fff;z-index:50;border-top:3px solid var(--gold);overflow:hidden;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
+.credit:after{content:"";position:absolute;top:0;bottom:0;width:120px;left:-160px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:sweep 9s ease-in-out infinite;pointer-events:none}
+.cr-track{position:absolute;left:0;top:0;height:100%;display:flex;direction:ltr;animation:tk 70s linear infinite}
+.credit:hover .cr-track{animation-play-state:paused}
+.cr-copy{display:flex;align-items:center;justify-content:space-around;direction:rtl;min-width:100vw;white-space:nowrap}
+.cr-item{font-size:15px;padding:0 40px}
+.cr-item b{font-weight:800;font-size:16px}
+.cr-dot{font-style:normal;color:var(--gold);font-size:13px;animation:pulse 2.4s ease-in-out infinite}
+
+/* ===== الحركات ===== */
+@keyframes tk{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes shine{from{background-position:250% 0}to{background-position:-250% 0}}
+@keyframes sweep{0%{left:-160px}55%,100%{left:110%}}
+@keyframes slide{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,14px)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.dlist>.card,.kpi,.lg-box,.hl>.card{animation:rise .5s ease both}
+.dlist>.card:nth-child(2),.grid>.kpi:nth-child(2){animation-delay:.06s}.dlist>.card:nth-child(3),.grid>.kpi:nth-child(3){animation-delay:.12s}
+.dlist>.card:nth-child(4),.grid>.kpi:nth-child(4){animation-delay:.18s}.dlist>.card:nth-child(n+5){animation-delay:.24s}
+.btn.gold{position:relative;overflow:hidden}
+.btn.gold:after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn.gold:hover:after{left:120%}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 /* ===== layout ===== */
 .wrap{max-width:1240px;margin:auto;padding:22px 20px}
@@ -47,7 +94,7 @@ h3{font-size:16px;margin:0 0 10px}
 .grid{display:grid;gap:16px}
 .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:1fr 1fr}
 @media(max-width:900px){.g4,.g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
-@media(max-width:560px){.g4,.g3{grid-template-columns:1fr}.credit span{display:none}}
+@media(max-width:560px){.g4,.g3{grid-template-columns:1fr}.cr-item{font-size:13.5px}}
 
 .btn{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{background:var(--teal2)}
@@ -80,7 +127,7 @@ textarea.in{min-height:84px;resize:vertical}
 .tab.on{color:var(--teal);border-color:var(--gold)}
 
 /* login */
-.login{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:24px}
+.login{min-height:auto;display:grid;place-items:center;padding:24px}
 .lg-box{width:min(940px,100%);display:grid;grid-template-columns:1.05fr 1fr;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(11,58,71,.18);background:#fff}
 @media(max-width:820px){.lg-box{grid-template-columns:1fr}}
 .lg-side{background:linear-gradient(160deg,#0b3a47,#16697a);color:#fff;padding:34px;display:flex;flex-direction:column;gap:14px}
@@ -112,7 +159,7 @@ textarea.in{min-height:84px;resize:vertical}
 .empty{text-align:center;padding:40px;color:var(--muted)}
 
 /* editor */
-.ov{position:fixed;inset:0 0 44px 0;background:rgba(10,30,36,.45);z-index:40;display:flex;justify-content:center;align-items:stretch;padding:18px}
+.ov{position:fixed;inset:0 0 46px 0;background:rgba(10,30,36,.45);z-index:40;display:flex;justify-content:center;align-items:stretch;padding:18px}
 .ed{background:var(--bg);width:min(1000px,100%);height:100%;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3)}
 .ed-head{background:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px}
 .stepper{background:#fff;display:flex;align-items:center;gap:8px;padding:6px 22px 14px;border-bottom:1px solid var(--line)}
@@ -182,7 +229,7 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 .hlc .chain dt{color:var(--muted);font-weight:700}
 .hlc .chain dd{margin:0}
 .lock{font-size:12px;color:var(--muted)}
-.toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:60;font-size:14px}
+.toast{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:60;font-size:14px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .filters select{width:auto;min-width:170px}
 
@@ -222,8 +269,30 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 .path div span small{opacity:.75}
 .steps b span{display:none}
 .evbox{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:22px;background:#fff}
+/* ===== صفحة القرار الواحدة ===== */
+.trio textarea.in{min-height:110px}
+.trio label.f small{color:var(--gold);font-weight:700;margin-inline-start:4px}
+.linkrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.linkrow span{font-size:20px}.linkrow .in{flex:1}
+.evc{cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
+.evc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.evc .th{position:relative}
+.evc .eye{position:absolute;inset:auto 6px 6px auto;background:rgba(11,58,71,.85);color:#fff;font-size:11.5px;padding:2px 8px;border-radius:999px;opacity:0;transition:.15s}
+.evc:hover .eye{opacity:1}
+.evc .del{color:var(--bad);font-size:12.5px;align-self:flex-start}
+.ev{margin:14px 0}
+.pp-line{background:#fff;border-radius:12px;padding:10px 14px;margin:10px 0;border-right:4px solid var(--teal2)}
+.adv{margin:12px 0}
+.nom{margin-top:8px}
+.viewer{position:fixed;inset:0;background:rgba(6,22,27,.7);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;animation:rise .25s ease both}
+.vw{background:#fff;border-radius:16px;overflow:hidden;width:min(1100px,100%);height:min(88vh,900px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.vw iframe{flex:1;border:0;width:100%}
+.vimg{flex:1;display:grid;place-items:center;background:#111;overflow:auto}.vimg img{max-width:100%;max-height:100%}
+.easy{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.easy div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.easy i{font-style:normal;font-size:20px}
 @media print{
-  .top,.credit,.tabs,.noprint,.filters{display:none!important}
+  .top,.banner,.credit,.tabs,.noprint,.filters{display:none!important}
   body{background:#fff;padding:0}
   .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
   .printhead{display:block!important}
@@ -245,15 +314,33 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
     <div class="brand"><b id="hTitle">من القرار إلى الأثر</b><span id="hSlogan">قرار فاعل، ممارسة متطورة، تعلم أفضل</span></div>
     <span class="yr" id="hYear">2026/2027</span>
     <div class="sp"></div>
-    <div class="idea"><small>فكرة</small><b>الدكتورة نعيمة بنت حميد العلوي</b><span>مشرفة إدارة مدرسية</span></div>
     <div class="who" id="who"></div>
   </div>
 </header>
 
+<!-- البانر: اسم صاحبة الفكرة -->
+<section class="banner" aria-label="فكرة المبادرة">
+  <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+  <div class="bn-in">
+    <div class="bn-text">
+      <span class="bn-kicker">مبادرة إشرافية · <span id="bYear">2026/2027</span></span>
+      <h1 id="bTitle">من القرار إلى الأثر</h1>
+      <p id="bSlogan">قرار فاعل، ممارسة متطورة، تعلم أفضل</p>
+    </div>
+    <div class="bn-idea">
+      <small>فكرة المبادرة</small>
+      <b class="shimmer">الدكتورة نعيمة بنت حميد العلوي</b>
+      <span>مشرفة إدارة مدرسية</span>
+    </div>
+  </div>
+</section>
+
 <main id="app"></main>
 
-<!-- الشريط السفلي: ثابت ولا يُعدّل من الإعدادات -->
-<footer class="credit">تصميم وإعداد: <b>الأستاذة أحلام بنت علي الحمداني</b><span>— مديرة مدرسة أم مالك الأنصارية للبنات</span></footer>
+<!-- الشريط السفلي: اسم المصممة، يتحرك ببطء — ثابت ولا يُعدّل من الإعدادات -->
+<footer class="credit" aria-label="تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني — مديرة مدرسة أم مالك الأنصارية للبنات">
+  <div class="cr-track"><div class="cr-copy"><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i></div><div class="cr-copy"><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i></div></div>
+</footer>
 
 <script>
 /* =====================================================================
@@ -264,13 +351,9 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
    ===================================================================== */
 const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 
-/* ثلاث خطوات فقط */
-const STAGES = [
-  {k:1, n:'القرار',            q:'ماذا قررنا؟'},
-  {k:2, n:'المبرر والممارسة',  q:'لماذا قررنا؟ وماذا فعلنا؟'},
-  {k:3, n:'قياس الأثر',        q:'ماذا تحقق للطلبة؟'}
-];
-const EV_KINDS = {img:['صورة','🖼️'], pdf:['ملف','📄'], link:['رابط','🔗'], data:['نتائج','📊'], video:['فيديو','🎬']};
+/* عناصر القرار (تُكتب كلها في صفحة واحدة) */
+const STAGES = [ {k:1,n:'القرار'}, {k:2,n:'المبرر'}, {k:3,n:'الممارسة'}, {k:4,n:'الأثر'} ];
+const EV_KINDS = {img:['صورة','🖼️'], pdf:['ملف','📄'], link:['رابط','🔗'], canva:['تصميم Canva','🎨'], drive:['Google Drive','📁'], data:['نتائج','📊'], video:['فيديو','🎬']};
 /* اقتراحات جاهزة بضغطة واحدة (من وثيقة المبادرة) */
 const TITLE_HINT = {
   'تحسين التحصيل الدراسي':'تشكيل فريق لتحسين التحصيل الدراسي',
@@ -285,11 +368,10 @@ const DO_HINTS  = ['جولات تعلم أسبوعية','زيارات صفية �
 
 /* ---------- اكتمال الخطوات ---------- */
 const hasPP = d => d.pre!=='' && d.pre!=null && d.post!=='' && d.post!=null;
-function stageDone(d){
-  return [ !!d.title, !!(d.problem && (d.practices||[]).some(p=>p&&p.text)), hasPP(d) || !!d.impactNotes ];
-}
+const practiceText = d => d.practice || (d.practices||[]).map(p=>p&&p.text).filter(Boolean).join('، ');
+function stageDone(d){ return [ !!d.title, !!d.problem, !!practiceText(d), hasPP(d) || !!d.impactNotes ]; }
 const doneCount = d => stageDone(d).filter(Boolean).length;
-const pct = d => Math.round(doneCount(d)/3*100);
+const pct = d => Math.round(doneCount(d)/4*100);
 const delta = d => hasPP(d) ? Math.round((+d.post - +d.pre)*10)/10 : null;
 
 /* =====================================================================
@@ -407,7 +489,7 @@ const fmtDate = s=>s?new Date(s).toLocaleDateString('ar-OM',{day:'numeric',month
 function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
 function fail(e){ toast('⚠️ '+(e&&e.message||e)); }
 function renderHeader(){
-  if(S.pub){ $('#hTitle').textContent=S.pub.title; $('#hSlogan').textContent=S.pub.slogan; $('#hYear').textContent=S.pub.year; document.title=S.pub.title; }
+  if(S.pub){ $('#bTitle').textContent=S.pub.title; $('#bSlogan').textContent=S.pub.slogan; $('#bYear').textContent=S.pub.year; $('#hTitle').textContent=S.pub.title; $('#hSlogan').textContent=S.pub.slogan; $('#hYear').textContent=S.pub.year; document.title=S.pub.title; }
   $('#who').innerHTML = !S.role ? '' :
     `<span class="tag">${S.role==='admin'?'لوحة المشرفة':h(S.school.name)}</span><button class="btn sm light" onclick="logout()">خروج</button>`;
 }
@@ -535,44 +617,25 @@ async function readTable(file){
 const READABLE = /\.(xlsx|xlsm|xls|ods|csv|txt|pdf)$/i;
 
 /* ---------- قياس الأثر: لوحة الإدخال المبسطة ---------- */
-function anaInput(d){
-  return `<div class="drop noro" id="anDrop" onclick="$('#anF').click()">
-      <div class="dz-ic">📥</div>
-      <b>ارفعي ملف نتائج الطلبة — Excel أو PDF أو CSV</b>
-      <span>يحتوي عمودين: «القبلي» و«البعدي» (ويمكن إضافة الاسم والصف). الموقع يقرأ الملف ويحسب الأثر تلقائياً.</span>
-      <input type="file" id="anF" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden onchange="runAnalysis(this.files[0])">
-    </div>
-    <div class="row noro" style="margin:8px 0 4px;font-size:13px">
-      <a href="#" onclick="dlTemplate();return false">⬇️ تنزيل نموذج ملف جاهز</a>
-      <span class="grow"></span>
-      <details class="adv"><summary>إعدادات القياس</summary>
-        <div class="row" style="margin-top:8px">
-          <label>الدرجة العظمى <input class="in" id="anMax" type="number" value="${(d.analysis&&d.analysis.max)||100}" style="width:80px"></label>
-          <label>حد الإتقان ٪ <input class="in" id="anThr" type="number" value="${(d.analysis&&d.analysis.thr)||65}" style="width:70px"></label>
-          <select class="in" id="anBasis" style="width:auto"><option value="mastery">اعتماد نسبة الإتقان</option><option value="avg" ${d.anaBasis==='avg'?'selected':''}>اعتماد متوسط الدرجات</option></select>
-        </div></details>
-    </div>`;
-}
-async function runAnalysis(file, text){
-  const d=S.ed.d, basis=($('#anBasis')||{}).value||'mastery', mx=($('#anMax')||{}).value, th=($('#anThr')||{}).value;
+
+/* يحاول قراءة ملف نتائج مرفوع وحساب الأثر — بصمت إن لم يكن ملف نتائج */
+async function tryAnalyze(file){
+  if(!/\.(xlsx|xlsm|xls|ods|csv|txt|pdf)$/i.test(file.name)) return false;
+  const d=S.ed.d; let rows;
+  try{ rows=await readTable(file); }catch(e){ return false; }
   try{
-    let a=null, rows=null;
-    if(file){ if(!READABLE.test(file.name)) throw 'هذا الملف لا يحتوي جدولاً يمكن قراءته — ارفعيه ضمن الشواهد'; toast('جارٍ قراءة الملف…'); rows=await readTable(file); }
-    else rows=parseText(text);
-    try{ a=analyzeRows(rows,mx,th); a.src=file?file.name:'نص مكتوب'; }
-    catch(e){ const p=extractPercents(rows.map(r=>r.join(' ')).join('\n')); if(!p) throw e;
-      d.analysis=null; d.pre=p[0]; d.post=p[1]; S.ed.dirty=true; keepScroll(renderEditor);
-      toast(`قُرئ من ${file?'الملف':'النص'}: القبلي ${p[0]}٪ والبعدي ${p[1]}٪`);
-      if(file && S.role==='school') await uploadEvidence(file,file.name.replace(/\.[^.]+$/,''),'data',3).catch(()=>{});
-      return; }
-    d.analysis=a; d.anaBasis=basis;
-    d.pre= basis==='avg'?a.avgPre:a.mPre; d.post= basis==='avg'?a.avgPost:a.mPost; d.students=a.n;
-    if(!d.indicator) d.indicator= basis==='avg'?'متوسط نتائج الطلبة':'نسبة الطلبة المتقنين';
+    const a=analyzeRows(rows,d.analysis&&d.analysis.max||100,d.analysis&&d.analysis.thr||65); a.src=file.name;
+    d.analysis=a; d.anaBasis=d.anaBasis||'mastery';
+    d.pre= d.anaBasis==='avg'?a.avgPre:a.mPre; d.post= d.anaBasis==='avg'?a.avgPost:a.mPost; d.students=a.n;
+    if(!d.indicator) d.indicator= d.anaBasis==='avg'?'متوسط نتائج الطلبة':'نسبة الطلبة المتقنين';
     if(!d.impactNotes) d.impactNotes=a.text;
-    S.ed.dirty=true; keepScroll(renderEditor); toast('تم التحليل ✓');
-    if(file && S.role==='school') await uploadEvidence(file,'ملف نتائج الطلبة (قبلي/بعدي)','data',3).catch(e=>{ if(e!=='no-title') fail(e); });
-  }catch(e){ fail(e); }
+  }catch(e){
+    const p=extractPercents(rows.map(r=>r.join(' ')).join('\n')); if(!p) return false;
+    d.analysis=null; d.pre=p[0]; d.post=p[1];
+  }
+  S.ed.dirty=true; await saveDecision(true); return true;
 }
+
 function useNarr(){ S.ed.d.impactNotes=S.ed.d.analysis.text; S.ed.dirty=true; keepScroll(renderEditor); }
 function downloadCSV(name, rows){
   const csv='﻿'+rows.map(r=>r.map(c=>{ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(',')).join('\r\n');
@@ -619,11 +682,13 @@ async function renderLogin(){
   $('#app').innerHTML = `
   <div class="login"><div class="lg-box">
     <div class="lg-side">
-      <span class="yr" style="align-self:flex-start">${h(S.pub.year)}</span>
-      <h1>${h(S.pub.title)}</h1>
-      <p>${h(S.pub.slogan)}</p>
-      <div class="path">${STAGES.map(s=>`<div><i>${s.k}</i><span><b>${s.n}</b><br><small>${s.q}</small></span></div>`).join('')}</div>
-      <p style="font-size:13.5px;opacity:.8;margin-top:auto">ثلاث خطوات بسيطة: سجّلوا القرار، ثم ما فعلتموه، ثم ارفعوا النتائج ليُحسب الأثر تلقائياً.</p>
+      <h1 style="font-size:24px">كيف تعمل المنصة؟</h1>
+      <div class="easy">
+        <div><i>✍️</i><span>اكتبوا القرار ومبرره وما فعلتموه وأثره</span></div>
+        <div><i>📎</i><span>أو ارفعوا ملفاً أو صورة أو رابطاً (Canva، Drive…)</span></div>
+        <div><i>📊</i><span>ملف نتائج الطلبة يُقرأ ويُحسب أثره تلقائياً</span></div>
+      </div>
+      <p style="font-size:13.5px;opacity:.8;margin-top:auto">كل قرار في مكان واحد، وبخطوة واحدة.</p>
     </div>
     <div class="lg-form">
       <div class="seg">
@@ -679,8 +744,8 @@ function decisionCard(d, showSchool){
     <div class="row"><span class="chip">${h(d.type||'قرار')}</span>${d.approved?'<span class="chip gold">⭐ قرار صنع أثراً</span>':d.nominate?'<span class="chip warn">مرشّح</span>':''}</div>
     <div class="t">${h(d.title||'قرار بدون عنوان')}</div>
     ${showSchool?`<div class="sub">${h(schoolName(d.schoolId))}</div>`:''}
-    <div class="steps">${done.map((x,i)=>`<b class="${x?'d':''}"><span>${STAGES[i].n}</span></b>`).join('')}</div>
-    <div class="meta"><span>${cur<0?'✅ مكتمل':'التالي: <b>'+STAGES[cur].n+'</b>'}</span><span>📎 ${ev} شاهد</span>
+    <div class="steps">${done.map((x,i)=>`<b class="${x?'d':''}" title="${STAGES[i].n}"></b>`).join('')}</div>
+    <div class="meta"><span>${cur<0?'✅ مكتمل':'ينقص: '+STAGES.filter((s,i)=>!done[i]).map(s=>s.n).join('، ')}</span><span>📎 ${ev} شاهد</span>
       ${dl!=null?`<span>الأثر: <span class="delta ${dl<0?'neg':''}">${dl>0?'+':''}${dl} نقطة</span></span>`:''}</div>
   </div>`;
 }
@@ -689,12 +754,12 @@ function renderSchool(){
   $('#app').innerHTML = `<div class="wrap">
     <div class="hero">
       <div class="grow"><h2>قرارات ${h(S.school.name)}</h2>
-        <div class="howto">${STAGES.map(s=>`<span><i>${s.k}</i>${s.n}</span>`).join('<em>←</em>')}</div></div>
+        <div class="sub" style="font-size:14.5px">كل قرار في صفحة واحدة: اكتبي، أو ارفعي ملفاً أو صورة أو رابطاً.</div></div>
       <button class="btn gold big" onclick="newDecision()">＋ إضافة قرار</button>
     </div>
-    ${D.length?kpis([[D.length,'قرارات'],[E.length,'شواهد'],[D.filter(d=>doneCount(d)===3).length,'قرارات مكتملة'],[(deltas.length?'+'+avg(deltas):'—'),'متوسط الأثر (نقطة)']]):''}
+    ${D.length?kpis([[D.length,'قرارات'],[E.length,'شواهد'],[D.filter(d=>doneCount(d)===4).length,'قرارات مكتملة'],[(deltas.length?'+'+avg(deltas):'—'),'متوسط الأثر (نقطة)']]):''}
     ${D.length? `<div class="dlist">${D.slice().sort((a,b)=>b.updated>a.updated?1:-1).map(d=>decisionCard(d)).join('')}</div>`
-      : `<div class="card empty"><div style="font-size:44px">🎯</div><h3>ابدئي بأول قرار</h3><p>اختاري نوع القرار بضغطة، وسيُقترح العنوان تلقائياً.</p><button class="btn gold big" onclick="newDecision()">＋ إضافة قرار</button></div>`}
+      : `<div class="card empty"><div style="font-size:44px">🎯</div><h3>ابدئي بأول قرار</h3><p>اضغطي على نوع القرار، وسيُكتب العنوان تلقائياً.</p><button class="btn gold big" onclick="newDecision()">＋ إضافة قرار</button></div>`}
   </div>`;
 }
 
@@ -702,10 +767,10 @@ function renderSchool(){
    محرر القرار — ثلاث خطوات
    ===================================================================== */
 function newDecision(){
-  S.ed={d:{id:'n'+Date.now().toString(36),schoolId:S.school.id,title:'',type:'',date:new Date().toISOString().slice(0,10),practices:[],pre:'',post:''},stage:1,isNew:true,dirty:true};
+  S.ed={d:{id:'n'+Date.now().toString(36),schoolId:S.school.id,title:'',type:'',date:new Date().toISOString().slice(0,10),pre:'',post:''},isNew:true,dirty:true};
   renderEditor();
 }
-function openEditor(id){ const d=S.data.decisions.find(x=>x.id===id); const i=stageDone(d).indexOf(false); S.ed={d:JSON.parse(JSON.stringify(d)),stage:i<0?3:i+1,dirty:false}; renderEditor(); }
+function openEditor(id){ const d=JSON.parse(JSON.stringify(S.data.decisions.find(x=>x.id===id))); if(!d.practice) d.practice=practiceText(d); S.ed={d,dirty:false}; renderEditor(); }
 function closeEditor(){ if(S.ed&&S.ed.dirty&&S.role==='school'&&!confirm('توجد تعديلات غير محفوظة. إغلاق دون حفظ؟')) return; S.ed=null; $('#ov')&&$('#ov').remove(); }
 
 function fld(label,key,type='text',extra=''){
@@ -713,78 +778,78 @@ function fld(label,key,type='text',extra=''){
   if(type==='area') return `<div class="fld"><label class="f">${label}</label><textarea class="in" data-k="${key}" ${extra}>${h(v)}</textarea></div>`;
   return `<div class="fld"><label class="f">${label}</label><input class="in" type="${type}" data-k="${key}" value="${h(v)}" ${extra}></div>`;
 }
-function stageBody(k){
-  const d=S.ed.d, types=S.pub.types||[];
-  if(k===1) return `
-    <label class="f">نوع القرار <small class="sub">(اضغطي على واحد)</small></label>
-    <div class="pick">${types.map(t=>`<button class="pk ${d.type===t?'on':''}" onclick="pickType(this.dataset.v)" data-v="${h(t)}">${h(t)}</button>`).join('')}</div>
-    ${fld('عنوان القرار','title','text','class="in big" placeholder="مثال: تفعيل الزيارات الصفية لمتابعة جودة التدريس"')}
-    <div style="max-width:220px">${fld('تاريخ القرار','date','date')}</div>`;
-  if(k===2) return `
-    ${fld('لماذا اتخذنا القرار؟','problem','area','placeholder="المشكلة أو التحدي باختصار…" style="min-height:70px"')}
-    <div class="hints noro">${WHY_HINTS.map(x=>`<button class="hn" onclick="addWhy(this.textContent)">${h(x)}</button>`).join('')}</div>
-    <label class="f" style="margin-top:18px">ماذا فعلنا لتنفيذه؟</label>
-    <div class="pills">${(d.practices||[]).map((p,i)=>`<span class="pill">${h(p.text)}<button class="noro" onclick="delPr(${i})" title="حذف">×</button></span>`).join('')||'<span class="sub">لم تُضف ممارسات بعد</span>'}</div>
-    <div class="row noro" style="margin-top:10px"><input class="in grow" id="prNew" placeholder="اكتبي ممارسة واضغطي Enter"><button class="btn" onclick="addPr()">إضافة</button></div>
-    <div class="hints noro">${DO_HINTS.filter(x=>!(d.practices||[]).some(p=>p.text===x)).map(x=>`<button class="hn" onclick="addPr(this.textContent)">＋ ${h(x)}</button>`).join('')}</div>`;
-  const dl=delta(d);
-  return `
-    ${anaInput(d)}${anaView(d.analysis,S.role==='admin')}
-    <div class="noro" style="margin:6px 0 12px"><label class="f">أو اكتبي النتيجة بجملة</label>
-      <div class="row"><input class="in grow" id="anTxt" placeholder="مثال: ارتفعت نسبة الإتقان في القراءة من 48٪ إلى 71٪"><button class="btn ghost" onclick="runAnalysis(null,$('#anTxt').value)">قراءة النتيجة</button></div></div>
-    <div class="grid g3 pp">
-      ${fld('قبل (٪)','pre','number','min="0" max="100"')}${fld('بعد (٪)','post','number','min="0" max="100"')}
-      <div class="fld"><label class="f">الأثر</label><div class="res">${dl!=null?`<b class="delta ${dl<0?'neg':''}">${dl>0?'+':''}${dl}</b> نقطة`:'—'}</div></div>
-    </div>
-    ${fld('ماذا لاحظتم؟ (اختياري)','impactNotes','area','style="min-height:70px"')}
-    <label class="nom"><input type="checkbox" data-k="nominate" ${d.nominate?'checked':''}> ترشيح القرار لسجل «قرارات صنعت أثراً»</label>
-    ${d.approved?'<div class="chip gold" style="font-size:14px;padding:6px 14px;margin-top:10px">⭐ اعتمدته المشرفة ضمن «قرارات صنعت أثراً»</div>':''}`;
-}
-function pickType(t){ const d=S.ed.d; d.type=t; if(!d.title||Object.values(TITLE_HINT).includes(d.title)) d.title=TITLE_HINT[t]||''; S.ed.dirty=true; keepScroll(renderEditor); if(!d.title) setTimeout(()=>$('[data-k=title]').focus(),0); }
-function addWhy(x){ const d=S.ed.d; d.problem=(d.problem?d.problem.replace(/[.،]?\s*$/,'، '):'')+x+'.'; S.ed.dirty=true; keepScroll(renderEditor); }
-function addPr(x){ const t=(x||($('#prNew')&&$('#prNew').value)||'').replace(/^＋\s*/,'').trim(); if(!t) return; S.ed.d.practices=(S.ed.d.practices||[]).concat({text:t}); S.ed.dirty=true; keepScroll(renderEditor); if(!x) setTimeout(()=>$('#prNew')&&$('#prNew').focus(),0); }
-function delPr(i){ S.ed.d.practices.splice(i,1); S.ed.dirty=true; keepScroll(renderEditor); }
 
+function pickType(t){ const d=S.ed.d; d.type=t; if(!d.title||Object.values(TITLE_HINT).includes(d.title)) d.title=TITLE_HINT[t]||''; S.ed.dirty=true; keepScroll(renderEditor); if(!d.title) setTimeout(()=>$('[data-k=title]').focus(),0); }
 function renderEditor(){
-  const {d,stage}=S.ed, done=stageDone(d), st=STAGES[stage-1], ro=S.role==='admin';
-  const ev=S.data.evidence.filter(e=>e.decisionId===d.id && +e.stage===stage);
+  const d=S.ed.d, ro=S.role==='admin', types=S.pub.types||[], dl=delta(d);
+  const ev=S.data.evidence.filter(e=>e.decisionId===d.id);
   let ov=$('#ov'); if(!ov){ ov=document.createElement('div'); ov.id='ov'; ov.className='ov'; document.body.appendChild(ov); ov.addEventListener('click',e=>{ if(e.target===ov) closeEditor(); }); }
   ov.innerHTML = `<div class="ed">
-    <div class="ed-head"><div class="grow"><b style="font-size:17px">${h(d.title||'قرار جديد')}</b>${ro?`<div class="sub">${h(schoolName(d.schoolId))}</div>`:''}</div>
+    <div class="ed-head"><div class="grow"><b style="font-size:18px">${h(d.title||'قرار جديد')}</b>
+      <div class="sub">${ro?h(schoolName(d.schoolId)):'اكتبي ما تريدين، أو ارفعي ملفاً أو صورة أو رابطاً. العنوان فقط هو المطلوب.'}</div></div>
       <button class="btn sm ghost" onclick="closeEditor()">إغلاق ✕</button></div>
-    <div class="stepper">${STAGES.map((s,i)=>`<button class="st ${done[i]?'done':''} ${stage===s.k?'on':''}" onclick="goStage(${s.k})"><i>${done[i]?'✓':s.k}</i><span><b>${s.n}</b><small>${s.q}</small></span></button>`).join('<span class="ln"></span>')}</div>
     <div class="ed-body ${ro?'ro':''}" id="edBody">
-      ${stageBody(stage)}
-      <div class="evbox"><div class="row"><b class="grow">📎 الشواهد ${ev.length?`<span class="sub">(${ev.length})</span>`:''}</b></div>
-        <div class="ev">${ev.map(evCard).join('')}</div>
-        ${ro?(ev.length?'':'<span class="sub">لا توجد شواهد</span>'):`
-        <div class="drop sm" id="evDrop" onclick="$('#evF').click()"><b>＋ اسحبي الملفات هنا أو اضغطي للاختيار</b><span>صور، PDF، Word، Excel، فيديو — يمكن اختيار أكثر من ملف</span>
-          <input type="file" id="evF" multiple hidden onchange="addFiles(this.files)"></div>
-        <div class="row" style="margin-top:8px"><input class="in grow" id="evU" placeholder="أو الصقي رابطاً (Drive، يوتيوب…)" style="direction:ltr"><button class="btn ghost" onclick="addLink()">إضافة الرابط</button></div>`}
+      <label class="f">نوع القرار</label>
+      <div class="pick">${types.map(t=>`<button class="pk ${d.type===t?'on':''}" onclick="pickType(this.dataset.v)" data-v="${h(t)}">${h(t)}</button>`).join('')}</div>
+      ${fld('عنوان القرار','title','text','class="in big" placeholder="مثال: تفعيل الزيارات الصفية لمتابعة جودة التدريس"')}
+      <div class="grid g3 trio">
+        ${fld('لماذا؟ <small>المبرر</small>','problem','area','placeholder="مثال: تدني مستوى الطلبة في مهارة القراءة"')}
+        ${fld('ماذا فعلنا؟ <small>الممارسة</small>','practice','area','placeholder="مثال: جولات تعلم أسبوعية، وزيارات صفية مع تغذية راجعة"')}
+        ${fld('ماذا تحقق؟ <small>الأثر</small>','impactNotes','area','placeholder="مثال: ارتفعت نسبة الإتقان من 48٪ إلى 71٪"')}
       </div>
+      ${ro?'':`<div class="drop" id="evDrop" onclick="$('#evF').click()"><div class="dz-ic">📤</div><b>ارفعي الملفات والصور هنا</b>
+        <span>اسحبيها أو اضغطي للاختيار — صور، PDF، Word، Excel، فيديو. وملف نتائج الطلبة (Excel أو PDF) يُحسب أثره تلقائياً.</span>
+        <input type="file" id="evF" multiple hidden onchange="addFiles(this.files)"></div>
+      <div class="linkrow"><span>🔗</span><input class="in" id="evU" placeholder="أو الصقي رابطاً: Canva، Google Drive، يوتيوب…" style="direction:ltr;text-align:right"><button class="btn" onclick="addLink()">إضافة</button></div>`}
+      ${ev.length?`<div class="ev">${ev.map(evCard).join('')}</div>`:(ro?'<p class="sub">لا توجد ملفات أو روابط.</p>':'')}
+      ${anaView(d.analysis,ro)}
+      ${!d.analysis&&dl!=null?`<div class="pp-line">الأثر بالأرقام: قبل <b>${h(d.pre)}٪</b> ← بعد <b>${h(d.post)}٪</b> <span class="delta ${dl<0?'neg':''}">(${dl>0?'+':''}${dl} نقطة)</span></div>`:''}
+      <details class="adv noro"><summary>إدخال النتيجة بالأرقام (اختياري)</summary>
+        <div class="row" style="margin-top:10px;align-items:end">
+          <div style="width:120px">${fld('قبل (٪)','pre','number')}</div><div style="width:120px">${fld('بعد (٪)','post','number')}</div>
+          <a href="#" onclick="dlTemplate();return false" style="margin-bottom:22px">⬇️ نموذج ملف نتائج جاهز</a>
+        </div></details>
+      <label class="nom"><input type="checkbox" data-k="nominate" ${d.nominate?'checked':''}> ترشيح القرار لسجل «قرارات صنعت أثراً»</label>
+      ${d.approved?'<div class="chip gold" style="font-size:14px;padding:6px 14px;margin-top:10px">⭐ اعتمدته المشرفة ضمن «قرارات صنعت أثراً»</div>':''}
       ${ro?supPanel(d):(d.supFeedback?`<div class="sup"><b>💬 ملاحظات المشرفة:</b><div>${h(d.supFeedback)}</div></div>`:'')}
     </div>
-    <div class="ed-foot">
-      ${stage>1?`<button class="btn ghost" onclick="goStage(${stage-1})">→ السابق</button>`:''}
-      <div class="grow"></div>
-      ${ro?(stage<3?`<button class="btn" onclick="goStage(${stage+1})">التالي ←</button>`:''):`
-        ${S.ed.isNew?'':`<button class="btn sm danger" onclick="delDecision()">حذف</button>`}
-        ${stage<3?`<button class="btn gold big" onclick="saveNext()">حفظ والتالي ←</button>`:`<button class="btn gold big" onclick="saveDecision().then(()=>{S.ed.dirty=false;closeEditor()}).catch(()=>{})">حفظ وإنهاء ✓</button>`}`}
-    </div></div>`;
+    ${ro?'':`<div class="ed-foot">${S.ed.isNew?'':`<button class="btn sm danger" onclick="delDecision()">حذف القرار</button>`}<div class="grow"></div>
+      <button class="btn gold big" onclick="saveDecision().then(()=>{closeEditor()}).catch(()=>{})">حفظ ✓</button></div>`}
+  </div>`;
   const body=$('#edBody');
   if(ro){ body.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true); body.querySelectorAll('.noro').forEach(x=>x.remove()); body.querySelectorAll('.pk').forEach(b=>b.disabled=true); body.querySelectorAll('.sup input,.sup textarea,.sup button').forEach(x=>x.disabled=false); return; }
   body.addEventListener('input',onEdInput); body.addEventListener('change',onEdInput);
-  const pn=$('#prNew'); if(pn) pn.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addPr(); } });
-  [['#evDrop',f=>addFiles(f)],['#anDrop',f=>runAnalysis(f[0])]].forEach(([sel,fn])=>{ const z=$(sel); if(!z) return;
-    z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')}); z.addEventListener('dragleave',()=>z.classList.remove('over'));
-    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over'); if(e.dataTransfer.files.length) fn(e.dataTransfer.files);}); });
+  const u=$('#evU'); u.addEventListener('keydown',e=>{ if(e.key==='Enter') addLink(); });
+  const z=$('#evDrop'); z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')}); z.addEventListener('dragleave',()=>z.classList.remove('over'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over'); if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files);});
+}
+function linkKind(u){ return /canva\.com/i.test(u)?'canva': /drive\.google|docs\.google/i.test(u)?'drive': /youtu\.?be|vimeo/i.test(u)?'video':'link'; }
+/* رابط المعاينة داخل الموقع: Drive، مستندات Google، Canva، يوتيوب */
+function embedOf(e){
+  if(e.fileId) return 'https://drive.google.com/file/d/'+e.fileId+'/preview';
+  const u=e.url||''; let m;
+  if((m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))||(m=u.match(/drive\.google\.com\/open\?id=([\w-]+)/))) return 'https://drive.google.com/file/d/'+m[1]+'/preview';
+  if(m=u.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]+)/)) return 'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/preview';
+  if(m=u.match(/canva\.com\/design\/([\w-]+)(?:\/([\w-]+))?/)) return 'https://www.canva.com/design/'+m[1]+(m[2]&&!/^(view|edit|watch)$/.test(m[2])?'/'+m[2]:'')+'/view?embed';
+  if(m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/)) return 'https://www.youtube.com/embed/'+m[1];
+  return null;
 }
 function evCard(e){
   const [l,ic]=EV_KINDS[e.kind]||['شاهد','📎'];
-  const link=e.url?`<a href="${h(e.url)}" target="_blank" rel="noopener">فتح ↗</a>`:'';
-  return `<div class="evc"><div class="th" ${e.thumb?`style="background-image:url('${e.thumb}')"`:''}>${e.thumb?'':ic}</div>
+  return `<div class="evc" onclick="viewEv('${e.id}')" title="عرض"><div class="th" ${e.thumb?`style="background-image:url('${e.thumb}')"`:''}>${e.thumb?'':ic}<span class="eye">👁 عرض</span></div>
     <div class="bd"><b>${h(e.title)}</b><span class="sub">${l} · ${h(e.date)}</span>
-    <div class="row">${link}${S.role==='school'?`<a href="#" style="color:var(--bad);margin-inline-start:auto" onclick="delEv('${e.id}');return false">حذف</a>`:''}</div></div></div>`;
+    ${S.role==='school'?`<a href="#" class="del" onclick="event.stopPropagation();delEv('${e.id}');return false">حذف</a>`:''}</div></div>`;
+}
+function viewEv(id){
+  const e=S.data.evidence.find(x=>x.id===id); if(!e) return;
+  const src=embedOf(e), img=!src&&e.thumb?e.thumb:null;
+  if(!src&&!img){ if(e.url) window.open(e.url,'_blank','noopener'); else toast('المعاينة تعمل بعد نشر الموقع على Google Apps Script'); return; }
+  const v=document.createElement('div'); v.className='viewer';
+  v.innerHTML=`<div class="vw"><div class="row" style="padding:10px 14px"><b class="grow">${h(e.title)}</b>
+    ${e.url?`<a class="btn sm ghost" href="${h(e.url)}" target="_blank" rel="noopener">فتح في صفحة جديدة ↗</a>`:''}
+    <button class="btn sm ghost" onclick="this.closest('.viewer').remove()">إغلاق ✕</button></div>
+    ${img?`<div class="vimg"><img src="${img}" alt=""></div>`:`<iframe src="${h(src)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`}</div>`;
+  v.addEventListener('click',ev=>{ if(ev.target===v) v.remove(); }); document.body.appendChild(v);
 }
 function supPanel(d){
   return `<div class="sup"><h3>ملاحظات المشرفة</h3>
@@ -795,16 +860,15 @@ function supPanel(d){
 function onEdInput(e){
   const t=e.target, d=S.ed.d; if(!t.dataset.k) return; S.ed.dirty=true;
   d[t.dataset.k]= t.type==='checkbox'?t.checked : t.type==='number'?(t.value===''?'':+t.value) : t.value;
-  if(e.type==='change' && (t.dataset.k==='pre'||t.dataset.k==='post')) keepScroll(renderEditor); else refreshNav();
+  if(e.type==='change' && (t.dataset.k==='pre'||t.dataset.k==='post')){ d.analysis=null; keepScroll(renderEditor); }
 }
-function refreshNav(){ const done=stageDone(S.ed.d); document.querySelectorAll('.st').forEach((b,i)=>{ b.classList.toggle('done',done[i]); b.querySelector('i').textContent=done[i]?'✓':i+1; }); }
 function keepScroll(fn){ const y=$('#edBody')&&$('#edBody').scrollTop; fn(); if($('#edBody')) $('#edBody').scrollTop=y; }
-function goStage(k){ S.ed.stage=k; renderEditor(); $('#edBody').scrollTop=0; }
-async function saveNext(){ try{ await saveDecision(true); goStage(S.ed.stage+1); toast('تم الحفظ ✓'); }catch(e){ if(e!=='no-title') fail(e); } }
+
 
 async function saveDecision(silent){
   const d=S.ed.d; if(!d.title){ S.ed.stage=1; renderEditor(); toast('اكتبي عنوان القرار أولاً'); throw 'no-title'; }
   if(S.ed.isNew) delete d.id;
+  if(!hasPP(d) && d.impactNotes){ const p=extractPercents(d.impactNotes); if(p){ d.pre=p[0]; d.post=p[1]; } }
   d.stage=doneCount(d);
   const saved=await api('saveDecision',S.token,d);
   const i=S.data.decisions.findIndex(x=>x.id===saved.id); if(i>=0) S.data.decisions[i]=saved; else S.data.decisions.push(saved);
@@ -817,19 +881,26 @@ function readFile(f){ return new Promise((res,rej)=>{ const r=new FileReader(); 
 async function uploadEvidence(file,title,kind,stage,url){
   if(file && file.size>20*1024*1024) throw 'حجم الملف «'+file.name+'» أكبر من 20 ميجابايت';
   if(S.ed.isNew||S.ed.dirty) await saveDecision(true);
-  const payload={decisionId:S.ed.d.id,stage:stage||S.ed.stage,title,kind,url:url||''};
+  const payload={decisionId:S.ed.d.id,stage:stage||1,title,kind,url:url||''};
   if(file){ payload.fileName=file.name; payload.mime=file.type||'application/octet-stream'; payload.fileData=await readFile(file); }
   const ev=await api('addEvidence',S.token,payload); S.data.evidence.push(ev);
   renderSchool(); keepScroll(renderEditor);
 }
 async function addFiles(files){
   files=[...files]; if(!files.length) return;
-  try{ for(let i=0;i<files.length;i++){ toast(`جارٍ رفع ${i+1} من ${files.length}…`); await uploadEvidence(files[i],files[i].name.replace(/\.[^.]+$/,''),guessKind(files[i].name)); }
-    toast(files.length>1?`تم رفع ${files.length} شواهد ✓`:'تم رفع الشاهد ✓'); }catch(e){ if(e!=='no-title') fail(e); }
+  try{ let got=false;
+    for(let i=0;i<files.length;i++){ toast(files.length>1?`جارٍ رفع ${i+1} من ${files.length}…`:'جارٍ الرفع…');
+      await uploadEvidence(files[i],files[i].name.replace(/\.[^.]+$/,''),guessKind(files[i].name));
+      if(await tryAnalyze(files[i])) got=true; }
+    keepScroll(renderEditor);
+    toast(got?'تم الرفع، وقُرئت النتائج وحُسب الأثر تلقائياً ✓':(files.length>1?`تم رفع ${files.length} ملفات ✓`:'تم الرفع ✓'));
+  }catch(e){ if(e!=='no-title') fail(e); }
 }
 async function addLink(){
   const u=$('#evU').value.trim(); if(!u) return;
-  try{ await uploadEvidence(null, /youtu/.test(u)?'فيديو':'رابط', /youtu|vimeo/.test(u)?'video':'link', null, u); toast('تمت إضافة الرابط ✓'); }catch(e){ if(e!=='no-title') fail(e); }
+  if(!/^https?:\/\//i.test(u)) return toast('الرابط يجب أن يبدأ بـ https://');
+  const k=linkKind(u), t={canva:'تصميم Canva',drive:'ملف Google Drive',video:'فيديو',link:'رابط'}[k];
+  try{ await uploadEvidence(null,t,k,null,u); toast('تمت إضافة الرابط ✓ — اضغطي عليه لعرضه'); }catch(e){ if(e!=='no-title') fail(e); }
 }
 async function delEv(id){ if(!confirm('حذف الشاهد؟')) return; try{ await api('deleteEvidence',S.token,id); S.data.evidence=S.data.evidence.filter(x=>x.id!==id); renderSchool(); keepScroll(renderEditor); }catch(e){fail(e)} }
 
@@ -858,10 +929,10 @@ function renderAdmin(){
     const top=decisions.filter(d=>delta(d)!=null).sort((a,b)=>delta(b)-delta(a)).slice(0,5);
     const A=decisions.map(d=>d.analysis).filter(Boolean), nS=A.reduce((x,a)=>x+a.n,0), nI=A.reduce((x,a)=>x+a.improved,0);
     body=`${kpis([[part.length+' / '+active.length,'مدارس بدأت التوثيق'],[decisions.length,'قرارات مسجلة'],[evidence.length,'شواهد مرفوعة'],[(dl.length?'+'+avg(dl):'—'),'متوسط الأثر على الطلبة (نقطة)']])}
-      ${kpis([[avg(decisions.map(pct))+'٪','متوسط اكتمال الخطوات'],[nS||'—','طلبة شملهم التحليل'],[nS?Math.round(nI/nS*100)+'٪':'—','نسبة الطلبة المتحسّنين'],[decisions.filter(d=>d.approved).length,'قرارات صنعت أثراً ⭐']])}
+      ${kpis([[avg(decisions.map(pct))+'٪','متوسط اكتمال القرارات'],[nS||'—','طلبة شملهم التحليل'],[nS?Math.round(nI/nS*100)+'٪':'—','نسبة الطلبة المتحسّنين'],[decisions.filter(d=>d.approved).length,'قرارات صنعت أثراً ⭐']])}
       <div class="grid g2">
         <div class="card"><h3>أنواع القرارات</h3>${byType.length?bars(byType):'<span class="sub">لا بيانات</span>'}</div>
-        <div class="card"><h3>وصول القرارات إلى كل خطوة</h3>${bars(reach,'gold')}
+        <div class="card"><h3>اكتمال عناصر القرارات</h3>${bars(reach,'gold')}
           <h3 style="margin-top:18px">أنواع الشواهد</h3>${evKind.length?bars(evKind):'<span class="sub">لا بيانات</span>'}</div>
         <div class="card"><h3>أعلى القرارات أثراً (قبل ← بعد)</h3>
           <table class="t"><tr><th>القرار</th><th>المدرسة</th><th>قبل</th><th>بعد</th><th>الأثر</th></tr>
@@ -911,9 +982,8 @@ function renderAdmin(){
     body=`<div class="filters">
       <select class="in" onchange="S.f.eschool=this.value;renderAdmin()"><option value="">كل المدارس</option>${schools.map(s=>`<option value="${s.id}" ${f.eschool===s.id?'selected':''}>${h(s.name)}</option>`).join('')}</select>
       <select class="in" onchange="S.f.ekind=this.value;renderAdmin()"><option value="">كل الأنواع</option>${Object.entries(EV_KINDS).map(([k,[l]])=>`<option value="${k}" ${f.ekind===k?'selected':''}>${l}</option>`).join('')}</select>
-      <select class="in" onchange="S.f.estage=this.value;renderAdmin()"><option value="">كل الخطوات</option>${STAGES.map(s=>`<option value="${s.k}" ${+f.estage===s.k?'selected':''}>${s.n}</option>`).join('')}</select>
       <span class="sub" style="align-self:center">${L.length} شاهد</span></div>
-      <div class="ev">${L.map(e=>{ const d=decisions.find(x=>x.id===e.decisionId)||{}; return evCard(e).replace('<div class="bd">',`<div class="bd"><span class="chip">${(STAGES[e.stage-1]||{}).n||''}</span><span class="sub">${h(schoolName(e.schoolId))}</span><a href="#" onclick="openEditor('${d.id}');return false" class="sub">${h(d.title||'')}</a>`); }).join('')||'<div class="card empty">لا توجد شواهد</div>'}</div>`;
+      <div class="ev">${L.map(e=>{ const d=decisions.find(x=>x.id===e.decisionId)||{}; return evCard(e).replace('<div class="bd">',`<div class="bd"><span class="sub">${h(schoolName(e.schoolId))}</span><a href="#" onclick="openEditor('${d.id}');return false" class="sub">${h(d.title||'')}</a>`); }).join('')||'<div class="card empty">لا توجد شواهد</div>'}</div>`;
   }
   if(S.tab==='impact'){
     const L=decisions.filter(d=>d.approved||d.nominate).sort((a,b)=>(b.approved-a.approved)||((delta(b)||0)-(delta(a)||0)));
@@ -921,7 +991,7 @@ function renderAdmin(){
       <div class="printhead"><h2>سجل «قرارات صنعت أثراً» — ${h(settings.title)} ${h(settings.year)}</h2><div>فكرة: الدكتورة نعيمة بنت حميد العلوي — مشرفة إدارة مدرسية · تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني</div></div>
       <div class="hl">${L.map(d=>`<div class="card hlc"><div class="row"><span class="chip">${h(d.type)}</span>${d.approved?'<span class="chip gold">⭐ معتمد</span>':'<span class="chip warn">مرشّح — <a href="#" onclick="openEditor(\''+d.id+'\');return false">مراجعة</a></span>'}</div>
         <h3 style="margin:10px 0 2px">${h(d.title)}</h3><div class="sub">${h(schoolName(d.schoolId))}</div>
-        <dl class="chain"><dt>المبرر</dt><dd>${h(d.problem||'—')}</dd><dt>الممارسة</dt><dd>${h((d.practices||[]).map(p=>p.text).filter(Boolean).join('، ')||'—')}</dd>
+        <dl class="chain"><dt>المبرر</dt><dd>${h(d.problem||'—')}</dd><dt>الممارسة</dt><dd>${h(practiceText(d)||'—')}</dd>
         <dt>الأثر</dt><dd>${delta(d)!=null?`<b>${d.pre}٪ ← ${d.post}٪</b> <span class="delta">(+${delta(d)})</span> `:''}${h(d.indicator||'')}</dd></dl>
         ${d.impactNotes?`<p style="background:var(--gold-soft);padding:10px;border-radius:10px;margin:10px 0 0">${h(d.impactNotes)}</p>`:''}</div>`).join('')||'<div class="card empty">لا توجد ترشيحات بعد</div>'}</div>`;
   }

@@ -1,4 +1,4 @@
-/* توزيع المراقبة — يعمل بالكامل في المتصفح بدون إنترنت. البيانات تُحفظ في localStorage. */
+/* توزيع المراقبة — يعمل بالكامل في المتصفح بدون إنترنت. البيانات ت\u064Fحفظ في localStorage. */
 'use strict';
 
 /* ============================ أدوات عامة ============================ */
@@ -14,7 +14,7 @@ const toLatinDigits = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤�
 /* تطبيع عربي للمقارنة */
 function norm(s) {
   return toLatinDigits(s).toLowerCase()
-    .replace(/[ً-ٰٟـ]/g, '')
+    .replace(/[\u064B-\u065F\u0670ـ]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -55,18 +55,18 @@ function load() {
   return defaults();
 }
 let saveTimer;
-/* عند التشغيل من Google Apps Script تُحفظ البيانات أيضاً في ملف على Google Drive */
+/* عند التشغيل من Google Apps Script ت\u064Fحفظ البيانات أيضا\u064B في ملف على Google Drive */
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 let cloudTimer;
 function cloudStatus(t) { const el = $('#cloud'); if (el) el.textContent = t; }
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!GAS) toast('⚠️ تعذّر الحفظ: ' + e.message); } }, 200);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!GAS) toast('⚠\uFE0F تعذ\u0651ر الحفظ: ' + e.message); } }, 200);
   if (GAS) {
     cloudStatus('⏳ جاري الحفظ…'); clearTimeout(cloudTimer);
     cloudTimer = setTimeout(() => google.script.run
-      .withSuccessHandler(() => cloudStatus('☁️ محفوظ في Google Drive'))
-      .withFailureHandler(e => { cloudStatus('⚠️ لم يُحفظ'); toast('⚠️ تعذّر الحفظ في Google: ' + (e.message || e), 5000); })
+      .withSuccessHandler(() => cloudStatus('☁\uFE0F محفوظ في Google Drive'))
+      .withFailureHandler(e => { cloudStatus('⚠\uFE0F لم ي\u064Fحفظ'); toast('⚠\uFE0F تعذ\u0651ر الحفظ في Google: ' + (e.message || e), 5000); })
       .saveData(JSON.stringify(S)), 1500);
   }
 }
@@ -75,10 +75,10 @@ function cloudLoad() {
   google.script.run
     .withSuccessHandler(txt => {
       try { const d = txt && JSON.parse(txt); if (d && d.settings) { const def = defaults(); S = { ...def, ...d, settings: { ...def.settings, ...d.settings } }; } } catch (e) { console.warn(e); }
-      cloudStatus('☁️ محفوظ في Google Drive'); renderSettings();
+      cloudStatus('☁\uFE0F محفوظ في Google Drive'); renderSettings();
       const act = $('#tabs button.active'); if (act) renderTab(act.dataset.tab);
     })
-    .withFailureHandler(e => { cloudStatus('⚠️ تعذّر التحميل'); toast('⚠️ تعذّر تحميل البيانات من Google: ' + (e.message || e), 6000); })
+    .withFailureHandler(e => { cloudStatus('⚠\uFE0F تعذ\u0651ر التحميل'); toast('⚠\uFE0F تعذ\u0651ر تحميل البيانات من Google: ' + (e.message || e), 6000); })
     .loadData();
 }
 const teacherById = id => S.teachers.find(t => t.id === id);
@@ -190,7 +190,7 @@ function stripTitle(s) { return String(s ?? '').replace(/^\s*(أ\s*[\.\/]|ا\s*[
 function looksLikeName(raw) {
   const s = stripTitle(raw);
   if (!s || s.length < 5 || s.length > 45 || /[0-9٠-٩]/.test(s) || /[a-z]/i.test(s)) return false;
-  if (!/^[؀-ۿ\s'ـ]+$/.test(s)) return false;
+  if (!/^[\u0600-ۿ\s'ـ]+$/.test(s)) return false;
   const n = norm(s), words = n.split(' ');
   if (words.length < 2 || words.length > 6 || words.some(w => w.length < 2 && w !== 'بن')) return false;
   if (SUBJ_RE.test(n) || STOP_RE.test(' ' + n + ' ')) return false;
@@ -210,7 +210,7 @@ async function readAny(file) {
   return [{ name: '', aoa: parseText(new TextDecoder('utf-8').decode(buf)) }];
 }
 function parseText(text) {
-  text = text.replace(/^﻿/, '');
+  text = text.replace(/^\uFEFF/, '');
   const first = text.split('\n')[0];
   const sep = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
   const rows = []; let row = [], cell = '', q = false;
@@ -226,7 +226,7 @@ function parseText(text) {
   return rows;
 }
 async function readPDF(buf) {
-  if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محمّلة');
+  if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محم\u0651لة');
   pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'lib/pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
   const aoa = [];
@@ -283,7 +283,7 @@ function extractTeachers(sheets) {
     if (hdrRow >= 0) {
       for (const row of aoa.slice(hdrRow + 1)) add(String(row[nameCol] ?? ''), subjCol >= 0 ? String(row[subjCol] ?? '').trim() : '');
     }
-    // مسح كل الخانات (الجدول المدرسي: الاسم داخل خانة مع المادة أحياناً)
+    // مسح كل الخانات (الجدول المدرسي: الاسم داخل خانة مع المادة أحيانا\u064B)
     for (const row of aoa) {
       const rowSubj = row.map(c => guessSubject(String(c ?? ''))).find(Boolean) || '';
       for (const c of row) {
@@ -310,8 +310,8 @@ function extractTeachers(sheets) {
 function showCandidates(list) {
   const existing = new Set(S.teachers.map(t => normName(t.name)));
   const fresh = list.filter(c => !existing.has(norm(c.name)));
-  if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جرّبي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
-  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسماً (${list.length - fresh.length} موجود مسبقاً). راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة.</div>
+  if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جر\u0651بي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
+  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسما\u064B (${list.length - fresh.length} موجود مسبقا\u064B). راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة.</div>
     <div class="row wrap" style="margin-top:6px"><button class="btn sm ghost" id="cAll">تحديد الكل</button><button class="btn sm ghost" id="cNone">إلغاء الكل</button></div>
     <div class="cands">${fresh.map((c, i) => `<label><input type="checkbox" data-ci="${i}" checked><input type="text" data-cn="${i}" value="${esc(c.name)}"><input type="text" data-cs="${i}" value="${esc(c.subject)}" placeholder="المادة" style="max-width:95px">${c.count > 1 ? `<small>×${c.count}</small>` : ''}</label>`).join('')}</div>
     <button class="btn" id="cAdd">➕ إضافة المحدد إلى القائمة</button> <button class="btn ghost" id="cCancel">إلغاء</button>`;
@@ -332,7 +332,7 @@ $('#tFile').addEventListener('change', async e => {
     let sheets = [];
     for (const f of e.target.files) sheets = sheets.concat(await readAny(f));
     showCandidates(extractTeachers(sheets));
-  } catch (err) { console.error(err); toast('⚠️ تعذّرت قراءة الملف: ' + err.message, 5000); }
+  } catch (err) { console.error(err); toast('⚠\uFE0F تعذ\u0651رت قراءة الملف: ' + err.message, 5000); }
   e.target.value = '';
 });
 $('#tPasteBtn').onclick = () => {
@@ -431,7 +431,7 @@ function parseExams(aoa) {
     // بدون عناوين: أي صف فيه تاريخ + نص
     for (const row of aoa) {
       const di = row.findIndex(c => toYMD(c)); if (di < 0) continue;
-      row.forEach((c, j) => { const s = String(c ?? '').trim(); if (j !== di && s && !toYMD(c) && !DAYS.some(d => norm(d) === norm(s)) && /[؀-ۿ]/.test(s)) out.push({ id: uid(), date: toYMD(row[di]), period: '1', grade: '', subject: s, time: '' }); });
+      row.forEach((c, j) => { const s = String(c ?? '').trim(); if (j !== di && s && !toYMD(c) && !DAYS.some(d => norm(d) === norm(s)) && /[\u0600-ۿ]/.test(s)) out.push({ id: uid(), date: toYMD(row[di]), period: '1', grade: '', subject: s, time: '' }); });
     }
   }
   return out;
@@ -442,19 +442,19 @@ function fmtTime(v) {
   return String(v ?? '').trim();
 }
 function importExams(list) {
-  if (!list.length) return toast('⚠️ لم أستطع قراءة امتحانات من الملف. استخدمي النموذج أو أدخلي يدوياً.', 5000);
+  if (!list.length) return toast('⚠\uFE0F لم أستطع قراءة امتحانات من الملف. استخدمي النموذج أو أدخلي يدويا\u064B.', 5000);
   if (S.exams.length && confirm('هل تريدين استبدال الامتحانات الحالية؟ (إلغاء = إضافة إليها)')) S.exams = [];
-  S.exams.push(...list); save(); renderExams(); toast(`تمت قراءة ${list.length} امتحاناً في ${new Set(list.map(e => e.date)).size} يوماً`);
+  S.exams.push(...list); save(); renderExams(); toast(`تمت قراءة ${list.length} امتحانا\u064B في ${new Set(list.map(e => e.date)).size} يوما\u064B`);
 }
 $('#eFile').addEventListener('change', async e => {
   try { const sheets = await readAny(e.target.files[0]); importExams(sheets.flatMap(s => parseExams(s.aoa))); }
-  catch (err) { console.error(err); toast('⚠️ ' + err.message, 5000); }
+  catch (err) { console.error(err); toast('⚠\uFE0F ' + err.message, 5000); }
   e.target.value = '';
 });
 $('#ePasteBtn').onclick = () => importExams(parseExams(parseText($('#ePaste').value)));
 
 /* ============================ القيود ============================ */
-/* لكل معلمة وتاريخ: 'ex' عذر، 'blk' ممنوع (مادتها)، 'soft' يُفضّل الإبعاد، '' متاح */
+/* لكل معلمة وتاريخ: 'ex' عذر، 'blk' ممنوع (مادتها)، 'soft' ي\u064Fفض\u0651ل الإبعاد، '' متاح */
 function buildConstraints() {
   const dates = examDates(), s = S.settings, C = {};
   for (const t of S.teachers) {
@@ -481,10 +481,10 @@ function floorTeacherIds(date) {
 /* ============================ الأعذار ============================ */
 function renderExcuses() {
   const dates = examDates(), C = buildConstraints(), q = norm($('#xSearch').value);
-  if (!dates.length || !S.teachers.length) { $('#xTable').innerHTML = '<tr><td>أضيفي المعلمات وجدول الامتحانات أولاً.</td></tr>'; return; }
+  if (!dates.length || !S.teachers.length) { $('#xTable').innerHTML = '<tr><td>أضيفي المعلمات وجدول الامتحانات أولا\u064B.</td></tr>'; return; }
   $('#xTable').innerHTML = `<tr><th>المعلمة</th>${dates.map(d => `<th>${dayName(d)}<br><small>${fmtDate(d)}</small></th>`).join('')}</tr>` +
     S.teachers.filter(t => !q || norm(t.name).includes(q)).map(t => `<tr data-id="${t.id}"><td>${esc(t.name)} <small class="hint">${esc(t.subject)}</small>${t.exempt ? ' <span class="tag">مستثناة</span>' : ''}</td>` +
-      dates.map(d => { const v = C[t.id][d] || ''; return `<td class="c ${v}" data-d="${d}" title="${v === 'ex' ? 'عذر' : v === 'blk' ? 'يوم مادتها/تصحيح' : v === 'soft' ? 'يُفضّل الإبعاد' : 'متاحة'}">${{ ex: '🚫', blk: '📘', soft: '⏳' }[v] || ''}</td>`; }).join('') + '</tr>').join('');
+      dates.map(d => { const v = C[t.id][d] || ''; return `<td class="c ${v}" data-d="${d}" title="${v === 'ex' ? 'عذر' : v === 'blk' ? 'يوم مادتها/تصحيح' : v === 'soft' ? 'ي\u064Fفض\u0651ل الإبعاد' : 'متاحة'}">${{ ex: '🚫', blk: '📘', soft: '⏳' }[v] || ''}</td>`; }).join('') + '</tr>').join('');
 }
 $('#xSearch').addEventListener('input', renderExcuses);
 $('#xTable').addEventListener('click', e => {
@@ -502,13 +502,13 @@ function hallsFor(date) {
 function distribute() {
   const s = S.settings, sess = sessions(), C = buildConstraints();
   const pool = S.teachers.filter(t => !t.exempt && t.name.trim());
-  if (!sess.length) return toast('أدخلي جدول الامتحانات أولاً');
-  if (!pool.length) return toast('أضيفي المعلمات أولاً');
+  if (!sess.length) return toast('أدخلي جدول الامتحانات أولا\u064B');
+  if (!pool.length) return toast('أضيفي المعلمات أولا\u064B');
 
   const load = Object.fromEntries(pool.map(t => [t.id, 0]));
   const byDate = Object.fromEntries(pool.map(t => [t.id, new Set()]));
   const plan = {};
-  // مراقبات الدور المكتوبات يدوياً
+  // مراقبات الدور المكتوبات يدويا\u064B
   const floorOf = {};
   for (const d of examDates()) {
     floorOf[d] = floorTeacherIds(d);
@@ -536,14 +536,14 @@ function distribute() {
     let progress = true;
     while (progress && totalNeed() > 0) {
       progress = false;
-      // الأكثر تقييداً أولاً (أقل عدد أيام متاحة)، ثم عشوائي
+      // الأكثر تقييدا\u064B أولا\u064B (أقل عدد أيام متاحة)، ثم عشوائي
       const order = shuffle(pool.filter(t => load[t.id] < r)).map(t => ({ t, opts: sess.filter(x => need[x.key] > 0 && eligible(t.id, x)).length }))
         .sort((a, b) => a.opts - b.opts).map(o => o.t);
       for (const t of order) {
         if (load[t.id] >= r) continue;
         const opts = sess.filter(x => need[x.key] > 0 && eligible(t.id, x));
         if (!opts.length) continue;
-        // الأقل عقوبة، ثم الأكثر حاجة نسبةً إلى عدد المتاحات له
+        // الأقل عقوبة، ثم الأكثر حاجة نسبة\u064B إلى عدد المتاحات له
         const supply = x => pool.filter(o => load[o.id] < cap && eligible(o.id, x)).length || 1;
         const pen = x => C[t.id]?.[x.date] === 'soft' ? 1 : 0;
         const best = shuffle(opts).map(x => ({ x, p: pen(x), q: need[x.key] / supply(x) })).sort((a, b) => a.p - b.p || b.q - a.q)[0].x;
@@ -591,7 +591,7 @@ function distribute() {
     }
     if (!moved) break;
   }
-  // توزيع المعيّنات على القاعات
+  // توزيع المعي\u0651نات على القاعات
   for (const x of sess) {
     const ids = shuffle(assigned[x.key]);
     const floor = ids.splice(0, Math.min(x.autoFloor, ids.length));
@@ -600,10 +600,10 @@ function distribute() {
   }
   S.plan = plan; save();
   const missing = totalNeed();
-  toast(missing ? `⚠️ تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح', 4000);
+  toast(missing ? `⚠\uFE0F تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح', 4000);
   renderPlan();
 }
-$('#distBtn').onclick = () => { if (S.plan && Object.keys(S.plan).length && !confirm('سيُعاد التوزيع من جديد وستُمسح التعديلات اليدوية. متابعة؟')) return; distribute(); };
+$('#distBtn').onclick = () => { if (S.plan && Object.keys(S.plan).length && !confirm('سي\u064Fعاد التوزيع من جديد وست\u064Fمسح التعديلات اليدوية. متابعة؟')) return; distribute(); };
 
 /* حساب الأنصبة من الخطة الحالية (بعد التعديل اليدوي) */
 function computeLoads() {
@@ -620,7 +620,7 @@ function computeLoads() {
 function planIssues() {
   const C = buildConstraints(), out = [], bad = new Set();
   for (const x of sessions()) {
-    const p = S.plan?.[x.key]; if (!p) { out.push(`${dayName(x.date)} ${fmtDate(x.date)}: لم يُوزَّع بعد (اضغطي وزّعي)`); continue; }
+    const p = S.plan?.[x.key]; if (!p) { out.push(`${dayName(x.date)} ${fmtDate(x.date)}: لم ي\u064Fوز\u064E\u0651ع بعد (اضغطي وز\u0651عي)`); continue; }
     const seen = {}, floors = floorTeacherIds(x.date);
     p.halls.forEach((h, hi) => h.forEach((id, k) => {
       const where = `${dayName(x.date)} ${fmtDate(x.date)} — ${hallsFor(x.date)[hi]?.name || 'قاعة'}`;
@@ -646,25 +646,25 @@ function teacherOptions(sel, L) {
 }
 function renderPlan() {
   const sess = sessions();
-  if (!S.plan) { $('#pDays').innerHTML = `<div class="card"><p>اضغطي <b>«وزّعي المراقبة»</b> لإنشاء الجدول. يمكنك بعدها تعديل أي خانة يدوياً.</p></div>`; $('#pLoads').innerHTML = ''; $('#pWarnings').innerHTML = ''; return; }
+  if (!S.plan) { $('#pDays').innerHTML = `<div class="card"><p>اضغطي <b>«وز\u0651عي المراقبة»</b> لإنشاء الجدول. يمكنك بعدها تعديل أي خانة يدويا\u064B.</p></div>`; $('#pLoads').innerHTML = ''; $('#pWarnings').innerHTML = ''; return; }
   const L = computeLoads(), { out, bad } = planIssues();
-  $('#pWarnings').innerHTML = out.length ? `<div class="warn"><b>⚠️ تنبيهات (${out.length}):</b><ul>${out.slice(0, 30).map(w => `<li>${esc(w)}</li>`).join('')}${out.length > 30 ? '<li>…</li>' : ''}</ul></div>` : `<div class="ok">✅ التوزيع سليم: لا تعارضات.</div>`;
+  $('#pWarnings').innerHTML = out.length ? `<div class="warn"><b>⚠\uFE0F تنبيهات (${out.length}):</b><ul>${out.slice(0, 30).map(w => `<li>${esc(w)}</li>`).join('')}${out.length > 30 ? '<li>…</li>' : ''}</ul></div>` : `<div class="ok">✅ التوزيع سليم: لا تعارضات.</div>`;
   $('#pDays').innerHTML = sess.map(x => {
     const p = S.plan[x.key] || { halls: [], floor: [] }, halls = hallsFor(x.date), maxPer = Math.max(1, ...halls.map(h => +h.per || 1));
     const floorTxt = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean);
     return `<div class="card day" data-k="${x.key}">
-      <div class="head"><h2>📅 ${sessLabel(x)}</h2><button class="btn sm ghost" data-print="${x.key}">🖨️ طباعة هذا اليوم / PDF</button></div>
+      <div class="head"><h2>📅 ${sessLabel(x)}</h2><button class="btn sm ghost" data-print="${x.key}">🖨\uFE0F طباعة هذا اليوم / PDF</button></div>
       <div class="exams">${examsLine(x)}</div>
       <div class="tablewrap" style="max-height:none"><table class="tbl"><tr><th class="num">#</th><th>القاعة</th>${Array.from({ length: maxPer }, (_, i) => `<th>المراقبة ${maxPer > 1 ? (i ? 'الثانية' : 'الأولى') : ''}</th>`).join('')}</tr>
       ${halls.map((h, hi) => `<tr><td class="num">${hi + 1}</td><td>${esc(h.name)}</td>${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td class="${bad.has(x.key + hi + k) ? 'bad' : ''}"><select data-h="${hi}" data-p="${k}">${teacherOptions(p.halls[hi]?.[k] || '', L)}</select></td>` : '<td>—</td>').join('')}</tr>`).join('')}
       </table></div>
-      <p><b>مراقبات الدور:</b> ${floorTxt.length ? floorTxt.map(n => `<span class="tag on">${esc(n)}</span>`).join(' ') : '<span class="hint">لا يوجد (تُكتب في تبويب جدول الامتحانات)</span>'}</p>
+      <p><b>مراقبات الدور:</b> ${floorTxt.length ? floorTxt.map(n => `<span class="tag on">${esc(n)}</span>`).join(' ') : '<span class="hint">لا يوجد (ت\u064Fكتب في تبويب جدول الامتحانات)</span>'}</p>
     </div>`;
   }).join('');
   // الأنصبة
   const rows = S.teachers.filter(t => !t.exempt).map(t => ({ t, l: L[t.id] })).sort((a, b) => b.l.total - a.l.total || a.t.name.localeCompare(b.t.name, 'ar'));
   const tot = rows.map(r => r.l.total), mx = Math.max(0, ...tot), mn = Math.min(...tot, Infinity);
-  $('#pLoads').innerHTML = `<p class="hint">أعلى نصيب: <b>${mx}</b> — أقل نصيب: <b>${isFinite(mn) ? mn : 0}</b>. (الفرق الطبيعي بسبب الأعذار وأيام المواد لا يتجاوز 1 غالباً)</p>
+  $('#pLoads').innerHTML = `<p class="hint">أعلى نصيب: <b>${mx}</b> — أقل نصيب: <b>${isFinite(mn) ? mn : 0}</b>. (الفرق الطبيعي بسبب الأعذار وأيام المواد لا يتجاوز 1 غالبا\u064B)</p>
     <div class="tablewrap"><table class="tbl"><tr><th class="num">#</th><th>المعلمة</th><th>المادة</th><th>العدد</th><th>الأيام</th></tr>
     ${rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.t.name)}</td><td>${esc(r.t.subject)}</td><td class="${r.l.total === mx && mx - mn > 1 ? 'load-hi' : r.l.total === mn && mx - mn > 1 ? 'load-lo' : ''}">${r.l.total}</td>
       <td>${r.l.halls.map(h => `<span class="tag">${dayName(h.date)} ${fmtDate(h.date)} · ${esc(h.hall)}</span>`).join('')}${r.l.floor.map(f => `<span class="tag on">${dayName(f.date)} ${fmtDate(f.date)} · دور</span>`).join('')}</td></tr>`).join('')}</table></div>`;
@@ -675,8 +675,8 @@ $('#pDays').addEventListener('change', e => {
   p.halls[+sel.dataset.h][+sel.dataset.p] = sel.value; save(); renderPlan();
 });
 $('#pDays').addEventListener('click', e => { const b = e.target.closest('[data-print]'); if (b) printSessions([b.dataset.print]); });
-$('#pAllBtn').onclick = () => { if (!S.plan) return toast('وزّعي أولاً'); printSessions(sessions().map(x => x.key)); };
-$('#pTeachBtn').onclick = () => { if (!S.plan) return toast('وزّعي أولاً'); printTeachers(); };
+$('#pAllBtn').onclick = () => { if (!S.plan) return toast('وز\u0651عي أولا\u064B'); printSessions(sessions().map(x => x.key)); };
+$('#pTeachBtn').onclick = () => { if (!S.plan) return toast('وز\u0651عي أولا\u064B'); printTeachers(); };
 
 /* ============================ الطباعة ============================ */
 function printHead(sub) {
@@ -720,7 +720,7 @@ function printTeachers() {
   doPrint(html, 'كشف مراقبة المعلمات');
 }
 $('#xlsxBtn').onclick = () => {
-  if (!S.plan) return toast('وزّعي أولاً');
+  if (!S.plan) return toast('وز\u0651عي أولا\u064B');
   const rows = [['التاريخ', 'اليوم', 'الفترة', 'القاعة', 'المراقبة الأولى', 'المراقبة الثانية', 'مراقبات الدور']];
   for (const x of sessions()) {
     const p = S.plan[x.key]; if (!p) continue;
@@ -752,16 +752,16 @@ function workDays(from, to) {
   let n = 0; for (let d = from; d < to;) { d = addDays(d, 1); if (!S.settings.weekend.includes(parseYMD(d).getDay())) n++; }
   return n;
 }
-const daysTxt = n => n == null ? '' : n === 0 ? 'نفس اليوم' : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوماً`;
+const daysTxt = n => n == null ? '' : n === 0 ? 'نفس اليوم' : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوما\u064B`;
 function renderCorrection() {
   const items = correctionItems();
-  if (!items.length) { $('#cTable').innerHTML = '<tr><td>أدخلي جدول الامتحانات أولاً.</td></tr>'; $('#cStatsSubj').innerHTML = $('#cStatsTeach').innerHTML = ''; return; }
+  if (!items.length) { $('#cTable').innerHTML = '<tr><td>أدخلي جدول الامتحانات أولا\u064B.</td></tr>'; $('#cStatsSubj').innerHTML = $('#cStatsTeach').innerHTML = ''; return; }
   $('#cTable').innerHTML = `<tr><th>المادة</th><th>الصف</th><th>تاريخ الامتحان</th><th>بداية التصحيح</th><th>انتهاء التصحيح</th><th>المدة (أيام دوام)</th><th>المصححات</th><th>ملاحظات</th></tr>` +
     items.map(it => {
       const c = S.correction[it.key] || {}, start = c.start || it.date, n = workDays(start, c.end);
       return `<tr data-k="${esc(it.key)}"><td><b>${esc(it.subject)}</b></td><td>${esc(it.grade)}</td><td>${dayName(it.date)} ${fmtDate(it.date)}</td>
         <td><input type="date" data-cf="start" value="${esc(start)}"></td><td><input type="date" data-cf="end" value="${esc(c.end || '')}"></td>
-        <td><b>${c.end ? (n == null ? '⚠️ تاريخ غير صحيح' : daysTxt(n)) : '<span class="hint">جاري…</span>'}</b></td>
+        <td><b>${c.end ? (n == null ? '⚠\uFE0F تاريخ غير صحيح' : daysTxt(n)) : '<span class="hint">جاري…</span>'}</b></td>
         <td><input data-cf="by" value="${esc(c.by ?? autoCorrectors(it))}"></td><td><input data-cf="notes" value="${esc(c.notes || '')}"></td></tr>`;
     }).join('');
   renderCorrStats();
@@ -775,7 +775,7 @@ function corrStats() {
   return { items, done, teach };
 }
 function rankHTML(list, label, val) {
-  if (!list.length) return '<p class="hint">لا توجد بيانات بعد — سجّلي تواريخ انتهاء التصحيح.</p>';
+  if (!list.length) return '<p class="hint">لا توجد بيانات بعد — سج\u0651لي تواريخ انتهاء التصحيح.</p>';
   const mx = Math.max(1, ...list.map(x => x.n));
   return list.map((x, i) => `<div class="rank"><span class="medal">${['🥇', '🥈', '🥉'][i] || i + 1}</span><span>${label(x)}</span>
     <div class="bar" style="width:${Math.max(3, (x.n / mx) * 100)}%" title="${val(x)}"></div><span class="v">${val(x)}</span></div>`).join('');
@@ -798,9 +798,9 @@ $('#cPrint').onclick = () => {
   const html = `<div class="pg">${printHead('إحصائية إنجاز التصحيح')}
     <table class="pt small"><tr><th>الترتيب</th><th>المادة</th><th>الصف</th><th>تاريخ الامتحان</th><th>انتهاء التصحيح</th><th>المدة</th><th>المصححات</th></tr>
     ${done.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.subject)}</td><td>${esc(x.grade)}</td><td>${fmtDate(x.date)}</td><td>${fmtDate(S.correction[x.key]?.end)}</td><td>${daysTxt(x.n)}</td><td>${esc(x.by)}</td></tr>`).join('')}
-    ${items.filter(x => x.n == null).map(x => `<tr><td>—</td><td>${esc(x.subject)}</td><td>${esc(x.grade)}</td><td>${fmtDate(x.date)}</td><td>لم ينتهِ</td><td></td><td>${esc(x.by)}</td></tr>`).join('')}
+    ${items.filter(x => x.n == null).map(x => `<tr><td>—</td><td>${esc(x.subject)}</td><td>${esc(x.grade)}</td><td>${fmtDate(x.date)}</td><td>لم ينته\u0650</td><td></td><td>${esc(x.by)}</td></tr>`).join('')}
     </table>
-    <h3 style="margin-top:18px">الأسرع إنجازاً من المعلمات</h3>
+    <h3 style="margin-top:18px">الأسرع إنجازا\u064B من المعلمات</h3>
     <table class="pt small"><tr><th>الترتيب</th><th>المعلمة</th><th>عدد المواد</th><th>متوسط المدة (يوم)</th></tr>
     ${teach.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${x.cnt}</td><td>${Math.round(x.n * 10) / 10}</td></tr>`).join('')}</table>
     ${printFoot()}</div>`;
@@ -815,10 +815,10 @@ $('#bExport').onclick = () => {
 };
 $('#bImport').addEventListener('change', async e => {
   try { const d = JSON.parse(await e.target.files[0].text()); if (!d.settings || !d.teachers) throw new Error('ملف غير صالح'); S = { ...defaults(), ...d, settings: { ...defaults().settings, ...d.settings } }; save(); renderSettings(); toast('✅ تم الاسترجاع'); }
-  catch (err) { toast('⚠️ ' + err.message); }
+  catch (err) { toast('⚠\uFE0F ' + err.message); }
   e.target.value = '';
 });
-$('#bReset').onclick = () => { if (confirm('مسح كل البيانات نهائياً؟ (يُنصح بتنزيل نسخة احتياطية أولاً)')) { S = defaults(); save(); renderSettings(); toast('تم المسح'); } };
+$('#bReset').onclick = () => { if (confirm('مسح كل البيانات نهائيا\u064B؟ (ي\u064Fنصح بتنزيل نسخة احتياطية أولا\u064B)')) { S = defaults(); save(); renderSettings(); toast('تم المسح'); } };
 
 /* ============================ بيانات تجريبية ============================ */
 $('#demoBtn').onclick = () => {
@@ -837,11 +837,11 @@ $('#demoBtn').onclick = () => {
   dates.forEach((d, i) => { S.exams.push({ id: uid(), date: d, period: '1', grade: 'العاشر', subject: plan[i][0], time: '8:00 - 10:00' }, { id: uid(), date: d, period: '1', grade: 'الحادي عشر', subject: plan[i][1], time: '8:00 - 10:30' }); });
   S.days[dates[0]] = { halls: '', floor: S.teachers[27].name };
   S.excuses[S.teachers[3].id] = [dates[2], dates[3]];
-  save(); renderSettings(); toast('تم تحميل بيانات تجريبية — انتقلي إلى «التوزيع» واضغطي وزّعي');
+  save(); renderSettings(); toast('تم تحميل بيانات تجريبية — انتقلي إلى «التوزيع» واضغطي وز\u0651عي');
 };
 
 /* ============================ البدء ============================ */
 renderSettings();
 if (GAS) cloudLoad();
-if (!navigator.storage || !window.localStorage) toast('⚠️ هذا المتصفح لا يدعم حفظ البيانات');
+if (!navigator.storage || !window.localStorage) toast('⚠\uFE0F هذا المتصفح لا يدعم حفظ البيانات');
 window.APP_READY = true;

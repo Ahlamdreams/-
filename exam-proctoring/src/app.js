@@ -843,5 +843,5 @@ $('#demoBtn').onclick = () => {
 /* ============================ البدء ============================ */
 renderSettings();
 if (GAS) cloudLoad();
-if (!navigator.storage || !window.localStorage) toast('⚠\uFE0F هذا المتصفح لا يدعم حفظ البيانات');
+if (!GAS) { try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { toast('هذا المتصفح لا يحفظ البيانات (نافذة خاصة؟). نزّلي نسخة احتياطية قبل الإغلاق.', 6000); } }
 window.APP_READY = true;

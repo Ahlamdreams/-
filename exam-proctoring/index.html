@@ -351,857 +351,857 @@ label.chk { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
   window.PDF_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  if (!window.XLSX || !window.pdfjsLib) { window.PDF_WORKER = 'lib/pdf.worker.min.js'; document.write('<script src="lib/xlsx.full.min.js"><\/script><script src="lib/pdf.min.js"><\/script>'); }
+  if (!window.XLSX || !window.pdfjsLib) {
+    window.PDF_WORKER = 'lib/pdf.worker.min.js';
+    ['lib/xlsx.full.min.js', 'lib/pdf.min.js'].forEach(function (u) { var e = document.createElement('script'); e.src = u; document.head.appendChild(e); });
+  }
 </script>
 <script>
-/* توزيع المراقبة — يعمل بالكامل في المتصفح بدون إنترنت. البيانات ت\u064Fحفظ في localStorage. */
-'use strict';
-
-/* ============================ أدوات عامة ============================ */
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const uid = () => Math.random().toString(36).slice(2, 9);
-const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-const toast = (msg, ms = 2600) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), ms); };
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-const toLatinDigits = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-/* تطبيع عربي للمقارنة */
-function norm(s) {
-  return toLatinDigits(s).toLowerCase()
-    .replace(/[\u064B-\u065F\u0670ـ]/g, '')
-    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
-}
-const normName = s => norm(stripTitle(s));
-
-/* ---- التواريخ (نخزنها كنص YYYY-MM-DD) ---- */
-const pad = n => String(n).padStart(2, '0');
-const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const parseYMD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-const dayName = s => s ? DAYS[parseYMD(s).getDay()] : '';
-const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d}/${+m}/${y}`; };
-function toYMD(v) {
-  if (v == null || v === '') return '';
-  if (v instanceof Date && !isNaN(v)) return ymd(new Date(v.getTime() + 12 * 3600e3));
-  if (typeof v === 'number' && v > 30000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; }
-  const s = toLatinDigits(v).trim();
-  let m;
-  if ((m = s.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/))) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
-  if ((m = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))) { let y = +m[3]; if (y < 100) y += 2000; return `${y}-${pad(m[2])}-${pad(m[1])}`; }
-  return '';
-}
-const addDays = (s, n) => { const d = parseYMD(s); d.setDate(d.getDate() + n); return ymd(d); };
-
-/* ============================ الحالة ============================ */
-const KEY = 'exam-proctoring-v1';
-const defaults = () => ({
-  settings: {
-    school: '', title: '', manager: '', committee: '',
-    halls: Array.from({ length: 10 }, (_, i) => ({ name: 'قاعة ' + (i + 1), per: 2 })), perHall: 2,
-    blockSame: true, blockNext: true, avoidExtra: 1, maxPer: 0, onePerDay: true, floorCounts: true, floorAuto: 0,
-    weekend: [5, 6],
-  },
-  teachers: [], exams: [], days: {}, excuses: {}, plan: null, correction: {},
-});
-let S = load();
-function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) { const def = defaults(); return { ...def, ...d, settings: { ...def.settings, ...d.settings } }; } } catch (e) { console.warn(e); }
-  return defaults();
-}
-let saveTimer;
-/* عند التشغيل من Google Apps Script ت\u064Fحفظ البيانات أيضا\u064B في ملف على Google Drive */
-const GAS = typeof google !== 'undefined' && google.script && google.script.run;
-let cloudTimer;
-function cloudStatus(t) { const el = $('#cloud'); if (el) el.textContent = t; }
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!GAS) toast('⚠\uFE0F تعذ\u0651ر الحفظ: ' + e.message); } }, 200);
-  if (GAS) {
-    cloudStatus('⏳ جاري الحفظ…'); clearTimeout(cloudTimer);
-    cloudTimer = setTimeout(() => google.script.run
-      .withSuccessHandler(() => cloudStatus('☁\uFE0F محفوظ في Google Drive'))
-      .withFailureHandler(e => { cloudStatus('⚠\uFE0F لم ي\u064Fحفظ'); toast('⚠\uFE0F تعذ\u0651ر الحفظ في Google: ' + (e.message || e), 5000); })
-      .saveData(JSON.stringify(S)), 1500);
-  }
-}
-function cloudLoad() {
-  cloudStatus('⏳ جاري تحميل البيانات…');
-  google.script.run
-    .withSuccessHandler(txt => {
-      try { const d = txt && JSON.parse(txt); if (d && d.settings) { const def = defaults(); S = { ...def, ...d, settings: { ...def.settings, ...d.settings } }; } } catch (e) { console.warn(e); }
-      cloudStatus('☁\uFE0F محفوظ في Google Drive'); renderSettings();
-      const act = $('#tabs button.active'); if (act) renderTab(act.dataset.tab);
-    })
-    .withFailureHandler(e => { cloudStatus('⚠\uFE0F تعذ\u0651ر التحميل'); toast('⚠\uFE0F تعذ\u0651ر تحميل البيانات من Google: ' + (e.message || e), 6000); })
-    .loadData();
-}
-const teacherById = id => S.teachers.find(t => t.id === id);
-
-/* ============================ التبويبات ============================ */
-$('#tabs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
-  $$('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + b.dataset.tab));
-  renderTab(b.dataset.tab);
-});
-function renderTab(t) {
-  ({ settings: renderSettings, teachers: renderTeachers, exams: renderExams, excuses: renderExcuses, plan: renderPlan, correct: renderCorrection, backup: () => { } })[t]?.();
-}
-function renderHeader() { $('#schoolLine').textContent = [S.settings.school, S.settings.title].filter(Boolean).join(' — ') || 'جدول مراقبة الامتحانات — بسهولة وعدالة'; }
-
-/* ============================ الإعدادات ============================ */
-function renderSettings() {
-  const s = S.settings;
-  $('#s_school').value = s.school; $('#s_title').value = s.title; $('#s_manager').value = s.manager; $('#s_committee').value = s.committee;
-  $('#s_hallsCount').value = s.halls.length; $('#s_perHall').value = s.perHall;
-  $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_avoidExtra').value = s.avoidExtra;
-  $('#s_maxPer').value = s.maxPer; $('#s_onePerDay').checked = s.onePerDay; $('#s_floorCounts').checked = s.floorCounts; $('#s_floorAuto').value = s.floorAuto;
-  $('#hallsList').innerHTML = s.halls.map((h, i) => `<div class="hall"><input data-hn="${i}" value="${esc(h.name)}"><select data-hp="${i}"><option value="1"${h.per == 1 ? ' selected' : ''}>1</option><option value="2"${h.per == 2 ? ' selected' : ''}>2</option></select></div>`).join('');
-  $('#weekendBox').innerHTML = DAYS.map((d, i) => `<label><input type="checkbox" data-wk="${i}"${s.weekend.includes(i) ? ' checked' : ''}> ${d}</label>`).join('');
-  renderHeader();
-}
-const bindVal = (id, key, fn = v => v) => $(id).addEventListener('input', e => { S.settings[key] = fn(e.target.type === 'checkbox' ? e.target.checked : e.target.value); save(); renderHeader(); });
-bindVal('#s_school', 'school'); bindVal('#s_title', 'title'); bindVal('#s_manager', 'manager'); bindVal('#s_committee', 'committee');
-['blockSame', 'blockNext', 'onePerDay', 'floorCounts'].forEach(k => bindVal('#s_' + k, k));
-bindVal('#s_avoidExtra', 'avoidExtra', Number); bindVal('#s_maxPer', 'maxPer', Number); bindVal('#s_floorAuto', 'floorAuto', v => Math.max(0, +v || 0));
-$('#s_hallsCount').addEventListener('change', e => {
-  const n = Math.max(1, Math.min(80, +e.target.value || 1)), h = S.settings.halls;
-  while (h.length < n) h.push({ name: 'قاعة ' + (h.length + 1), per: S.settings.perHall });
-  h.length = n; save(); renderSettings();
-});
-$('#s_perHall').addEventListener('change', e => { S.settings.perHall = +e.target.value; S.settings.halls.forEach(h => h.per = S.settings.perHall); save(); renderSettings(); });
-$('#hallsList').addEventListener('input', e => {
-  const t = e.target;
-  if (t.dataset.hn) S.settings.halls[t.dataset.hn].name = t.value;
-  if (t.dataset.hp) S.settings.halls[t.dataset.hp].per = +t.value;
-  save();
-});
-$('#weekendBox').addEventListener('change', e => { S.settings.weekend = $$('[data-wk]').filter(x => x.checked).map(x => +x.dataset.wk); save(); });
-
-/* ============================ المواد والصفوف ============================ */
-function subjTokens(s) {
-  const stop = new Set(['لغه', 'ماده', 'تربيه', 'مقرر', 'و']);
-  return norm(s).split(' ').map(w => w.replace(/^(وال|بال|لل|ال)(?=..)/, '').replace(/يه$/, 'ي').replace(/ه$/, ''))
-    .filter(w => w && !stop.has(w));
-}
-const splitList = s => String(s || '').split(/[,،\/+\n؛;]|\s-\s/).map(x => x.trim()).filter(Boolean);
-function subjectMatch(teacherSubj, examSubj) {
-  const e = subjTokens(examSubj); if (!e.length) return false;
-  return splitList(teacherSubj).some(ts => {
-    const t = subjTokens(ts); if (!t.length) return false;
-    return t.every(w => e.includes(w)) || e.every(w => t.includes(w));
-  });
-}
-const ORD = [['حادي عشر', 11], ['ثاني عشر', 12], ['اول', 1], ['ثاني', 2], ['ثالث', 3], ['رابع', 4], ['خامس', 5], ['سادس', 6], ['سابع', 7], ['ثامن', 8], ['تاسع', 9], ['عاشر', 10]];
-function gradeNum(g) {
-  const s = norm(g); if (!s) return null;
-  const m = s.match(/\d+/); if (m) return +m[0];
-  for (const [w, n] of ORD) if (s.includes(w)) return n;
-  return null;
-}
-function gradeMatch(teacherGrades, examGrade) {
-  const list = splitList(teacherGrades).concat(String(teacherGrades || '').match(/\d+/g) || []).map(gradeNum).filter(x => x != null);
-  if (!list.length) return true;
-  const g = gradeNum(examGrade); if (g == null) return true;
-  return list.includes(g);
-}
-
-/* ============================ المعلمات ============================ */
-function renderTeachers() {
-  $('#tCount').textContent = S.teachers.length;
-  $('#tTable').innerHTML = `<tr><th class="num">#</th><th>الاسم</th><th>المادة</th><th>الصفوف (اختياري)</th><th>مستثناة من المراقبة</th><th>ملاحظات</th><th></th></tr>` +
-    S.teachers.map((t, i) => `<tr data-id="${t.id}"><td class="num">${i + 1}</td>
-      <td><input data-f="name" value="${esc(t.name)}"></td>
-      <td><input data-f="subject" value="${esc(t.subject)}" list="subjList"></td>
-      <td><input data-f="grades" value="${esc(t.grades)}" placeholder="مثل: 10، 11"></td>
-      <td style="text-align:center"><input type="checkbox" data-f="exempt"${t.exempt ? ' checked' : ''}></td>
-      <td><input data-f="notes" value="${esc(t.notes)}"></td>
-      <td><button class="x" data-del title="حذف">✖</button></td></tr>`).join('') +
-    `<datalist id="subjList">${[...new Set(S.exams.map(e => e.subject).concat(S.teachers.map(t => t.subject)).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('')}</datalist>`;
-}
-$('#tTable').addEventListener('input', e => {
-  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-  const t = teacherById(tr.dataset.id), f = e.target.dataset.f;
-  t[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; save();
-});
-$('#tTable').addEventListener('click', e => {
-  if (!e.target.closest('[data-del]')) return;
-  const id = e.target.closest('tr').dataset.id;
-  S.teachers = S.teachers.filter(t => t.id !== id); delete S.excuses[id]; save(); renderTeachers();
-});
-$('#tAdd').onclick = () => { S.teachers.push({ id: uid(), name: '', subject: '', grades: '', exempt: false, notes: '' }); save(); renderTeachers(); $('#tTable tr:last-child input').focus(); };
-$('#tClear').onclick = () => { if (confirm('حذف كل المعلمات؟')) { S.teachers = []; S.excuses = {}; save(); renderTeachers(); } };
-$('#tTemplate').onclick = () => {
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['اسم المعلمة', 'المادة', 'الصفوف'], ['فاطمة سالم الحارثية', 'رياضيات', '10، 11'], ['مريم علي البلوشية', 'لغة عربية', '']]), 'المعلمات');
-  XLSX.writeFile(wb, 'نموذج-المعلمات.xlsx');
-};
-
-/* ---- استخراج الأسماء من الملفات ---- */
-const SUBJ_RE = /رياض|عربي|لغه|انجليز|english|علوم|اسلام|قران|تربيه|اجتماع|دراسات|فنون|فني|موسيق|حاسوب|حاسب|تقنيه|مهارات|فيزياء|كيمياء|احياء|جغراف|تاريخ|حياتيه|رياده|math|science|بدنيه|هذا وطني|توجيه|اقتصاد|فلسف|علم نفس/;
-const STOP_RE = /الصف|صف |حصه|الحصه|فسحه|فتره|الفتره|جدول|مدرسه|المدرسه|الماده|ماده|الشعبه|شعبه|اليوم|الاحد|الاثنين|الثلاثاء|الاربعاء|الخميس|الجمعه|السبت|عشر|العاشر|التاسع|الثامن|السابع|السادس|الخامس|الرابع|الثالث|الثاني|الاول|المجموع|الاجمالي|نصاب|عدد|توقيع|ملاحظات|الاسم|المعلمه|المعلمات|المعلم|الاستاذه|وزاره|محافظه|مديريه|العام الدراسي|الفصل|التاريخ|المشرفه|المديره|مساعد|اخصائي|مختبر|مصادر|ساحه|قاعه|مكتب|نشاط|طابور|انصراف|مناوبه|احتياط|اختبار|امتحان|شعار|برنامج|رقم|الوقت|من |الى /;
-function stripTitle(s) { return String(s ?? '').replace(/^\s*(أ\s*[\.\/]|ا\s*[\.\/]|الأستاذة|الاستاذة|الأستاذ|الاستاذ|المعلمة|المعلم|أستاذة|استاذة|م\s*\/|د\s*\.)\s*/, '').trim(); }
-function looksLikeName(raw) {
-  const s = stripTitle(raw);
-  if (!s || s.length < 5 || s.length > 45 || /[0-9٠-٩]/.test(s) || /[a-z]/i.test(s)) return false;
-  if (!/^[\u0600-ۿ\s'ـ]+$/.test(s)) return false;
-  const n = norm(s), words = n.split(' ');
-  if (words.length < 2 || words.length > 6 || words.some(w => w.length < 2 && w !== 'بن')) return false;
-  if (SUBJ_RE.test(n) || STOP_RE.test(' ' + n + ' ')) return false;
-  return true;
-}
-function guessSubject(txt) { const t = toLatinDigits(txt).replace(/[0-9]+\s*[\/\\-]?\s*[0-9]*/g, '').replace(/\s+/g, ' ').trim(), n = norm(t); return SUBJ_RE.test(n) && n.split(' ').length <= 4 ? t : ''; }
-
-/* يقرأ أي ملف ويعيد قائمة أوراق: [{name, aoa}] */
-async function readAny(file) {
-  const buf = new Uint8Array(await file.arrayBuffer()), ext = file.name.split('.').pop().toLowerCase();
-  if (ext === 'pdf' || (buf[0] === 0x25 && buf[1] === 0x50)) return await readPDF(buf);
-  if (ext === 'docx') return readDocx(buf);
-  if (['xlsx', 'xls', 'ods', 'xlsm'].includes(ext) || (buf[0] === 0x50 && buf[1] === 0x4B) || (buf[0] === 0xD0 && buf[1] === 0xCF)) {
-    const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-    return wb.SheetNames.map(name => ({ name, aoa: XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' }) }));
-  }
-  return [{ name: '', aoa: parseText(new TextDecoder('utf-8').decode(buf)) }];
-}
-function parseText(text) {
-  text = text.replace(/^\uFEFF/, '');
-  const first = text.split('\n')[0];
-  const sep = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
-  const rows = []; let row = [], cell = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
-    else if (c === '"' && !cell) q = true;
-    else if (c === sep) { row.push(cell); cell = ''; }
-    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
-    else if (c !== '\r') cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
-async function readPDF(buf) {
-  if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محم\u0651لة');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'lib/pdf.worker.min.js';
-  const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
-  const aoa = [];
-  for (let p = 1; p <= pdf.numPages; p++) {
-    const tc = await (await pdf.getPage(p)).getTextContent();
-    const lines = {};
-    tc.items.forEach(it => { if (!it.str.trim()) return; const y = Math.round(it.transform[5] / 3); (lines[y] = lines[y] || []).push(it); });
-    Object.keys(lines).sort((a, b) => b - a).forEach(y => {
-      const items = lines[y].sort((a, b) => b.transform[4] - a.transform[4]);
-      // ندمج القطع المتقاربة في خانة واحدة
-      // العناصر مرتبة من اليمين لليسار؛ الفجوة الصغيرة = نفس الكلمة، المتوسطة = مسافة، الكبيرة = خانة جديدة
-      const cells = []; let cur = null;
-      items.forEach(it => {
-        const x = it.transform[4], w = it.width || 0, fs = Math.abs(it.transform[0]) || 10;
-        const gap = cur ? cur.left - (x + w) : Infinity;
-        if (gap < fs * 1.2) { cur.text += (gap > fs * 0.18 ? ' ' : '') + it.str; cur.left = x; }
-        else { cur = { text: it.str, left: x }; cells.push(cur); }
-      });
-      aoa.push(cells.map(c => c.text.normalize('NFKC').replace(/\s+/g, ' ').trim()));
-    });
-  }
-  return [{ name: 'PDF', aoa }];
-}
-function readDocx(buf) {
-  const cfb = XLSX.CFB.read(buf, { type: 'array' });
-  const f = XLSX.CFB.find(cfb, 'word/document.xml') || XLSX.CFB.find(cfb, '/word/document.xml');
-  if (!f) throw new Error('لم أجد محتوى ملف Word');
-  const xml = new TextDecoder('utf-8').decode(f.content);
-  const txt = x => x.replace(/<w:tab\/>/g, ' ').replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
-  const aoa = [];
-  // صفوف الجداول
-  (xml.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g) || []).forEach(tr => aoa.push((tr.match(/<w:tc[ >][\s\S]*?<\/w:tc>/g) || []).map(tc => txt(tc).trim())));
-  // الفقرات خارج الجداول
-  txt(xml.replace(/<w:tbl[ >][\s\S]*?<\/w:tbl>/g, '')).split('\n').forEach(l => { if (l.trim()) aoa.push([l.trim()]); });
-  return [{ name: 'Word', aoa }];
-}
-
-/* استخراج المرشحات من الأوراق */
-function extractTeachers(sheets) {
-  const found = new Map(); // normName -> {name, subj:{}, count}
-  const add = (name, subj) => {
-    const clean = stripTitle(name).replace(/\s+/g, ' ').trim(); if (!looksLikeName(clean)) return;
-    const k = norm(clean); const o = found.get(k) || { name: clean, subj: {}, count: 0 };
-    o.count++; if (subj) o.subj[subj] = (o.subj[subj] || 0) + 1; found.set(k, o);
-  };
-  for (const { aoa } of sheets) {
-    // هل يوجد عمود عنوانه "الاسم" أو "المعلمة"؟
-    let hdrRow = -1, nameCol = -1, subjCol = -1;
-    for (let r = 0; r < Math.min(12, aoa.length) && hdrRow < 0; r++) {
-      const row = aoa[r].map(c => norm(c));
-      const nc = row.findIndex(c => /^(ال)?اسم|المعلم|الاستاذ|اسم المعلم/.test(c) && c.length < 25);
-      if (nc >= 0) { hdrRow = r; nameCol = nc; subjCol = row.findIndex((c, j) => j !== nc && /ماده|تخصص|المقرر/.test(c) && c.length < 20); }
-    }
-    if (hdrRow >= 0) {
-      for (const row of aoa.slice(hdrRow + 1)) add(String(row[nameCol] ?? ''), subjCol >= 0 ? String(row[subjCol] ?? '').trim() : '');
-    }
-    // مسح كل الخانات (الجدول المدرسي: الاسم داخل خانة مع المادة أحيانا\u064B)
-    for (const row of aoa) {
-      const rowSubj = row.map(c => guessSubject(String(c ?? ''))).find(Boolean) || '';
-      for (const c of row) {
-        if (c instanceof Date || typeof c === 'number') continue;
-        const parts = String(c ?? '').split(/\n|[-–—:|،,\/()]|\s{2,}/).map(x => x.trim()).filter(Boolean);
-        const subj = parts.map(guessSubject).find(Boolean) || rowSubj;
-        parts.forEach(p => {
-          if (looksLikeName(p)) return add(p, subj);
-          // "فاطمة سالم الحارثية رياضيات" ← اسم + مادة في نفس الخانة
-          const w = stripTitle(p).split(/\s+/);
-          for (let k = w.length - 1; k >= 2; k--) {
-            const a = w.slice(0, k).join(' '), b = w.slice(k).join(' ');
-            if (looksLikeName(a) && guessSubject(b)) return add(a, guessSubject(b));
-            const a2 = w.slice(w.length - k).join(' '), b2 = w.slice(0, w.length - k).join(' ');
-            if (looksLikeName(a2) && guessSubject(b2)) return add(a2, guessSubject(b2));
-          }
-        });
-      }
-    }
-  }
-  return [...found.values()].map(o => ({ name: o.name, count: o.count, subject: Object.entries(o.subj).sort((a, b) => b[1] - a[1])[0]?.[0] || '' }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ar'));
-}
-function showCandidates(list) {
-  const existing = new Set(S.teachers.map(t => normName(t.name)));
-  const fresh = list.filter(c => !existing.has(norm(c.name)));
-  if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جر\u0651بي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
-  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسما\u064B (${list.length - fresh.length} موجود مسبقا\u064B). راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة.</div>
-    <div class="row wrap" style="margin-top:6px"><button class="btn sm ghost" id="cAll">تحديد الكل</button><button class="btn sm ghost" id="cNone">إلغاء الكل</button></div>
-    <div class="cands">${fresh.map((c, i) => `<label><input type="checkbox" data-ci="${i}" checked><input type="text" data-cn="${i}" value="${esc(c.name)}"><input type="text" data-cs="${i}" value="${esc(c.subject)}" placeholder="المادة" style="max-width:95px">${c.count > 1 ? `<small>×${c.count}</small>` : ''}</label>`).join('')}</div>
-    <button class="btn" id="cAdd">➕ إضافة المحدد إلى القائمة</button> <button class="btn ghost" id="cCancel">إلغاء</button>`;
-  $('#cAll').onclick = () => $$('[data-ci]').forEach(x => x.checked = true);
-  $('#cNone').onclick = () => $$('[data-ci]').forEach(x => x.checked = false);
-  $('#cCancel').onclick = () => $('#tCandidates').innerHTML = '';
-  $('#cAdd').onclick = () => {
-    let n = 0;
-    $$('[data-ci]').filter(x => x.checked).forEach(x => {
-      const i = x.dataset.ci, name = $(`[data-cn="${i}"]`).value.trim(), subject = $(`[data-cs="${i}"]`).value.trim();
-      if (name && !S.teachers.some(t => normName(t.name) === norm(name))) { S.teachers.push({ id: uid(), name, subject, grades: '', exempt: false, notes: '' }); n++; }
-    });
-    save(); $('#tCandidates').innerHTML = ''; renderTeachers(); toast(`تمت إضافة ${n} معلمة`);
-  };
-}
-$('#tFile').addEventListener('change', async e => {
-  try {
-    let sheets = [];
-    for (const f of e.target.files) sheets = sheets.concat(await readAny(f));
-    showCandidates(extractTeachers(sheets));
-  } catch (err) { console.error(err); toast('⚠\uFE0F تعذ\u0651رت قراءة الملف: ' + err.message, 5000); }
-  e.target.value = '';
-});
-$('#tPasteBtn').onclick = () => {
-  const lines = $('#tPaste').value.split('\n').map(l => l.trim()).filter(Boolean);
-  // كل سطر: اسم [فاصل مادة]
-  const list = [];
-  for (const l of lines) {
-    const parts = l.split(/\t|[-–—،,:|]/).map(x => x.trim()).filter(Boolean);
-    const name = parts.find(p => looksLikeName(p)) || (parts[0] && !guessSubject(parts[0]) ? stripTitle(parts[0]) : '');
-    if (name) list.push({ name: stripTitle(name), subject: parts.map(guessSubject).find(Boolean) || parts.find(p => p !== name && !/\d/.test(p)) || '', count: 1 });
-  }
-  if (!list.length) return toast('لم أجد أسماء');
-  showCandidates(list);
-};
-
-/* ============================ الامتحانات ============================ */
-function examDates() { return [...new Set(S.exams.map(e => e.date).filter(Boolean))].sort(); }
-function sessions() {
-  const m = new Map();
-  for (const e of S.exams) {
-    if (!e.date) continue;
-    const k = e.date + '|' + (e.period || '1');
-    if (!m.has(k)) m.set(k, { key: k, date: e.date, period: e.period || '1', exams: [] });
-    m.get(k).exams.push(e);
-  }
-  return [...m.values()].sort((a, b) => a.key.localeCompare(b.key, 'en', { numeric: true }));
-}
-const periodsOn = date => new Set(S.exams.filter(e => e.date === date).map(e => e.period || '1')).size;
-const dayCfg = date => (S.days[date] = S.days[date] || { halls: '', floor: '' });
-
-function renderExams() {
-  S.exams.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || String(a.period).localeCompare(String(b.period)) || String(a.grade).localeCompare(String(b.grade), 'ar', { numeric: true }));
-  $('#eTable').innerHTML = `<tr><th class="num">#</th><th>التاريخ</th><th>اليوم</th><th>الفترة</th><th>الصف</th><th>المادة</th><th>الوقت</th><th></th></tr>` +
-    S.exams.map((e, i) => `<tr data-id="${e.id}"><td class="num">${i + 1}</td>
-      <td><input type="date" data-f="date" value="${esc(e.date)}"></td><td>${dayName(e.date)}</td>
-      <td><select data-f="period">${[1, 2, 3].map(p => `<option${String(e.period || 1) === String(p) ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
-      <td><input data-f="grade" value="${esc(e.grade)}"></td><td><input data-f="subject" value="${esc(e.subject)}"></td>
-      <td><input data-f="time" value="${esc(e.time)}" placeholder="8:00 - 10:00"></td>
-      <td><button class="x" data-del>✖</button></td></tr>`).join('');
-  const teacherNames = S.teachers.map(t => `<option value="${esc(t.name)}">`).join('');
-  $('#dTable').innerHTML = `<tr><th>التاريخ</th><th>اليوم</th><th>المواد</th><th style="width:110px">عدد القاعات</th><th>مراقبات الدور</th></tr>` +
-    examDates().map(d => {
-      const c = dayCfg(d), ex = S.exams.filter(e => e.date === d);
-      return `<tr data-d="${d}"><td>${fmtDate(d)}</td><td>${dayName(d)}</td><td>${ex.map(e => `<span class="tag">${esc(e.grade)} ${esc(e.subject)}</span>`).join('')}</td>
-      <td><input type="number" min="0" max="${S.settings.halls.length}" data-df="halls" value="${esc(c.halls)}" placeholder="${S.settings.halls.length}"></td>
-      <td><input data-df="floor" list="tNames" value="${esc(c.floor)}" placeholder="اكتبي الأسماء وافصلي بفاصلة"></td></tr>`;
-    }).join('') + `<datalist id="tNames">${teacherNames}</datalist>`;
-}
-$('#eTable').addEventListener('change', e => {
-  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-  const ex = S.exams.find(x => x.id === tr.dataset.id); ex[e.target.dataset.f] = e.target.value; save();
-  if (['date', 'period'].includes(e.target.dataset.f)) renderExams();
-});
-$('#eTable').addEventListener('click', e => {
-  if (!e.target.closest('[data-del]')) return;
-  S.exams = S.exams.filter(x => x.id !== e.target.closest('tr').dataset.id); save(); renderExams();
-});
-$('#dTable').addEventListener('input', e => { const tr = e.target.closest('tr[data-d]'); if (!tr) return; dayCfg(tr.dataset.d)[e.target.dataset.df] = e.target.value; save(); });
-$('#eAdd').onclick = () => { const last = S.exams[S.exams.length - 1]; S.exams.push({ id: uid(), date: last ? last.date : '', period: '1', grade: '', subject: '', time: last ? last.time : '' }); save(); renderExams(); };
-$('#eClear').onclick = () => { if (confirm('حذف كل الامتحانات؟')) { S.exams = []; S.days = {}; save(); renderExams(); } };
-$('#eTemplate').onclick = () => {
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['التاريخ', 'الفترة', 'الصف', 'المادة', 'الوقت'], ['2026-12-20', 1, 'العاشر', 'رياضيات', '8:00 - 10:00'], ['2026-12-20', 1, 'الحادي عشر', 'لغة عربية', '8:00 - 10:30'], ['2026-12-21', 1, 'العاشر', 'علوم', '8:00 - 10:00']]), 'الامتحانات');
-  XLSX.writeFile(wb, 'نموذج-جدول-الامتحانات.xlsx');
-};
-
-/* قراءة جدول الامتحانات من مصفوفة */
-function parseExams(aoa) {
-  aoa = aoa.filter(r => r && r.some(c => String(c ?? '').trim()));
-  const out = [];
-  let hr = -1, H = [];
-  for (let r = 0; r < Math.min(15, aoa.length); r++) {
-    const row = aoa[r].map(c => (c instanceof Date ? '' : norm(c)));
-    if (row.some(c => /تاريخ/.test(c)) || (row.some(c => /ماده|المقرر/.test(c)) && row.some(c => /صف|يوم/.test(c)))) { hr = r; H = row; break; }
-  }
-  const col = re => H.findIndex(c => re.test(c) && c.length < 30);
-  if (hr >= 0) {
-    const cD = col(/تاريخ/), cS = col(/ماده|المقرر|الامتحان|الاختبار/), cG = col(/صف|مستوي|شعب/), cP = col(/فتره|جلسه|حصه/), cT = col(/وقت|زمن|موعد|الساعه/), cDay = col(/^(ال)?يوم$/);
-    let lastDate = '';
-    if (cS >= 0) {
-      for (const row of aoa.slice(hr + 1)) {
-        const d = toYMD(row[cD]) || lastDate; if (toYMD(row[cD])) lastDate = d;
-        const subj = String(row[cS] ?? '').trim(); if (!subj || !d) continue;
-        String(subj).split(/\n/).map(x => x.trim()).filter(Boolean).forEach(sj => out.push({ id: uid(), date: d, period: String(gradeNum(row[cP]) || 1), grade: cG >= 0 ? String(row[cG] ?? '').trim() : '', subject: sj, time: cT >= 0 ? fmtTime(row[cT]) : '' }));
-      }
-    } else {
-      // شكل مصفوفة: الأعمدة الأخرى = الصفوف الدراسية
-      const skip = new Set([cD, cP, cT, cDay].filter(x => x >= 0));
-      const gradeCols = aoa[hr].map((c, j) => [j, String(c ?? '').trim()]).filter(([j, c]) => !skip.has(j) && c);
-      for (const row of aoa.slice(hr + 1)) {
-        const d = toYMD(row[cD]) || lastDate; if (toYMD(row[cD])) lastDate = d; if (!d) continue;
-        gradeCols.forEach(([j, g]) => { const subj = String(row[j] ?? '').trim(); if (subj && !/^[-–—x×]$/.test(subj)) out.push({ id: uid(), date: d, period: String(gradeNum(row[cP]) || 1), grade: g, subject: subj, time: cT >= 0 ? fmtTime(row[cT]) : '' }); });
-      }
-    }
-  } else {
-    // بدون عناوين: أي صف فيه تاريخ + نص
-    for (const row of aoa) {
-      const di = row.findIndex(c => toYMD(c)); if (di < 0) continue;
-      row.forEach((c, j) => { const s = String(c ?? '').trim(); if (j !== di && s && !toYMD(c) && !DAYS.some(d => norm(d) === norm(s)) && /[\u0600-ۿ]/.test(s)) out.push({ id: uid(), date: toYMD(row[di]), period: '1', grade: '', subject: s, time: '' }); });
-    }
-  }
-  return out;
-}
-function fmtTime(v) {
-  if (v instanceof Date) return `${v.getHours()}:${pad(v.getMinutes())}`;
-  if (typeof v === 'number' && v < 1) { const m = Math.round(v * 1440); return `${Math.floor(m / 60)}:${pad(m % 60)}`; }
-  return String(v ?? '').trim();
-}
-function importExams(list) {
-  if (!list.length) return toast('⚠\uFE0F لم أستطع قراءة امتحانات من الملف. استخدمي النموذج أو أدخلي يدويا\u064B.', 5000);
-  if (S.exams.length && confirm('هل تريدين استبدال الامتحانات الحالية؟ (إلغاء = إضافة إليها)')) S.exams = [];
-  S.exams.push(...list); save(); renderExams(); toast(`تمت قراءة ${list.length} امتحانا\u064B في ${new Set(list.map(e => e.date)).size} يوما\u064B`);
-}
-$('#eFile').addEventListener('change', async e => {
-  try { const sheets = await readAny(e.target.files[0]); importExams(sheets.flatMap(s => parseExams(s.aoa))); }
-  catch (err) { console.error(err); toast('⚠\uFE0F ' + err.message, 5000); }
-  e.target.value = '';
-});
-$('#ePasteBtn').onclick = () => importExams(parseExams(parseText($('#ePaste').value)));
-
-/* ============================ القيود ============================ */
-/* لكل معلمة وتاريخ: 'ex' عذر، 'blk' ممنوع (مادتها)، 'soft' ي\u064Fفض\u0651ل الإبعاد، '' متاح */
-function buildConstraints() {
-  const dates = examDates(), s = S.settings, C = {};
-  for (const t of S.teachers) {
-    const m = C[t.id] = {};
-    (S.excuses[t.id] || []).forEach(d => m[d] = 'ex');
-    if (!t.subject) continue;
-    const own = [...new Set(S.exams.filter(e => subjectMatch(t.subject, e.subject) && gradeMatch(t.grades, e.grade)).map(e => e.date))];
-    for (const d of own) {
-      const i = dates.indexOf(d); if (i < 0) continue;
-      const mark = (j, v) => { const dd = dates[j]; if (!dd || m[dd] === 'ex' || m[dd] === 'blk') return; m[dd] = v; };
-      if (s.blockSame) mark(i, 'blk'); else mark(i, 'soft');
-      if (s.blockNext) mark(i + 1, 'blk'); else mark(i + 1, 'soft');
-      for (let k = 2; k <= 1 + (+s.avoidExtra || 0); k++) mark(i + k, 'soft');
-    }
-  }
-  return C;
-}
-function floorNamesOn(date) { return splitList(dayCfg(date).floor); }
-function floorTeacherIds(date) {
-  const names = floorNamesOn(date).map(normName);
-  return S.teachers.filter(t => names.includes(normName(t.name))).map(t => t.id);
-}
-
-/* ============================ الأعذار ============================ */
-function renderExcuses() {
-  const dates = examDates(), C = buildConstraints(), q = norm($('#xSearch').value);
-  if (!dates.length || !S.teachers.length) { $('#xTable').innerHTML = '<tr><td>أضيفي المعلمات وجدول الامتحانات أولا\u064B.</td></tr>'; return; }
-  $('#xTable').innerHTML = `<tr><th>المعلمة</th>${dates.map(d => `<th>${dayName(d)}<br><small>${fmtDate(d)}</small></th>`).join('')}</tr>` +
-    S.teachers.filter(t => !q || norm(t.name).includes(q)).map(t => `<tr data-id="${t.id}"><td>${esc(t.name)} <small class="hint">${esc(t.subject)}</small>${t.exempt ? ' <span class="tag">مستثناة</span>' : ''}</td>` +
-      dates.map(d => { const v = C[t.id][d] || ''; return `<td class="c ${v}" data-d="${d}" title="${v === 'ex' ? 'عذر' : v === 'blk' ? 'يوم مادتها/تصحيح' : v === 'soft' ? 'ي\u064Fفض\u0651ل الإبعاد' : 'متاحة'}">${{ ex: '🚫', blk: '📘', soft: '⏳' }[v] || ''}</td>`; }).join('') + '</tr>').join('');
-}
-$('#xSearch').addEventListener('input', renderExcuses);
-$('#xTable').addEventListener('click', e => {
-  const td = e.target.closest('td.c'); if (!td) return;
-  const id = td.closest('tr').dataset.id, d = td.dataset.d, list = S.excuses[id] = S.excuses[id] || [];
-  const i = list.indexOf(d); if (i >= 0) list.splice(i, 1); else list.push(d);
-  save(); renderExcuses();
-});
-
-/* ============================ خوارزمية التوزيع ============================ */
-function hallsFor(date) {
-  const n = dayCfg(date).halls === '' || dayCfg(date).halls == null ? S.settings.halls.length : Math.min(+dayCfg(date).halls, S.settings.halls.length);
-  return S.settings.halls.slice(0, n);
-}
-function distribute() {
-  const s = S.settings, sess = sessions(), C = buildConstraints();
-  const pool = S.teachers.filter(t => !t.exempt && t.name.trim());
-  if (!sess.length) return toast('أدخلي جدول الامتحانات أولا\u064B');
-  if (!pool.length) return toast('أضيفي المعلمات أولا\u064B');
-
-  const load = Object.fromEntries(pool.map(t => [t.id, 0]));
-  const byDate = Object.fromEntries(pool.map(t => [t.id, new Set()]));
-  const plan = {};
-  // مراقبات الدور المكتوبات يدويا\u064B
-  const floorOf = {};
-  for (const d of examDates()) {
-    floorOf[d] = floorTeacherIds(d);
-    if (s.floorCounts) floorOf[d].forEach(id => { if (id in load) { load[id]++; byDate[id].add(d); } });
-  }
-  const need = {}, assigned = {};
-  for (const x of sess) {
-    const autoFloor = !floorNamesOn(x.date).length && s.floorAuto > 0 && (x.period === [...new Set(S.exams.filter(e => e.date === x.date).map(e => e.period || '1'))].sort()[0]) ? s.floorAuto : 0;
-    x.autoFloor = autoFloor;
-    need[x.key] = hallsFor(x.date).reduce((a, h) => a + (+h.per || 1), 0) + autoFloor;
-    assigned[x.key] = [];
-  }
-  const eligible = (tid, x) => {
-    const c = C[tid]?.[x.date];
-    if (c === 'ex' || c === 'blk') return false;
-    if (floorOf[x.date].includes(tid)) return false;
-    if (assigned[x.key].includes(tid)) return false;
-    if (s.onePerDay && byDate[tid].has(x.date)) return false;
-    return true;
-  };
-  const cap = s.maxPer > 0 ? s.maxPer : Infinity;
-  const totalNeed = () => Object.values(need).reduce((a, b) => a + b, 0);
-  // جولات: الجولة r تعطي كل معلمة نصيبها رقم r قبل أن تأخذ أي معلمة النصيب r+1
-  for (let r = 1; totalNeed() > 0 && r <= Math.min(cap, 60); r++) {
-    let progress = true;
-    while (progress && totalNeed() > 0) {
-      progress = false;
-      // الأكثر تقييدا\u064B أولا\u064B (أقل عدد أيام متاحة)، ثم عشوائي
-      const order = shuffle(pool.filter(t => load[t.id] < r)).map(t => ({ t, opts: sess.filter(x => need[x.key] > 0 && eligible(t.id, x)).length }))
-        .sort((a, b) => a.opts - b.opts).map(o => o.t);
-      for (const t of order) {
-        if (load[t.id] >= r) continue;
-        const opts = sess.filter(x => need[x.key] > 0 && eligible(t.id, x));
-        if (!opts.length) continue;
-        // الأقل عقوبة، ثم الأكثر حاجة نسبة\u064B إلى عدد المتاحات له
-        const supply = x => pool.filter(o => load[o.id] < cap && eligible(o.id, x)).length || 1;
-        const pen = x => C[t.id]?.[x.date] === 'soft' ? 1 : 0;
-        const best = shuffle(opts).map(x => ({ x, p: pen(x), q: need[x.key] / supply(x) })).sort((a, b) => a.p - b.p || b.q - a.q)[0].x;
-        assigned[best.key].push(t.id); need[best.key]--; load[t.id]++; byDate[t.id].add(best.date); progress = true;
-        if (!totalNeed()) break;
-      }
-    }
-  }
-  // موازنة: نقل مراقبة من صاحبة النصيب الأعلى إلى صاحبة النصيب الأقل متى أمكن
-  for (let iter = 0; iter < 500; iter++) {
-    const sorted = [...pool].sort((a, b) => load[a.id] - load[b.id]);
-    let moved = false;
-    for (const lo of sorted) {
-      for (const hi of [...sorted].reverse()) {
-        if (load[hi.id] - load[lo.id] < 2) break;
-        const x = sess.find(x => assigned[x.key].includes(hi.id) && eligible(lo.id, x) && C[lo.id]?.[x.date] !== 'soft')
-          || sess.find(x => assigned[x.key].includes(hi.id) && eligible(lo.id, x));
-        if (!x) continue;
-        const a = assigned[x.key]; a[a.indexOf(hi.id)] = lo.id;
-        load[hi.id]--; load[lo.id]++; if (!sess.some(y => y.date === x.date && assigned[y.key].includes(hi.id))) byDate[hi.id].delete(x.date); byDate[lo.id].add(x.date);
-        moved = true; break;
-      }
-      if (moved) break;
-    }
-    if (!moved) {
-      // نقل على مرحلتين: الأقل تأخذ من الوسطى، والوسطى تأخذ من الأعلى
-      outer: for (const lo of sorted) for (const x of sess) {
-        if (!eligible(lo.id, x)) continue;
-        for (const mid of assigned[x.key]) {
-          if (load[mid] !== load[lo.id] + 1) continue;
-          for (const y of sess) {
-            if (y.date === x.date || !assigned[y.key].some(h => load[h] - load[lo.id] >= 2)) continue;
-            const hiId = assigned[y.key].find(h => load[h] - load[lo.id] >= 2);
-            if (!eligible(mid, y)) continue;
-            const ax = assigned[x.key], ay = assigned[y.key];
-            ax[ax.indexOf(mid)] = lo.id; ay[ay.indexOf(hiId)] = mid;
-            load[lo.id]++; load[hiId]--;
-            byDate[lo.id].add(x.date); byDate[mid].add(y.date);
-            if (!sess.some(z => z.date === x.date && assigned[z.key].includes(mid))) byDate[mid].delete(x.date);
-            if (!sess.some(z => z.date === y.date && assigned[z.key].includes(hiId))) byDate[hiId].delete(y.date);
-            moved = true; break outer;
-          }
-        }
-      }
-    }
-    if (!moved) break;
-  }
-  // توزيع المعي\u0651نات على القاعات
-  for (const x of sess) {
-    const ids = shuffle(assigned[x.key]);
-    const floor = ids.splice(0, Math.min(x.autoFloor, ids.length));
-    const halls = hallsFor(x.date).map(h => { const arr = []; for (let i = 0; i < (+h.per || 1); i++) arr.push(ids.shift() || ''); return arr; });
-    plan[x.key] = { halls, floor };
-  }
-  S.plan = plan; save();
-  const missing = totalNeed();
-  toast(missing ? `⚠\uFE0F تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح', 4000);
-  renderPlan();
-}
-$('#distBtn').onclick = () => { if (S.plan && Object.keys(S.plan).length && !confirm('سي\u064Fعاد التوزيع من جديد وست\u064Fمسح التعديلات اليدوية. متابعة؟')) return; distribute(); };
-
-/* حساب الأنصبة من الخطة الحالية (بعد التعديل اليدوي) */
-function computeLoads() {
-  const L = Object.fromEntries(S.teachers.map(t => [t.id, { halls: [], floor: [] }]));
-  for (const x of sessions()) {
-    const p = S.plan?.[x.key]; if (!p) continue;
-    p.halls.forEach((h, hi) => h.forEach(id => id && L[id] && L[id].halls.push({ date: x.date, period: x.period, hall: hallsFor(x.date)[hi]?.name || '' })));
-    (p.floor || []).forEach(id => L[id] && L[id].floor.push({ date: x.date, period: x.period }));
-  }
-  for (const d of examDates()) floorTeacherIds(d).forEach(id => L[id] && L[id].floor.push({ date: d, period: '', manual: true }));
-  for (const id in L) L[id].total = L[id].halls.length + (S.settings.floorCounts ? L[id].floor.length : 0);
-  return L;
-}
-function planIssues() {
-  const C = buildConstraints(), out = [], bad = new Set();
-  for (const x of sessions()) {
-    const p = S.plan?.[x.key]; if (!p) { out.push(`${dayName(x.date)} ${fmtDate(x.date)}: لم ي\u064Fوز\u064E\u0651ع بعد (اضغطي وز\u0651عي)`); continue; }
-    const seen = {}, floors = floorTeacherIds(x.date);
-    p.halls.forEach((h, hi) => h.forEach((id, k) => {
-      const where = `${dayName(x.date)} ${fmtDate(x.date)} — ${hallsFor(x.date)[hi]?.name || 'قاعة'}`;
-      if (!id) { out.push(`${where}: خانة فارغة`); return; }
-      const t = teacherById(id), c = C[id]?.[x.date];
-      if (!t) return;
-      if (c === 'ex') { out.push(`${where}: ${t.name} عندها عذر`); bad.add(x.key + hi + k); }
-      if (c === 'blk') { out.push(`${where}: ${t.name} يوم مادتها/تصحيح`); bad.add(x.key + hi + k); }
-      if (floors.includes(id)) { out.push(`${where}: ${t.name} مراقبة دور في نفس اليوم`); bad.add(x.key + hi + k); }
-      if (seen[id]) { out.push(`${where}: ${t.name} مكررة في نفس الفترة`); bad.add(x.key + hi + k); }
-      seen[id] = 1;
-    }));
-  }
-  return { out, bad };
-}
-
-/* ============================ عرض التوزيع ============================ */
-function examsLine(x) { return x.exams.map(e => `${e.grade ? esc(e.grade) + ': ' : ''}${esc(e.subject)}${e.time ? ` (${esc(e.time)})` : ''}`).join(' • '); }
-function sessLabel(x) { return `${dayName(x.date)} ${fmtDate(x.date)}${periodsOn(x.date) > 1 ? ' — الفترة ' + x.period : ''}`; }
-function teacherOptions(sel, L) {
-  return `<option value="">— فارغة —</option>` + [...S.teachers].filter(t => !t.exempt || t.id === sel).sort((a, b) => a.name.localeCompare(b.name, 'ar'))
-    .map(t => `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${esc(t.name)} (${L[t.id]?.total ?? 0})</option>`).join('');
-}
-function renderPlan() {
-  const sess = sessions();
-  if (!S.plan) { $('#pDays').innerHTML = `<div class="card"><p>اضغطي <b>«وز\u0651عي المراقبة»</b> لإنشاء الجدول. يمكنك بعدها تعديل أي خانة يدويا\u064B.</p></div>`; $('#pLoads').innerHTML = ''; $('#pWarnings').innerHTML = ''; return; }
-  const L = computeLoads(), { out, bad } = planIssues();
-  $('#pWarnings').innerHTML = out.length ? `<div class="warn"><b>⚠\uFE0F تنبيهات (${out.length}):</b><ul>${out.slice(0, 30).map(w => `<li>${esc(w)}</li>`).join('')}${out.length > 30 ? '<li>…</li>' : ''}</ul></div>` : `<div class="ok">✅ التوزيع سليم: لا تعارضات.</div>`;
-  $('#pDays').innerHTML = sess.map(x => {
-    const p = S.plan[x.key] || { halls: [], floor: [] }, halls = hallsFor(x.date), maxPer = Math.max(1, ...halls.map(h => +h.per || 1));
-    const floorTxt = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean);
-    return `<div class="card day" data-k="${x.key}">
-      <div class="head"><h2>📅 ${sessLabel(x)}</h2><button class="btn sm ghost" data-print="${x.key}">🖨\uFE0F طباعة هذا اليوم / PDF</button></div>
-      <div class="exams">${examsLine(x)}</div>
-      <div class="tablewrap" style="max-height:none"><table class="tbl"><tr><th class="num">#</th><th>القاعة</th>${Array.from({ length: maxPer }, (_, i) => `<th>المراقبة ${maxPer > 1 ? (i ? 'الثانية' : 'الأولى') : ''}</th>`).join('')}</tr>
-      ${halls.map((h, hi) => `<tr><td class="num">${hi + 1}</td><td>${esc(h.name)}</td>${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td class="${bad.has(x.key + hi + k) ? 'bad' : ''}"><select data-h="${hi}" data-p="${k}">${teacherOptions(p.halls[hi]?.[k] || '', L)}</select></td>` : '<td>—</td>').join('')}</tr>`).join('')}
-      </table></div>
-      <p><b>مراقبات الدور:</b> ${floorTxt.length ? floorTxt.map(n => `<span class="tag on">${esc(n)}</span>`).join(' ') : '<span class="hint">لا يوجد (ت\u064Fكتب في تبويب جدول الامتحانات)</span>'}</p>
-    </div>`;
-  }).join('');
-  // الأنصبة
-  const rows = S.teachers.filter(t => !t.exempt).map(t => ({ t, l: L[t.id] })).sort((a, b) => b.l.total - a.l.total || a.t.name.localeCompare(b.t.name, 'ar'));
-  const tot = rows.map(r => r.l.total), mx = Math.max(0, ...tot), mn = Math.min(...tot, Infinity);
-  $('#pLoads').innerHTML = `<p class="hint">أعلى نصيب: <b>${mx}</b> — أقل نصيب: <b>${isFinite(mn) ? mn : 0}</b>. (الفرق الطبيعي بسبب الأعذار وأيام المواد لا يتجاوز 1 غالبا\u064B)</p>
-    <div class="tablewrap"><table class="tbl"><tr><th class="num">#</th><th>المعلمة</th><th>المادة</th><th>العدد</th><th>الأيام</th></tr>
-    ${rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.t.name)}</td><td>${esc(r.t.subject)}</td><td class="${r.l.total === mx && mx - mn > 1 ? 'load-hi' : r.l.total === mn && mx - mn > 1 ? 'load-lo' : ''}">${r.l.total}</td>
-      <td>${r.l.halls.map(h => `<span class="tag">${dayName(h.date)} ${fmtDate(h.date)} · ${esc(h.hall)}</span>`).join('')}${r.l.floor.map(f => `<span class="tag on">${dayName(f.date)} ${fmtDate(f.date)} · دور</span>`).join('')}</td></tr>`).join('')}</table></div>`;
-}
-$('#pDays').addEventListener('change', e => {
-  const sel = e.target.closest('select[data-h]'); if (!sel) return;
-  const k = sel.closest('[data-k]').dataset.k, p = S.plan[k];
-  p.halls[+sel.dataset.h][+sel.dataset.p] = sel.value; save(); renderPlan();
-});
-$('#pDays').addEventListener('click', e => { const b = e.target.closest('[data-print]'); if (b) printSessions([b.dataset.print]); });
-$('#pAllBtn').onclick = () => { if (!S.plan) return toast('وز\u0651عي أولا\u064B'); printSessions(sessions().map(x => x.key)); };
-$('#pTeachBtn').onclick = () => { if (!S.plan) return toast('وز\u0651عي أولا\u064B'); printTeachers(); };
-
-/* ============================ الطباعة ============================ */
-function printHead(sub) {
-  const s = S.settings;
-  return `<div class="ph">${s.school ? `<div class="s">${esc(s.school)}</div>` : ''}${s.title ? `<div class="t">${esc(s.title)}</div>` : ''}<div class="d">${sub}</div></div>`;
-}
-function printFoot() {
-  const s = S.settings;
-  return `<div class="pfoot"><span>${s.committee ? 'رئيسة اللجنة: ' + esc(s.committee) : 'رئيسة اللجنة: ................'}</span><span>${s.manager ? 'مديرة المدرسة: ' + esc(s.manager) : 'مديرة المدرسة: ................'}</span></div>`;
-}
-function doPrint(html, title) {
-  $('#print').innerHTML = html;
-  const old = document.title; document.title = title || old;
-  setTimeout(() => { window.print(); document.title = old; }, 50);
-}
-function printSessions(keys) {
-  const all = sessions().filter(x => keys.includes(x.key));
-  const html = all.map(x => {
-    const p = S.plan?.[x.key] || { halls: [], floor: [] }, halls = hallsFor(x.date), maxPer = Math.max(1, ...halls.map(h => +h.per || 1));
-    const floor = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean);
-    const small = halls.length > 18 ? ' small' : '';
-    return `<div class="pg">${printHead('جدول المراقبة اليومي — ' + sessLabel(x))}
-      <div class="pex">${examsLine(x)}</div>
-      <table class="pt${small}"><tr><th>م</th><th>القاعة</th>${Array.from({ length: maxPer }, (_, i) => `<th>${maxPer > 1 ? (i ? 'المراقبة الثانية' : 'المراقبة الأولى') : 'المراقبة'}</th><th>التوقيع</th>`).join('')}</tr>
-      ${halls.map((h, hi) => `<tr><td>${hi + 1}</td><td>${esc(h.name)}</td>${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td>${esc(teacherById(p.halls[hi]?.[k])?.name || '')}</td><td class="sig"></td>` : '<td>—</td><td></td>').join('')}</tr>`).join('')}
-      </table>
-      <div class="pfloor"><b>مراقبات الدور:</b> ${floor.length ? floor.map(esc).join(' ، ') : '................................'}</div>
-      ${printFoot()}</div>`;
-  }).join('');
-  doPrint(html, all.length === 1 ? `جدول المراقبة ${fmtDate(all[0].date).replace(/\//g, '-')}` : 'جدول المراقبة');
-}
-function printTeachers() {
-  const L = computeLoads(), dates = examDates();
-  const rows = S.teachers.filter(t => !t.exempt).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  const html = `<div class="pg">${printHead('كشف مراقبة المعلمات')}
-    <table class="pt small"><tr><th>م</th><th>المعلمة</th>${dates.map(d => `<th>${dayName(d)}<br>${fmtDate(d)}</th>`).join('')}<th>العدد</th><th>التوقيع</th></tr>
-    ${rows.map((t, i) => `<tr><td>${i + 1}</td><td style="text-align:right">${esc(t.name)}</td>${dates.map(d => {
-      const h = L[t.id].halls.filter(x => x.date === d).map(x => x.hall), f = L[t.id].floor.some(x => x.date === d);
-      return `<td>${h.map(esc).join('<br>')}${f ? 'دور' : ''}</td>`;
-    }).join('')}<td>${L[t.id].total}</td><td></td></tr>`).join('')}</table>${printFoot()}</div>`;
-  doPrint(html, 'كشف مراقبة المعلمات');
-}
-$('#xlsxBtn').onclick = () => {
-  if (!S.plan) return toast('وز\u0651عي أولا\u064B');
-  const rows = [['التاريخ', 'اليوم', 'الفترة', 'القاعة', 'المراقبة الأولى', 'المراقبة الثانية', 'مراقبات الدور']];
-  for (const x of sessions()) {
-    const p = S.plan[x.key]; if (!p) continue;
-    const floor = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean).join('، ');
-    hallsFor(x.date).forEach((h, hi) => rows.push([fmtDate(x.date), dayName(x.date), x.period, h.name, teacherById(p.halls[hi]?.[0])?.name || '', teacherById(p.halls[hi]?.[1])?.name || '', hi ? '' : floor]));
-  }
-  const L = computeLoads();
-  const r2 = [['المعلمة', 'المادة', 'عدد المراقبات', 'الأيام']].concat(S.teachers.filter(t => !t.exempt).map(t => [t.name, t.subject, L[t.id].total, L[t.id].halls.map(h => `${dayName(h.date)} ${fmtDate(h.date)} (${h.hall})`).concat(L[t.id].floor.map(f => `${dayName(f.date)} ${fmtDate(f.date)} (دور)`)).join(' | ')]));
-  const wb = XLSX.utils.book_new();
-  const ws1 = XLSX.utils.aoa_to_sheet(rows), ws2 = XLSX.utils.aoa_to_sheet(r2);
-  ws1['!views'] = ws2['!views'] = [{ RTL: true }];
-  XLSX.utils.book_append_sheet(wb, ws1, 'جدول المراقبة'); XLSX.utils.book_append_sheet(wb, ws2, 'نصيب المعلمات');
-  XLSX.writeFile(wb, 'جدول-المراقبة.xlsx');
-};
-
-/* ============================ التصحيح ============================ */
-function correctionItems() {
-  const m = new Map();
-  for (const e of S.exams) {
-    if (!e.subject) continue;
-    const k = norm(e.subject) + '|' + norm(e.grade);
-    if (!m.has(k) || (e.date && e.date < m.get(k).date)) m.set(k, { key: k, subject: e.subject, grade: e.grade, date: e.date });
-  }
-  return [...m.values()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-}
-function autoCorrectors(it) { return S.teachers.filter(t => t.subject && subjectMatch(t.subject, it.subject) && gradeMatch(t.grades, it.grade)).map(t => t.name).join('، '); }
-function workDays(from, to) {
-  if (!from || !to || to < from) return null;
-  let n = 0; for (let d = from; d < to;) { d = addDays(d, 1); if (!S.settings.weekend.includes(parseYMD(d).getDay())) n++; }
-  return n;
-}
-const daysTxt = n => n == null ? '' : n === 0 ? 'نفس اليوم' : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يوما\u064B`;
-function renderCorrection() {
-  const items = correctionItems();
-  if (!items.length) { $('#cTable').innerHTML = '<tr><td>أدخلي جدول الامتحانات أولا\u064B.</td></tr>'; $('#cStatsSubj').innerHTML = $('#cStatsTeach').innerHTML = ''; return; }
-  $('#cTable').innerHTML = `<tr><th>المادة</th><th>الصف</th><th>تاريخ الامتحان</th><th>بداية التصحيح</th><th>انتهاء التصحيح</th><th>المدة (أيام دوام)</th><th>المصححات</th><th>ملاحظات</th></tr>` +
-    items.map(it => {
-      const c = S.correction[it.key] || {}, start = c.start || it.date, n = workDays(start, c.end);
-      return `<tr data-k="${esc(it.key)}"><td><b>${esc(it.subject)}</b></td><td>${esc(it.grade)}</td><td>${dayName(it.date)} ${fmtDate(it.date)}</td>
-        <td><input type="date" data-cf="start" value="${esc(start)}"></td><td><input type="date" data-cf="end" value="${esc(c.end || '')}"></td>
-        <td><b>${c.end ? (n == null ? '⚠\uFE0F تاريخ غير صحيح' : daysTxt(n)) : '<span class="hint">جاري…</span>'}</b></td>
-        <td><input data-cf="by" value="${esc(c.by ?? autoCorrectors(it))}"></td><td><input data-cf="notes" value="${esc(c.notes || '')}"></td></tr>`;
-    }).join('');
-  renderCorrStats();
-}
-function corrStats() {
-  const items = correctionItems().map(it => { const c = S.correction[it.key] || {}; return { ...it, by: c.by ?? autoCorrectors(it), n: workDays(c.start || it.date, c.end) }; });
-  const done = items.filter(x => x.n != null).sort((a, b) => a.n - b.n);
-  const tmap = {};
-  done.forEach(x => splitList(x.by).forEach(name => { (tmap[name] = tmap[name] || []).push(x.n); }));
-  const teach = Object.entries(tmap).map(([name, arr]) => ({ name, n: arr.reduce((a, b) => a + b, 0) / arr.length, cnt: arr.length })).sort((a, b) => a.n - b.n);
-  return { items, done, teach };
-}
-function rankHTML(list, label, val) {
-  if (!list.length) return '<p class="hint">لا توجد بيانات بعد — سج\u0651لي تواريخ انتهاء التصحيح.</p>';
-  const mx = Math.max(1, ...list.map(x => x.n));
-  return list.map((x, i) => `<div class="rank"><span class="medal">${['🥇', '🥈', '🥉'][i] || i + 1}</span><span>${label(x)}</span>
-    <div class="bar" style="width:${Math.max(3, (x.n / mx) * 100)}%" title="${val(x)}"></div><span class="v">${val(x)}</span></div>`).join('');
-}
-function renderCorrStats() {
-  const { items, done, teach } = corrStats();
-  const avg = done.length ? (done.reduce((a, b) => a + b.n, 0) / done.length) : 0;
-  $('#cStatsSubj').innerHTML = `<p class="hint">أنجز ${done.length} من ${items.length} — متوسط المدة: <b>${avg.toFixed(1)}</b> يوم</p>` +
-    rankHTML(done, x => `${esc(x.subject)} <small class="hint">${esc(x.grade)}</small>`, x => daysTxt(x.n));
-  $('#cStatsTeach').innerHTML = `<p class="hint">متوسط أيام التصحيح لكل معلمة (حسب المواد التي صححتها)</p>` +
-    rankHTML(teach, x => `${esc(x.name)} <small class="hint">(${x.cnt} مادة)</small>`, x => (Math.round(x.n * 10) / 10) + ' يوم');
-}
-$('#cTable').addEventListener('change', e => {
-  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
-  const c = S.correction[tr.dataset.k] = S.correction[tr.dataset.k] || {};
-  c[e.target.dataset.cf] = e.target.value; save(); renderCorrection();
-});
-$('#cPrint').onclick = () => {
-  const { items, done, teach } = corrStats();
-  const html = `<div class="pg">${printHead('إحصائية إنجاز التصحيح')}
-    <table class="pt small"><tr><th>الترتيب</th><th>المادة</th><th>الصف</th><th>تاريخ الامتحان</th><th>انتهاء التصحيح</th><th>المدة</th><th>المصححات</th></tr>
-    ${done.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.subject)}</td><td>${esc(x.grade)}</td><td>${fmtDate(x.date)}</td><td>${fmtDate(S.correction[x.key]?.end)}</td><td>${daysTxt(x.n)}</td><td>${esc(x.by)}</td></tr>`).join('')}
-    ${items.filter(x => x.n == null).map(x => `<tr><td>—</td><td>${esc(x.subject)}</td><td>${esc(x.grade)}</td><td>${fmtDate(x.date)}</td><td>لم ينته\u0650</td><td></td><td>${esc(x.by)}</td></tr>`).join('')}
-    </table>
-    <h3 style="margin-top:18px">الأسرع إنجازا\u064B من المعلمات</h3>
-    <table class="pt small"><tr><th>الترتيب</th><th>المعلمة</th><th>عدد المواد</th><th>متوسط المدة (يوم)</th></tr>
-    ${teach.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${x.cnt}</td><td>${Math.round(x.n * 10) / 10}</td></tr>`).join('')}</table>
-    ${printFoot()}</div>`;
-  doPrint(html, 'إحصائية التصحيح');
-};
-
-/* ============================ الحفظ ============================ */
-$('#bExport').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
-  a.download = `نسخة-توزيع-المراقبة-${ymd(new Date())}.json`; a.click();
-};
-$('#bImport').addEventListener('change', async e => {
-  try { const d = JSON.parse(await e.target.files[0].text()); if (!d.settings || !d.teachers) throw new Error('ملف غير صالح'); S = { ...defaults(), ...d, settings: { ...defaults().settings, ...d.settings } }; save(); renderSettings(); toast('✅ تم الاسترجاع'); }
-  catch (err) { toast('⚠\uFE0F ' + err.message); }
-  e.target.value = '';
-});
-$('#bReset').onclick = () => { if (confirm('مسح كل البيانات نهائيا\u064B؟ (ي\u064Fنصح بتنزيل نسخة احتياطية أولا\u064B)')) { S = defaults(); save(); renderSettings(); toast('تم المسح'); } };
-
-/* ============================ بيانات تجريبية ============================ */
-$('#demoBtn').onclick = () => {
-  if ((S.teachers.length || S.exams.length) && !confirm('سيتم استبدال البيانات الحالية ببيانات تجريبية. متابعة؟')) return;
-  const first = ['فاطمة', 'مريم', 'عائشة', 'خديجة', 'زينب', 'سارة', 'نورة', 'هدى', 'أسماء', 'منى', 'ليلى', 'شيخة', 'بدرية', 'سلمى', 'رحمة', 'أمل', 'حنان', 'وفاء', 'سعاد', 'ريم', 'جميلة', 'خلود', 'إيمان', 'نوال', 'هند', 'عزة', 'موزة', 'ثريا'];
-  const fam = ['الحارثية', 'البلوشية', 'السعدية', 'الهنائية', 'العبرية', 'الكندية', 'الراشدية', 'المعمرية', 'الشكيلية', 'الفارسية'];
-  const fathers = ['سالم', 'علي', 'محمد', 'سعيد', 'خلفان', 'حمد', 'ناصر'];
-  const subj = ['رياضيات', 'لغة عربية', 'لغة إنجليزية', 'علوم', 'تربية إسلامية', 'دراسات اجتماعية', 'فيزياء', 'كيمياء', 'أحياء', 'تقنية المعلومات'];
-  S = defaults();
-  S.settings.school = 'مدرسة النموذجية للتعليم الأساسي'; S.settings.title = 'امتحانات نهاية الفصل الدراسي الأول';
-  S.settings.halls = Array.from({ length: 8 }, (_, i) => ({ name: 'قاعة ' + (i + 1), per: i < 6 ? 2 : 1 }));
-  S.teachers = first.map((f, i) => ({ id: uid(), name: `${f} ${fathers[i % fathers.length]} ${fam[i % fam.length]}`, subject: subj[i % subj.length], grades: '', exempt: false, notes: '' }));
-  const base = parseYMD(ymd(new Date())); base.setDate(base.getDate() + ((7 - base.getDay()) % 7 || 7)); // الأحد القادم
-  const dates = []; for (let d = new Date(base); dates.length < 8; d.setDate(d.getDate() + 1)) if (![5, 6].includes(d.getDay())) dates.push(ymd(d));
-  const plan = [['رياضيات', 'لغة إنجليزية'], ['لغة عربية', 'علوم'], ['تربية إسلامية', 'رياضيات'], ['علوم', 'لغة عربية'], ['دراسات اجتماعية', 'فيزياء'], ['لغة إنجليزية', 'كيمياء'], ['تقنية المعلومات', 'أحياء'], ['فيزياء', 'تربية إسلامية']];
-  dates.forEach((d, i) => { S.exams.push({ id: uid(), date: d, period: '1', grade: 'العاشر', subject: plan[i][0], time: '8:00 - 10:00' }, { id: uid(), date: d, period: '1', grade: 'الحادي عشر', subject: plan[i][1], time: '8:00 - 10:30' }); });
-  S.days[dates[0]] = { halls: '', floor: S.teachers[27].name };
-  S.excuses[S.teachers[3].id] = [dates[2], dates[3]];
-  save(); renderSettings(); toast('تم تحميل بيانات تجريبية — انتقلي إلى «التوزيع» واضغطي وز\u0651عي');
-};
-
-/* ============================ البدء ============================ */
-renderSettings();
-if (GAS) cloudLoad();
-if (!navigator.storage || !window.localStorage) toast('⚠\uFE0F هذا المتصفح لا يدعم حفظ البيانات');
-window.APP_READY = true;
-
+(function () {
+  var B = [
+'Lyog2KrZiNiy2YrYuSDYp9mE2YXYsdin2YLYqNipIOKAlCDZiti52YXZhCDYqNin2YTZg9in2YXZhCDZgdmKINin2YTZhdiq2LXZ',
+'gditINio2K_ZiNmGINil2YbYqtix2YbYqi4g2KfZhNio2YrYp9mG2KfYqiDYqlx1MDY0Rtit2YHYuCDZgdmKIGxvY2FsU3RvcmFn',
+'ZS4gKi8KJ3VzZSBzdHJpY3QnOwoKLyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PSDYo9iv2YjYp9iqINi52KfZhdipID09',
+'PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8KY29uc3QgJCA9IHMgPT4gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihzKTsKY29u',
+'c3QgJCQgPSBzID0-IFsuLi5kb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKHMpXTsKY29uc3QgZXNjID0gcyA9PiBTdHJpbmcocyA_',
+'PyAnJykucmVwbGFjZSgvWyY8PiInXS9nLCBjID0-ICh7ICcmJzogJyZhbXA7JywgJzwnOiAnJmx0OycsICc-JzogJyZndDsnLCAn',
+'Iic6ICcmcXVvdDsnLCAiJyI6ICcmIzM5OycgfVtjXSkpOwpjb25zdCB1aWQgPSAoKSA9PiBNYXRoLnJhbmRvbSgpLnRvU3RyaW5n',
+'KDM2KS5zbGljZSgyLCA5KTsKY29uc3QgREFZUyA9IFsn2KfZhNij2K3YrycsICfYp9mE2KfYq9mG2YrZhicsICfYp9mE2KvZhNin',
+'2KvYp9ihJywgJ9in2YTYo9ix2KjYudin2KEnLCAn2KfZhNiu2YXZitizJywgJ9in2YTYrNmF2LnYqScsICfYp9mE2LPYqNiqJ107',
+'CmNvbnN0IHRvYXN0ID0gKG1zZywgbXMgPSAyNjAwKSA9PiB7IGNvbnN0IHQgPSAkKCcjdG9hc3QnKTsgdC50ZXh0Q29udGVudCA9',
+'IG1zZzsgdC5jbGFzc0xpc3QuYWRkKCdzaG93Jyk7IGNsZWFyVGltZW91dCh0b2FzdC5oKTsgdG9hc3QuaCA9IHNldFRpbWVvdXQo',
+'KCkgPT4gdC5jbGFzc0xpc3QucmVtb3ZlKCdzaG93JyksIG1zKTsgfTsKY29uc3Qgc2h1ZmZsZSA9IGEgPT4geyBmb3IgKGxldCBp',
+'ID0gYS5sZW5ndGggLSAxOyBpID4gMDsgaS0tKSB7IGNvbnN0IGogPSBNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkgKiAoaSArIDEp',
+'KTsgW2FbaV0sIGFbal1dID0gW2Fbal0sIGFbaV1dOyB9IHJldHVybiBhOyB9OwoKY29uc3QgdG9MYXRpbkRpZ2l0cyA9IHMgPT4g',
+'U3RyaW5nKHMgPz8gJycpLnJlcGxhY2UoL1vZoC3ZqV0vZywgZCA9PiAn2aDZodmi2aPZpNml2abZp9mo2aknLmluZGV4T2YoZCkp',
+'LnJlcGxhY2UoL1vbsC3buV0vZywgZCA9PiAn27Dbsduy27PbtNu127bbt9u427knLmluZGV4T2YoZCkpOwovKiDYqti32KjZiti5',
+'INi52LHYqNmKINmE2YTZhdmC2KfYsdmG2KkgKi8KZnVuY3Rpb24gbm9ybShzKSB7CiAgcmV0dXJuIHRvTGF0aW5EaWdpdHMocyku',
+'dG9Mb3dlckNhc2UoKQogICAgLnJlcGxhY2UoL1tcdTA2NEItXHUwNjVGXHUwNjcw2YBdL2csICcnKQogICAgLnJlcGxhY2UoL1vY',
+'o9il2KLZsV0vZywgJ9inJykucmVwbGFjZSgv2KkvZywgJ9mHJykucmVwbGFjZSgv2YkvZywgJ9mKJykucmVwbGFjZSgv2KQvZywg',
+'J9mIJykucmVwbGFjZSgv2KYvZywgJ9mKJykKICAgIC5yZXBsYWNlKC9bXlxwe0x9XHB7Tn1cc10vZ3UsICcgJykucmVwbGFjZSgv',
+'XHMrL2csICcgJykudHJpbSgpOwp9CmNvbnN0IG5vcm1OYW1lID0gcyA9PiBub3JtKHN0cmlwVGl0bGUocykpOwoKLyogLS0tLSDY',
+'p9mE2KrZiNin2LHZitiuICjZhtiu2LLZhtmH2Kcg2YPZhti1IFlZWVktTU0tREQpIC0tLS0gKi8KY29uc3QgcGFkID0gbiA9PiBT',
+'dHJpbmcobikucGFkU3RhcnQoMiwgJzAnKTsKY29uc3QgeW1kID0gZCA9PiBgJHtkLmdldEZ1bGxZZWFyKCl9LSR7cGFkKGQuZ2V0',
+'TW9udGgoKSArIDEpfS0ke3BhZChkLmdldERhdGUoKSl9YDsKY29uc3QgcGFyc2VZTUQgPSBzID0-IHsgY29uc3QgW3ksIG0sIGRd',
+'ID0gcy5zcGxpdCgnLScpLm1hcChOdW1iZXIpOyByZXR1cm4gbmV3IERhdGUoeSwgbSAtIDEsIGQpOyB9Owpjb25zdCBkYXlOYW1l',
+'ID0gcyA9PiBzID8gREFZU1twYXJzZVlNRChzKS5nZXREYXkoKV0gOiAnJzsKY29uc3QgZm10RGF0ZSA9IHMgPT4geyBpZiAoIXMp',
+'IHJldHVybiAnJzsgY29uc3QgW3ksIG0sIGRdID0gcy5zcGxpdCgnLScpOyByZXR1cm4gYCR7K2R9LyR7K219LyR7eX1gOyB9Owpm',
+'dW5jdGlvbiB0b1lNRCh2KSB7CiAgaWYgKHYgPT0gbnVsbCB8fCB2ID09PSAnJykgcmV0dXJuICcnOwogIGlmICh2IGluc3RhbmNl',
+'b2YgRGF0ZSAmJiAhaXNOYU4odikpIHJldHVybiB5bWQobmV3IERhdGUodi5nZXRUaW1lKCkgKyAxMiAqIDM2MDBlMykpOwogIGlm',
+'ICh0eXBlb2YgdiA9PT0gJ251bWJlcicgJiYgdiA-IDMwMDAwICYmIHYgPCA4MDAwMCkgeyBjb25zdCBkID0gbmV3IERhdGUoTWF0',
+'aC5yb3VuZCgodiAtIDI1NTY5KSAqIDg2NGU1KSk7IHJldHVybiBgJHtkLmdldFVUQ0Z1bGxZZWFyKCl9LSR7cGFkKGQuZ2V0VVRD',
+'TW9udGgoKSArIDEpfS0ke3BhZChkLmdldFVUQ0RhdGUoKSl9YDsgfQogIGNvbnN0IHMgPSB0b0xhdGluRGlnaXRzKHYpLnRyaW0o',
+'KTsKICBsZXQgbTsKICBpZiAoKG0gPSBzLm1hdGNoKC8oXGR7NH0pW1wvXC0uXShcZHsxLDJ9KVtcL1wtLl0oXGR7MSwyfSkvKSkp',
+'IHJldHVybiBgJHttWzFdfS0ke3BhZChtWzJdKX0tJHtwYWQobVszXSl9YDsKICBpZiAoKG0gPSBzLm1hdGNoKC8oXGR7MSwyfSlb',
+'XC9cLS5dKFxkezEsMn0pW1wvXC0uXShcZHsyLDR9KS8pKSkgeyBsZXQgeSA9ICttWzNdOyBpZiAoeSA8IDEwMCkgeSArPSAyMDAw',
+'OyByZXR1cm4gYCR7eX0tJHtwYWQobVsyXSl9LSR7cGFkKG1bMV0pfWA7IH0KICByZXR1cm4gJyc7Cn0KY29uc3QgYWRkRGF5cyA9',
+'IChzLCBuKSA9PiB7IGNvbnN0IGQgPSBwYXJzZVlNRChzKTsgZC5zZXREYXRlKGQuZ2V0RGF0ZSgpICsgbik7IHJldHVybiB5bWQo',
+'ZCk7IH07CgovKiA9PT09PT09PT09PT09PT09PT09PT09PT09PT09INin2YTYrdin2YTYqSA9PT09PT09PT09PT09PT09PT09PT09',
+'PT09PT09ICovCmNvbnN0IEtFWSA9ICdleGFtLXByb2N0b3JpbmctdjEnOwpjb25zdCBkZWZhdWx0cyA9ICgpID0-ICh7CiAgc2V0',
+'dGluZ3M6IHsKICAgIHNjaG9vbDogJycsIHRpdGxlOiAnJywgbWFuYWdlcjogJycsIGNvbW1pdHRlZTogJycsCiAgICBoYWxsczog',
+'QXJyYXkuZnJvbSh7IGxlbmd0aDogMTAgfSwgKF8sIGkpID0-ICh7IG5hbWU6ICfZgtin2LnYqSAnICsgKGkgKyAxKSwgcGVyOiAy',
+'IH0pKSwgcGVySGFsbDogMiwKICAgIGJsb2NrU2FtZTogdHJ1ZSwgYmxvY2tOZXh0OiB0cnVlLCBhdm9pZEV4dHJhOiAxLCBtYXhQ',
+'ZXI6IDAsIG9uZVBlckRheTogdHJ1ZSwgZmxvb3JDb3VudHM6IHRydWUsIGZsb29yQXV0bzogMCwKICAgIHdlZWtlbmQ6IFs1LCA2',
+'XSwKICB9LAogIHRlYWNoZXJzOiBbXSwgZXhhbXM6IFtdLCBkYXlzOiB7fSwgZXhjdXNlczoge30sIHBsYW46IG51bGwsIGNvcnJl',
+'Y3Rpb246IHt9LAp9KTsKbGV0IFMgPSBsb2FkKCk7CmZ1bmN0aW9uIGxvYWQoKSB7CiAgdHJ5IHsgY29uc3QgZCA9IEpTT04ucGFy',
+'c2UobG9jYWxTdG9yYWdlLmdldEl0ZW0oS0VZKSk7IGlmIChkKSB7IGNvbnN0IGRlZiA9IGRlZmF1bHRzKCk7IHJldHVybiB7IC4u',
+'LmRlZiwgLi4uZCwgc2V0dGluZ3M6IHsgLi4uZGVmLnNldHRpbmdzLCAuLi5kLnNldHRpbmdzIH0gfTsgfSB9IGNhdGNoIChlKSB7',
+'IGNvbnNvbGUud2FybihlKTsgfQogIHJldHVybiBkZWZhdWx0cygpOwp9CmxldCBzYXZlVGltZXI7Ci8qINi52YbYryDYp9mE2KrY',
+'tNi62YrZhCDZhdmGIEdvb2dsZSBBcHBzIFNjcmlwdCDYqlx1MDY0Rtit2YHYuCDYp9mE2KjZitin2YbYp9iqINij2YrYttinXHUw',
+'NjRCINmB2Yog2YXZhNmBINi52YTZiSBHb29nbGUgRHJpdmUgKi8KY29uc3QgR0FTID0gdHlwZW9mIGdvb2dsZSAhPT0gJ3VuZGVm',
+'aW5lZCcgJiYgZ29vZ2xlLnNjcmlwdCAmJiBnb29nbGUuc2NyaXB0LnJ1bjsKbGV0IGNsb3VkVGltZXI7CmZ1bmN0aW9uIGNsb3Vk',
+'U3RhdHVzKHQpIHsgY29uc3QgZWwgPSAkKCcjY2xvdWQnKTsgaWYgKGVsKSBlbC50ZXh0Q29udGVudCA9IHQ7IH0KZnVuY3Rpb24g',
+'c2F2ZSgpIHsKICBjbGVhclRpbWVvdXQoc2F2ZVRpbWVyKTsKICBzYXZlVGltZXIgPSBzZXRUaW1lb3V0KCgpID0-IHsgdHJ5IHsg',
+'bG9jYWxTdG9yYWdlLnNldEl0ZW0oS0VZLCBKU09OLnN0cmluZ2lmeShTKSk7IH0gY2F0Y2ggKGUpIHsgaWYgKCFHQVMpIHRvYXN0',
+'KCfimqBcdUZFMEYg2KrYudiwXHUwNjUx2LEg2KfZhNit2YHYuDogJyArIGUubWVzc2FnZSk7IH0gfSwgMjAwKTsKICBpZiAoR0FT',
+'KSB7CiAgICBjbG91ZFN0YXR1cygn4o-zINis2KfYsdmKINin2YTYrdmB2LjigKYnKTsgY2xlYXJUaW1lb3V0KGNsb3VkVGltZXIp',
+'OwogICAgY2xvdWRUaW1lciA9IHNldFRpbWVvdXQoKCkgPT4gZ29vZ2xlLnNjcmlwdC5ydW4KICAgICAgLndpdGhTdWNjZXNzSGFu',
+'ZGxlcigoKSA9PiBjbG91ZFN0YXR1cygn4piBXHVGRTBGINmF2K3ZgdmI2Lgg2YHZiiBHb29nbGUgRHJpdmUnKSkKICAgICAgLndp',
+'dGhGYWlsdXJlSGFuZGxlcihlID0-IHsgY2xvdWRTdGF0dXMoJ-KaoFx1RkUwRiDZhNmFINmKXHUwNjRG2K3Zgdi4Jyk7IHRvYXN0',
+'KCfimqBcdUZFMEYg2KrYudiwXHUwNjUx2LEg2KfZhNit2YHYuCDZgdmKIEdvb2dsZTogJyArIChlLm1lc3NhZ2UgfHwgZSksIDUw',
+'MDApOyB9KQogICAgICAuc2F2ZURhdGEoSlNPTi5zdHJpbmdpZnkoUykpLCAxNTAwKTsKICB9Cn0KZnVuY3Rpb24gY2xvdWRMb2Fk',
+'KCkgewogIGNsb3VkU3RhdHVzKCfij7Mg2KzYp9ix2Yog2KrYrdmF2YrZhCDYp9mE2KjZitin2YbYp9iq4oCmJyk7CiAgZ29vZ2xl',
+'LnNjcmlwdC5ydW4KICAgIC53aXRoU3VjY2Vzc0hhbmRsZXIodHh0ID0-IHsKICAgICAgdHJ5IHsgY29uc3QgZCA9IHR4dCAmJiBK',
+'U09OLnBhcnNlKHR4dCk7IGlmIChkICYmIGQuc2V0dGluZ3MpIHsgY29uc3QgZGVmID0gZGVmYXVsdHMoKTsgUyA9IHsgLi4uZGVm',
+'LCAuLi5kLCBzZXR0aW5nczogeyAuLi5kZWYuc2V0dGluZ3MsIC4uLmQuc2V0dGluZ3MgfSB9OyB9IH0gY2F0Y2ggKGUpIHsgY29u',
+'c29sZS53YXJuKGUpOyB9CiAgICAgIGNsb3VkU3RhdHVzKCfimIFcdUZFMEYg2YXYrdmB2YjYuCDZgdmKIEdvb2dsZSBEcml2ZScp',
+'OyByZW5kZXJTZXR0aW5ncygpOwogICAgICBjb25zdCBhY3QgPSAkKCcjdGFicyBidXR0b24uYWN0aXZlJyk7IGlmIChhY3QpIHJl',
+'bmRlclRhYihhY3QuZGF0YXNldC50YWIpOwogICAgfSkKICAgIC53aXRoRmFpbHVyZUhhbmRsZXIoZSA9PiB7IGNsb3VkU3RhdHVz',
+'KCfimqBcdUZFMEYg2KrYudiwXHUwNjUx2LEg2KfZhNiq2K3ZhdmK2YQnKTsgdG9hc3QoJ-KaoFx1RkUwRiDYqti52LBcdTA2NTHY',
+'sSDYqtit2YXZitmEINin2YTYqNmK2KfZhtin2Kog2YXZhiBHb29nbGU6ICcgKyAoZS5tZXNzYWdlIHx8IGUpLCA2MDAwKTsgfSkK',
+'ICAgIC5sb2FkRGF0YSgpOwp9CmNvbnN0IHRlYWNoZXJCeUlkID0gaWQgPT4gUy50ZWFjaGVycy5maW5kKHQgPT4gdC5pZCA9PT0g',
+'aWQpOwoKLyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PSDYp9mE2KrYqNmI2YrYqNin2KogPT09PT09PT09PT09PT09PT09',
+'PT09PT09PT09PSAqLwokKCcjdGFicycpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZSA9PiB7CiAgY29uc3QgYiA9IGUudGFy',
+'Z2V0LmNsb3Nlc3QoJ2J1dHRvbicpOyBpZiAoIWIpIHJldHVybjsKICAkJCgnI3RhYnMgYnV0dG9uJykuZm9yRWFjaCh4ID0-IHgu',
+'Y2xhc3NMaXN0LnRvZ2dsZSgnYWN0aXZlJywgeCA9PT0gYikpOwogICQkKCcudGFiJykuZm9yRWFjaCh4ID0-IHguY2xhc3NMaXN0',
+'LnRvZ2dsZSgnYWN0aXZlJywgeC5pZCA9PT0gJ3RhYi0nICsgYi5kYXRhc2V0LnRhYikpOwogIHJlbmRlclRhYihiLmRhdGFzZXQu',
+'dGFiKTsKfSk7CmZ1bmN0aW9uIHJlbmRlclRhYih0KSB7CiAgKHsgc2V0dGluZ3M6IHJlbmRlclNldHRpbmdzLCB0ZWFjaGVyczog',
+'cmVuZGVyVGVhY2hlcnMsIGV4YW1zOiByZW5kZXJFeGFtcywgZXhjdXNlczogcmVuZGVyRXhjdXNlcywgcGxhbjogcmVuZGVyUGxh',
+'biwgY29ycmVjdDogcmVuZGVyQ29ycmVjdGlvbiwgYmFja3VwOiAoKSA9PiB7IH0gfSlbdF0_LigpOwp9CmZ1bmN0aW9uIHJlbmRl',
+'ckhlYWRlcigpIHsgJCgnI3NjaG9vbExpbmUnKS50ZXh0Q29udGVudCA9IFtTLnNldHRpbmdzLnNjaG9vbCwgUy5zZXR0aW5ncy50',
+'aXRsZV0uZmlsdGVyKEJvb2xlYW4pLmpvaW4oJyDigJQgJykgfHwgJ9is2K_ZiNmEINmF2LHYp9mC2KjYqSDYp9mE2KfZhdiq2K3Y',
+'p9mG2KfYqiDigJQg2KjYs9mH2YjZhNipINmI2LnYr9in2YTYqSc7IH0KCi8qID09PT09PT09PT09PT09PT09PT09PT09PT09PT0g',
+'2KfZhNil2LnYr9in2K_Yp9iqID09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8KZnVuY3Rpb24gcmVuZGVyU2V0dGluZ3Mo',
+'KSB7CiAgY29uc3QgcyA9IFMuc2V0dGluZ3M7CiAgJCgnI3Nfc2Nob29sJykudmFsdWUgPSBzLnNjaG9vbDsgJCgnI3NfdGl0bGUn',
+'KS52YWx1ZSA9IHMudGl0bGU7ICQoJyNzX21hbmFnZXInKS52YWx1ZSA9IHMubWFuYWdlcjsgJCgnI3NfY29tbWl0dGVlJykudmFs',
+'dWUgPSBzLmNvbW1pdHRlZTsKICAkKCcjc19oYWxsc0NvdW50JykudmFsdWUgPSBzLmhhbGxzLmxlbmd0aDsgJCgnI3NfcGVySGFs',
+'bCcpLnZhbHVlID0gcy5wZXJIYWxsOwogICQoJyNzX2Jsb2NrU2FtZScpLmNoZWNrZWQgPSBzLmJsb2NrU2FtZTsgJCgnI3NfYmxv',
+'Y2tOZXh0JykuY2hlY2tlZCA9IHMuYmxvY2tOZXh0OyAkKCcjc19hdm9pZEV4dHJhJykudmFsdWUgPSBzLmF2b2lkRXh0cmE7CiAg',
+'JCgnI3NfbWF4UGVyJykudmFsdWUgPSBzLm1heFBlcjsgJCgnI3Nfb25lUGVyRGF5JykuY2hlY2tlZCA9IHMub25lUGVyRGF5OyAk',
+'KCcjc19mbG9vckNvdW50cycpLmNoZWNrZWQgPSBzLmZsb29yQ291bnRzOyAkKCcjc19mbG9vckF1dG8nKS52YWx1ZSA9IHMuZmxv',
+'b3JBdXRvOwogICQoJyNoYWxsc0xpc3QnKS5pbm5lckhUTUwgPSBzLmhhbGxzLm1hcCgoaCwgaSkgPT4gYDxkaXYgY2xhc3M9Imhh',
+'bGwiPjxpbnB1dCBkYXRhLWhuPSIke2l9IiB2YWx1ZT0iJHtlc2MoaC5uYW1lKX0iPjxzZWxlY3QgZGF0YS1ocD0iJHtpfSI-PG9w',
+'dGlvbiB2YWx1ZT0iMSIke2gucGVyID09IDEgPyAnIHNlbGVjdGVkJyA6ICcnfT4xPC9vcHRpb24-PG9wdGlvbiB2YWx1ZT0iMiIk',
+'e2gucGVyID09IDIgPyAnIHNlbGVjdGVkJyA6ICcnfT4yPC9vcHRpb24-PC9zZWxlY3Q-PC9kaXY-YCkuam9pbignJyk7CiAgJCgn',
+'I3dlZWtlbmRCb3gnKS5pbm5lckhUTUwgPSBEQVlTLm1hcCgoZCwgaSkgPT4gYDxsYWJlbD48aW5wdXQgdHlwZT0iY2hlY2tib3gi',
+'IGRhdGEtd2s9IiR7aX0iJHtzLndlZWtlbmQuaW5jbHVkZXMoaSkgPyAnIGNoZWNrZWQnIDogJyd9PiAke2R9PC9sYWJlbD5gKS5q',
+'b2luKCcnKTsKICByZW5kZXJIZWFkZXIoKTsKfQpjb25zdCBiaW5kVmFsID0gKGlkLCBrZXksIGZuID0gdiA9PiB2KSA9PiAkKGlk',
+'KS5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsIGUgPT4geyBTLnNldHRpbmdzW2tleV0gPSBmbihlLnRhcmdldC50eXBlID09PSAn',
+'Y2hlY2tib3gnID8gZS50YXJnZXQuY2hlY2tlZCA6IGUudGFyZ2V0LnZhbHVlKTsgc2F2ZSgpOyByZW5kZXJIZWFkZXIoKTsgfSk7',
+'CmJpbmRWYWwoJyNzX3NjaG9vbCcsICdzY2hvb2wnKTsgYmluZFZhbCgnI3NfdGl0bGUnLCAndGl0bGUnKTsgYmluZFZhbCgnI3Nf',
+'bWFuYWdlcicsICdtYW5hZ2VyJyk7IGJpbmRWYWwoJyNzX2NvbW1pdHRlZScsICdjb21taXR0ZWUnKTsKWydibG9ja1NhbWUnLCAn',
+'YmxvY2tOZXh0JywgJ29uZVBlckRheScsICdmbG9vckNvdW50cyddLmZvckVhY2goayA9PiBiaW5kVmFsKCcjc18nICsgaywgaykp',
+'OwpiaW5kVmFsKCcjc19hdm9pZEV4dHJhJywgJ2F2b2lkRXh0cmEnLCBOdW1iZXIpOyBiaW5kVmFsKCcjc19tYXhQZXInLCAnbWF4',
+'UGVyJywgTnVtYmVyKTsgYmluZFZhbCgnI3NfZmxvb3JBdXRvJywgJ2Zsb29yQXV0bycsIHYgPT4gTWF0aC5tYXgoMCwgK3YgfHwg',
+'MCkpOwokKCcjc19oYWxsc0NvdW50JykuYWRkRXZlbnRMaXN0ZW5lcignY2hhbmdlJywgZSA9PiB7CiAgY29uc3QgbiA9IE1hdGgu',
+'bWF4KDEsIE1hdGgubWluKDgwLCArZS50YXJnZXQudmFsdWUgfHwgMSkpLCBoID0gUy5zZXR0aW5ncy5oYWxsczsKICB3aGlsZSAo',
+'aC5sZW5ndGggPCBuKSBoLnB1c2goeyBuYW1lOiAn2YLYp9i52KkgJyArIChoLmxlbmd0aCArIDEpLCBwZXI6IFMuc2V0dGluZ3Mu',
+'cGVySGFsbCB9KTsKICBoLmxlbmd0aCA9IG47IHNhdmUoKTsgcmVuZGVyU2V0dGluZ3MoKTsKfSk7CiQoJyNzX3BlckhhbGwnKS5h',
+'ZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLCBlID0-IHsgUy5zZXR0aW5ncy5wZXJIYWxsID0gK2UudGFyZ2V0LnZhbHVlOyBTLnNl',
+'dHRpbmdzLmhhbGxzLmZvckVhY2goaCA9PiBoLnBlciA9IFMuc2V0dGluZ3MucGVySGFsbCk7IHNhdmUoKTsgcmVuZGVyU2V0dGlu',
+'Z3MoKTsgfSk7CiQoJyNoYWxsc0xpc3QnKS5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsIGUgPT4gewogIGNvbnN0IHQgPSBlLnRh',
+'cmdldDsKICBpZiAodC5kYXRhc2V0LmhuKSBTLnNldHRpbmdzLmhhbGxzW3QuZGF0YXNldC5obl0ubmFtZSA9IHQudmFsdWU7CiAg',
+'aWYgKHQuZGF0YXNldC5ocCkgUy5zZXR0aW5ncy5oYWxsc1t0LmRhdGFzZXQuaHBdLnBlciA9ICt0LnZhbHVlOwogIHNhdmUoKTsK',
+'fSk7CiQoJyN3ZWVrZW5kQm94JykuYWRkRXZlbnRMaXN0ZW5lcignY2hhbmdlJywgZSA9PiB7IFMuc2V0dGluZ3Mud2Vla2VuZCA9',
+'ICQkKCdbZGF0YS13a10nKS5maWx0ZXIoeCA9PiB4LmNoZWNrZWQpLm1hcCh4ID0-ICt4LmRhdGFzZXQud2spOyBzYXZlKCk7IH0p',
+'OwoKLyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PSDYp9mE2YXZiNin2K8g2YjYp9mE2LXZgdmI2YEgPT09PT09PT09PT09',
+'PT09PT09PT09PT09PT09PSAqLwpmdW5jdGlvbiBzdWJqVG9rZW5zKHMpIHsKICBjb25zdCBzdG9wID0gbmV3IFNldChbJ9mE2LrZ',
+'hycsICfZhdin2K_ZhycsICfYqtix2KjZitmHJywgJ9mF2YLYsdixJywgJ9mIJ10pOwogIHJldHVybiBub3JtKHMpLnNwbGl0KCcg',
+'JykubWFwKHcgPT4gdy5yZXBsYWNlKC9eKNmI2KfZhHzYqNin2YR82YTZhHzYp9mEKSg_PS4uKS8sICcnKS5yZXBsYWNlKC_ZitmH',
+'JC8sICfZiicpLnJlcGxhY2UoL9mHJC8sICcnKSkKICAgIC5maWx0ZXIodyA9PiB3ICYmICFzdG9wLmhhcyh3KSk7Cn0KY29uc3Qg',
+'c3BsaXRMaXN0ID0gcyA9PiBTdHJpbmcocyB8fCAnJykuc3BsaXQoL1ss2IxcLytcbtibO118XHMtXHMvKS5tYXAoeCA9PiB4LnRy',
+'aW0oKSkuZmlsdGVyKEJvb2xlYW4pOwpmdW5jdGlvbiBzdWJqZWN0TWF0Y2godGVhY2hlclN1YmosIGV4YW1TdWJqKSB7CiAgY29u',
+'c3QgZSA9IHN1YmpUb2tlbnMoZXhhbVN1YmopOyBpZiAoIWUubGVuZ3RoKSByZXR1cm4gZmFsc2U7CiAgcmV0dXJuIHNwbGl0TGlz',
+'dCh0ZWFjaGVyU3Viaikuc29tZSh0cyA9PiB7CiAgICBjb25zdCB0ID0gc3VialRva2Vucyh0cyk7IGlmICghdC5sZW5ndGgpIHJl',
+'dHVybiBmYWxzZTsKICAgIHJldHVybiB0LmV2ZXJ5KHcgPT4gZS5pbmNsdWRlcyh3KSkgfHwgZS5ldmVyeSh3ID0-IHQuaW5jbHVk',
+'ZXModykpOwogIH0pOwp9CmNvbnN0IE9SRCA9IFtbJ9it2KfYr9mKINi52LTYsScsIDExXSwgWyfYq9in2YbZiiDYudi02LEnLCAx',
+'Ml0sIFsn2KfZiNmEJywgMV0sIFsn2KvYp9mG2YonLCAyXSwgWyfYq9in2YTYqycsIDNdLCBbJ9ix2KfYqNi5JywgNF0sIFsn2K7Y',
+'p9mF2LMnLCA1XSwgWyfYs9in2K_YsycsIDZdLCBbJ9iz2KfYqNi5JywgN10sIFsn2KvYp9mF2YYnLCA4XSwgWyfYqtin2LPYuScs',
+'IDldLCBbJ9i52KfYtNixJywgMTBdXTsKZnVuY3Rpb24gZ3JhZGVOdW0oZykgewogIGNvbnN0IHMgPSBub3JtKGcpOyBpZiAoIXMp',
+'IHJldHVybiBudWxsOwogIGNvbnN0IG0gPSBzLm1hdGNoKC9cZCsvKTsgaWYgKG0pIHJldHVybiArbVswXTsKICBmb3IgKGNvbnN0',
+'IFt3LCBuXSBvZiBPUkQpIGlmIChzLmluY2x1ZGVzKHcpKSByZXR1cm4gbjsKICByZXR1cm4gbnVsbDsKfQpmdW5jdGlvbiBncmFk',
+'ZU1hdGNoKHRlYWNoZXJHcmFkZXMsIGV4YW1HcmFkZSkgewogIGNvbnN0IGxpc3QgPSBzcGxpdExpc3QodGVhY2hlckdyYWRlcyku',
+'Y29uY2F0KFN0cmluZyh0ZWFjaGVyR3JhZGVzIHx8ICcnKS5tYXRjaCgvXGQrL2cpIHx8IFtdKS5tYXAoZ3JhZGVOdW0pLmZpbHRl',
+'cih4ID0-IHggIT0gbnVsbCk7CiAgaWYgKCFsaXN0Lmxlbmd0aCkgcmV0dXJuIHRydWU7CiAgY29uc3QgZyA9IGdyYWRlTnVtKGV4',
+'YW1HcmFkZSk7IGlmIChnID09IG51bGwpIHJldHVybiB0cnVlOwogIHJldHVybiBsaXN0LmluY2x1ZGVzKGcpOwp9CgovKiA9PT09',
+'PT09PT09PT09PT09PT09PT09PT09PT09INin2YTZhdi52YTZhdin2KogPT09PT09PT09PT09PT09PT09PT09PT09PT09PSAqLwpm',
+'dW5jdGlvbiByZW5kZXJUZWFjaGVycygpIHsKICAkKCcjdENvdW50JykudGV4dENvbnRlbnQgPSBTLnRlYWNoZXJzLmxlbmd0aDsK',
+'ICAkKCcjdFRhYmxlJykuaW5uZXJIVE1MID0gYDx0cj48dGggY2xhc3M9Im51bSI-IzwvdGg-PHRoPtin2YTYp9iz2YU8L3RoPjx0',
+'aD7Yp9mE2YXYp9iv2Kk8L3RoPjx0aD7Yp9mE2LXZgdmI2YEgKNin2K7YqtmK2KfYsdmKKTwvdGg-PHRoPtmF2LPYqtir2YbYp9ip',
+'INmF2YYg2KfZhNmF2LHYp9mC2KjYqTwvdGg-PHRoPtmF2YTYp9it2LjYp9iqPC90aD48dGg-PC90aD48L3RyPmAgKwogICAgUy50',
+'ZWFjaGVycy5tYXAoKHQsIGkpID0-IGA8dHIgZGF0YS1pZD0iJHt0LmlkfSI-PHRkIGNsYXNzPSJudW0iPiR7aSArIDF9PC90ZD4K',
+'ICAgICAgPHRkPjxpbnB1dCBkYXRhLWY9Im5hbWUiIHZhbHVlPSIke2VzYyh0Lm5hbWUpfSI-PC90ZD4KICAgICAgPHRkPjxpbnB1',
+'dCBkYXRhLWY9InN1YmplY3QiIHZhbHVlPSIke2VzYyh0LnN1YmplY3QpfSIgbGlzdD0ic3Viakxpc3QiPjwvdGQ-CiAgICAgIDx0',
+'ZD48aW5wdXQgZGF0YS1mPSJncmFkZXMiIHZhbHVlPSIke2VzYyh0LmdyYWRlcyl9IiBwbGFjZWhvbGRlcj0i2YXYq9mEOiAxMNiM',
+'IDExIj48L3RkPgogICAgICA8dGQgc3R5bGU9InRleHQtYWxpZ246Y2VudGVyIj48aW5wdXQgdHlwZT0iY2hlY2tib3giIGRhdGEt',
+'Zj0iZXhlbXB0IiR7dC5leGVtcHQgPyAnIGNoZWNrZWQnIDogJyd9PjwvdGQ-CiAgICAgIDx0ZD48aW5wdXQgZGF0YS1mPSJub3Rl',
+'cyIgdmFsdWU9IiR7ZXNjKHQubm90ZXMpfSI-PC90ZD4KICAgICAgPHRkPjxidXR0b24gY2xhc3M9IngiIGRhdGEtZGVsIHRpdGxl',
+'PSLYrdiw2YEiPuKcljwvYnV0dG9uPjwvdGQ-PC90cj5gKS5qb2luKCcnKSArCiAgICBgPGRhdGFsaXN0IGlkPSJzdWJqTGlzdCI-',
+'JHtbLi4ubmV3IFNldChTLmV4YW1zLm1hcChlID0-IGUuc3ViamVjdCkuY29uY2F0KFMudGVhY2hlcnMubWFwKHQgPT4gdC5zdWJq',
+'ZWN0KSkuZmlsdGVyKEJvb2xlYW4pKV0ubWFwKHMgPT4gYDxvcHRpb24gdmFsdWU9IiR7ZXNjKHMpfSI-YCkuam9pbignJyl9PC9k',
+'YXRhbGlzdD5gOwp9CiQoJyN0VGFibGUnKS5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsIGUgPT4gewogIGNvbnN0IHRyID0gZS50',
+'YXJnZXQuY2xvc2VzdCgndHJbZGF0YS1pZF0nKTsgaWYgKCF0cikgcmV0dXJuOwogIGNvbnN0IHQgPSB0ZWFjaGVyQnlJZCh0ci5k',
+'YXRhc2V0LmlkKSwgZiA9IGUudGFyZ2V0LmRhdGFzZXQuZjsKICB0W2ZdID0gZS50YXJnZXQudHlwZSA9PT0gJ2NoZWNrYm94JyA_',
+'IGUudGFyZ2V0LmNoZWNrZWQgOiBlLnRhcmdldC52YWx1ZTsgc2F2ZSgpOwp9KTsKJCgnI3RUYWJsZScpLmFkZEV2ZW50TGlzdGVu',
+'ZXIoJ2NsaWNrJywgZSA9PiB7CiAgaWYgKCFlLnRhcmdldC5jbG9zZXN0KCdbZGF0YS1kZWxdJykpIHJldHVybjsKICBjb25zdCBp',
+'ZCA9IGUudGFyZ2V0LmNsb3Nlc3QoJ3RyJykuZGF0YXNldC5pZDsKICBTLnRlYWNoZXJzID0gUy50ZWFjaGVycy5maWx0ZXIodCA9',
+'PiB0LmlkICE9PSBpZCk7IGRlbGV0ZSBTLmV4Y3VzZXNbaWRdOyBzYXZlKCk7IHJlbmRlclRlYWNoZXJzKCk7Cn0pOwokKCcjdEFk',
+'ZCcpLm9uY2xpY2sgPSAoKSA9PiB7IFMudGVhY2hlcnMucHVzaCh7IGlkOiB1aWQoKSwgbmFtZTogJycsIHN1YmplY3Q6ICcnLCBn',
+'cmFkZXM6ICcnLCBleGVtcHQ6IGZhbHNlLCBub3RlczogJycgfSk7IHNhdmUoKTsgcmVuZGVyVGVhY2hlcnMoKTsgJCgnI3RUYWJs',
+'ZSB0cjpsYXN0LWNoaWxkIGlucHV0JykuZm9jdXMoKTsgfTsKJCgnI3RDbGVhcicpLm9uY2xpY2sgPSAoKSA9PiB7IGlmIChjb25m',
+'aXJtKCfYrdiw2YEg2YPZhCDYp9mE2YXYudmE2YXYp9iq2J8nKSkgeyBTLnRlYWNoZXJzID0gW107IFMuZXhjdXNlcyA9IHt9OyBz',
+'YXZlKCk7IHJlbmRlclRlYWNoZXJzKCk7IH0gfTsKJCgnI3RUZW1wbGF0ZScpLm9uY2xpY2sgPSAoKSA9PiB7CiAgY29uc3Qgd2Ig',
+'PSBYTFNYLnV0aWxzLmJvb2tfbmV3KCk7CiAgWExTWC51dGlscy5ib29rX2FwcGVuZF9zaGVldCh3YiwgWExTWC51dGlscy5hb2Ff',
+'dG9fc2hlZXQoW1sn2KfYs9mFINin2YTZhdi52YTZhdipJywgJ9in2YTZhdin2K_YqScsICfYp9mE2LXZgdmI2YEnXSwgWyfZgdin',
+'2LfZhdipINiz2KfZhNmFINin2YTYrdin2LHYq9mK2KknLCAn2LHZitin2LbZitin2KonLCAnMTDYjCAxMSddLCBbJ9mF2LHZitmF',
+'INi52YTZiiDYp9mE2KjZhNmI2LTZitipJywgJ9mE2LrYqSDYudix2KjZitipJywgJyddXSksICfYp9mE2YXYudmE2YXYp9iqJyk7',
+'CiAgWExTWC53cml0ZUZpbGUod2IsICfZhtmF2YjYsNisLdin2YTZhdi52YTZhdin2KoueGxzeCcpOwp9OwoKLyogLS0tLSDYp9iz',
+'2KrYrtix2KfYrCDYp9mE2KPYs9mF2KfYoSDZhdmGINin2YTZhdmE2YHYp9iqIC0tLS0gKi8KY29uc3QgU1VCSl9SRSA9IC_YsdmK',
+'2KfYtnzYudix2KjZinzZhNi62Yd82KfZhtis2YTZitiyfGVuZ2xpc2h82LnZhNmI2YV82KfYs9mE2KfZhXzZgtix2KfZhnzYqtix',
+'2KjZitmHfNin2KzYqtmF2KfYuXzYr9ix2KfYs9in2Kp82YHZhtmI2YZ82YHZhtmKfNmF2YjYs9mK2YJ82K3Yp9iz2YjYqHzYrdin',
+'2LPYqHzYqtmC2YbZitmHfNmF2YfYp9ix2KfYqnzZgdmK2LLZitin2KF82YPZitmF2YrYp9ihfNin2K3Zitin2KF82KzYutix2KfZ',
+'gXzYqtin2LHZitiufNit2YrYp9iq2YrZh3zYsdmK2KfYr9mHfG1hdGh8c2NpZW5jZXzYqNiv2YbZitmHfNmH2LDYpyDZiNi32YbZ',
+'inzYqtmI2KzZitmHfNin2YLYqti12KfYr3zZgdmE2LPZgXzYudmE2YUg2YbZgdizLzsKY29uc3QgU1RPUF9SRSA9IC_Yp9mE2LXZ',
+'gXzYtdmBIHzYrdi12Yd82KfZhNit2LXZh3zZgdiz2K3Zh3zZgdiq2LHZh3zYp9mE2YHYqtix2Yd82KzYr9mI2YR82YXYr9ix2LPZ',
+'h3zYp9mE2YXYr9ix2LPZh3zYp9mE2YXYp9iv2Yd82YXYp9iv2Yd82KfZhNi02LnYqNmHfNi02LnYqNmHfNin2YTZitmI2YV82KfZ',
+'hNin2K3Yr3zYp9mE2KfYq9mG2YrZhnzYp9mE2KvZhNin2KvYp9ihfNin2YTYp9ix2KjYudin2KF82KfZhNiu2YXZitizfNin2YTY',
+'rNmF2LnZh3zYp9mE2LPYqNiqfNi52LTYsXzYp9mE2LnYp9i02LF82KfZhNiq2KfYs9i5fNin2YTYq9in2YXZhnzYp9mE2LPYp9io',
+'2Ll82KfZhNiz2KfYr9izfNin2YTYrtin2YXYs3zYp9mE2LHYp9io2Ll82KfZhNir2KfZhNirfNin2YTYq9in2YbZinzYp9mE2KfZ',
+'iNmEfNin2YTZhdis2YXZiNi5fNin2YTYp9is2YXYp9mE2Yp82YbYtdin2Kh82LnYr9ivfNiq2YjZgtmK2Ll82YXZhNin2K3YuNin',
+'2Kp82KfZhNin2LPZhXzYp9mE2YXYudmE2YXZh3zYp9mE2YXYudmE2YXYp9iqfNin2YTZhdi52YTZhXzYp9mE2KfYs9iq2KfYsNmH',
+'fNmI2LLYp9ix2Yd82YXYrdin2YHYuNmHfNmF2K_Zitix2YrZh3zYp9mE2LnYp9mFINin2YTYr9ix2KfYs9mKfNin2YTZgdi12YR8',
+'2KfZhNiq2KfYsdmK2K582KfZhNmF2LTYsdmB2Yd82KfZhNmF2K_Zitix2Yd82YXYs9in2LnYr3zYp9iu2LXYp9im2Yp82YXYrtiq',
+'2KjYsXzZhdi12KfYr9ixfNiz2KfYrdmHfNmC2KfYudmHfNmF2YPYqtiofNmG2LTYp9i3fNi32KfYqNmI2LF82KfZhti12LHYp9mB',
+'fNmF2YbYp9mI2KjZh3zYp9it2KrZitin2Ld82KfYrtiq2KjYp9ixfNin2YXYqtit2KfZhnzYtNi52KfYsXzYqNix2YbYp9mF2Kx8',
+'2LHZgtmFfNin2YTZiNmC2Kp82YXZhiB82KfZhNmJIC87CmZ1bmN0aW9uIHN0cmlwVGl0bGUocykgeyByZXR1cm4gU3RyaW5nKHMg',
+'Pz8gJycpLnJlcGxhY2UoL15ccyoo2KNccypbXC5cL1182KdccypbXC5cL1182KfZhNij2LPYqtin2LDYqXzYp9mE2KfYs9iq2KfY',
+'sNipfNin2YTYo9iz2KrYp9iwfNin2YTYp9iz2KrYp9iwfNin2YTZhdi52YTZhdipfNin2YTZhdi52YTZhXzYo9iz2KrYp9iw2Kl8',
+'2KfYs9iq2KfYsNipfNmFXHMqXC982K9ccypcLilccyovLCAnJykudHJpbSgpOyB9CmZ1bmN0aW9uIGxvb2tzTGlrZU5hbWUocmF3',
+'KSB7CiAgY29uc3QgcyA9IHN0cmlwVGl0bGUocmF3KTsKICBpZiAoIXMgfHwgcy5sZW5ndGggPCA1IHx8IHMubGVuZ3RoID4gNDUg',
+'fHwgL1swLTnZoC3ZqV0vLnRlc3QocykgfHwgL1thLXpdL2kudGVzdChzKSkgcmV0dXJuIGZhbHNlOwogIGlmICghL15bXHUwNjAw',
+'Ldu_XHMn2YBdKyQvLnRlc3QocykpIHJldHVybiBmYWxzZTsKICBjb25zdCBuID0gbm9ybShzKSwgd29yZHMgPSBuLnNwbGl0KCcg',
+'Jyk7CiAgaWYgKHdvcmRzLmxlbmd0aCA8IDIgfHwgd29yZHMubGVuZ3RoID4gNiB8fCB3b3Jkcy5zb21lKHcgPT4gdy5sZW5ndGgg',
+'PCAyICYmIHcgIT09ICfYqNmGJykpIHJldHVybiBmYWxzZTsKICBpZiAoU1VCSl9SRS50ZXN0KG4pIHx8IFNUT1BfUkUudGVzdCgn',
+'ICcgKyBuICsgJyAnKSkgcmV0dXJuIGZhbHNlOwogIHJldHVybiB0cnVlOwp9CmZ1bmN0aW9uIGd1ZXNzU3ViamVjdCh0eHQpIHsg',
+'Y29uc3QgdCA9IHRvTGF0aW5EaWdpdHModHh0KS5yZXBsYWNlKC9bMC05XStccypbXC9cXC1dP1xzKlswLTldKi9nLCAnJykucmVw',
+'bGFjZSgvXHMrL2csICcgJykudHJpbSgpLCBuID0gbm9ybSh0KTsgcmV0dXJuIFNVQkpfUkUudGVzdChuKSAmJiBuLnNwbGl0KCcg',
+'JykubGVuZ3RoIDw9IDQgPyB0IDogJyc7IH0KCi8qINmK2YLYsdijINij2Yog2YXZhNmBINmI2YrYudmK2K8g2YLYp9im2YXYqSDY',
+'o9mI2LHYp9mCOiBbe25hbWUsIGFvYX1dICovCmFzeW5jIGZ1bmN0aW9uIHJlYWRBbnkoZmlsZSkgewogIGNvbnN0IGJ1ZiA9IG5l',
+'dyBVaW50OEFycmF5KGF3YWl0IGZpbGUuYXJyYXlCdWZmZXIoKSksIGV4dCA9IGZpbGUubmFtZS5zcGxpdCgnLicpLnBvcCgpLnRv',
+'TG93ZXJDYXNlKCk7CiAgaWYgKGV4dCA9PT0gJ3BkZicgfHwgKGJ1ZlswXSA9PT0gMHgyNSAmJiBidWZbMV0gPT09IDB4NTApKSBy',
+'ZXR1cm4gYXdhaXQgcmVhZFBERihidWYpOwogIGlmIChleHQgPT09ICdkb2N4JykgcmV0dXJuIHJlYWREb2N4KGJ1Zik7CiAgaWYg',
+'KFsneGxzeCcsICd4bHMnLCAnb2RzJywgJ3hsc20nXS5pbmNsdWRlcyhleHQpIHx8IChidWZbMF0gPT09IDB4NTAgJiYgYnVmWzFd',
+'ID09PSAweDRCKSB8fCAoYnVmWzBdID09PSAweEQwICYmIGJ1ZlsxXSA9PT0gMHhDRikpIHsKICAgIGNvbnN0IHdiID0gWExTWC5y',
+'ZWFkKGJ1ZiwgeyB0eXBlOiAnYXJyYXknLCBjZWxsRGF0ZXM6IHRydWUgfSk7CiAgICByZXR1cm4gd2IuU2hlZXROYW1lcy5tYXAo',
+'bmFtZSA9PiAoeyBuYW1lLCBhb2E6IFhMU1gudXRpbHMuc2hlZXRfdG9fanNvbih3Yi5TaGVldHNbbmFtZV0sIHsgaGVhZGVyOiAx',
+'LCByYXc6IHRydWUsIGRlZnZhbDogJycgfSkgfSkpOwogIH0KICByZXR1cm4gW3sgbmFtZTogJycsIGFvYTogcGFyc2VUZXh0KG5l',
+'dyBUZXh0RGVjb2RlcigndXRmLTgnKS5kZWNvZGUoYnVmKSkgfV07Cn0KZnVuY3Rpb24gcGFyc2VUZXh0KHRleHQpIHsKICB0ZXh0',
+'ID0gdGV4dC5yZXBsYWNlKC9eXHVGRUZGLywgJycpOwogIGNvbnN0IGZpcnN0ID0gdGV4dC5zcGxpdCgnXG4nKVswXTsKICBjb25z',
+'dCBzZXAgPSBmaXJzdC5pbmNsdWRlcygnXHQnKSA_ICdcdCcgOiAoZmlyc3Quc3BsaXQoJzsnKS5sZW5ndGggPiBmaXJzdC5zcGxp',
+'dCgnLCcpLmxlbmd0aCA_ICc7JyA6ICcsJyk7CiAgY29uc3Qgcm93cyA9IFtdOyBsZXQgcm93ID0gW10sIGNlbGwgPSAnJywgcSA9',
+'IGZhbHNlOwogIGZvciAobGV0IGkgPSAwOyBpIDwgdGV4dC5sZW5ndGg7IGkrKykgewogICAgY29uc3QgYyA9IHRleHRbaV07CiAg',
+'ICBpZiAocSkgeyBpZiAoYyA9PT0gJyInKSB7IGlmICh0ZXh0W2kgKyAxXSA9PT0gJyInKSB7IGNlbGwgKz0gJyInOyBpKys7IH0g',
+'ZWxzZSBxID0gZmFsc2U7IH0gZWxzZSBjZWxsICs9IGM7IH0KICAgIGVsc2UgaWYgKGMgPT09ICciJyAmJiAhY2VsbCkgcSA9IHRy',
+'dWU7CiAgICBlbHNlIGlmIChjID09PSBzZXApIHsgcm93LnB1c2goY2VsbCk7IGNlbGwgPSAnJzsgfQogICAgZWxzZSBpZiAoYyA9',
+'PT0gJ1xuJykgeyByb3cucHVzaChjZWxsKTsgcm93cy5wdXNoKHJvdyk7IHJvdyA9IFtdOyBjZWxsID0gJyc7IH0KICAgIGVsc2Ug',
+'aWYgKGMgIT09ICdccicpIGNlbGwgKz0gYzsKICB9CiAgaWYgKGNlbGwgfHwgcm93Lmxlbmd0aCkgeyByb3cucHVzaChjZWxsKTsg',
+'cm93cy5wdXNoKHJvdyk7IH0KICByZXR1cm4gcm93czsKfQphc3luYyBmdW5jdGlvbiByZWFkUERGKGJ1ZikgewogIGlmICghd2lu',
+'ZG93LnBkZmpzTGliKSB0aHJvdyBuZXcgRXJyb3IoJ9mF2YPYqtio2KkgUERGINi62YrYsSDZhdit2YVcdTA2NTHZhNipJyk7CiAg',
+'cGRmanNMaWIuR2xvYmFsV29ya2VyT3B0aW9ucy53b3JrZXJTcmMgPSB3aW5kb3cuUERGX1dPUktFUiB8fCAnbGliL3BkZi53b3Jr',
+'ZXIubWluLmpzJzsKICBjb25zdCBwZGYgPSBhd2FpdCBwZGZqc0xpYi5nZXREb2N1bWVudCh7IGRhdGE6IGJ1ZiwgaXNFdmFsU3Vw',
+'cG9ydGVkOiBmYWxzZSB9KS5wcm9taXNlOwogIGNvbnN0IGFvYSA9IFtdOwogIGZvciAobGV0IHAgPSAxOyBwIDw9IHBkZi5udW1Q',
+'YWdlczsgcCsrKSB7CiAgICBjb25zdCB0YyA9IGF3YWl0IChhd2FpdCBwZGYuZ2V0UGFnZShwKSkuZ2V0VGV4dENvbnRlbnQoKTsK',
+'ICAgIGNvbnN0IGxpbmVzID0ge307CiAgICB0Yy5pdGVtcy5mb3JFYWNoKGl0ID0-IHsgaWYgKCFpdC5zdHIudHJpbSgpKSByZXR1',
+'cm47IGNvbnN0IHkgPSBNYXRoLnJvdW5kKGl0LnRyYW5zZm9ybVs1XSAvIDMpOyAobGluZXNbeV0gPSBsaW5lc1t5XSB8fCBbXSku',
+'cHVzaChpdCk7IH0pOwogICAgT2JqZWN0LmtleXMobGluZXMpLnNvcnQoKGEsIGIpID0-IGIgLSBhKS5mb3JFYWNoKHkgPT4gewog',
+'ICAgICBjb25zdCBpdGVtcyA9IGxpbmVzW3ldLnNvcnQoKGEsIGIpID0-IGIudHJhbnNmb3JtWzRdIC0gYS50cmFuc2Zvcm1bNF0p',
+'OwogICAgICAvLyDZhtiv2YXYrCDYp9mE2YLYt9i5INin2YTZhdiq2YLYp9ix2KjYqSDZgdmKINiu2KfZhtipINmI2KfYrdiv2KkK',
+'ICAgICAgLy8g2KfZhNi52YbYp9i12LEg2YXYsdiq2KjYqSDZhdmGINin2YTZitmF2YrZhiDZhNmE2YrYs9in2LHYmyDYp9mE2YHY',
+'rNmI2Kkg2KfZhNi12LrZitix2KkgPSDZhtmB2LMg2KfZhNmD2YTZhdip2Iwg2KfZhNmF2KrZiNiz2LfYqSA9INmF2LPYp9mB2KnY',
+'jCDYp9mE2YPYqNmK2LHYqSA9INiu2KfZhtipINis2K_Zitiv2KkKICAgICAgY29uc3QgY2VsbHMgPSBbXTsgbGV0IGN1ciA9IG51',
+'bGw7CiAgICAgIGl0ZW1zLmZvckVhY2goaXQgPT4gewogICAgICAgIGNvbnN0IHggPSBpdC50cmFuc2Zvcm1bNF0sIHcgPSBpdC53',
+'aWR0aCB8fCAwLCBmcyA9IE1hdGguYWJzKGl0LnRyYW5zZm9ybVswXSkgfHwgMTA7CiAgICAgICAgY29uc3QgZ2FwID0gY3VyID8g',
+'Y3VyLmxlZnQgLSAoeCArIHcpIDogSW5maW5pdHk7CiAgICAgICAgaWYgKGdhcCA8IGZzICogMS4yKSB7IGN1ci50ZXh0ICs9IChn',
+'YXAgPiBmcyAqIDAuMTggPyAnICcgOiAnJykgKyBpdC5zdHI7IGN1ci5sZWZ0ID0geDsgfQogICAgICAgIGVsc2UgeyBjdXIgPSB7',
+'IHRleHQ6IGl0LnN0ciwgbGVmdDogeCB9OyBjZWxscy5wdXNoKGN1cik7IH0KICAgICAgfSk7CiAgICAgIGFvYS5wdXNoKGNlbGxz',
+'Lm1hcChjID0-IGMudGV4dC5ub3JtYWxpemUoJ05GS0MnKS5yZXBsYWNlKC9ccysvZywgJyAnKS50cmltKCkpKTsKICAgIH0pOwog',
+'IH0KICByZXR1cm4gW3sgbmFtZTogJ1BERicsIGFvYSB9XTsKfQpmdW5jdGlvbiByZWFkRG9jeChidWYpIHsKICBjb25zdCBjZmIg',
+'PSBYTFNYLkNGQi5yZWFkKGJ1ZiwgeyB0eXBlOiAnYXJyYXknIH0pOwogIGNvbnN0IGYgPSBYTFNYLkNGQi5maW5kKGNmYiwgJ3dv',
+'cmQvZG9jdW1lbnQueG1sJykgfHwgWExTWC5DRkIuZmluZChjZmIsICcvd29yZC9kb2N1bWVudC54bWwnKTsKICBpZiAoIWYpIHRo',
+'cm93IG5ldyBFcnJvcign2YTZhSDYo9is2K8g2YXYrdiq2YjZiSDZhdmE2YEgV29yZCcpOwogIGNvbnN0IHhtbCA9IG5ldyBUZXh0',
+'RGVjb2RlcigndXRmLTgnKS5kZWNvZGUoZi5jb250ZW50KTsKICBjb25zdCB0eHQgPSB4ID0-IHgucmVwbGFjZSgvPHc6dGFiXC8-',
+'L2csICcgJykucmVwbGFjZSgvPFwvdzpwPi9nLCAnXG4nKS5yZXBsYWNlKC88W14-XSs-L2csICcnKS5yZXBsYWNlKC8mYW1wOy9n',
+'LCAnJicpLnJlcGxhY2UoLyZsdDsvZywgJzwnKS5yZXBsYWNlKC8mZ3Q7L2csICc-JykucmVwbGFjZSgvJnF1b3Q7L2csICciJyku',
+'cmVwbGFjZSgvJmFwb3M7L2csICInIik7CiAgY29uc3QgYW9hID0gW107CiAgLy8g2LXZgdmI2YEg2KfZhNis2K_Yp9mI2YQKICAo',
+'eG1sLm1hdGNoKC88dzp0clsgPl1bXHNcU10qPzxcL3c6dHI-L2cpIHx8IFtdKS5mb3JFYWNoKHRyID0-IGFvYS5wdXNoKCh0ci5t',
+'YXRjaCgvPHc6dGNbID5dW1xzXFNdKj88XC93OnRjPi9nKSB8fCBbXSkubWFwKHRjID0-IHR4dCh0YykudHJpbSgpKSkpOwogIC8v',
+'INin2YTZgdmC2LHYp9iqINiu2KfYsdisINin2YTYrNiv2KfZiNmECiAgdHh0KHhtbC5yZXBsYWNlKC88dzp0YmxbID5dW1xzXFNd',
+'Kj88XC93OnRibD4vZywgJycpKS5zcGxpdCgnXG4nKS5mb3JFYWNoKGwgPT4geyBpZiAobC50cmltKCkpIGFvYS5wdXNoKFtsLnRy',
+'aW0oKV0pOyB9KTsKICByZXR1cm4gW3sgbmFtZTogJ1dvcmQnLCBhb2EgfV07Cn0KCi8qINin2LPYqtiu2LHYp9isINin2YTZhdix',
+'2LTYrdin2Kog2YXZhiDYp9mE2KPZiNix2KfZgiAqLwpmdW5jdGlvbiBleHRyYWN0VGVhY2hlcnMoc2hlZXRzKSB7CiAgY29uc3Qg',
+'Zm91bmQgPSBuZXcgTWFwKCk7IC8vIG5vcm1OYW1lIC0-IHtuYW1lLCBzdWJqOnt9LCBjb3VudH0KICBjb25zdCBhZGQgPSAobmFt',
+'ZSwgc3ViaikgPT4gewogICAgY29uc3QgY2xlYW4gPSBzdHJpcFRpdGxlKG5hbWUpLnJlcGxhY2UoL1xzKy9nLCAnICcpLnRyaW0o',
+'KTsgaWYgKCFsb29rc0xpa2VOYW1lKGNsZWFuKSkgcmV0dXJuOwogICAgY29uc3QgayA9IG5vcm0oY2xlYW4pOyBjb25zdCBvID0g',
+'Zm91bmQuZ2V0KGspIHx8IHsgbmFtZTogY2xlYW4sIHN1Ymo6IHt9LCBjb3VudDogMCB9OwogICAgby5jb3VudCsrOyBpZiAoc3Vi',
+'aikgby5zdWJqW3N1YmpdID0gKG8uc3VialtzdWJqXSB8fCAwKSArIDE7IGZvdW5kLnNldChrLCBvKTsKICB9OwogIGZvciAoY29u',
+'c3QgeyBhb2EgfSBvZiBzaGVldHMpIHsKICAgIC8vINmH2YQg2YrZiNis2K8g2LnZhdmI2K8g2LnZhtmI2KfZhtmHICLYp9mE2KfY',
+'s9mFIiDYo9mIICLYp9mE2YXYudmE2YXYqSLYnwogICAgbGV0IGhkclJvdyA9IC0xLCBuYW1lQ29sID0gLTEsIHN1YmpDb2wgPSAt',
+'MTsKICAgIGZvciAobGV0IHIgPSAwOyByIDwgTWF0aC5taW4oMTIsIGFvYS5sZW5ndGgpICYmIGhkclJvdyA8IDA7IHIrKykgewog',
+'ICAgICBjb25zdCByb3cgPSBhb2Fbcl0ubWFwKGMgPT4gbm9ybShjKSk7CiAgICAgIGNvbnN0IG5jID0gcm93LmZpbmRJbmRleChj',
+'ID0-IC9eKNin2YQpP9in2LPZhXzYp9mE2YXYudmE2YV82KfZhNin2LPYqtin2LB82KfYs9mFINin2YTZhdi52YTZhS8udGVzdChj',
+'KSAmJiBjLmxlbmd0aCA8IDI1KTsKICAgICAgaWYgKG5jID49IDApIHsgaGRyUm93ID0gcjsgbmFtZUNvbCA9IG5jOyBzdWJqQ29s',
+'ID0gcm93LmZpbmRJbmRleCgoYywgaikgPT4gaiAhPT0gbmMgJiYgL9mF2KfYr9mHfNiq2K7Ytdi1fNin2YTZhdmC2LHYsS8udGVz',
+'dChjKSAmJiBjLmxlbmd0aCA8IDIwKTsgfQogICAgfQogICAgaWYgKGhkclJvdyA-PSAwKSB7CiAgICAgIGZvciAoY29uc3Qgcm93',
+'IG9mIGFvYS5zbGljZShoZHJSb3cgKyAxKSkgYWRkKFN0cmluZyhyb3dbbmFtZUNvbF0gPz8gJycpLCBzdWJqQ29sID49IDAgPyBT',
+'dHJpbmcocm93W3N1YmpDb2xdID8_ICcnKS50cmltKCkgOiAnJyk7CiAgICB9CiAgICAvLyDZhdiz2K0g2YPZhCDYp9mE2K7Yp9mG',
+'2KfYqiAo2KfZhNis2K_ZiNmEINin2YTZhdiv2LHYs9mKOiDYp9mE2KfYs9mFINiv2KfYrtmEINiu2KfZhtipINmF2Lkg2KfZhNmF',
+'2KfYr9ipINij2K3Zitin2YbYp1x1MDY0QikKICAgIGZvciAoY29uc3Qgcm93IG9mIGFvYSkgewogICAgICBjb25zdCByb3dTdWJq',
+'ID0gcm93Lm1hcChjID0-IGd1ZXNzU3ViamVjdChTdHJpbmcoYyA_PyAnJykpKS5maW5kKEJvb2xlYW4pIHx8ICcnOwogICAgICBm',
+'b3IgKGNvbnN0IGMgb2Ygcm93KSB7CiAgICAgICAgaWYgKGMgaW5zdGFuY2VvZiBEYXRlIHx8IHR5cGVvZiBjID09PSAnbnVtYmVy',
+'JykgY29udGludWU7CiAgICAgICAgY29uc3QgcGFydHMgPSBTdHJpbmcoYyA_PyAnJykuc3BsaXQoL1xufFst4oCT4oCUOnzYjCxc',
+'LygpXXxcc3syLH0vKS5tYXAoeCA9PiB4LnRyaW0oKSkuZmlsdGVyKEJvb2xlYW4pOwogICAgICAgIGNvbnN0IHN1YmogPSBwYXJ0',
+'cy5tYXAoZ3Vlc3NTdWJqZWN0KS5maW5kKEJvb2xlYW4pIHx8IHJvd1N1Ymo7CiAgICAgICAgcGFydHMuZm9yRWFjaChwID0-IHsK',
+'ICAgICAgICAgIGlmIChsb29rc0xpa2VOYW1lKHApKSByZXR1cm4gYWRkKHAsIHN1YmopOwogICAgICAgICAgLy8gItmB2KfYt9mF',
+'2Kkg2LPYp9mE2YUg2KfZhNit2KfYsdir2YrYqSDYsdmK2KfYttmK2KfYqiIg4oaQINin2LPZhSArINmF2KfYr9ipINmB2Yog2YbZ',
+'gdizINin2YTYrtin2YbYqQogICAgICAgICAgY29uc3QgdyA9IHN0cmlwVGl0bGUocCkuc3BsaXQoL1xzKy8pOwogICAgICAgICAg',
+'Zm9yIChsZXQgayA9IHcubGVuZ3RoIC0gMTsgayA-PSAyOyBrLS0pIHsKICAgICAgICAgICAgY29uc3QgYSA9IHcuc2xpY2UoMCwg',
+'aykuam9pbignICcpLCBiID0gdy5zbGljZShrKS5qb2luKCcgJyk7CiAgICAgICAgICAgIGlmIChsb29rc0xpa2VOYW1lKGEpICYm',
+'IGd1ZXNzU3ViamVjdChiKSkgcmV0dXJuIGFkZChhLCBndWVzc1N1YmplY3QoYikpOwogICAgICAgICAgICBjb25zdCBhMiA9IHcu',
+'c2xpY2Uody5sZW5ndGggLSBrKS5qb2luKCcgJyksIGIyID0gdy5zbGljZSgwLCB3Lmxlbmd0aCAtIGspLmpvaW4oJyAnKTsKICAg',
+'ICAgICAgICAgaWYgKGxvb2tzTGlrZU5hbWUoYTIpICYmIGd1ZXNzU3ViamVjdChiMikpIHJldHVybiBhZGQoYTIsIGd1ZXNzU3Vi',
+'amVjdChiMikpOwogICAgICAgICAgfQogICAgICAgIH0pOwogICAgICB9CiAgICB9CiAgfQogIHJldHVybiBbLi4uZm91bmQudmFs',
+'dWVzKCldLm1hcChvID0-ICh7IG5hbWU6IG8ubmFtZSwgY291bnQ6IG8uY291bnQsIHN1YmplY3Q6IE9iamVjdC5lbnRyaWVzKG8u',
+'c3Viaikuc29ydCgoYSwgYikgPT4gYlsxXSAtIGFbMV0pWzBdPy5bMF0gfHwgJycgfSkpCiAgICAuc29ydCgoYSwgYikgPT4gYi5j',
+'b3VudCAtIGEuY291bnQgfHwgYS5uYW1lLmxvY2FsZUNvbXBhcmUoYi5uYW1lLCAnYXInKSk7Cn0KZnVuY3Rpb24gc2hvd0NhbmRp',
+'ZGF0ZXMobGlzdCkgewogIGNvbnN0IGV4aXN0aW5nID0gbmV3IFNldChTLnRlYWNoZXJzLm1hcCh0ID0-IG5vcm1OYW1lKHQubmFt',
+'ZSkpKTsKICBjb25zdCBmcmVzaCA9IGxpc3QuZmlsdGVyKGMgPT4gIWV4aXN0aW5nLmhhcyhub3JtKGMubmFtZSkpKTsKICBpZiAo',
+'IWxpc3QubGVuZ3RoKSB7ICQoJyN0Q2FuZGlkYXRlcycpLmlubmVySFRNTCA9IGA8ZGl2IGNsYXNzPSJ3YXJuIj7ZhNmFINij2LPY',
+'qti32Lkg2KfZhNi52KvZiNixINi52YTZiSDYo9iz2YXYp9ihINmB2Yog2YfYsNinINin2YTZhdmE2YEuINis2LFcdTA2NTHYqNmK',
+'INmF2YTZgSBFeGNlbCDYo9mIINin2YTYtdmC2Yog2KfZhNij2LPZhdin2KEg2YHZiiDYp9mE2YXYsdio2LkuPC9kaXY-YDsgcmV0',
+'dXJuOyB9CiAgJCgnI3RDYW5kaWRhdGVzJykuaW5uZXJIVE1MID0gYDxkaXYgY2xhc3M9Im9rIj7ZiNis2K_YqiA8Yj4ke2xpc3Qu',
+'bGVuZ3RofTwvYj4g2KfYs9mF2KdcdTA2NEIgKCR7bGlzdC5sZW5ndGggLSBmcmVzaC5sZW5ndGh9INmF2YjYrNmI2K8g2YXYs9io',
+'2YLYp1x1MDY0QikuINix2KfYrNi52Yog2KfZhNmC2KfYptmF2Kk6INij2LLZitmE2Yog2LnZhNin2YXYqSDinJQg2LnZhiDYo9mK',
+'INi02YrYoSDZhNmK2LMg2KfYs9mFINmF2LnZhNmF2KnYjCDZiNmK2YXZg9mG2YMg2KrYudiv2YrZhCDYp9mE2KfYs9mFINmI2KfZ',
+'hNmF2KfYr9ipLjwvZGl2PgogICAgPGRpdiBjbGFzcz0icm93IHdyYXAiIHN0eWxlPSJtYXJnaW4tdG9wOjZweCI-PGJ1dHRvbiBj',
+'bGFzcz0iYnRuIHNtIGdob3N0IiBpZD0iY0FsbCI-2KrYrdiv2YrYryDYp9mE2YPZhDwvYnV0dG9uPjxidXR0b24gY2xhc3M9ImJ0',
+'biBzbSBnaG9zdCIgaWQ9ImNOb25lIj7YpdmE2LrYp9ihINin2YTZg9mEPC9idXR0b24-PC9kaXY-CiAgICA8ZGl2IGNsYXNzPSJj',
+'YW5kcyI-JHtmcmVzaC5tYXAoKGMsIGkpID0-IGA8bGFiZWw-PGlucHV0IHR5cGU9ImNoZWNrYm94IiBkYXRhLWNpPSIke2l9IiBj',
+'aGVja2VkPjxpbnB1dCB0eXBlPSJ0ZXh0IiBkYXRhLWNuPSIke2l9IiB2YWx1ZT0iJHtlc2MoYy5uYW1lKX0iPjxpbnB1dCB0eXBl',
+'PSJ0ZXh0IiBkYXRhLWNzPSIke2l9IiB2YWx1ZT0iJHtlc2MoYy5zdWJqZWN0KX0iIHBsYWNlaG9sZGVyPSLYp9mE2YXYp9iv2Kki',
+'IHN0eWxlPSJtYXgtd2lkdGg6OTVweCI-JHtjLmNvdW50ID4gMSA_IGA8c21hbGw-w5cke2MuY291bnR9PC9zbWFsbD5gIDogJyd9',
+'PC9sYWJlbD5gKS5qb2luKCcnKX08L2Rpdj4KICAgIDxidXR0b24gY2xhc3M9ImJ0biIgaWQ9ImNBZGQiPuKelSDYpdi22KfZgdip',
+'INin2YTZhdit2K_YryDYpdmE2Ykg2KfZhNmC2KfYptmF2Kk8L2J1dHRvbj4gPGJ1dHRvbiBjbGFzcz0iYnRuIGdob3N0IiBpZD0i',
+'Y0NhbmNlbCI-2KXZhNi62KfYoTwvYnV0dG9uPmA7CiAgJCgnI2NBbGwnKS5vbmNsaWNrID0gKCkgPT4gJCQoJ1tkYXRhLWNpXScp',
+'LmZvckVhY2goeCA9PiB4LmNoZWNrZWQgPSB0cnVlKTsKICAkKCcjY05vbmUnKS5vbmNsaWNrID0gKCkgPT4gJCQoJ1tkYXRhLWNp',
+'XScpLmZvckVhY2goeCA9PiB4LmNoZWNrZWQgPSBmYWxzZSk7CiAgJCgnI2NDYW5jZWwnKS5vbmNsaWNrID0gKCkgPT4gJCgnI3RD',
+'YW5kaWRhdGVzJykuaW5uZXJIVE1MID0gJyc7CiAgJCgnI2NBZGQnKS5vbmNsaWNrID0gKCkgPT4gewogICAgbGV0IG4gPSAwOwog',
+'ICAgJCQoJ1tkYXRhLWNpXScpLmZpbHRlcih4ID0-IHguY2hlY2tlZCkuZm9yRWFjaCh4ID0-IHsKICAgICAgY29uc3QgaSA9IHgu',
+'ZGF0YXNldC5jaSwgbmFtZSA9ICQoYFtkYXRhLWNuPSIke2l9Il1gKS52YWx1ZS50cmltKCksIHN1YmplY3QgPSAkKGBbZGF0YS1j',
+'cz0iJHtpfSJdYCkudmFsdWUudHJpbSgpOwogICAgICBpZiAobmFtZSAmJiAhUy50ZWFjaGVycy5zb21lKHQgPT4gbm9ybU5hbWUo',
+'dC5uYW1lKSA9PT0gbm9ybShuYW1lKSkpIHsgUy50ZWFjaGVycy5wdXNoKHsgaWQ6IHVpZCgpLCBuYW1lLCBzdWJqZWN0LCBncmFk',
+'ZXM6ICcnLCBleGVtcHQ6IGZhbHNlLCBub3RlczogJycgfSk7IG4rKzsgfQogICAgfSk7CiAgICBzYXZlKCk7ICQoJyN0Q2FuZGlk',
+'YXRlcycpLmlubmVySFRNTCA9ICcnOyByZW5kZXJUZWFjaGVycygpOyB0b2FzdChg2KrZhdiqINil2LbYp9mB2KkgJHtufSDZhdi5',
+'2YTZhdipYCk7CiAgfTsKfQokKCcjdEZpbGUnKS5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLCBhc3luYyBlID0-IHsKICB0cnkg',
+'ewogICAgbGV0IHNoZWV0cyA9IFtdOwogICAgZm9yIChjb25zdCBmIG9mIGUudGFyZ2V0LmZpbGVzKSBzaGVldHMgPSBzaGVldHMu',
+'Y29uY2F0KGF3YWl0IHJlYWRBbnkoZikpOwogICAgc2hvd0NhbmRpZGF0ZXMoZXh0cmFjdFRlYWNoZXJzKHNoZWV0cykpOwogIH0g',
+'Y2F0Y2ggKGVycikgeyBjb25zb2xlLmVycm9yKGVycik7IHRvYXN0KCfimqBcdUZFMEYg2KrYudiwXHUwNjUx2LHYqiDZgtix2KfY',
+'odipINin2YTZhdmE2YE6ICcgKyBlcnIubWVzc2FnZSwgNTAwMCk7IH0KICBlLnRhcmdldC52YWx1ZSA9ICcnOwp9KTsKJCgnI3RQ',
+'YXN0ZUJ0bicpLm9uY2xpY2sgPSAoKSA9PiB7CiAgY29uc3QgbGluZXMgPSAkKCcjdFBhc3RlJykudmFsdWUuc3BsaXQoJ1xuJyku',
+'bWFwKGwgPT4gbC50cmltKCkpLmZpbHRlcihCb29sZWFuKTsKICAvLyDZg9mEINiz2LfYsTog2KfYs9mFIFvZgdin2LXZhCDZhdin',
+'2K_YqV0KICBjb25zdCBsaXN0ID0gW107CiAgZm9yIChjb25zdCBsIG9mIGxpbmVzKSB7CiAgICBjb25zdCBwYXJ0cyA9IGwuc3Bs',
+'aXQoL1x0fFst4oCT4oCU2IwsOnxdLykubWFwKHggPT4geC50cmltKCkpLmZpbHRlcihCb29sZWFuKTsKICAgIGNvbnN0IG5hbWUg',
+'PSBwYXJ0cy5maW5kKHAgPT4gbG9va3NMaWtlTmFtZShwKSkgfHwgKHBhcnRzWzBdICYmICFndWVzc1N1YmplY3QocGFydHNbMF0p',
+'ID8gc3RyaXBUaXRsZShwYXJ0c1swXSkgOiAnJyk7CiAgICBpZiAobmFtZSkgbGlzdC5wdXNoKHsgbmFtZTogc3RyaXBUaXRsZShu',
+'YW1lKSwgc3ViamVjdDogcGFydHMubWFwKGd1ZXNzU3ViamVjdCkuZmluZChCb29sZWFuKSB8fCBwYXJ0cy5maW5kKHAgPT4gcCAh',
+'PT0gbmFtZSAmJiAhL1xkLy50ZXN0KHApKSB8fCAnJywgY291bnQ6IDEgfSk7CiAgfQogIGlmICghbGlzdC5sZW5ndGgpIHJldHVy',
+'biB0b2FzdCgn2YTZhSDYo9is2K8g2KPYs9mF2KfYoScpOwogIHNob3dDYW5kaWRhdGVzKGxpc3QpOwp9OwoKLyogPT09PT09PT09',
+'PT09PT09PT09PT09PT09PT09PSDYp9mE2KfZhdiq2K3Yp9mG2KfYqiA9PT09PT09PT09PT09PT09PT09PT09PT09PT09ICovCmZ1',
+'bmN0aW9uIGV4YW1EYXRlcygpIHsgcmV0dXJuIFsuLi5uZXcgU2V0KFMuZXhhbXMubWFwKGUgPT4gZS5kYXRlKS5maWx0ZXIoQm9v',
+'bGVhbikpXS5zb3J0KCk7IH0KZnVuY3Rpb24gc2Vzc2lvbnMoKSB7CiAgY29uc3QgbSA9IG5ldyBNYXAoKTsKICBmb3IgKGNvbnN0',
+'IGUgb2YgUy5leGFtcykgewogICAgaWYgKCFlLmRhdGUpIGNvbnRpbnVlOwogICAgY29uc3QgayA9IGUuZGF0ZSArICd8JyArIChl',
+'LnBlcmlvZCB8fCAnMScpOwogICAgaWYgKCFtLmhhcyhrKSkgbS5zZXQoaywgeyBrZXk6IGssIGRhdGU6IGUuZGF0ZSwgcGVyaW9k',
+'OiBlLnBlcmlvZCB8fCAnMScsIGV4YW1zOiBbXSB9KTsKICAgIG0uZ2V0KGspLmV4YW1zLnB1c2goZSk7CiAgfQogIHJldHVybiBb',
+'Li4ubS52YWx1ZXMoKV0uc29ydCgoYSwgYikgPT4gYS5rZXkubG9jYWxlQ29tcGFyZShiLmtleSwgJ2VuJywgeyBudW1lcmljOiB0',
+'cnVlIH0pKTsKfQpjb25zdCBwZXJpb2RzT24gPSBkYXRlID0-IG5ldyBTZXQoUy5leGFtcy5maWx0ZXIoZSA9PiBlLmRhdGUgPT09',
+'IGRhdGUpLm1hcChlID0-IGUucGVyaW9kIHx8ICcxJykpLnNpemU7CmNvbnN0IGRheUNmZyA9IGRhdGUgPT4gKFMuZGF5c1tkYXRl',
+'XSA9IFMuZGF5c1tkYXRlXSB8fCB7IGhhbGxzOiAnJywgZmxvb3I6ICcnIH0pOwoKZnVuY3Rpb24gcmVuZGVyRXhhbXMoKSB7CiAg',
+'Uy5leGFtcy5zb3J0KChhLCBiKSA9PiAoYS5kYXRlIHx8ICc5JykubG9jYWxlQ29tcGFyZShiLmRhdGUgfHwgJzknKSB8fCBTdHJp',
+'bmcoYS5wZXJpb2QpLmxvY2FsZUNvbXBhcmUoU3RyaW5nKGIucGVyaW9kKSkgfHwgU3RyaW5nKGEuZ3JhZGUpLmxvY2FsZUNvbXBh',
+'cmUoU3RyaW5nKGIuZ3JhZGUpLCAnYXInLCB7IG51bWVyaWM6IHRydWUgfSkpOwogICQoJyNlVGFibGUnKS5pbm5lckhUTUwgPSBg',
+'PHRyPjx0aCBjbGFzcz0ibnVtIj4jPC90aD48dGg-2KfZhNiq2KfYsdmK2K48L3RoPjx0aD7Yp9mE2YrZiNmFPC90aD48dGg-2KfZ',
+'hNmB2KrYsdipPC90aD48dGg-2KfZhNi12YE8L3RoPjx0aD7Yp9mE2YXYp9iv2Kk8L3RoPjx0aD7Yp9mE2YjZgtiqPC90aD48dGg-',
+'PC90aD48L3RyPmAgKwogICAgUy5leGFtcy5tYXAoKGUsIGkpID0-IGA8dHIgZGF0YS1pZD0iJHtlLmlkfSI-PHRkIGNsYXNzPSJu',
+'dW0iPiR7aSArIDF9PC90ZD4KICAgICAgPHRkPjxpbnB1dCB0eXBlPSJkYXRlIiBkYXRhLWY9ImRhdGUiIHZhbHVlPSIke2VzYyhl',
+'LmRhdGUpfSI-PC90ZD48dGQ-JHtkYXlOYW1lKGUuZGF0ZSl9PC90ZD4KICAgICAgPHRkPjxzZWxlY3QgZGF0YS1mPSJwZXJpb2Qi',
+'PiR7WzEsIDIsIDNdLm1hcChwID0-IGA8b3B0aW9uJHtTdHJpbmcoZS5wZXJpb2QgfHwgMSkgPT09IFN0cmluZyhwKSA_ICcgc2Vs',
+'ZWN0ZWQnIDogJyd9PiR7cH08L29wdGlvbj5gKS5qb2luKCcnKX08L3NlbGVjdD48L3RkPgogICAgICA8dGQ-PGlucHV0IGRhdGEt',
+'Zj0iZ3JhZGUiIHZhbHVlPSIke2VzYyhlLmdyYWRlKX0iPjwvdGQ-PHRkPjxpbnB1dCBkYXRhLWY9InN1YmplY3QiIHZhbHVlPSIk',
+'e2VzYyhlLnN1YmplY3QpfSI-PC90ZD4KICAgICAgPHRkPjxpbnB1dCBkYXRhLWY9InRpbWUiIHZhbHVlPSIke2VzYyhlLnRpbWUp',
+'fSIgcGxhY2Vob2xkZXI9Ijg6MDAgLSAxMDowMCI-PC90ZD4KICAgICAgPHRkPjxidXR0b24gY2xhc3M9IngiIGRhdGEtZGVsPuKc',
+'ljwvYnV0dG9uPjwvdGQ-PC90cj5gKS5qb2luKCcnKTsKICBjb25zdCB0ZWFjaGVyTmFtZXMgPSBTLnRlYWNoZXJzLm1hcCh0ID0-',
+'IGA8b3B0aW9uIHZhbHVlPSIke2VzYyh0Lm5hbWUpfSI-YCkuam9pbignJyk7CiAgJCgnI2RUYWJsZScpLmlubmVySFRNTCA9IGA8',
+'dHI-PHRoPtin2YTYqtin2LHZitiuPC90aD48dGg-2KfZhNmK2YjZhTwvdGg-PHRoPtin2YTZhdmI2KfYrzwvdGg-PHRoIHN0eWxl',
+'PSJ3aWR0aDoxMTBweCI-2LnYr9ivINin2YTZgtin2LnYp9iqPC90aD48dGg-2YXYsdin2YLYqNin2Kog2KfZhNiv2YjYsTwvdGg-',
+'PC90cj5gICsKICAgIGV4YW1EYXRlcygpLm1hcChkID0-IHsKICAgICAgY29uc3QgYyA9IGRheUNmZyhkKSwgZXggPSBTLmV4YW1z',
+'LmZpbHRlcihlID0-IGUuZGF0ZSA9PT0gZCk7CiAgICAgIHJldHVybiBgPHRyIGRhdGEtZD0iJHtkfSI-PHRkPiR7Zm10RGF0ZShk',
+'KX08L3RkPjx0ZD4ke2RheU5hbWUoZCl9PC90ZD48dGQ-JHtleC5tYXAoZSA9PiBgPHNwYW4gY2xhc3M9InRhZyI-JHtlc2MoZS5n',
+'cmFkZSl9ICR7ZXNjKGUuc3ViamVjdCl9PC9zcGFuPmApLmpvaW4oJycpfTwvdGQ-CiAgICAgIDx0ZD48aW5wdXQgdHlwZT0ibnVt',
+'YmVyIiBtaW49IjAiIG1heD0iJHtTLnNldHRpbmdzLmhhbGxzLmxlbmd0aH0iIGRhdGEtZGY9ImhhbGxzIiB2YWx1ZT0iJHtlc2Mo',
+'Yy5oYWxscyl9IiBwbGFjZWhvbGRlcj0iJHtTLnNldHRpbmdzLmhhbGxzLmxlbmd0aH0iPjwvdGQ-CiAgICAgIDx0ZD48aW5wdXQg',
+'ZGF0YS1kZj0iZmxvb3IiIGxpc3Q9InROYW1lcyIgdmFsdWU9IiR7ZXNjKGMuZmxvb3IpfSIgcGxhY2Vob2xkZXI9Itin2YPYqtio',
+'2Yog2KfZhNij2LPZhdin2KEg2YjYp9mB2LXZhNmKINio2YHYp9i12YTYqSI-PC90ZD48L3RyPmA7CiAgICB9KS5qb2luKCcnKSAr',
+'IGA8ZGF0YWxpc3QgaWQ9InROYW1lcyI-JHt0ZWFjaGVyTmFtZXN9PC9kYXRhbGlzdD5gOwp9CiQoJyNlVGFibGUnKS5hZGRFdmVu',
+'dExpc3RlbmVyKCdjaGFuZ2UnLCBlID0-IHsKICBjb25zdCB0ciA9IGUudGFyZ2V0LmNsb3Nlc3QoJ3RyW2RhdGEtaWRdJyk7IGlm',
+'ICghdHIpIHJldHVybjsKICBjb25zdCBleCA9IFMuZXhhbXMuZmluZCh4ID0-IHguaWQgPT09IHRyLmRhdGFzZXQuaWQpOyBleFtl',
+'LnRhcmdldC5kYXRhc2V0LmZdID0gZS50YXJnZXQudmFsdWU7IHNhdmUoKTsKICBpZiAoWydkYXRlJywgJ3BlcmlvZCddLmluY2x1',
+'ZGVzKGUudGFyZ2V0LmRhdGFzZXQuZikpIHJlbmRlckV4YW1zKCk7Cn0pOwokKCcjZVRhYmxlJykuYWRkRXZlbnRMaXN0ZW5lcign',
+'Y2xpY2snLCBlID0-IHsKICBpZiAoIWUudGFyZ2V0LmNsb3Nlc3QoJ1tkYXRhLWRlbF0nKSkgcmV0dXJuOwogIFMuZXhhbXMgPSBT',
+'LmV4YW1zLmZpbHRlcih4ID0-IHguaWQgIT09IGUudGFyZ2V0LmNsb3Nlc3QoJ3RyJykuZGF0YXNldC5pZCk7IHNhdmUoKTsgcmVu',
+'ZGVyRXhhbXMoKTsKfSk7CiQoJyNkVGFibGUnKS5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsIGUgPT4geyBjb25zdCB0ciA9IGUu',
+'dGFyZ2V0LmNsb3Nlc3QoJ3RyW2RhdGEtZF0nKTsgaWYgKCF0cikgcmV0dXJuOyBkYXlDZmcodHIuZGF0YXNldC5kKVtlLnRhcmdl',
+'dC5kYXRhc2V0LmRmXSA9IGUudGFyZ2V0LnZhbHVlOyBzYXZlKCk7IH0pOwokKCcjZUFkZCcpLm9uY2xpY2sgPSAoKSA9PiB7IGNv',
+'bnN0IGxhc3QgPSBTLmV4YW1zW1MuZXhhbXMubGVuZ3RoIC0gMV07IFMuZXhhbXMucHVzaCh7IGlkOiB1aWQoKSwgZGF0ZTogbGFz',
+'dCA_IGxhc3QuZGF0ZSA6ICcnLCBwZXJpb2Q6ICcxJywgZ3JhZGU6ICcnLCBzdWJqZWN0OiAnJywgdGltZTogbGFzdCA_IGxhc3Qu',
+'dGltZSA6ICcnIH0pOyBzYXZlKCk7IHJlbmRlckV4YW1zKCk7IH07CiQoJyNlQ2xlYXInKS5vbmNsaWNrID0gKCkgPT4geyBpZiAo',
+'Y29uZmlybSgn2K3YsNmBINmD2YQg2KfZhNin2YXYqtit2KfZhtin2KrYnycpKSB7IFMuZXhhbXMgPSBbXTsgUy5kYXlzID0ge307',
+'IHNhdmUoKTsgcmVuZGVyRXhhbXMoKTsgfSB9OwokKCcjZVRlbXBsYXRlJykub25jbGljayA9ICgpID0-IHsKICBjb25zdCB3YiA9',
+'IFhMU1gudXRpbHMuYm9va19uZXcoKTsKICBYTFNYLnV0aWxzLmJvb2tfYXBwZW5kX3NoZWV0KHdiLCBYTFNYLnV0aWxzLmFvYV90',
+'b19zaGVldChbWyfYp9mE2KrYp9ix2YrYricsICfYp9mE2YHYqtix2KknLCAn2KfZhNi12YEnLCAn2KfZhNmF2KfYr9ipJywgJ9in',
+'2YTZiNmC2KonXSwgWycyMDI2LTEyLTIwJywgMSwgJ9in2YTYudin2LTYsScsICfYsdmK2KfYttmK2KfYqicsICc4OjAwIC0gMTA6',
+'MDAnXSwgWycyMDI2LTEyLTIwJywgMSwgJ9in2YTYrdin2K_ZiiDYudi02LEnLCAn2YTYutipINi52LHYqNmK2KknLCAnODowMCAt',
+'IDEwOjMwJ10sIFsnMjAyNi0xMi0yMScsIDEsICfYp9mE2LnYp9i02LEnLCAn2LnZhNmI2YUnLCAnODowMCAtIDEwOjAwJ11dKSwg',
+'J9in2YTYp9mF2KrYrdin2YbYp9iqJyk7CiAgWExTWC53cml0ZUZpbGUod2IsICfZhtmF2YjYsNisLdis2K_ZiNmELdin2YTYp9mF',
+'2KrYrdin2YbYp9iqLnhsc3gnKTsKfTsKCi8qINmC2LHYp9ih2Kkg2KzYr9mI2YQg2KfZhNin2YXYqtit2KfZhtin2Kog2YXZhiDZ',
+'hdi12YHZiNmB2KkgKi8KZnVuY3Rpb24gcGFyc2VFeGFtcyhhb2EpIHsKICBhb2EgPSBhb2EuZmlsdGVyKHIgPT4gciAmJiByLnNv',
+'bWUoYyA9PiBTdHJpbmcoYyA_PyAnJykudHJpbSgpKSk7CiAgY29uc3Qgb3V0ID0gW107CiAgbGV0IGhyID0gLTEsIEggPSBbXTsK',
+'ICBmb3IgKGxldCByID0gMDsgciA8IE1hdGgubWluKDE1LCBhb2EubGVuZ3RoKTsgcisrKSB7CiAgICBjb25zdCByb3cgPSBhb2Fb',
+'cl0ubWFwKGMgPT4gKGMgaW5zdGFuY2VvZiBEYXRlID8gJycgOiBub3JtKGMpKSk7CiAgICBpZiAocm93LnNvbWUoYyA9PiAv2KrY',
+'p9ix2YrYri8udGVzdChjKSkgfHwgKHJvdy5zb21lKGMgPT4gL9mF2KfYr9mHfNin2YTZhdmC2LHYsS8udGVzdChjKSkgJiYgcm93',
+'LnNvbWUoYyA9PiAv2LXZgXzZitmI2YUvLnRlc3QoYykpKSkgeyBociA9IHI7IEggPSByb3c7IGJyZWFrOyB9CiAgfQogIGNvbnN0',
+'IGNvbCA9IHJlID0-IEguZmluZEluZGV4KGMgPT4gcmUudGVzdChjKSAmJiBjLmxlbmd0aCA8IDMwKTsKICBpZiAoaHIgPj0gMCkg',
+'ewogICAgY29uc3QgY0QgPSBjb2woL9iq2KfYsdmK2K4vKSwgY1MgPSBjb2woL9mF2KfYr9mHfNin2YTZhdmC2LHYsXzYp9mE2KfZ',
+'hdiq2K3Yp9mGfNin2YTYp9iu2KrYqNin2LEvKSwgY0cgPSBjb2woL9i12YF82YXYs9iq2YjZinzYtNi52KgvKSwgY1AgPSBjb2wo',
+'L9mB2KrYsdmHfNis2YTYs9mHfNit2LXZhy8pLCBjVCA9IGNvbCgv2YjZgtiqfNiy2YXZhnzZhdmI2LnYr3zYp9mE2LPYp9i52Ycv',
+'KSwgY0RheSA9IGNvbCgvXijYp9mEKT_ZitmI2YUkLyk7CiAgICBsZXQgbGFzdERhdGUgPSAnJzsKICAgIGlmIChjUyA-PSAwKSB7',
+'CiAgICAgIGZvciAoY29uc3Qgcm93IG9mIGFvYS5zbGljZShociArIDEpKSB7CiAgICAgICAgY29uc3QgZCA9IHRvWU1EKHJvd1tj',
+'RF0pIHx8IGxhc3REYXRlOyBpZiAodG9ZTUQocm93W2NEXSkpIGxhc3REYXRlID0gZDsKICAgICAgICBjb25zdCBzdWJqID0gU3Ry',
+'aW5nKHJvd1tjU10gPz8gJycpLnRyaW0oKTsgaWYgKCFzdWJqIHx8ICFkKSBjb250aW51ZTsKICAgICAgICBTdHJpbmcoc3Viaiku',
+'c3BsaXQoL1xuLykubWFwKHggPT4geC50cmltKCkpLmZpbHRlcihCb29sZWFuKS5mb3JFYWNoKHNqID0-IG91dC5wdXNoKHsgaWQ6',
+'IHVpZCgpLCBkYXRlOiBkLCBwZXJpb2Q6IFN0cmluZyhncmFkZU51bShyb3dbY1BdKSB8fCAxKSwgZ3JhZGU6IGNHID49IDAgPyBT',
+'dHJpbmcocm93W2NHXSA_PyAnJykudHJpbSgpIDogJycsIHN1YmplY3Q6IHNqLCB0aW1lOiBjVCA-PSAwID8gZm10VGltZShyb3db',
+'Y1RdKSA6ICcnIH0pKTsKICAgICAgfQogICAgfSBlbHNlIHsKICAgICAgLy8g2LTZg9mEINmF2LXZgdmI2YHYqTog2KfZhNij2LnZ',
+'hdiv2Kkg2KfZhNij2K7YsdmJID0g2KfZhNi12YHZiNmBINin2YTYr9ix2KfYs9mK2KkKICAgICAgY29uc3Qgc2tpcCA9IG5ldyBT',
+'ZXQoW2NELCBjUCwgY1QsIGNEYXldLmZpbHRlcih4ID0-IHggPj0gMCkpOwogICAgICBjb25zdCBncmFkZUNvbHMgPSBhb2FbaHJd',
+'Lm1hcCgoYywgaikgPT4gW2osIFN0cmluZyhjID8_ICcnKS50cmltKCldKS5maWx0ZXIoKFtqLCBjXSkgPT4gIXNraXAuaGFzKGop',
+'ICYmIGMpOwogICAgICBmb3IgKGNvbnN0IHJvdyBvZiBhb2Euc2xpY2UoaHIgKyAxKSkgewogICAgICAgIGNvbnN0IGQgPSB0b1lN',
+'RChyb3dbY0RdKSB8fCBsYXN0RGF0ZTsgaWYgKHRvWU1EKHJvd1tjRF0pKSBsYXN0RGF0ZSA9IGQ7IGlmICghZCkgY29udGludWU7',
+'CiAgICAgICAgZ3JhZGVDb2xzLmZvckVhY2goKFtqLCBnXSkgPT4geyBjb25zdCBzdWJqID0gU3RyaW5nKHJvd1tqXSA_PyAnJyku',
+'dHJpbSgpOyBpZiAoc3ViaiAmJiAhL15bLeKAk-KAlHjDl10kLy50ZXN0KHN1YmopKSBvdXQucHVzaCh7IGlkOiB1aWQoKSwgZGF0',
+'ZTogZCwgcGVyaW9kOiBTdHJpbmcoZ3JhZGVOdW0ocm93W2NQXSkgfHwgMSksIGdyYWRlOiBnLCBzdWJqZWN0OiBzdWJqLCB0aW1l',
+'OiBjVCA-PSAwID8gZm10VGltZShyb3dbY1RdKSA6ICcnIH0pOyB9KTsKICAgICAgfQogICAgfQogIH0gZWxzZSB7CiAgICAvLyDY',
+'qNiv2YjZhiDYudmG2KfZiNmK2YY6INij2Yog2LXZgSDZgdmK2Ycg2KrYp9ix2YrYriArINmG2LUKICAgIGZvciAoY29uc3Qgcm93',
+'IG9mIGFvYSkgewogICAgICBjb25zdCBkaSA9IHJvdy5maW5kSW5kZXgoYyA9PiB0b1lNRChjKSk7IGlmIChkaSA8IDApIGNvbnRp',
+'bnVlOwogICAgICByb3cuZm9yRWFjaCgoYywgaikgPT4geyBjb25zdCBzID0gU3RyaW5nKGMgPz8gJycpLnRyaW0oKTsgaWYgKGog',
+'IT09IGRpICYmIHMgJiYgIXRvWU1EKGMpICYmICFEQVlTLnNvbWUoZCA9PiBub3JtKGQpID09PSBub3JtKHMpKSAmJiAvW1x1MDYw',
+'MC3bv10vLnRlc3QocykpIG91dC5wdXNoKHsgaWQ6IHVpZCgpLCBkYXRlOiB0b1lNRChyb3dbZGldKSwgcGVyaW9kOiAnMScsIGdy',
+'YWRlOiAnJywgc3ViamVjdDogcywgdGltZTogJycgfSk7IH0pOwogICAgfQogIH0KICByZXR1cm4gb3V0Owp9CmZ1bmN0aW9uIGZt',
+'dFRpbWUodikgewogIGlmICh2IGluc3RhbmNlb2YgRGF0ZSkgcmV0dXJuIGAke3YuZ2V0SG91cnMoKX06JHtwYWQodi5nZXRNaW51',
+'dGVzKCkpfWA7CiAgaWYgKHR5cGVvZiB2ID09PSAnbnVtYmVyJyAmJiB2IDwgMSkgeyBjb25zdCBtID0gTWF0aC5yb3VuZCh2ICog',
+'MTQ0MCk7IHJldHVybiBgJHtNYXRoLmZsb29yKG0gLyA2MCl9OiR7cGFkKG0gJSA2MCl9YDsgfQogIHJldHVybiBTdHJpbmcodiA_',
+'PyAnJykudHJpbSgpOwp9CmZ1bmN0aW9uIGltcG9ydEV4YW1zKGxpc3QpIHsKICBpZiAoIWxpc3QubGVuZ3RoKSByZXR1cm4gdG9h',
+'c3QoJ-KaoFx1RkUwRiDZhNmFINij2LPYqti32Lkg2YLYsdin2KHYqSDYp9mF2KrYrdin2YbYp9iqINmF2YYg2KfZhNmF2YTZgS4g',
+'2KfYs9iq2K7Yr9mF2Yog2KfZhNmG2YXZiNiw2Kwg2KPZiCDYo9iv2K7ZhNmKINmK2K_ZiNmK2KdcdTA2NEIuJywgNTAwMCk7CiAg',
+'aWYgKFMuZXhhbXMubGVuZ3RoICYmIGNvbmZpcm0oJ9mH2YQg2KrYsdmK2K_ZitmGINin2LPYqtio2K_Yp9mEINin2YTYp9mF2KrY',
+'rdin2YbYp9iqINin2YTYrdin2YTZitip2J8gKNil2YTYutin2KEgPSDYpdi22KfZgdipINil2YTZitmH2KcpJykpIFMuZXhhbXMg',
+'PSBbXTsKICBTLmV4YW1zLnB1c2goLi4ubGlzdCk7IHNhdmUoKTsgcmVuZGVyRXhhbXMoKTsgdG9hc3QoYNiq2YXYqiDZgtix2KfY',
+'odipICR7bGlzdC5sZW5ndGh9INin2YXYqtit2KfZhtinXHUwNjRCINmB2YogJHtuZXcgU2V0KGxpc3QubWFwKGUgPT4gZS5kYXRl',
+'KSkuc2l6ZX0g2YrZiNmF2KdcdTA2NEJgKTsKfQokKCcjZUZpbGUnKS5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLCBhc3luYyBl',
+'ID0-IHsKICB0cnkgeyBjb25zdCBzaGVldHMgPSBhd2FpdCByZWFkQW55KGUudGFyZ2V0LmZpbGVzWzBdKTsgaW1wb3J0RXhhbXMo',
+'c2hlZXRzLmZsYXRNYXAocyA9PiBwYXJzZUV4YW1zKHMuYW9hKSkpOyB9CiAgY2F0Y2ggKGVycikgeyBjb25zb2xlLmVycm9yKGVy',
+'cik7IHRvYXN0KCfimqBcdUZFMEYgJyArIGVyci5tZXNzYWdlLCA1MDAwKTsgfQogIGUudGFyZ2V0LnZhbHVlID0gJyc7Cn0pOwok',
+'KCcjZVBhc3RlQnRuJykub25jbGljayA9ICgpID0-IGltcG9ydEV4YW1zKHBhcnNlRXhhbXMocGFyc2VUZXh0KCQoJyNlUGFzdGUn',
+'KS52YWx1ZSkpKTsKCi8qID09PT09PT09PT09PT09PT09PT09PT09PT09PT0g2KfZhNmC2YrZiNivID09PT09PT09PT09PT09PT09',
+'PT09PT09PT09PT0gKi8KLyog2YTZg9mEINmF2LnZhNmF2Kkg2YjYqtin2LHZitiuOiAnZXgnINi52LDYsdiMICdibGsnINmF2YXZ',
+'htmI2LkgKNmF2KfYr9iq2YfYpynYjCAnc29mdCcg2YpcdTA2NEbZgdi2XHUwNjUx2YQg2KfZhNil2KjYudin2K_YjCAnJyDZhdiq',
+'2KfYrSAqLwpmdW5jdGlvbiBidWlsZENvbnN0cmFpbnRzKCkgewogIGNvbnN0IGRhdGVzID0gZXhhbURhdGVzKCksIHMgPSBTLnNl',
+'dHRpbmdzLCBDID0ge307CiAgZm9yIChjb25zdCB0IG9mIFMudGVhY2hlcnMpIHsKICAgIGNvbnN0IG0gPSBDW3QuaWRdID0ge307',
+'CiAgICAoUy5leGN1c2VzW3QuaWRdIHx8IFtdKS5mb3JFYWNoKGQgPT4gbVtkXSA9ICdleCcpOwogICAgaWYgKCF0LnN1YmplY3Qp',
+'IGNvbnRpbnVlOwogICAgY29uc3Qgb3duID0gWy4uLm5ldyBTZXQoUy5leGFtcy5maWx0ZXIoZSA9PiBzdWJqZWN0TWF0Y2godC5z',
+'dWJqZWN0LCBlLnN1YmplY3QpICYmIGdyYWRlTWF0Y2godC5ncmFkZXMsIGUuZ3JhZGUpKS5tYXAoZSA9PiBlLmRhdGUpKV07CiAg',
+'ICBmb3IgKGNvbnN0IGQgb2Ygb3duKSB7CiAgICAgIGNvbnN0IGkgPSBkYXRlcy5pbmRleE9mKGQpOyBpZiAoaSA8IDApIGNvbnRp',
+'bnVlOwogICAgICBjb25zdCBtYXJrID0gKGosIHYpID0-IHsgY29uc3QgZGQgPSBkYXRlc1tqXTsgaWYgKCFkZCB8fCBtW2RkXSA9',
+'PT0gJ2V4JyB8fCBtW2RkXSA9PT0gJ2JsaycpIHJldHVybjsgbVtkZF0gPSB2OyB9OwogICAgICBpZiAocy5ibG9ja1NhbWUpIG1h',
+'cmsoaSwgJ2JsaycpOyBlbHNlIG1hcmsoaSwgJ3NvZnQnKTsKICAgICAgaWYgKHMuYmxvY2tOZXh0KSBtYXJrKGkgKyAxLCAnYmxr',
+'Jyk7IGVsc2UgbWFyayhpICsgMSwgJ3NvZnQnKTsKICAgICAgZm9yIChsZXQgayA9IDI7IGsgPD0gMSArICgrcy5hdm9pZEV4dHJh',
+'IHx8IDApOyBrKyspIG1hcmsoaSArIGssICdzb2Z0Jyk7CiAgICB9CiAgfQogIHJldHVybiBDOwp9CmZ1bmN0aW9uIGZsb29yTmFt',
+'ZXNPbihkYXRlKSB7IHJldHVybiBzcGxpdExpc3QoZGF5Q2ZnKGRhdGUpLmZsb29yKTsgfQpmdW5jdGlvbiBmbG9vclRlYWNoZXJJ',
+'ZHMoZGF0ZSkgewogIGNvbnN0IG5hbWVzID0gZmxvb3JOYW1lc09uKGRhdGUpLm1hcChub3JtTmFtZSk7CiAgcmV0dXJuIFMudGVh',
+'Y2hlcnMuZmlsdGVyKHQgPT4gbmFtZXMuaW5jbHVkZXMobm9ybU5hbWUodC5uYW1lKSkpLm1hcCh0ID0-IHQuaWQpOwp9CgovKiA9',
+'PT09PT09PT09PT09PT09PT09PT09PT09PT09INin2YTYo9i52LDYp9ixID09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8K',
+'ZnVuY3Rpb24gcmVuZGVyRXhjdXNlcygpIHsKICBjb25zdCBkYXRlcyA9IGV4YW1EYXRlcygpLCBDID0gYnVpbGRDb25zdHJhaW50',
+'cygpLCBxID0gbm9ybSgkKCcjeFNlYXJjaCcpLnZhbHVlKTsKICBpZiAoIWRhdGVzLmxlbmd0aCB8fCAhUy50ZWFjaGVycy5sZW5n',
+'dGgpIHsgJCgnI3hUYWJsZScpLmlubmVySFRNTCA9ICc8dHI-PHRkPtij2LbZitmB2Yog2KfZhNmF2LnZhNmF2KfYqiDZiNis2K_Z',
+'iNmEINin2YTYp9mF2KrYrdin2YbYp9iqINij2YjZhNinXHUwNjRCLjwvdGQ-PC90cj4nOyByZXR1cm47IH0KICAkKCcjeFRhYmxl',
+'JykuaW5uZXJIVE1MID0gYDx0cj48dGg-2KfZhNmF2LnZhNmF2Kk8L3RoPiR7ZGF0ZXMubWFwKGQgPT4gYDx0aD4ke2RheU5hbWUo',
+'ZCl9PGJyPjxzbWFsbD4ke2ZtdERhdGUoZCl9PC9zbWFsbD48L3RoPmApLmpvaW4oJycpfTwvdHI-YCArCiAgICBTLnRlYWNoZXJz',
+'LmZpbHRlcih0ID0-ICFxIHx8IG5vcm0odC5uYW1lKS5pbmNsdWRlcyhxKSkubWFwKHQgPT4gYDx0ciBkYXRhLWlkPSIke3QuaWR9',
+'Ij48dGQ-JHtlc2ModC5uYW1lKX0gPHNtYWxsIGNsYXNzPSJoaW50Ij4ke2VzYyh0LnN1YmplY3QpfTwvc21hbGw-JHt0LmV4ZW1w',
+'dCA_ICcgPHNwYW4gY2xhc3M9InRhZyI-2YXYs9iq2KvZhtin2Kk8L3NwYW4-JyA6ICcnfTwvdGQ-YCArCiAgICAgIGRhdGVzLm1h',
+'cChkID0-IHsgY29uc3QgdiA9IENbdC5pZF1bZF0gfHwgJyc7IHJldHVybiBgPHRkIGNsYXNzPSJjICR7dn0iIGRhdGEtZD0iJHtk',
+'fSIgdGl0bGU9IiR7diA9PT0gJ2V4JyA_ICfYudiw2LEnIDogdiA9PT0gJ2JsaycgPyAn2YrZiNmFINmF2KfYr9iq2YfYpy_Yqti1',
+'2K3ZititJyA6IHYgPT09ICdzb2Z0JyA_ICfZilx1MDY0RtmB2LZcdTA2NTHZhCDYp9mE2KXYqNi52KfYrycgOiAn2YXYqtin2K3Y',
+'qSd9Ij4ke3sgZXg6ICfwn5qrJywgYmxrOiAn8J-TmCcsIHNvZnQ6ICfij7MnIH1bdl0gfHwgJyd9PC90ZD5gOyB9KS5qb2luKCcn',
+'KSArICc8L3RyPicpLmpvaW4oJycpOwp9CiQoJyN4U2VhcmNoJykuYWRkRXZlbnRMaXN0ZW5lcignaW5wdXQnLCByZW5kZXJFeGN1',
+'c2VzKTsKJCgnI3hUYWJsZScpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZSA9PiB7CiAgY29uc3QgdGQgPSBlLnRhcmdldC5j',
+'bG9zZXN0KCd0ZC5jJyk7IGlmICghdGQpIHJldHVybjsKICBjb25zdCBpZCA9IHRkLmNsb3Nlc3QoJ3RyJykuZGF0YXNldC5pZCwg',
+'ZCA9IHRkLmRhdGFzZXQuZCwgbGlzdCA9IFMuZXhjdXNlc1tpZF0gPSBTLmV4Y3VzZXNbaWRdIHx8IFtdOwogIGNvbnN0IGkgPSBs',
+'aXN0LmluZGV4T2YoZCk7IGlmIChpID49IDApIGxpc3Quc3BsaWNlKGksIDEpOyBlbHNlIGxpc3QucHVzaChkKTsKICBzYXZlKCk7',
+'IHJlbmRlckV4Y3VzZXMoKTsKfSk7CgovKiA9PT09PT09PT09PT09PT09PT09PT09PT09PT09INiu2YjYp9ix2LLZhdmK2Kkg2KfZ',
+'hNiq2YjYstmK2LkgPT09PT09PT09PT09PT09PT09PT09PT09PT09PSAqLwpmdW5jdGlvbiBoYWxsc0ZvcihkYXRlKSB7CiAgY29u',
+'c3QgbiA9IGRheUNmZyhkYXRlKS5oYWxscyA9PT0gJycgfHwgZGF5Q2ZnKGRhdGUpLmhhbGxzID09IG51bGwgPyBTLnNldHRpbmdz',
+'LmhhbGxzLmxlbmd0aCA6IE1hdGgubWluKCtkYXlDZmcoZGF0ZSkuaGFsbHMsIFMuc2V0dGluZ3MuaGFsbHMubGVuZ3RoKTsKICBy',
+'ZXR1cm4gUy5zZXR0aW5ncy5oYWxscy5zbGljZSgwLCBuKTsKfQpmdW5jdGlvbiBkaXN0cmlidXRlKCkgewogIGNvbnN0IHMgPSBT',
+'LnNldHRpbmdzLCBzZXNzID0gc2Vzc2lvbnMoKSwgQyA9IGJ1aWxkQ29uc3RyYWludHMoKTsKICBjb25zdCBwb29sID0gUy50ZWFj',
+'aGVycy5maWx0ZXIodCA9PiAhdC5leGVtcHQgJiYgdC5uYW1lLnRyaW0oKSk7CiAgaWYgKCFzZXNzLmxlbmd0aCkgcmV0dXJuIHRv',
+'YXN0KCfYo9iv2K7ZhNmKINis2K_ZiNmEINin2YTYp9mF2KrYrdin2YbYp9iqINij2YjZhNinXHUwNjRCJyk7CiAgaWYgKCFwb29s',
+'Lmxlbmd0aCkgcmV0dXJuIHRvYXN0KCfYo9i22YrZgdmKINin2YTZhdi52YTZhdin2Kog2KPZiNmE2KdcdTA2NEInKTsKCiAgY29u',
+'c3QgbG9hZCA9IE9iamVjdC5mcm9tRW50cmllcyhwb29sLm1hcCh0ID0-IFt0LmlkLCAwXSkpOwogIGNvbnN0IGJ5RGF0ZSA9IE9i',
+'amVjdC5mcm9tRW50cmllcyhwb29sLm1hcCh0ID0-IFt0LmlkLCBuZXcgU2V0KCldKSk7CiAgY29uc3QgcGxhbiA9IHt9OwogIC8v',
+'INmF2LHYp9mC2KjYp9iqINin2YTYr9mI2LEg2KfZhNmF2YPYqtmI2KjYp9iqINmK2K_ZiNmK2KdcdTA2NEIKICBjb25zdCBmbG9v',
+'ck9mID0ge307CiAgZm9yIChjb25zdCBkIG9mIGV4YW1EYXRlcygpKSB7CiAgICBmbG9vck9mW2RdID0gZmxvb3JUZWFjaGVySWRz',
+'KGQpOwogICAgaWYgKHMuZmxvb3JDb3VudHMpIGZsb29yT2ZbZF0uZm9yRWFjaChpZCA9PiB7IGlmIChpZCBpbiBsb2FkKSB7IGxv',
+'YWRbaWRdKys7IGJ5RGF0ZVtpZF0uYWRkKGQpOyB9IH0pOwogIH0KICBjb25zdCBuZWVkID0ge30sIGFzc2lnbmVkID0ge307CiAg',
+'Zm9yIChjb25zdCB4IG9mIHNlc3MpIHsKICAgIGNvbnN0IGF1dG9GbG9vciA9ICFmbG9vck5hbWVzT24oeC5kYXRlKS5sZW5ndGgg',
+'JiYgcy5mbG9vckF1dG8gPiAwICYmICh4LnBlcmlvZCA9PT0gWy4uLm5ldyBTZXQoUy5leGFtcy5maWx0ZXIoZSA9PiBlLmRhdGUg',
+'PT09IHguZGF0ZSkubWFwKGUgPT4gZS5wZXJpb2QgfHwgJzEnKSldLnNvcnQoKVswXSkgPyBzLmZsb29yQXV0byA6IDA7CiAgICB4',
+'LmF1dG9GbG9vciA9IGF1dG9GbG9vcjsKICAgIG5lZWRbeC5rZXldID0gaGFsbHNGb3IoeC5kYXRlKS5yZWR1Y2UoKGEsIGgpID0-',
+'IGEgKyAoK2gucGVyIHx8IDEpLCAwKSArIGF1dG9GbG9vcjsKICAgIGFzc2lnbmVkW3gua2V5XSA9IFtdOwogIH0KICBjb25zdCBl',
+'bGlnaWJsZSA9ICh0aWQsIHgpID0-IHsKICAgIGNvbnN0IGMgPSBDW3RpZF0_Llt4LmRhdGVdOwogICAgaWYgKGMgPT09ICdleCcg',
+'fHwgYyA9PT0gJ2JsaycpIHJldHVybiBmYWxzZTsKICAgIGlmIChmbG9vck9mW3guZGF0ZV0uaW5jbHVkZXModGlkKSkgcmV0dXJu',
+'IGZhbHNlOwogICAgaWYgKGFzc2lnbmVkW3gua2V5XS5pbmNsdWRlcyh0aWQpKSByZXR1cm4gZmFsc2U7CiAgICBpZiAocy5vbmVQ',
+'ZXJEYXkgJiYgYnlEYXRlW3RpZF0uaGFzKHguZGF0ZSkpIHJldHVybiBmYWxzZTsKICAgIHJldHVybiB0cnVlOwogIH07CiAgY29u',
+'c3QgY2FwID0gcy5tYXhQZXIgPiAwID8gcy5tYXhQZXIgOiBJbmZpbml0eTsKICBjb25zdCB0b3RhbE5lZWQgPSAoKSA9PiBPYmpl',
+'Y3QudmFsdWVzKG5lZWQpLnJlZHVjZSgoYSwgYikgPT4gYSArIGIsIDApOwogIC8vINis2YjZhNin2Ko6INin2YTYrNmI2YTYqSBy',
+'INiq2LnYt9mKINmD2YQg2YXYudmE2YXYqSDZhti12YrYqNmH2Kcg2LHZgtmFIHIg2YLYqNmEINij2YYg2KrYo9iu2LAg2KPZiiDZ',
+'hdi52YTZhdipINin2YTZhti12YrYqCByKzEKICBmb3IgKGxldCByID0gMTsgdG90YWxOZWVkKCkgPiAwICYmIHIgPD0gTWF0aC5t',
+'aW4oY2FwLCA2MCk7IHIrKykgewogICAgbGV0IHByb2dyZXNzID0gdHJ1ZTsKICAgIHdoaWxlIChwcm9ncmVzcyAmJiB0b3RhbE5l',
+'ZWQoKSA-IDApIHsKICAgICAgcHJvZ3Jlc3MgPSBmYWxzZTsKICAgICAgLy8g2KfZhNij2YPYq9ixINiq2YLZitmK2K_Yp1x1MDY0',
+'QiDYo9mI2YTYp1x1MDY0QiAo2KPZgtmEINi52K_YryDYo9mK2KfZhSDZhdiq2KfYrdipKdiMINir2YUg2LnYtNmI2KfYptmKCiAg',
+'ICAgIGNvbnN0IG9yZGVyID0gc2h1ZmZsZShwb29sLmZpbHRlcih0ID0-IGxvYWRbdC5pZF0gPCByKSkubWFwKHQgPT4gKHsgdCwg',
+'b3B0czogc2Vzcy5maWx0ZXIoeCA9PiBuZWVkW3gua2V5XSA-IDAgJiYgZWxpZ2libGUodC5pZCwgeCkpLmxlbmd0aCB9KSkKICAg',
+'ICAgICAuc29ydCgoYSwgYikgPT4gYS5vcHRzIC0gYi5vcHRzKS5tYXAobyA9PiBvLnQpOwogICAgICBmb3IgKGNvbnN0IHQgb2Yg',
+'b3JkZXIpIHsKICAgICAgICBpZiAobG9hZFt0LmlkXSA-PSByKSBjb250aW51ZTsKICAgICAgICBjb25zdCBvcHRzID0gc2Vzcy5m',
+'aWx0ZXIoeCA9PiBuZWVkW3gua2V5XSA-IDAgJiYgZWxpZ2libGUodC5pZCwgeCkpOwogICAgICAgIGlmICghb3B0cy5sZW5ndGgp',
+'IGNvbnRpbnVlOwogICAgICAgIC8vINin2YTYo9mC2YQg2LnZgtmI2KjYqdiMINir2YUg2KfZhNij2YPYq9ixINit2KfYrNipINmG',
+'2LPYqNipXHUwNjRCINil2YTZiSDYudiv2K8g2KfZhNmF2KrYp9it2KfYqiDZhNmHCiAgICAgICAgY29uc3Qgc3VwcGx5ID0geCA9',
+'PiBwb29sLmZpbHRlcihvID0-IGxvYWRbby5pZF0gPCBjYXAgJiYgZWxpZ2libGUoby5pZCwgeCkpLmxlbmd0aCB8fCAxOwogICAg',
+'ICAgIGNvbnN0IHBlbiA9IHggPT4gQ1t0LmlkXT8uW3guZGF0ZV0gPT09ICdzb2Z0JyA_IDEgOiAwOwogICAgICAgIGNvbnN0IGJl',
+'c3QgPSBzaHVmZmxlKG9wdHMpLm1hcCh4ID0-ICh7IHgsIHA6IHBlbih4KSwgcTogbmVlZFt4LmtleV0gLyBzdXBwbHkoeCkgfSkp',
+'LnNvcnQoKGEsIGIpID0-IGEucCAtIGIucCB8fCBiLnEgLSBhLnEpWzBdLng7CiAgICAgICAgYXNzaWduZWRbYmVzdC5rZXldLnB1',
+'c2godC5pZCk7IG5lZWRbYmVzdC5rZXldLS07IGxvYWRbdC5pZF0rKzsgYnlEYXRlW3QuaWRdLmFkZChiZXN0LmRhdGUpOyBwcm9n',
+'cmVzcyA9IHRydWU7CiAgICAgICAgaWYgKCF0b3RhbE5lZWQoKSkgYnJlYWs7CiAgICAgIH0KICAgIH0KICB9CiAgLy8g2YXZiNin',
+'2LLZhtipOiDZhtmC2YQg2YXYsdin2YLYqNipINmF2YYg2LXYp9it2KjYqSDYp9mE2YbYtdmK2Kgg2KfZhNij2LnZhNmJINil2YTZ',
+'iSDYtdin2K3YqNipINin2YTZhti12YrYqCDYp9mE2KPZgtmEINmF2KrZiSDYo9mF2YPZhgogIGZvciAobGV0IGl0ZXIgPSAwOyBp',
+'dGVyIDwgNTAwOyBpdGVyKyspIHsKICAgIGNvbnN0IHNvcnRlZCA9IFsuLi5wb29sXS5zb3J0KChhLCBiKSA9PiBsb2FkW2EuaWRd',
+'IC0gbG9hZFtiLmlkXSk7CiAgICBsZXQgbW92ZWQgPSBmYWxzZTsKICAgIGZvciAoY29uc3QgbG8gb2Ygc29ydGVkKSB7CiAgICAg',
+'IGZvciAoY29uc3QgaGkgb2YgWy4uLnNvcnRlZF0ucmV2ZXJzZSgpKSB7CiAgICAgICAgaWYgKGxvYWRbaGkuaWRdIC0gbG9hZFts',
+'by5pZF0gPCAyKSBicmVhazsKICAgICAgICBjb25zdCB4ID0gc2Vzcy5maW5kKHggPT4gYXNzaWduZWRbeC5rZXldLmluY2x1ZGVz',
+'KGhpLmlkKSAmJiBlbGlnaWJsZShsby5pZCwgeCkgJiYgQ1tsby5pZF0_Llt4LmRhdGVdICE9PSAnc29mdCcpCiAgICAgICAgICB8',
+'fCBzZXNzLmZpbmQoeCA9PiBhc3NpZ25lZFt4LmtleV0uaW5jbHVkZXMoaGkuaWQpICYmIGVsaWdpYmxlKGxvLmlkLCB4KSk7CiAg',
+'ICAgICAgaWYgKCF4KSBjb250aW51ZTsKICAgICAgICBjb25zdCBhID0gYXNzaWduZWRbeC5rZXldOyBhW2EuaW5kZXhPZihoaS5p',
+'ZCldID0gbG8uaWQ7CiAgICAgICAgbG9hZFtoaS5pZF0tLTsgbG9hZFtsby5pZF0rKzsgaWYgKCFzZXNzLnNvbWUoeSA9PiB5LmRh',
+'dGUgPT09IHguZGF0ZSAmJiBhc3NpZ25lZFt5LmtleV0uaW5jbHVkZXMoaGkuaWQpKSkgYnlEYXRlW2hpLmlkXS5kZWxldGUoeC5k',
+'YXRlKTsgYnlEYXRlW2xvLmlkXS5hZGQoeC5kYXRlKTsKICAgICAgICBtb3ZlZCA9IHRydWU7IGJyZWFrOwogICAgICB9CiAgICAg',
+'IGlmIChtb3ZlZCkgYnJlYWs7CiAgICB9CiAgICBpZiAoIW1vdmVkKSB7CiAgICAgIC8vINmG2YLZhCDYudmE2Ykg2YXYsdit2YTY',
+'qtmK2YY6INin2YTYo9mC2YQg2KrYo9iu2LAg2YXZhiDYp9mE2YjYs9i32YnYjCDZiNin2YTZiNiz2LfZiSDYqtij2K7YsCDZhdmG',
+'INin2YTYo9i52YTZiQogICAgICBvdXRlcjogZm9yIChjb25zdCBsbyBvZiBzb3J0ZWQpIGZvciAoY29uc3QgeCBvZiBzZXNzKSB7',
+'CiAgICAgICAgaWYgKCFlbGlnaWJsZShsby5pZCwgeCkpIGNvbnRpbnVlOwogICAgICAgIGZvciAoY29uc3QgbWlkIG9mIGFzc2ln',
+'bmVkW3gua2V5XSkgewogICAgICAgICAgaWYgKGxvYWRbbWlkXSAhPT0gbG9hZFtsby5pZF0gKyAxKSBjb250aW51ZTsKICAgICAg',
+'ICAgIGZvciAoY29uc3QgeSBvZiBzZXNzKSB7CiAgICAgICAgICAgIGlmICh5LmRhdGUgPT09IHguZGF0ZSB8fCAhYXNzaWduZWRb',
+'eS5rZXldLnNvbWUoaCA9PiBsb2FkW2hdIC0gbG9hZFtsby5pZF0gPj0gMikpIGNvbnRpbnVlOwogICAgICAgICAgICBjb25zdCBo',
+'aUlkID0gYXNzaWduZWRbeS5rZXldLmZpbmQoaCA9PiBsb2FkW2hdIC0gbG9hZFtsby5pZF0gPj0gMik7CiAgICAgICAgICAgIGlm',
+'ICghZWxpZ2libGUobWlkLCB5KSkgY29udGludWU7CiAgICAgICAgICAgIGNvbnN0IGF4ID0gYXNzaWduZWRbeC5rZXldLCBheSA9',
+'IGFzc2lnbmVkW3kua2V5XTsKICAgICAgICAgICAgYXhbYXguaW5kZXhPZihtaWQpXSA9IGxvLmlkOyBheVtheS5pbmRleE9mKGhp',
+'SWQpXSA9IG1pZDsKICAgICAgICAgICAgbG9hZFtsby5pZF0rKzsgbG9hZFtoaUlkXS0tOwogICAgICAgICAgICBieURhdGVbbG8u',
+'aWRdLmFkZCh4LmRhdGUpOyBieURhdGVbbWlkXS5hZGQoeS5kYXRlKTsKICAgICAgICAgICAgaWYgKCFzZXNzLnNvbWUoeiA9PiB6',
+'LmRhdGUgPT09IHguZGF0ZSAmJiBhc3NpZ25lZFt6LmtleV0uaW5jbHVkZXMobWlkKSkpIGJ5RGF0ZVttaWRdLmRlbGV0ZSh4LmRh',
+'dGUpOwogICAgICAgICAgICBpZiAoIXNlc3Muc29tZSh6ID0-IHouZGF0ZSA9PT0geS5kYXRlICYmIGFzc2lnbmVkW3oua2V5XS5p',
+'bmNsdWRlcyhoaUlkKSkpIGJ5RGF0ZVtoaUlkXS5kZWxldGUoeS5kYXRlKTsKICAgICAgICAgICAgbW92ZWQgPSB0cnVlOyBicmVh',
+'ayBvdXRlcjsKICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIH0KICAgIH0KICAgIGlmICghbW92ZWQpIGJyZWFrOwogIH0KICAv',
+'LyDYqtmI2LLZiti5INin2YTZhdi52YpcdTA2NTHZhtin2Kog2LnZhNmJINin2YTZgtin2LnYp9iqCiAgZm9yIChjb25zdCB4IG9m',
+'IHNlc3MpIHsKICAgIGNvbnN0IGlkcyA9IHNodWZmbGUoYXNzaWduZWRbeC5rZXldKTsKICAgIGNvbnN0IGZsb29yID0gaWRzLnNw',
+'bGljZSgwLCBNYXRoLm1pbih4LmF1dG9GbG9vciwgaWRzLmxlbmd0aCkpOwogICAgY29uc3QgaGFsbHMgPSBoYWxsc0Zvcih4LmRh',
+'dGUpLm1hcChoID0-IHsgY29uc3QgYXJyID0gW107IGZvciAobGV0IGkgPSAwOyBpIDwgKCtoLnBlciB8fCAxKTsgaSsrKSBhcnIu',
+'cHVzaChpZHMuc2hpZnQoKSB8fCAnJyk7IHJldHVybiBhcnI7IH0pOwogICAgcGxhblt4LmtleV0gPSB7IGhhbGxzLCBmbG9vciB9',
+'OwogIH0KICBTLnBsYW4gPSBwbGFuOyBzYXZlKCk7CiAgY29uc3QgbWlzc2luZyA9IHRvdGFsTmVlZCgpOwogIHRvYXN0KG1pc3Np',
+'bmcgPyBg4pqgXHVGRTBGINiq2YUg2KfZhNiq2YjYstmK2Lkg2YTZg9mGINio2YLZitiqICR7bWlzc2luZ30g2K7Yp9mG2Kkg2YHY',
+'p9ix2LrYqSDigJQg2LHYp9is2LnZiiDYp9mE2KrZhtio2YrZh9in2KpgIDogJ-KchSDYqtmFINin2YTYqtmI2LLZiti5INio2YbY',
+'rNin2K0nLCA0MDAwKTsKICByZW5kZXJQbGFuKCk7Cn0KJCgnI2Rpc3RCdG4nKS5vbmNsaWNrID0gKCkgPT4geyBpZiAoUy5wbGFu',
+'ICYmIE9iamVjdC5rZXlzKFMucGxhbikubGVuZ3RoICYmICFjb25maXJtKCfYs9mKXHUwNjRG2LnYp9ivINin2YTYqtmI2LLZiti5',
+'INmF2YYg2KzYr9mK2K8g2YjYs9iqXHUwNjRG2YXYs9itINin2YTYqti52K_ZitmE2KfYqiDYp9mE2YrYr9mI2YrYqS4g2YXYqtin',
+'2KjYudip2J8nKSkgcmV0dXJuOyBkaXN0cmlidXRlKCk7IH07CgovKiDYrdiz2KfYqCDYp9mE2KPZhti12KjYqSDZhdmGINin2YTY',
+'rti32Kkg2KfZhNit2KfZhNmK2KkgKNio2LnYryDYp9mE2KrYudiv2YrZhCDYp9mE2YrYr9mI2YopICovCmZ1bmN0aW9uIGNvbXB1',
+'dGVMb2FkcygpIHsKICBjb25zdCBMID0gT2JqZWN0LmZyb21FbnRyaWVzKFMudGVhY2hlcnMubWFwKHQgPT4gW3QuaWQsIHsgaGFs',
+'bHM6IFtdLCBmbG9vcjogW10gfV0pKTsKICBmb3IgKGNvbnN0IHggb2Ygc2Vzc2lvbnMoKSkgewogICAgY29uc3QgcCA9IFMucGxh',
+'bj8uW3gua2V5XTsgaWYgKCFwKSBjb250aW51ZTsKICAgIHAuaGFsbHMuZm9yRWFjaCgoaCwgaGkpID0-IGguZm9yRWFjaChpZCA9',
+'PiBpZCAmJiBMW2lkXSAmJiBMW2lkXS5oYWxscy5wdXNoKHsgZGF0ZTogeC5kYXRlLCBwZXJpb2Q6IHgucGVyaW9kLCBoYWxsOiBo',
+'YWxsc0Zvcih4LmRhdGUpW2hpXT8ubmFtZSB8fCAnJyB9KSkpOwogICAgKHAuZmxvb3IgfHwgW10pLmZvckVhY2goaWQgPT4gTFtp',
+'ZF0gJiYgTFtpZF0uZmxvb3IucHVzaCh7IGRhdGU6IHguZGF0ZSwgcGVyaW9kOiB4LnBlcmlvZCB9KSk7CiAgfQogIGZvciAoY29u',
+'c3QgZCBvZiBleGFtRGF0ZXMoKSkgZmxvb3JUZWFjaGVySWRzKGQpLmZvckVhY2goaWQgPT4gTFtpZF0gJiYgTFtpZF0uZmxvb3Iu',
+'cHVzaCh7IGRhdGU6IGQsIHBlcmlvZDogJycsIG1hbnVhbDogdHJ1ZSB9KSk7CiAgZm9yIChjb25zdCBpZCBpbiBMKSBMW2lkXS50',
+'b3RhbCA9IExbaWRdLmhhbGxzLmxlbmd0aCArIChTLnNldHRpbmdzLmZsb29yQ291bnRzID8gTFtpZF0uZmxvb3IubGVuZ3RoIDog',
+'MCk7CiAgcmV0dXJuIEw7Cn0KZnVuY3Rpb24gcGxhbklzc3VlcygpIHsKICBjb25zdCBDID0gYnVpbGRDb25zdHJhaW50cygpLCBv',
+'dXQgPSBbXSwgYmFkID0gbmV3IFNldCgpOwogIGZvciAoY29uc3QgeCBvZiBzZXNzaW9ucygpKSB7CiAgICBjb25zdCBwID0gUy5w',
+'bGFuPy5beC5rZXldOyBpZiAoIXApIHsgb3V0LnB1c2goYCR7ZGF5TmFtZSh4LmRhdGUpfSAke2ZtdERhdGUoeC5kYXRlKX06INmE',
+'2YUg2YpcdTA2NEbZiNiyXHUwNjRFXHUwNjUx2Lkg2KjYudivICjYp9i22LrYt9mKINmI2LJcdTA2NTHYudmKKWApOyBjb250aW51',
+'ZTsgfQogICAgY29uc3Qgc2VlbiA9IHt9LCBmbG9vcnMgPSBmbG9vclRlYWNoZXJJZHMoeC5kYXRlKTsKICAgIHAuaGFsbHMuZm9y',
+'RWFjaCgoaCwgaGkpID0-IGguZm9yRWFjaCgoaWQsIGspID0-IHsKICAgICAgY29uc3Qgd2hlcmUgPSBgJHtkYXlOYW1lKHguZGF0',
+'ZSl9ICR7Zm10RGF0ZSh4LmRhdGUpfSDigJQgJHtoYWxsc0Zvcih4LmRhdGUpW2hpXT8ubmFtZSB8fCAn2YLYp9i52KknfWA7CiAg',
+'ICAgIGlmICghaWQpIHsgb3V0LnB1c2goYCR7d2hlcmV9OiDYrtin2YbYqSDZgdin2LHYutipYCk7IHJldHVybjsgfQogICAgICBj',
+'b25zdCB0ID0gdGVhY2hlckJ5SWQoaWQpLCBjID0gQ1tpZF0_Llt4LmRhdGVdOwogICAgICBpZiAoIXQpIHJldHVybjsKICAgICAg',
+'aWYgKGMgPT09ICdleCcpIHsgb3V0LnB1c2goYCR7d2hlcmV9OiAke3QubmFtZX0g2LnZhtiv2YfYpyDYudiw2LFgKTsgYmFkLmFk',
+'ZCh4LmtleSArIGhpICsgayk7IH0KICAgICAgaWYgKGMgPT09ICdibGsnKSB7IG91dC5wdXNoKGAke3doZXJlfTogJHt0Lm5hbWV9',
+'INmK2YjZhSDZhdin2K_YqtmH2Kcv2KrYtdit2YrYrWApOyBiYWQuYWRkKHgua2V5ICsgaGkgKyBrKTsgfQogICAgICBpZiAoZmxv',
+'b3JzLmluY2x1ZGVzKGlkKSkgeyBvdXQucHVzaChgJHt3aGVyZX06ICR7dC5uYW1lfSDZhdix2KfZgtio2Kkg2K_ZiNixINmB2Yog',
+'2YbZgdizINin2YTZitmI2YVgKTsgYmFkLmFkZCh4LmtleSArIGhpICsgayk7IH0KICAgICAgaWYgKHNlZW5baWRdKSB7IG91dC5w',
+'dXNoKGAke3doZXJlfTogJHt0Lm5hbWV9INmF2YPYsdix2Kkg2YHZiiDZhtmB2LMg2KfZhNmB2KrYsdipYCk7IGJhZC5hZGQoeC5r',
+'ZXkgKyBoaSArIGspOyB9CiAgICAgIHNlZW5baWRdID0gMTsKICAgIH0pKTsKICB9CiAgcmV0dXJuIHsgb3V0LCBiYWQgfTsKfQoK',
+'LyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PSDYudix2LYg2KfZhNiq2YjYstmK2LkgPT09PT09PT09PT09PT09PT09PT09',
+'PT09PT09PSAqLwpmdW5jdGlvbiBleGFtc0xpbmUoeCkgeyByZXR1cm4geC5leGFtcy5tYXAoZSA9PiBgJHtlLmdyYWRlID8gZXNj',
+'KGUuZ3JhZGUpICsgJzogJyA6ICcnfSR7ZXNjKGUuc3ViamVjdCl9JHtlLnRpbWUgPyBgICgke2VzYyhlLnRpbWUpfSlgIDogJyd9',
+'YCkuam9pbignIOKAoiAnKTsgfQpmdW5jdGlvbiBzZXNzTGFiZWwoeCkgeyByZXR1cm4gYCR7ZGF5TmFtZSh4LmRhdGUpfSAke2Zt',
+'dERhdGUoeC5kYXRlKX0ke3BlcmlvZHNPbih4LmRhdGUpID4gMSA_ICcg4oCUINin2YTZgdiq2LHYqSAnICsgeC5wZXJpb2QgOiAn',
+'J31gOyB9CmZ1bmN0aW9uIHRlYWNoZXJPcHRpb25zKHNlbCwgTCkgewogIHJldHVybiBgPG9wdGlvbiB2YWx1ZT0iIj7igJQg2YHY',
+'p9ix2LrYqSDigJQ8L29wdGlvbj5gICsgWy4uLlMudGVhY2hlcnNdLmZpbHRlcih0ID0-ICF0LmV4ZW1wdCB8fCB0LmlkID09PSBz',
+'ZWwpLnNvcnQoKGEsIGIpID0-IGEubmFtZS5sb2NhbGVDb21wYXJlKGIubmFtZSwgJ2FyJykpCiAgICAubWFwKHQgPT4gYDxvcHRp',
+'b24gdmFsdWU9IiR7dC5pZH0iJHt0LmlkID09PSBzZWwgPyAnIHNlbGVjdGVkJyA6ICcnfT4ke2VzYyh0Lm5hbWUpfSAoJHtMW3Qu',
+'aWRdPy50b3RhbCA_PyAwfSk8L29wdGlvbj5gKS5qb2luKCcnKTsKfQpmdW5jdGlvbiByZW5kZXJQbGFuKCkgewogIGNvbnN0IHNl',
+'c3MgPSBzZXNzaW9ucygpOwogIGlmICghUy5wbGFuKSB7ICQoJyNwRGF5cycpLmlubmVySFRNTCA9IGA8ZGl2IGNsYXNzPSJjYXJk',
+'Ij48cD7Yp9i22LrYt9mKIDxiPsKr2YjYslx1MDY1Mdi52Yog2KfZhNmF2LHYp9mC2KjYqcK7PC9iPiDZhNil2YbYtNin2KEg2KfZ',
+'hNis2K_ZiNmELiDZitmF2YPZhtmDINio2LnYr9mH2Kcg2KrYudiv2YrZhCDYo9mKINiu2KfZhtipINmK2K_ZiNmK2KdcdTA2NEIu',
+'PC9wPjwvZGl2PmA7ICQoJyNwTG9hZHMnKS5pbm5lckhUTUwgPSAnJzsgJCgnI3BXYXJuaW5ncycpLmlubmVySFRNTCA9ICcnOyBy',
+'ZXR1cm47IH0KICBjb25zdCBMID0gY29tcHV0ZUxvYWRzKCksIHsgb3V0LCBiYWQgfSA9IHBsYW5Jc3N1ZXMoKTsKICAkKCcjcFdh',
+'cm5pbmdzJykuaW5uZXJIVE1MID0gb3V0Lmxlbmd0aCA_IGA8ZGl2IGNsYXNzPSJ3YXJuIj48Yj7imqBcdUZFMEYg2KrZhtio2YrZ',
+'h9in2KogKCR7b3V0Lmxlbmd0aH0pOjwvYj48dWw-JHtvdXQuc2xpY2UoMCwgMzApLm1hcCh3ID0-IGA8bGk-JHtlc2Modyl9PC9s',
+'aT5gKS5qb2luKCcnKX0ke291dC5sZW5ndGggPiAzMCA_ICc8bGk-4oCmPC9saT4nIDogJyd9PC91bD48L2Rpdj5gIDogYDxkaXYg',
+'Y2xhc3M9Im9rIj7inIUg2KfZhNiq2YjYstmK2Lkg2LPZhNmK2YU6INmE2Kcg2KrYudin2LHYttin2KouPC9kaXY-YDsKICAkKCcj',
+'cERheXMnKS5pbm5lckhUTUwgPSBzZXNzLm1hcCh4ID0-IHsKICAgIGNvbnN0IHAgPSBTLnBsYW5beC5rZXldIHx8IHsgaGFsbHM6',
+'IFtdLCBmbG9vcjogW10gfSwgaGFsbHMgPSBoYWxsc0Zvcih4LmRhdGUpLCBtYXhQZXIgPSBNYXRoLm1heCgxLCAuLi5oYWxscy5t',
+'YXAoaCA9PiAraC5wZXIgfHwgMSkpOwogICAgY29uc3QgZmxvb3JUeHQgPSBmbG9vck5hbWVzT24oeC5kYXRlKS5jb25jYXQoKHAu',
+'Zmxvb3IgfHwgW10pLm1hcChpZCA9PiB0ZWFjaGVyQnlJZChpZCk_Lm5hbWUgfHwgJycpKS5maWx0ZXIoQm9vbGVhbik7CiAgICBy',
+'ZXR1cm4gYDxkaXYgY2xhc3M9ImNhcmQgZGF5IiBkYXRhLWs9IiR7eC5rZXl9Ij4KICAgICAgPGRpdiBjbGFzcz0iaGVhZCI-PGgy',
+'PvCfk4UgJHtzZXNzTGFiZWwoeCl9PC9oMj48YnV0dG9uIGNsYXNzPSJidG4gc20gZ2hvc3QiIGRhdGEtcHJpbnQ9IiR7eC5rZXl9',
+'Ij7wn5aoXHVGRTBGINi32KjYp9i52Kkg2YfYsNinINin2YTZitmI2YUgLyBQREY8L2J1dHRvbj48L2Rpdj4KICAgICAgPGRpdiBj',
+'bGFzcz0iZXhhbXMiPiR7ZXhhbXNMaW5lKHgpfTwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJ0YWJsZXdyYXAiIHN0eWxlPSJtYXgt',
+'aGVpZ2h0Om5vbmUiPjx0YWJsZSBjbGFzcz0idGJsIj48dHI-PHRoIGNsYXNzPSJudW0iPiM8L3RoPjx0aD7Yp9mE2YLYp9i52Kk8',
+'L3RoPiR7QXJyYXkuZnJvbSh7IGxlbmd0aDogbWF4UGVyIH0sIChfLCBpKSA9PiBgPHRoPtin2YTZhdix2KfZgtio2KkgJHttYXhQ',
+'ZXIgPiAxID8gKGkgPyAn2KfZhNir2KfZhtmK2KknIDogJ9in2YTYo9mI2YTZiScpIDogJyd9PC90aD5gKS5qb2luKCcnKX08L3Ry',
+'PgogICAgICAke2hhbGxzLm1hcCgoaCwgaGkpID0-IGA8dHI-PHRkIGNsYXNzPSJudW0iPiR7aGkgKyAxfTwvdGQ-PHRkPiR7ZXNj',
+'KGgubmFtZSl9PC90ZD4ke0FycmF5LmZyb20oeyBsZW5ndGg6IG1heFBlciB9LCAoXywgaykgPT4gayA8ICgraC5wZXIgfHwgMSkg',
+'PyBgPHRkIGNsYXNzPSIke2JhZC5oYXMoeC5rZXkgKyBoaSArIGspID8gJ2JhZCcgOiAnJ30iPjxzZWxlY3QgZGF0YS1oPSIke2hp',
+'fSIgZGF0YS1wPSIke2t9Ij4ke3RlYWNoZXJPcHRpb25zKHAuaGFsbHNbaGldPy5ba10gfHwgJycsIEwpfTwvc2VsZWN0PjwvdGQ-',
+'YCA6ICc8dGQ-4oCUPC90ZD4nKS5qb2luKCcnKX08L3RyPmApLmpvaW4oJycpfQogICAgICA8L3RhYmxlPjwvZGl2PgogICAgICA8',
+'cD48Yj7Zhdix2KfZgtio2KfYqiDYp9mE2K_ZiNixOjwvYj4gJHtmbG9vclR4dC5sZW5ndGggPyBmbG9vclR4dC5tYXAobiA9PiBg',
+'PHNwYW4gY2xhc3M9InRhZyBvbiI-JHtlc2Mobil9PC9zcGFuPmApLmpvaW4oJyAnKSA6ICc8c3BhbiBjbGFzcz0iaGludCI-2YTY',
+'pyDZitmI2KzYryAo2KpcdTA2NEbZg9iq2Kgg2YHZiiDYqtio2YjZitioINis2K_ZiNmEINin2YTYp9mF2KrYrdin2YbYp9iqKTwv',
+'c3Bhbj4nfTwvcD4KICAgIDwvZGl2PmA7CiAgfSkuam9pbignJyk7CiAgLy8g2KfZhNij2YbYtdio2KkKICBjb25zdCByb3dzID0g',
+'Uy50ZWFjaGVycy5maWx0ZXIodCA9PiAhdC5leGVtcHQpLm1hcCh0ID0-ICh7IHQsIGw6IExbdC5pZF0gfSkpLnNvcnQoKGEsIGIp',
+'ID0-IGIubC50b3RhbCAtIGEubC50b3RhbCB8fCBhLnQubmFtZS5sb2NhbGVDb21wYXJlKGIudC5uYW1lLCAnYXInKSk7CiAgY29u',
+'c3QgdG90ID0gcm93cy5tYXAociA9PiByLmwudG90YWwpLCBteCA9IE1hdGgubWF4KDAsIC4uLnRvdCksIG1uID0gTWF0aC5taW4o',
+'Li4udG90LCBJbmZpbml0eSk7CiAgJCgnI3BMb2FkcycpLmlubmVySFRNTCA9IGA8cCBjbGFzcz0iaGludCI-2KPYudmE2Ykg2YbY',
+'tdmK2Kg6IDxiPiR7bXh9PC9iPiDigJQg2KPZgtmEINmG2LXZitioOiA8Yj4ke2lzRmluaXRlKG1uKSA_IG1uIDogMH08L2I-LiAo',
+'2KfZhNmB2LHZgiDYp9mE2LfYqNmK2LnZiiDYqNiz2KjYqCDYp9mE2KPYudiw2KfYsSDZiNij2YrYp9mFINin2YTZhdmI2KfYryDZ',
+'hNinINmK2KrYrNin2YjYsiAxINi62KfZhNio2KdcdTA2NEIpPC9wPgogICAgPGRpdiBjbGFzcz0idGFibGV3cmFwIj48dGFibGUg',
+'Y2xhc3M9InRibCI-PHRyPjx0aCBjbGFzcz0ibnVtIj4jPC90aD48dGg-2KfZhNmF2LnZhNmF2Kk8L3RoPjx0aD7Yp9mE2YXYp9iv',
+'2Kk8L3RoPjx0aD7Yp9mE2LnYr9ivPC90aD48dGg-2KfZhNij2YrYp9mFPC90aD48L3RyPgogICAgJHtyb3dzLm1hcCgociwgaSkg',
+'PT4gYDx0cj48dGQgY2xhc3M9Im51bSI-JHtpICsgMX08L3RkPjx0ZD4ke2VzYyhyLnQubmFtZSl9PC90ZD48dGQ-JHtlc2Moci50',
+'LnN1YmplY3QpfTwvdGQ-PHRkIGNsYXNzPSIke3IubC50b3RhbCA9PT0gbXggJiYgbXggLSBtbiA-IDEgPyAnbG9hZC1oaScgOiBy',
+'LmwudG90YWwgPT09IG1uICYmIG14IC0gbW4gPiAxID8gJ2xvYWQtbG8nIDogJyd9Ij4ke3IubC50b3RhbH08L3RkPgogICAgICA8',
+'dGQ-JHtyLmwuaGFsbHMubWFwKGggPT4gYDxzcGFuIGNsYXNzPSJ0YWciPiR7ZGF5TmFtZShoLmRhdGUpfSAke2ZtdERhdGUoaC5k',
+'YXRlKX0gwrcgJHtlc2MoaC5oYWxsKX08L3NwYW4-YCkuam9pbignJyl9JHtyLmwuZmxvb3IubWFwKGYgPT4gYDxzcGFuIGNsYXNz',
+'PSJ0YWcgb24iPiR7ZGF5TmFtZShmLmRhdGUpfSAke2ZtdERhdGUoZi5kYXRlKX0gwrcg2K_ZiNixPC9zcGFuPmApLmpvaW4oJycp',
+'fTwvdGQ-PC90cj5gKS5qb2luKCcnKX08L3RhYmxlPjwvZGl2PmA7Cn0KJCgnI3BEYXlzJykuYWRkRXZlbnRMaXN0ZW5lcignY2hh',
+'bmdlJywgZSA9PiB7CiAgY29uc3Qgc2VsID0gZS50YXJnZXQuY2xvc2VzdCgnc2VsZWN0W2RhdGEtaF0nKTsgaWYgKCFzZWwpIHJl',
+'dHVybjsKICBjb25zdCBrID0gc2VsLmNsb3Nlc3QoJ1tkYXRhLWtdJykuZGF0YXNldC5rLCBwID0gUy5wbGFuW2tdOwogIHAuaGFs',
+'bHNbK3NlbC5kYXRhc2V0LmhdWytzZWwuZGF0YXNldC5wXSA9IHNlbC52YWx1ZTsgc2F2ZSgpOyByZW5kZXJQbGFuKCk7Cn0pOwok',
+'KCcjcERheXMnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGUgPT4geyBjb25zdCBiID0gZS50YXJnZXQuY2xvc2VzdCgnW2Rh',
+'dGEtcHJpbnRdJyk7IGlmIChiKSBwcmludFNlc3Npb25zKFtiLmRhdGFzZXQucHJpbnRdKTsgfSk7CiQoJyNwQWxsQnRuJykub25j',
+'bGljayA9ICgpID0-IHsgaWYgKCFTLnBsYW4pIHJldHVybiB0b2FzdCgn2YjYslx1MDY1Mdi52Yog2KPZiNmE2KdcdTA2NEInKTsg',
+'cHJpbnRTZXNzaW9ucyhzZXNzaW9ucygpLm1hcCh4ID0-IHgua2V5KSk7IH07CiQoJyNwVGVhY2hCdG4nKS5vbmNsaWNrID0gKCkg',
+'PT4geyBpZiAoIVMucGxhbikgcmV0dXJuIHRvYXN0KCfZiNiyXHUwNjUx2LnZiiDYo9mI2YTYp1x1MDY0QicpOyBwcmludFRlYWNo',
+'ZXJzKCk7IH07CgovKiA9PT09PT09PT09PT09PT09PT09PT09PT09PT09INin2YTYt9io2KfYudipID09PT09PT09PT09PT09PT09',
+'PT09PT09PT09PT0gKi8KZnVuY3Rpb24gcHJpbnRIZWFkKHN1YikgewogIGNvbnN0IHMgPSBTLnNldHRpbmdzOwogIHJldHVybiBg',
+'PGRpdiBjbGFzcz0icGgiPiR7cy5zY2hvb2wgPyBgPGRpdiBjbGFzcz0icyI-JHtlc2Mocy5zY2hvb2wpfTwvZGl2PmAgOiAnJ30k',
+'e3MudGl0bGUgPyBgPGRpdiBjbGFzcz0idCI-JHtlc2Mocy50aXRsZSl9PC9kaXY-YCA6ICcnfTxkaXYgY2xhc3M9ImQiPiR7c3Vi',
+'fTwvZGl2PjwvZGl2PmA7Cn0KZnVuY3Rpb24gcHJpbnRGb290KCkgewogIGNvbnN0IHMgPSBTLnNldHRpbmdzOwogIHJldHVybiBg',
+'PGRpdiBjbGFzcz0icGZvb3QiPjxzcGFuPiR7cy5jb21taXR0ZWUgPyAn2LHYptmK2LPYqSDYp9mE2YTYrNmG2Kk6ICcgKyBlc2Mo',
+'cy5jb21taXR0ZWUpIDogJ9ix2KbZitiz2Kkg2KfZhNmE2KzZhtipOiAuLi4uLi4uLi4uLi4uLi4uJ308L3NwYW4-PHNwYW4-JHtz',
+'Lm1hbmFnZXIgPyAn2YXYr9mK2LHYqSDYp9mE2YXYr9ix2LPYqTogJyArIGVzYyhzLm1hbmFnZXIpIDogJ9mF2K_Zitix2Kkg2KfZ',
+'hNmF2K_Ysdiz2Kk6IC4uLi4uLi4uLi4uLi4uLi4nfTwvc3Bhbj48L2Rpdj5gOwp9CmZ1bmN0aW9uIGRvUHJpbnQoaHRtbCwgdGl0',
+'bGUpIHsKICAkKCcjcHJpbnQnKS5pbm5lckhUTUwgPSBodG1sOwogIGNvbnN0IG9sZCA9IGRvY3VtZW50LnRpdGxlOyBkb2N1bWVu',
+'dC50aXRsZSA9IHRpdGxlIHx8IG9sZDsKICBzZXRUaW1lb3V0KCgpID0-IHsgd2luZG93LnByaW50KCk7IGRvY3VtZW50LnRpdGxl',
+'ID0gb2xkOyB9LCA1MCk7Cn0KZnVuY3Rpb24gcHJpbnRTZXNzaW9ucyhrZXlzKSB7CiAgY29uc3QgYWxsID0gc2Vzc2lvbnMoKS5m',
+'aWx0ZXIoeCA9PiBrZXlzLmluY2x1ZGVzKHgua2V5KSk7CiAgY29uc3QgaHRtbCA9IGFsbC5tYXAoeCA9PiB7CiAgICBjb25zdCBw',
+'ID0gUy5wbGFuPy5beC5rZXldIHx8IHsgaGFsbHM6IFtdLCBmbG9vcjogW10gfSwgaGFsbHMgPSBoYWxsc0Zvcih4LmRhdGUpLCBt',
+'YXhQZXIgPSBNYXRoLm1heCgxLCAuLi5oYWxscy5tYXAoaCA9PiAraC5wZXIgfHwgMSkpOwogICAgY29uc3QgZmxvb3IgPSBmbG9v',
+'ck5hbWVzT24oeC5kYXRlKS5jb25jYXQoKHAuZmxvb3IgfHwgW10pLm1hcChpZCA9PiB0ZWFjaGVyQnlJZChpZCk_Lm5hbWUgfHwg',
+'JycpKS5maWx0ZXIoQm9vbGVhbik7CiAgICBjb25zdCBzbWFsbCA9IGhhbGxzLmxlbmd0aCA-IDE4ID8gJyBzbWFsbCcgOiAnJzsK',
+'ICAgIHJldHVybiBgPGRpdiBjbGFzcz0icGciPiR7cHJpbnRIZWFkKCfYrNiv2YjZhCDYp9mE2YXYsdin2YLYqNipINin2YTZitmI',
+'2YXZiiDigJQgJyArIHNlc3NMYWJlbCh4KSl9CiAgICAgIDxkaXYgY2xhc3M9InBleCI-JHtleGFtc0xpbmUoeCl9PC9kaXY-CiAg',
+'ICAgIDx0YWJsZSBjbGFzcz0icHQke3NtYWxsfSI-PHRyPjx0aD7ZhTwvdGg-PHRoPtin2YTZgtin2LnYqTwvdGg-JHtBcnJheS5m',
+'cm9tKHsgbGVuZ3RoOiBtYXhQZXIgfSwgKF8sIGkpID0-IGA8dGg-JHttYXhQZXIgPiAxID8gKGkgPyAn2KfZhNmF2LHYp9mC2KjY',
+'qSDYp9mE2KvYp9mG2YrYqScgOiAn2KfZhNmF2LHYp9mC2KjYqSDYp9mE2KPZiNmE2YknKSA6ICfYp9mE2YXYsdin2YLYqNipJ308',
+'L3RoPjx0aD7Yp9mE2KrZiNmC2YrYuTwvdGg-YCkuam9pbignJyl9PC90cj4KICAgICAgJHtoYWxscy5tYXAoKGgsIGhpKSA9PiBg',
+'PHRyPjx0ZD4ke2hpICsgMX08L3RkPjx0ZD4ke2VzYyhoLm5hbWUpfTwvdGQ-JHtBcnJheS5mcm9tKHsgbGVuZ3RoOiBtYXhQZXIg',
+'fSwgKF8sIGspID0-IGsgPCAoK2gucGVyIHx8IDEpID8gYDx0ZD4ke2VzYyh0ZWFjaGVyQnlJZChwLmhhbGxzW2hpXT8uW2tdKT8u',
+'bmFtZSB8fCAnJyl9PC90ZD48dGQgY2xhc3M9InNpZyI-PC90ZD5gIDogJzx0ZD7igJQ8L3RkPjx0ZD48L3RkPicpLmpvaW4oJycp',
+'fTwvdHI-YCkuam9pbignJyl9CiAgICAgIDwvdGFibGU-CiAgICAgIDxkaXYgY2xhc3M9InBmbG9vciI-PGI-2YXYsdin2YLYqNin',
+'2Kog2KfZhNiv2YjYsTo8L2I-ICR7Zmxvb3IubGVuZ3RoID8gZmxvb3IubWFwKGVzYykuam9pbignINiMICcpIDogJy4uLi4uLi4u',
+'Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uJ308L2Rpdj4KICAgICAgJHtwcmludEZvb3QoKX08L2Rpdj5gOwogIH0pLmpvaW4oJycp',
+'OwogIGRvUHJpbnQoaHRtbCwgYWxsLmxlbmd0aCA9PT0gMSA_IGDYrNiv2YjZhCDYp9mE2YXYsdin2YLYqNipICR7Zm10RGF0ZShh',
+'bGxbMF0uZGF0ZSkucmVwbGFjZSgvXC8vZywgJy0nKX1gIDogJ9is2K_ZiNmEINin2YTZhdix2KfZgtio2KknKTsKfQpmdW5jdGlv',
+'biBwcmludFRlYWNoZXJzKCkgewogIGNvbnN0IEwgPSBjb21wdXRlTG9hZHMoKSwgZGF0ZXMgPSBleGFtRGF0ZXMoKTsKICBjb25z',
+'dCByb3dzID0gUy50ZWFjaGVycy5maWx0ZXIodCA9PiAhdC5leGVtcHQpLnNvcnQoKGEsIGIpID0-IGEubmFtZS5sb2NhbGVDb21w',
+'YXJlKGIubmFtZSwgJ2FyJykpOwogIGNvbnN0IGh0bWwgPSBgPGRpdiBjbGFzcz0icGciPiR7cHJpbnRIZWFkKCfZg9i02YEg2YXY',
+'sdin2YLYqNipINin2YTZhdi52YTZhdin2KonKX0KICAgIDx0YWJsZSBjbGFzcz0icHQgc21hbGwiPjx0cj48dGg-2YU8L3RoPjx0',
+'aD7Yp9mE2YXYudmE2YXYqTwvdGg-JHtkYXRlcy5tYXAoZCA9PiBgPHRoPiR7ZGF5TmFtZShkKX08YnI-JHtmbXREYXRlKGQpfTwv',
+'dGg-YCkuam9pbignJyl9PHRoPtin2YTYudiv2K88L3RoPjx0aD7Yp9mE2KrZiNmC2YrYuTwvdGg-PC90cj4KICAgICR7cm93cy5t',
+'YXAoKHQsIGkpID0-IGA8dHI-PHRkPiR7aSArIDF9PC90ZD48dGQgc3R5bGU9InRleHQtYWxpZ246cmlnaHQiPiR7ZXNjKHQubmFt',
+'ZSl9PC90ZD4ke2RhdGVzLm1hcChkID0-IHsKICAgICAgY29uc3QgaCA9IExbdC5pZF0uaGFsbHMuZmlsdGVyKHggPT4geC5kYXRl',
+'ID09PSBkKS5tYXAoeCA9PiB4LmhhbGwpLCBmID0gTFt0LmlkXS5mbG9vci5zb21lKHggPT4geC5kYXRlID09PSBkKTsKICAgICAg',
+'cmV0dXJuIGA8dGQ-JHtoLm1hcChlc2MpLmpvaW4oJzxicj4nKX0ke2YgPyAn2K_ZiNixJyA6ICcnfTwvdGQ-YDsKICAgIH0pLmpv',
+'aW4oJycpfTx0ZD4ke0xbdC5pZF0udG90YWx9PC90ZD48dGQ-PC90ZD48L3RyPmApLmpvaW4oJycpfTwvdGFibGU-JHtwcmludEZv',
+'b3QoKX08L2Rpdj5gOwogIGRvUHJpbnQoaHRtbCwgJ9mD2LTZgSDZhdix2KfZgtio2Kkg2KfZhNmF2LnZhNmF2KfYqicpOwp9CiQo',
+'JyN4bHN4QnRuJykub25jbGljayA9ICgpID0-IHsKICBpZiAoIVMucGxhbikgcmV0dXJuIHRvYXN0KCfZiNiyXHUwNjUx2LnZiiDY',
+'o9mI2YTYp1x1MDY0QicpOwogIGNvbnN0IHJvd3MgPSBbWyfYp9mE2KrYp9ix2YrYricsICfYp9mE2YrZiNmFJywgJ9in2YTZgdiq',
+'2LHYqScsICfYp9mE2YLYp9i52KknLCAn2KfZhNmF2LHYp9mC2KjYqSDYp9mE2KPZiNmE2YknLCAn2KfZhNmF2LHYp9mC2KjYqSDY',
+'p9mE2KvYp9mG2YrYqScsICfZhdix2KfZgtio2KfYqiDYp9mE2K_ZiNixJ11dOwogIGZvciAoY29uc3QgeCBvZiBzZXNzaW9ucygp',
+'KSB7CiAgICBjb25zdCBwID0gUy5wbGFuW3gua2V5XTsgaWYgKCFwKSBjb250aW51ZTsKICAgIGNvbnN0IGZsb29yID0gZmxvb3JO',
+'YW1lc09uKHguZGF0ZSkuY29uY2F0KChwLmZsb29yIHx8IFtdKS5tYXAoaWQgPT4gdGVhY2hlckJ5SWQoaWQpPy5uYW1lIHx8ICcn',
+'KSkuZmlsdGVyKEJvb2xlYW4pLmpvaW4oJ9iMICcpOwogICAgaGFsbHNGb3IoeC5kYXRlKS5mb3JFYWNoKChoLCBoaSkgPT4gcm93',
+'cy5wdXNoKFtmbXREYXRlKHguZGF0ZSksIGRheU5hbWUoeC5kYXRlKSwgeC5wZXJpb2QsIGgubmFtZSwgdGVhY2hlckJ5SWQocC5o',
+'YWxsc1toaV0_LlswXSk_Lm5hbWUgfHwgJycsIHRlYWNoZXJCeUlkKHAuaGFsbHNbaGldPy5bMV0pPy5uYW1lIHx8ICcnLCBoaSA_',
+'ICcnIDogZmxvb3JdKSk7CiAgfQogIGNvbnN0IEwgPSBjb21wdXRlTG9hZHMoKTsKICBjb25zdCByMiA9IFtbJ9in2YTZhdi52YTZ',
+'hdipJywgJ9in2YTZhdin2K_YqScsICfYudiv2K8g2KfZhNmF2LHYp9mC2KjYp9iqJywgJ9in2YTYo9mK2KfZhSddXS5jb25jYXQo',
+'Uy50ZWFjaGVycy5maWx0ZXIodCA9PiAhdC5leGVtcHQpLm1hcCh0ID0-IFt0Lm5hbWUsIHQuc3ViamVjdCwgTFt0LmlkXS50b3Rh',
+'bCwgTFt0LmlkXS5oYWxscy5tYXAoaCA9PiBgJHtkYXlOYW1lKGguZGF0ZSl9ICR7Zm10RGF0ZShoLmRhdGUpfSAoJHtoLmhhbGx9',
+'KWApLmNvbmNhdChMW3QuaWRdLmZsb29yLm1hcChmID0-IGAke2RheU5hbWUoZi5kYXRlKX0gJHtmbXREYXRlKGYuZGF0ZSl9ICjY',
+'r9mI2LEpYCkpLmpvaW4oJyB8ICcpXSkpOwogIGNvbnN0IHdiID0gWExTWC51dGlscy5ib29rX25ldygpOwogIGNvbnN0IHdzMSA9',
+'IFhMU1gudXRpbHMuYW9hX3RvX3NoZWV0KHJvd3MpLCB3czIgPSBYTFNYLnV0aWxzLmFvYV90b19zaGVldChyMik7CiAgd3MxWych',
+'dmlld3MnXSA9IHdzMlsnIXZpZXdzJ10gPSBbeyBSVEw6IHRydWUgfV07CiAgWExTWC51dGlscy5ib29rX2FwcGVuZF9zaGVldCh3',
+'Yiwgd3MxLCAn2KzYr9mI2YQg2KfZhNmF2LHYp9mC2KjYqScpOyBYTFNYLnV0aWxzLmJvb2tfYXBwZW5kX3NoZWV0KHdiLCB3czIs',
+'ICfZhti12YrYqCDYp9mE2YXYudmE2YXYp9iqJyk7CiAgWExTWC53cml0ZUZpbGUod2IsICfYrNiv2YjZhC3Yp9mE2YXYsdin2YLY',
+'qNipLnhsc3gnKTsKfTsKCi8qID09PT09PT09PT09PT09PT09PT09PT09PT09PT0g2KfZhNiq2LXYrdmK2K0gPT09PT09PT09PT09',
+'PT09PT09PT09PT09PT09PSAqLwpmdW5jdGlvbiBjb3JyZWN0aW9uSXRlbXMoKSB7CiAgY29uc3QgbSA9IG5ldyBNYXAoKTsKICBm',
+'b3IgKGNvbnN0IGUgb2YgUy5leGFtcykgewogICAgaWYgKCFlLnN1YmplY3QpIGNvbnRpbnVlOwogICAgY29uc3QgayA9IG5vcm0o',
+'ZS5zdWJqZWN0KSArICd8JyArIG5vcm0oZS5ncmFkZSk7CiAgICBpZiAoIW0uaGFzKGspIHx8IChlLmRhdGUgJiYgZS5kYXRlIDwg',
+'bS5nZXQoaykuZGF0ZSkpIG0uc2V0KGssIHsga2V5OiBrLCBzdWJqZWN0OiBlLnN1YmplY3QsIGdyYWRlOiBlLmdyYWRlLCBkYXRl',
+'OiBlLmRhdGUgfSk7CiAgfQogIHJldHVybiBbLi4ubS52YWx1ZXMoKV0uc29ydCgoYSwgYikgPT4gKGEuZGF0ZSB8fCAnJykubG9j',
+'YWxlQ29tcGFyZShiLmRhdGUgfHwgJycpKTsKfQpmdW5jdGlvbiBhdXRvQ29ycmVjdG9ycyhpdCkgeyByZXR1cm4gUy50ZWFjaGVy',
+'cy5maWx0ZXIodCA9PiB0LnN1YmplY3QgJiYgc3ViamVjdE1hdGNoKHQuc3ViamVjdCwgaXQuc3ViamVjdCkgJiYgZ3JhZGVNYXRj',
+'aCh0LmdyYWRlcywgaXQuZ3JhZGUpKS5tYXAodCA9PiB0Lm5hbWUpLmpvaW4oJ9iMICcpOyB9CmZ1bmN0aW9uIHdvcmtEYXlzKGZy',
+'b20sIHRvKSB7CiAgaWYgKCFmcm9tIHx8ICF0byB8fCB0byA8IGZyb20pIHJldHVybiBudWxsOwogIGxldCBuID0gMDsgZm9yIChs',
+'ZXQgZCA9IGZyb207IGQgPCB0bzspIHsgZCA9IGFkZERheXMoZCwgMSk7IGlmICghUy5zZXR0aW5ncy53ZWVrZW5kLmluY2x1ZGVz',
+'KHBhcnNlWU1EKGQpLmdldERheSgpKSkgbisrOyB9CiAgcmV0dXJuIG47Cn0KY29uc3QgZGF5c1R4dCA9IG4gPT4gbiA9PSBudWxs',
+'ID8gJycgOiBuID09PSAwID8gJ9mG2YHYsyDYp9mE2YrZiNmFJyA6IG4gPT09IDEgPyAn2YrZiNmFINmI2KfYrdivJyA6IG4gPT09',
+'IDIgPyAn2YrZiNmF2KfZhicgOiBuIDw9IDEwID8gYCR7bn0g2KPZitin2YVgIDogYCR7bn0g2YrZiNmF2KdcdTA2NEJgOwpmdW5j',
+'dGlvbiByZW5kZXJDb3JyZWN0aW9uKCkgewogIGNvbnN0IGl0ZW1zID0gY29ycmVjdGlvbkl0ZW1zKCk7CiAgaWYgKCFpdGVtcy5s',
+'ZW5ndGgpIHsgJCgnI2NUYWJsZScpLmlubmVySFRNTCA9ICc8dHI-PHRkPtij2K_YrtmE2Yog2KzYr9mI2YQg2KfZhNin2YXYqtit',
+'2KfZhtin2Kog2KPZiNmE2KdcdTA2NEIuPC90ZD48L3RyPic7ICQoJyNjU3RhdHNTdWJqJykuaW5uZXJIVE1MID0gJCgnI2NTdGF0',
+'c1RlYWNoJykuaW5uZXJIVE1MID0gJyc7IHJldHVybjsgfQogICQoJyNjVGFibGUnKS5pbm5lckhUTUwgPSBgPHRyPjx0aD7Yp9mE',
+'2YXYp9iv2Kk8L3RoPjx0aD7Yp9mE2LXZgTwvdGg-PHRoPtiq2KfYsdmK2K4g2KfZhNin2YXYqtit2KfZhjwvdGg-PHRoPtio2K_Y',
+'p9mK2Kkg2KfZhNiq2LXYrdmK2K08L3RoPjx0aD7Yp9mG2KrZh9in2KEg2KfZhNiq2LXYrdmK2K08L3RoPjx0aD7Yp9mE2YXYr9ip',
+'ICjYo9mK2KfZhSDYr9mI2KfZhSk8L3RoPjx0aD7Yp9mE2YXYtdit2K3Yp9iqPC90aD48dGg-2YXZhNin2K3YuNin2Ko8L3RoPjwv',
+'dHI-YCArCiAgICBpdGVtcy5tYXAoaXQgPT4gewogICAgICBjb25zdCBjID0gUy5jb3JyZWN0aW9uW2l0LmtleV0gfHwge30sIHN0',
+'YXJ0ID0gYy5zdGFydCB8fCBpdC5kYXRlLCBuID0gd29ya0RheXMoc3RhcnQsIGMuZW5kKTsKICAgICAgcmV0dXJuIGA8dHIgZGF0',
+'YS1rPSIke2VzYyhpdC5rZXkpfSI-PHRkPjxiPiR7ZXNjKGl0LnN1YmplY3QpfTwvYj48L3RkPjx0ZD4ke2VzYyhpdC5ncmFkZSl9',
+'PC90ZD48dGQ-JHtkYXlOYW1lKGl0LmRhdGUpfSAke2ZtdERhdGUoaXQuZGF0ZSl9PC90ZD4KICAgICAgICA8dGQ-PGlucHV0IHR5',
+'cGU9ImRhdGUiIGRhdGEtY2Y9InN0YXJ0IiB2YWx1ZT0iJHtlc2Moc3RhcnQpfSI-PC90ZD48dGQ-PGlucHV0IHR5cGU9ImRhdGUi',
+'IGRhdGEtY2Y9ImVuZCIgdmFsdWU9IiR7ZXNjKGMuZW5kIHx8ICcnKX0iPjwvdGQ-CiAgICAgICAgPHRkPjxiPiR7Yy5lbmQgPyAo',
+'biA9PSBudWxsID8gJ-KaoFx1RkUwRiDYqtin2LHZitiuINi62YrYsSDYtdit2YrYrScgOiBkYXlzVHh0KG4pKSA6ICc8c3BhbiBj',
+'bGFzcz0iaGludCI-2KzYp9ix2YrigKY8L3NwYW4-J308L2I-PC90ZD4KICAgICAgICA8dGQ-PGlucHV0IGRhdGEtY2Y9ImJ5IiB2',
+'YWx1ZT0iJHtlc2MoYy5ieSA_PyBhdXRvQ29ycmVjdG9ycyhpdCkpfSI-PC90ZD48dGQ-PGlucHV0IGRhdGEtY2Y9Im5vdGVzIiB2',
+'YWx1ZT0iJHtlc2MoYy5ub3RlcyB8fCAnJyl9Ij48L3RkPjwvdHI-YDsKICAgIH0pLmpvaW4oJycpOwogIHJlbmRlckNvcnJTdGF0',
+'cygpOwp9CmZ1bmN0aW9uIGNvcnJTdGF0cygpIHsKICBjb25zdCBpdGVtcyA9IGNvcnJlY3Rpb25JdGVtcygpLm1hcChpdCA9PiB7',
+'IGNvbnN0IGMgPSBTLmNvcnJlY3Rpb25baXQua2V5XSB8fCB7fTsgcmV0dXJuIHsgLi4uaXQsIGJ5OiBjLmJ5ID8_IGF1dG9Db3Jy',
+'ZWN0b3JzKGl0KSwgbjogd29ya0RheXMoYy5zdGFydCB8fCBpdC5kYXRlLCBjLmVuZCkgfTsgfSk7CiAgY29uc3QgZG9uZSA9IGl0',
+'ZW1zLmZpbHRlcih4ID0-IHgubiAhPSBudWxsKS5zb3J0KChhLCBiKSA9PiBhLm4gLSBiLm4pOwogIGNvbnN0IHRtYXAgPSB7fTsK',
+'ICBkb25lLmZvckVhY2goeCA9PiBzcGxpdExpc3QoeC5ieSkuZm9yRWFjaChuYW1lID0-IHsgKHRtYXBbbmFtZV0gPSB0bWFwW25h',
+'bWVdIHx8IFtdKS5wdXNoKHgubik7IH0pKTsKICBjb25zdCB0ZWFjaCA9IE9iamVjdC5lbnRyaWVzKHRtYXApLm1hcCgoW25hbWUs',
+'IGFycl0pID0-ICh7IG5hbWUsIG46IGFyci5yZWR1Y2UoKGEsIGIpID0-IGEgKyBiLCAwKSAvIGFyci5sZW5ndGgsIGNudDogYXJy',
+'Lmxlbmd0aCB9KSkuc29ydCgoYSwgYikgPT4gYS5uIC0gYi5uKTsKICByZXR1cm4geyBpdGVtcywgZG9uZSwgdGVhY2ggfTsKfQpm',
+'dW5jdGlvbiByYW5rSFRNTChsaXN0LCBsYWJlbCwgdmFsKSB7CiAgaWYgKCFsaXN0Lmxlbmd0aCkgcmV0dXJuICc8cCBjbGFzcz0i',
+'aGludCI-2YTYpyDYqtmI2KzYryDYqNmK2KfZhtin2Kog2KjYudivIOKAlCDYs9isXHUwNjUx2YTZiiDYqtmI2KfYsdmK2K4g2KfZ',
+'htiq2YfYp9ihINin2YTYqti12K3ZititLjwvcD4nOwogIGNvbnN0IG14ID0gTWF0aC5tYXgoMSwgLi4ubGlzdC5tYXAoeCA9PiB4',
+'Lm4pKTsKICByZXR1cm4gbGlzdC5tYXAoKHgsIGkpID0-IGA8ZGl2IGNsYXNzPSJyYW5rIj48c3BhbiBjbGFzcz0ibWVkYWwiPiR7',
+'Wyfwn6WHJywgJ_CfpYgnLCAn8J-liSddW2ldIHx8IGkgKyAxfTwvc3Bhbj48c3Bhbj4ke2xhYmVsKHgpfTwvc3Bhbj4KICAgIDxk',
+'aXYgY2xhc3M9ImJhciIgc3R5bGU9IndpZHRoOiR7TWF0aC5tYXgoMywgKHgubiAvIG14KSAqIDEwMCl9JSIgdGl0bGU9IiR7dmFs',
+'KHgpfSI-PC9kaXY-PHNwYW4gY2xhc3M9InYiPiR7dmFsKHgpfTwvc3Bhbj48L2Rpdj5gKS5qb2luKCcnKTsKfQpmdW5jdGlvbiBy',
+'ZW5kZXJDb3JyU3RhdHMoKSB7CiAgY29uc3QgeyBpdGVtcywgZG9uZSwgdGVhY2ggfSA9IGNvcnJTdGF0cygpOwogIGNvbnN0IGF2',
+'ZyA9IGRvbmUubGVuZ3RoID8gKGRvbmUucmVkdWNlKChhLCBiKSA9PiBhICsgYi5uLCAwKSAvIGRvbmUubGVuZ3RoKSA6IDA7CiAg',
+'JCgnI2NTdGF0c1N1YmonKS5pbm5lckhUTUwgPSBgPHAgY2xhc3M9ImhpbnQiPtij2YbYrNiyICR7ZG9uZS5sZW5ndGh9INmF2YYg',
+'JHtpdGVtcy5sZW5ndGh9IOKAlCDZhdiq2YjYs9i3INin2YTZhdiv2Kk6IDxiPiR7YXZnLnRvRml4ZWQoMSl9PC9iPiDZitmI2YU8',
+'L3A-YCArCiAgICByYW5rSFRNTChkb25lLCB4ID0-IGAke2VzYyh4LnN1YmplY3QpfSA8c21hbGwgY2xhc3M9ImhpbnQiPiR7ZXNj',
+'KHguZ3JhZGUpfTwvc21hbGw-YCwgeCA9PiBkYXlzVHh0KHgubikpOwogICQoJyNjU3RhdHNUZWFjaCcpLmlubmVySFRNTCA9IGA8',
+'cCBjbGFzcz0iaGludCI-2YXYqtmI2LPYtyDYo9mK2KfZhSDYp9mE2KrYtdit2YrYrSDZhNmD2YQg2YXYudmE2YXYqSAo2K3Ys9io',
+'INin2YTZhdmI2KfYryDYp9mE2KrZiiDYtdit2K3YqtmH2KcpPC9wPmAgKwogICAgcmFua0hUTUwodGVhY2gsIHggPT4gYCR7ZXNj',
+'KHgubmFtZSl9IDxzbWFsbCBjbGFzcz0iaGludCI-KCR7eC5jbnR9INmF2KfYr9ipKTwvc21hbGw-YCwgeCA9PiAoTWF0aC5yb3Vu',
+'ZCh4Lm4gKiAxMCkgLyAxMCkgKyAnINmK2YjZhScpOwp9CiQoJyNjVGFibGUnKS5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLCBl',
+'ID0-IHsKICBjb25zdCB0ciA9IGUudGFyZ2V0LmNsb3Nlc3QoJ3RyW2RhdGEta10nKTsgaWYgKCF0cikgcmV0dXJuOwogIGNvbnN0',
+'IGMgPSBTLmNvcnJlY3Rpb25bdHIuZGF0YXNldC5rXSA9IFMuY29ycmVjdGlvblt0ci5kYXRhc2V0LmtdIHx8IHt9OwogIGNbZS50',
+'YXJnZXQuZGF0YXNldC5jZl0gPSBlLnRhcmdldC52YWx1ZTsgc2F2ZSgpOyByZW5kZXJDb3JyZWN0aW9uKCk7Cn0pOwokKCcjY1By',
+'aW50Jykub25jbGljayA9ICgpID0-IHsKICBjb25zdCB7IGl0ZW1zLCBkb25lLCB0ZWFjaCB9ID0gY29yclN0YXRzKCk7CiAgY29u',
+'c3QgaHRtbCA9IGA8ZGl2IGNsYXNzPSJwZyI-JHtwcmludEhlYWQoJ9il2K3Ytdin2KbZitipINil2YbYrNin2LIg2KfZhNiq2LXY',
+'rdmK2K0nKX0KICAgIDx0YWJsZSBjbGFzcz0icHQgc21hbGwiPjx0cj48dGg-2KfZhNiq2LHYqtmK2Kg8L3RoPjx0aD7Yp9mE2YXY',
+'p9iv2Kk8L3RoPjx0aD7Yp9mE2LXZgTwvdGg-PHRoPtiq2KfYsdmK2K4g2KfZhNin2YXYqtit2KfZhjwvdGg-PHRoPtin2YbYqtmH',
+'2KfYoSDYp9mE2KrYtdit2YrYrTwvdGg-PHRoPtin2YTZhdiv2Kk8L3RoPjx0aD7Yp9mE2YXYtdit2K3Yp9iqPC90aD48L3RyPgog',
+'ICAgJHtkb25lLm1hcCgoeCwgaSkgPT4gYDx0cj48dGQ-JHtpICsgMX08L3RkPjx0ZD4ke2VzYyh4LnN1YmplY3QpfTwvdGQ-PHRk',
+'PiR7ZXNjKHguZ3JhZGUpfTwvdGQ-PHRkPiR7Zm10RGF0ZSh4LmRhdGUpfTwvdGQ-PHRkPiR7Zm10RGF0ZShTLmNvcnJlY3Rpb25b',
+'eC5rZXldPy5lbmQpfTwvdGQ-PHRkPiR7ZGF5c1R4dCh4Lm4pfTwvdGQ-PHRkPiR7ZXNjKHguYnkpfTwvdGQ-PC90cj5gKS5qb2lu',
+'KCcnKX0KICAgICR7aXRlbXMuZmlsdGVyKHggPT4geC5uID09IG51bGwpLm1hcCh4ID0-IGA8dHI-PHRkPuKAlDwvdGQ-PHRkPiR7',
+'ZXNjKHguc3ViamVjdCl9PC90ZD48dGQ-JHtlc2MoeC5ncmFkZSl9PC90ZD48dGQ-JHtmbXREYXRlKHguZGF0ZSl9PC90ZD48dGQ-',
+'2YTZhSDZitmG2KrZh1x1MDY1MDwvdGQ-PHRkPjwvdGQ-PHRkPiR7ZXNjKHguYnkpfTwvdGQ-PC90cj5gKS5qb2luKCcnKX0KICAg',
+'IDwvdGFibGU-CiAgICA8aDMgc3R5bGU9Im1hcmdpbi10b3A6MThweCI-2KfZhNij2LPYsdi5INil2YbYrNin2LLYp1x1MDY0QiDZ',
+'hdmGINin2YTZhdi52YTZhdin2Ko8L2gzPgogICAgPHRhYmxlIGNsYXNzPSJwdCBzbWFsbCI-PHRyPjx0aD7Yp9mE2KrYsdiq2YrY',
+'qDwvdGg-PHRoPtin2YTZhdi52YTZhdipPC90aD48dGg-2LnYr9ivINin2YTZhdmI2KfYrzwvdGg-PHRoPtmF2KrZiNiz2Lcg2KfZ',
+'hNmF2K_YqSAo2YrZiNmFKTwvdGg-PC90cj4KICAgICR7dGVhY2gubWFwKCh4LCBpKSA9PiBgPHRyPjx0ZD4ke2kgKyAxfTwvdGQ-',
+'PHRkPiR7ZXNjKHgubmFtZSl9PC90ZD48dGQ-JHt4LmNudH08L3RkPjx0ZD4ke01hdGgucm91bmQoeC5uICogMTApIC8gMTB9PC90',
+'ZD48L3RyPmApLmpvaW4oJycpfTwvdGFibGU-CiAgICAke3ByaW50Rm9vdCgpfTwvZGl2PmA7CiAgZG9QcmludChodG1sLCAn2KXY',
+'rdi12KfYptmK2Kkg2KfZhNiq2LXYrdmK2K0nKTsKfTsKCi8qID09PT09PT09PT09PT09PT09PT09PT09PT09PT0g2KfZhNit2YHY',
+'uCA9PT09PT09PT09PT09PT09PT09PT09PT09PT09ICovCiQoJyNiRXhwb3J0Jykub25jbGljayA9ICgpID0-IHsKICBjb25zdCBh',
+'ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYScpOwogIGEuaHJlZiA9IFVSTC5jcmVhdGVPYmplY3RVUkwobmV3IEJsb2IoW0pT',
+'T04uc3RyaW5naWZ5KFMsIG51bGwsIDEpXSwgeyB0eXBlOiAnYXBwbGljYXRpb24vanNvbicgfSkpOwogIGEuZG93bmxvYWQgPSBg',
+'2YbYs9iu2Kkt2KrZiNiy2YrYuS3Yp9mE2YXYsdin2YLYqNipLSR7eW1kKG5ldyBEYXRlKCkpfS5qc29uYDsgYS5jbGljaygpOwp9',
+'OwokKCcjYkltcG9ydCcpLmFkZEV2ZW50TGlzdGVuZXIoJ2NoYW5nZScsIGFzeW5jIGUgPT4gewogIHRyeSB7IGNvbnN0IGQgPSBK',
+'U09OLnBhcnNlKGF3YWl0IGUudGFyZ2V0LmZpbGVzWzBdLnRleHQoKSk7IGlmICghZC5zZXR0aW5ncyB8fCAhZC50ZWFjaGVycykg',
+'dGhyb3cgbmV3IEVycm9yKCfZhdmE2YEg2LrZitixINi12KfZhNitJyk7IFMgPSB7IC4uLmRlZmF1bHRzKCksIC4uLmQsIHNldHRp',
+'bmdzOiB7IC4uLmRlZmF1bHRzKCkuc2V0dGluZ3MsIC4uLmQuc2V0dGluZ3MgfSB9OyBzYXZlKCk7IHJlbmRlclNldHRpbmdzKCk7',
+'IHRvYXN0KCfinIUg2KrZhSDYp9mE2KfYs9iq2LHYrNin2LknKTsgfQogIGNhdGNoIChlcnIpIHsgdG9hc3QoJ-KaoFx1RkUwRiAn',
+'ICsgZXJyLm1lc3NhZ2UpOyB9CiAgZS50YXJnZXQudmFsdWUgPSAnJzsKfSk7CiQoJyNiUmVzZXQnKS5vbmNsaWNrID0gKCkgPT4g',
+'eyBpZiAoY29uZmlybSgn2YXYs9itINmD2YQg2KfZhNio2YrYp9mG2KfYqiDZhtmH2KfYptmK2KdcdTA2NELYnyAo2YpcdTA2NEbZ',
+'hti12K0g2KjYqtmG2LLZitmEINmG2LPYrtipINin2K3YqtmK2KfYt9mK2Kkg2KPZiNmE2KdcdTA2NEIpJykpIHsgUyA9IGRlZmF1',
+'bHRzKCk7IHNhdmUoKTsgcmVuZGVyU2V0dGluZ3MoKTsgdG9hc3QoJ9iq2YUg2KfZhNmF2LPYrScpOyB9IH07CgovKiA9PT09PT09',
+'PT09PT09PT09PT09PT09PT09PT09INio2YrYp9mG2KfYqiDYqtis2LHZitio2YrYqSA9PT09PT09PT09PT09PT09PT09PT09PT09',
+'PT09ICovCiQoJyNkZW1vQnRuJykub25jbGljayA9ICgpID0-IHsKICBpZiAoKFMudGVhY2hlcnMubGVuZ3RoIHx8IFMuZXhhbXMu',
+'bGVuZ3RoKSAmJiAhY29uZmlybSgn2LPZitiq2YUg2KfYs9iq2KjYr9in2YQg2KfZhNio2YrYp9mG2KfYqiDYp9mE2K3Yp9mE2YrY',
+'qSDYqNio2YrYp9mG2KfYqiDYqtis2LHZitio2YrYqS4g2YXYqtin2KjYudip2J8nKSkgcmV0dXJuOwogIGNvbnN0IGZpcnN0ID0g',
+'WyfZgdin2LfZhdipJywgJ9mF2LHZitmFJywgJ9i52KfYpti02KknLCAn2K7Yr9mK2KzYqScsICfYstmK2YbYqCcsICfYs9in2LHY',
+'qScsICfZhtmI2LHYqScsICfZh9iv2YknLCAn2KPYs9mF2KfYoScsICfZhdmG2YknLCAn2YTZitmE2YknLCAn2LTZitiu2KknLCAn',
+'2KjYr9ix2YrYqScsICfYs9mE2YXZiScsICfYsdit2YXYqScsICfYo9mF2YQnLCAn2K3Zhtin2YYnLCAn2YjZgdin2KEnLCAn2LPY',
+'udin2K8nLCAn2LHZitmFJywgJ9is2YXZitmE2KknLCAn2K7ZhNmI2K8nLCAn2KXZitmF2KfZhicsICfZhtmI2KfZhCcsICfZh9mG',
+'2K8nLCAn2LnYstipJywgJ9mF2YjYstipJywgJ9ir2LHZitinJ107CiAgY29uc3QgZmFtID0gWyfYp9mE2K3Yp9ix2KvZitipJywg',
+'J9in2YTYqNmE2YjYtNmK2KknLCAn2KfZhNiz2LnYr9mK2KknLCAn2KfZhNmH2YbYp9im2YrYqScsICfYp9mE2LnYqNix2YrYqScs',
+'ICfYp9mE2YPZhtiv2YrYqScsICfYp9mE2LHYp9i02K_ZitipJywgJ9in2YTZhdi52YXYsdmK2KknLCAn2KfZhNi02YPZitmE2YrY',
+'qScsICfYp9mE2YHYp9ix2LPZitipJ107CiAgY29uc3QgZmF0aGVycyA9IFsn2LPYp9mE2YUnLCAn2LnZhNmKJywgJ9mF2K3Zhdiv',
+'JywgJ9iz2LnZitivJywgJ9iu2YTZgdin2YYnLCAn2K3ZhdivJywgJ9mG2KfYtdixJ107CiAgY29uc3Qgc3ViaiA9IFsn2LHZitin',
+'2LbZitin2KonLCAn2YTYutipINi52LHYqNmK2KknLCAn2YTYutipINil2YbYrNmE2YrYstmK2KknLCAn2LnZhNmI2YUnLCAn2KrY',
+'sdio2YrYqSDYpdiz2YTYp9mF2YrYqScsICfYr9ix2KfYs9in2Kog2KfYrNiq2YXYp9i52YrYqScsICfZgdmK2LLZitin2KEnLCAn',
+'2YPZitmF2YrYp9ihJywgJ9ij2K3Zitin2KEnLCAn2KrZgtmG2YrYqSDYp9mE2YXYudmE2YjZhdin2KonXTsKICBTID0gZGVmYXVs',
+'dHMoKTsKICBTLnNldHRpbmdzLnNjaG9vbCA9ICfZhdiv2LHYs9ipINin2YTZhtmF2YjYsNis2YrYqSDZhNmE2KrYudmE2YrZhSDY',
+'p9mE2KPYs9in2LPZiic7IFMuc2V0dGluZ3MudGl0bGUgPSAn2KfZhdiq2K3Yp9mG2KfYqiDZhtmH2KfZitipINin2YTZgdi12YQg',
+'2KfZhNiv2LHYp9iz2Yog2KfZhNij2YjZhCc7CiAgUy5zZXR0aW5ncy5oYWxscyA9IEFycmF5LmZyb20oeyBsZW5ndGg6IDggfSwg',
+'KF8sIGkpID0-ICh7IG5hbWU6ICfZgtin2LnYqSAnICsgKGkgKyAxKSwgcGVyOiBpIDwgNiA_IDIgOiAxIH0pKTsKICBTLnRlYWNo',
+'ZXJzID0gZmlyc3QubWFwKChmLCBpKSA9PiAoeyBpZDogdWlkKCksIG5hbWU6IGAke2Z9ICR7ZmF0aGVyc1tpICUgZmF0aGVycy5s',
+'ZW5ndGhdfSAke2ZhbVtpICUgZmFtLmxlbmd0aF19YCwgc3ViamVjdDogc3VialtpICUgc3Viai5sZW5ndGhdLCBncmFkZXM6ICcn',
+'LCBleGVtcHQ6IGZhbHNlLCBub3RlczogJycgfSkpOwogIGNvbnN0IGJhc2UgPSBwYXJzZVlNRCh5bWQobmV3IERhdGUoKSkpOyBi',
+'YXNlLnNldERhdGUoYmFzZS5nZXREYXRlKCkgKyAoKDcgLSBiYXNlLmdldERheSgpKSAlIDcgfHwgNykpOyAvLyDYp9mE2KPYrdiv',
+'INin2YTZgtin2K_ZhQogIGNvbnN0IGRhdGVzID0gW107IGZvciAobGV0IGQgPSBuZXcgRGF0ZShiYXNlKTsgZGF0ZXMubGVuZ3Ro',
+'IDwgODsgZC5zZXREYXRlKGQuZ2V0RGF0ZSgpICsgMSkpIGlmICghWzUsIDZdLmluY2x1ZGVzKGQuZ2V0RGF5KCkpKSBkYXRlcy5w',
+'dXNoKHltZChkKSk7CiAgY29uc3QgcGxhbiA9IFtbJ9ix2YrYp9i22YrYp9iqJywgJ9mE2LrYqSDYpdmG2KzZhNmK2LLZitipJ10s',
+'IFsn2YTYutipINi52LHYqNmK2KknLCAn2LnZhNmI2YUnXSwgWyfYqtix2KjZitipINil2LPZhNin2YXZitipJywgJ9ix2YrYp9i2',
+'2YrYp9iqJ10sIFsn2LnZhNmI2YUnLCAn2YTYutipINi52LHYqNmK2KknXSwgWyfYr9ix2KfYs9in2Kog2KfYrNiq2YXYp9i52YrY',
+'qScsICfZgdmK2LLZitin2KEnXSwgWyfZhNi62Kkg2KXZhtis2YTZitiy2YrYqScsICfZg9mK2YXZitin2KEnXSwgWyfYqtmC2YbZ',
+'itipINin2YTZhdi52YTZiNmF2KfYqicsICfYo9it2YrYp9ihJ10sIFsn2YHZitiy2YrYp9ihJywgJ9iq2LHYqNmK2Kkg2KXYs9mE',
+'2KfZhdmK2KknXV07CiAgZGF0ZXMuZm9yRWFjaCgoZCwgaSkgPT4geyBTLmV4YW1zLnB1c2goeyBpZDogdWlkKCksIGRhdGU6IGQs',
+'IHBlcmlvZDogJzEnLCBncmFkZTogJ9in2YTYudin2LTYsScsIHN1YmplY3Q6IHBsYW5baV1bMF0sIHRpbWU6ICc4OjAwIC0gMTA6',
+'MDAnIH0sIHsgaWQ6IHVpZCgpLCBkYXRlOiBkLCBwZXJpb2Q6ICcxJywgZ3JhZGU6ICfYp9mE2K3Yp9iv2Yog2LnYtNixJywgc3Vi',
+'amVjdDogcGxhbltpXVsxXSwgdGltZTogJzg6MDAgLSAxMDozMCcgfSk7IH0pOwogIFMuZGF5c1tkYXRlc1swXV0gPSB7IGhhbGxz',
+'OiAnJywgZmxvb3I6IFMudGVhY2hlcnNbMjddLm5hbWUgfTsKICBTLmV4Y3VzZXNbUy50ZWFjaGVyc1szXS5pZF0gPSBbZGF0ZXNb',
+'Ml0sIGRhdGVzWzNdXTsKICBzYXZlKCk7IHJlbmRlclNldHRpbmdzKCk7IHRvYXN0KCfYqtmFINiq2K3ZhdmK2YQg2KjZitin2YbY',
+'p9iqINiq2KzYsdmK2KjZitipIOKAlCDYp9mG2KrZgtmE2Yog2KXZhNmJIMKr2KfZhNiq2YjYstmK2LnCuyDZiNin2LbYuti32Yog',
+'2YjYslx1MDY1Mdi52YonKTsKfTsKCi8qID09PT09PT09PT09PT09PT09PT09PT09PT09PT0g2KfZhNio2K_YoSA9PT09PT09PT09',
+'PT09PT09PT09PT09PT09PT09ICovCnJlbmRlclNldHRpbmdzKCk7CmlmIChHQVMpIGNsb3VkTG9hZCgpOwppZiAoIUdBUykgeyB0',
+'cnkgeyBsb2NhbFN0b3JhZ2Uuc2V0SXRlbShLRVkgKyAnLXQnLCAnMScpOyBsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbShLRVkgKyAn',
+'LXQnKTsgfSBjYXRjaCAoZSkgeyB0b2FzdCgn2YfYsNinINin2YTZhdiq2LXZgditINmE2Kcg2YrYrdmB2Lgg2KfZhNio2YrYp9mG',
+'2KfYqiAo2YbYp9mB2LDYqSDYrtin2LXYqdifKS4g2YbYstmR2YTZiiDZhtiz2K7YqSDYp9it2KrZitin2LfZitipINmC2KjZhCDY',
+'p9mE2KXYutmE2KfZgi4nLCA2MDAwKTsgfSB9CndpbmRvdy5BUFBfUkVBRFkgPSB0cnVlOwo='
+  ].join('').replace(/-/g, '+').replace(/_/g, '/');
+  var bin = atob(B), u = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  var s = document.createElement('script');
+  s.textContent = new TextDecoder('utf-8').decode(u);
+  document.body.appendChild(s);
+})();
 </script>
 </body>
 </html>

@@ -330,6 +330,7 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .reveal.shown{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+.boot-msg{text-align:center;color:var(--muted);padding:60px 20px;font-size:16px}
 @media print{
   .top,.banner,.credit,.tabs,.noprint,.filters{display:none!important}
   body{background:#fff;padding:0}
@@ -374,13 +375,28 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
   </div>
 </section>
 
-<main id="app"></main>
+<main id="app"><div class="boot-msg">⏳ جارٍ تحميل المنصة…</div></main>
 
 <!-- الشريط السفلي: اسم المصممة، يتحرك ببطء — ثابت ولا يُعدّل من الإعدادات -->
 <footer class="credit" aria-label="تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني — مديرة مدرسة أم مالك الأنصارية للبنات">
   <div class="cr-track"><div class="cr-copy"><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i></div><div class="cr-copy"><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i><span class="cr-item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="cr-dot">✦</i></div></div>
 </footer>
 
+<script>
+/* فحص التشغيل: سكربت مستقل يعمل حتى لو تعطل السكربت الرئيسي، ويعرض السبب بدل صفحة فارغة */
+window.__qaErr='';
+window.addEventListener('error',function(e){ if(!window.__qaErr) window.__qaErr=(e&&e.message||'')+(e&&e.lineno?' (السطر '+e.lineno+')':''); });
+setTimeout(function(){
+  var app=document.getElementById('app'); if(!app || !app.querySelector('.boot-msg')) return;
+  var why = !window.__qaLoaded
+    ? 'الكود الرئيسي لم يعمل. الغالب أن ملف index.html لم يُنسخ كاملاً، أو أن الصفحة تُعرض من نسخة قديمة. انسخي الملف كاملاً من أوله (&lt;!DOCTYPE html&gt;) إلى آخره (&lt;/html&gt;).'
+    : 'لا يوجد رد من الخادم (Code.gs). تأكدي من لصق Code.gs كاملاً، ومن تشغيل setup() مرة واحدة، ومن النشر كتطبيق ويب، ثم فتح رابط التطبيق (الذي ينتهي بـ /exec).';
+  app.innerHTML='<div style="max-width:680px;margin:30px auto;background:#fff;border-radius:14px;padding:22px;box-shadow:0 6px 20px rgba(0,0,0,.08);font-family:Tajawal,sans-serif;line-height:1.9">'+
+    '<h3 style="margin:0 0 8px;color:#b4443a">تعذّر تشغيل المنصة</h3><div>'+why+'</div>'+
+    (window.__qaErr?'<div style="margin-top:10px;direction:ltr;text-align:left;background:#f4f2ec;border-radius:8px;padding:8px 12px;font-size:13px">'+String(window.__qaErr).replace(/</g,'&lt;')+'</div>':'')+
+    '<div style="margin-top:12px;font-size:13px;color:#5d7178">صوّري هذه الرسالة وأرسليها إن استمرت المشكلة.</div></div>';
+}, 6000);
+</script>
 <script>
 /* =====================================================================
    من القرار إلى الأثر
@@ -1130,6 +1146,7 @@ async function saveSettings(){
     const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,types:s.types}; renderHeader(); toast('تم حفظ الإعدادات ✓'); }catch(e){fail(e)}
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.ed) closeEditor(); });
+window.__qaLoaded=true;
 boot().catch(e=>{ console.error(e); try{ renderLogin(); }catch(x){ showFatal(e); } });
 </script>
 </body>

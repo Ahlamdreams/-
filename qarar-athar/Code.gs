@@ -1,5 +1,6 @@
 /**
  * من القرار إلى الأثر — الخادم (Google Apps Script)
+ * فكرة: الدكتورة نعيمة بنت حميد العلوي — مشرفة إدارة مدرسية
  * تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني — مديرة مدرسة أم مالك الأنصارية للبنات
  *
  * التشغيل:
@@ -12,7 +13,7 @@
  */
 
 const SH = { SCHOOLS: 'المدارس', DEC: 'القرارات', EV: 'الشواهد', SET: 'الإعدادات' };
-const STAGE_NAMES = ['القرار','المبرر','الممارسة','التغيير','الأثر','التحسين','إبراز الأثر'];
+const STAGE_NAMES = ['القرار','المبرر والممارسة','قياس الأثر'];
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
@@ -31,7 +32,7 @@ function setup() {
     return sh;
   };
   mk(SH.SCHOOLS, ['id','اسم المدرسة','الرمز','فعالة']);
-  mk(SH.DEC, ['id','schoolId','المدرسة','عنوان القرار','النوع','المراحل المكتملة (من 7)','القبلي','البعدي','الأثر','مرشح','معتمد ⭐','آخر تحديث','data']);
+  mk(SH.DEC, ['id','schoolId','المدرسة','عنوان القرار','النوع','الخطوات المكتملة (من 3)','القبلي','البعدي','الأثر','مرشح','معتمد ⭐','آخر تحديث','data']);
   mk(SH.EV, ['id','decisionId','schoolId','المدرسة','المرحلة','العنوان','النوع','الرابط','التاريخ','data']);
   const set = mk(SH.SET, ['المفتاح','القيمة']);
   if (set.getLastRow() === 1) {
@@ -42,7 +43,6 @@ function setup() {
       ['year', '2026/2027'],
       ['adminCode', 'ADMIN-' + Math.floor(1000 + Math.random() * 9000)],
       ['types', JSON.stringify(['تحسين التحصيل الدراسي','مجتمعات التعلم المهنية','الزيارات الصفية وجولات التعلم','الحصص العلاجية','الخطط العلاجية والإثرائية','توزيع الأدوار والمسؤوليات','أخرى'])],
-      ['ticker', JSON.stringify(['مبادرة «من القرار إلى الأثر»','قرار فاعل، ممارسة متطورة، تعلم أفضل'])],
       ['folderId', folder.getId()]
     ].forEach(r => set.appendRow(r));
   }
@@ -203,6 +203,22 @@ function adminSaveSchool(token, s) {
     else sh.appendRow([uid_(), s.name, newCode_(), true]);
   });
   return getAdminData(token).schools;
+}
+/** رفع قائمة مدارس دفعة واحدة (الأسماء تُقرأ من Excel / PDF في المتصفح) */
+function adminImportSchools(token, list) {
+  admin_(token);
+  let added = 0;
+  withLock_(() => {
+    const have = new Set(schools_().map(s => String(s.name).trim())), rows = [];
+    (list || []).forEach(x => {
+      const nm = String(x.name || '').trim();
+      if (!nm || have.has(nm)) return;
+      have.add(nm); rows.push([uid_(), nm, String(x.code || '').trim() || newCode_(), true]);
+    });
+    if (rows.length) sheet_(SH.SCHOOLS).getRange(sheet_(SH.SCHOOLS).getLastRow() + 1, 1, rows.length, 4).setValues(rows);
+    added = rows.length;
+  });
+  return { added: added, schools: getAdminData(token).schools };
 }
 function adminNewCode(token, id) {
   admin_(token);

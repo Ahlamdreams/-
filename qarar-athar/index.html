@@ -113,20 +113,16 @@ textarea.in{min-height:84px;resize:vertical}
 
 /* editor */
 .ov{position:fixed;inset:0 0 44px 0;background:rgba(10,30,36,.45);z-index:40;display:flex;justify-content:center;align-items:stretch;padding:18px}
-.ed{background:var(--bg);width:min(1180px,100%);height:100%;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:250px 1fr;box-shadow:0 30px 80px rgba(0,0,0,.3)}
-@media(max-width:820px){.ed{grid-template-columns:1fr}.ed-nav{display:flex;overflow:auto}}
-.ed-nav{background:#fff;border-left:1px solid var(--line);padding:16px 10px;overflow:auto}
-.ed-nav .hd{padding:4px 10px 14px;font-weight:800;color:var(--teal)}
-.sn{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:right;background:none;border:0;padding:9px 10px;border-radius:10px;cursor:pointer}
-.sn:hover{background:var(--bg)}
-.sn.on{background:var(--teal-soft)}
-.sn i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#eef1f0;color:var(--muted)}
-.sn.done i{background:var(--teal2);color:#fff}
-.sn.on i{outline:3px solid var(--gold)}
-.sn b{display:block;font-size:14px}
-.sn small{color:var(--muted);font-size:12px}
-.ed-main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.ed-head{background:#fff;padding:14px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.ed{background:var(--bg);width:min(1000px,100%);height:100%;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.ed-head{background:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px}
+.stepper{background:#fff;display:flex;align-items:center;gap:8px;padding:6px 22px 14px;border-bottom:1px solid var(--line)}
+.stepper .ln{flex:1;height:2px;background:var(--line);min-width:16px}
+.st{display:flex;gap:10px;align-items:center;background:none;border:0;padding:8px 12px;border-radius:12px;cursor:pointer;text-align:right}
+.st:hover{background:var(--bg)} .st.on{background:var(--teal-soft)}
+.st i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#eef1f0;color:var(--muted)}
+.st.done i{background:var(--teal2);color:#fff} .st.on i{outline:3px solid var(--gold)}
+.st b{display:block;font-size:15px} .st small{color:var(--muted);font-size:12px}
+@media(max-width:700px){.st small{display:none}.st{padding:6px}}
 .ed-body{padding:22px;overflow:auto;flex:1}
 .ed-foot{background:#fff;padding:12px 22px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
 .q{background:var(--teal);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -190,6 +186,42 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .filters select{width:auto;min-width:170px}
 
+/* ===== تسهيلات الإدخال ===== */
+.idea{display:flex;flex-direction:column;line-height:1.25;text-align:left;padding:4px 14px;border-inline-start:2px solid var(--gold);margin-inline-end:8px}
+.idea small{color:var(--gold);font-weight:700;font-size:11.5px}.idea b{font-size:14px}.idea span{font-size:12px;opacity:.8}
+@media(max-width:820px){.idea{display:none}}
+.in.big{font-size:17px;padding:12px 14px}
+.btn.big{padding:12px 22px;font-size:16px}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.howto{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--muted)}
+.howto span{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:3px 12px 3px 4px;box-shadow:var(--shadow)}
+.howto i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.howto em{font-style:normal;color:var(--gold)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pk{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;color:var(--ink)}
+.pk:hover{border-color:var(--teal2)} .pk.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hn{border:1px dashed #b9cfd3;background:#fbfdfd;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px;color:var(--teal)}
+.hn:hover{background:var(--teal-soft)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--teal-soft);color:var(--teal);font-weight:700;border-radius:999px;padding:6px 8px 6px 14px}
+.pill button{border:0;background:#fff;color:var(--bad);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1}
+.drop{border:2px dashed #9fc0c5;background:#fff;border-radius:16px;padding:22px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;transition:.15s}
+.drop:hover,.drop.over{background:var(--teal-soft);border-color:var(--teal2)}
+.drop b{font-size:16px;color:var(--teal)} .drop span{color:var(--muted);font-size:13px}
+.drop .dz-ic{font-size:30px}
+.drop.sm{padding:14px;margin-top:10px} .drop.sm b{font-size:14.5px}
+.adv summary{cursor:pointer;color:var(--muted)} .adv label{display:flex;gap:6px;align-items:center}
+.pp .res{height:42px;display:flex;align-items:center;gap:6px;font-size:15px}
+.nom{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.nom input{width:20px;height:20px}
+.imp{margin-top:16px;background:var(--gold-soft);border-radius:12px;padding:14px}
+.implist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px;margin-top:10px;max-height:320px;overflow:auto}
+.implist label{background:#fff;border-radius:8px;padding:6px 10px;display:flex;gap:8px;align-items:center;font-size:14px}
+.implist label.dup{opacity:.55}
+.path div span small{opacity:.75}
+.steps b span{display:none}
+.evbox{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:22px;background:#fff}
 @media print{
   .top,.credit,.tabs,.noprint,.filters{display:none!important}
   body{background:#fff;padding:0}
@@ -213,6 +245,7 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
     <div class="brand"><b id="hTitle">من القرار إلى الأثر</b><span id="hSlogan">قرار فاعل، ممارسة متطورة، تعلم أفضل</span></div>
     <span class="yr" id="hYear">2026/2027</span>
     <div class="sp"></div>
+    <div class="idea"><small>فكرة</small><b>الدكتورة نعيمة بنت حميد العلوي</b><span>مشرفة إدارة مدرسية</span></div>
     <div class="who" id="who"></div>
   </div>
 </header>
@@ -224,41 +257,40 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 
 <script>
 /* =====================================================================
-   من القرار إلى الأثر — نموذج أولي
+   من القرار إلى الأثر
    يعمل بوضعين:
    1) داخل Google Apps Script: تُستدعى دوال Code.gs عبر google.script.run
    2) خارجه (فتح الملف مباشرة): وضع تجريبي يحفظ في المتصفح (localStorage)
    ===================================================================== */
 const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 
+/* ثلاث خطوات فقط */
 const STAGES = [
-  {k:1, n:'القرار',  q:'ماذا قررنا؟',        out:'سجل القرارات الإدارية المستهدفة'},
-  {k:2, n:'المبرر',  q:'لماذا اتخذنا القرار؟', out:'مبررات القرار والهدف التطويري منه'},
-  {k:3, n:'الممارسة',q:'كيف نُفّذ القرار؟',   out:'شواهد تنفيذ القرار والممارسات الناتجة عنه'},
-  {k:4, n:'التغيير', q:'ما الذي تغيّر؟',      out:'شواهد التغيير والتطور في الأداء المدرسي'},
-  {k:5, n:'الأثر',   q:'ماذا تحقق للطلبة؟',   out:'مؤشرات كمية ونوعية توضح أثر القرار'},
-  {k:6, n:'التحسين', q:'كيف نطوّر الأثر؟',    out:'خطة تحسين مبنية على نتائج قياس الأثر'},
-  {k:7, n:'إبراز الأثر', q:'قرارات صنعت أثراً', out:'توثيق التجربة وتبادل الخبرات'}
+  {k:1, n:'القرار',            q:'ماذا قررنا؟'},
+  {k:2, n:'المبرر والممارسة',  q:'لماذا قررنا؟ وماذا فعلنا؟'},
+  {k:3, n:'قياس الأثر',        q:'ماذا تحقق للطلبة؟'}
 ];
-const SOURCES = ['التقويم الذاتي','نتائج التحصيل الدراسي','الاختبارات التشخيصية','الزيارات الصفية','استبانات / مقابلات','أخرى'];
-const EV_KINDS = {img:['صورة','🖼️'], pdf:['ملف / تقرير','📄'], link:['رابط','🔗'], minutes:['محضر اجتماع','📝'], data:['نتائج / إحصائية','📊'], video:['فيديو','🎬']};
-const P_STATUS = {done:'منفّذة', doing:'جارية', todo:'لم تبدأ'};
+const EV_KINDS = {img:['صورة','🖼️'], pdf:['ملف','📄'], link:['رابط','🔗'], data:['نتائج','📊'], video:['فيديو','🎬']};
+/* اقتراحات جاهزة بضغطة واحدة (من وثيقة المبادرة) */
+const TITLE_HINT = {
+  'تحسين التحصيل الدراسي':'تشكيل فريق لتحسين التحصيل الدراسي',
+  'مجتمعات التعلم المهنية':'تفعيل مجتمعات التعلم المهنية',
+  'الزيارات الصفية وجولات التعلم':'تنفيذ زيارات صفية وجولات تعلم',
+  'الحصص العلاجية':'تخصيص حصص علاجية للطلبة الذين يواجهون صعوبات تعلم',
+  'الخطط العلاجية والإثرائية':'متابعة تنفيذ الخطط العلاجية والإثرائية',
+  'توزيع الأدوار والمسؤوليات':'إعادة توزيع الأدوار والمسؤوليات لدعم العملية التعليمية'
+};
+const WHY_HINTS = ['تدني مستوى الطلبة في القراءة','ضعف التحصيل في الرياضيات','نتائج التقويم الذاتي','نتائج الاختبارات التشخيصية','تباين الممارسات التدريسية','ضعف متابعة الخطط العلاجية'];
+const DO_HINTS  = ['جولات تعلم أسبوعية','زيارات صفية مع تغذية راجعة','لقاءات تخصصية للمعلمين','تبادل الزيارات بين المعلمين','حصص علاجية أسبوعية','تطبيق استراتيجيات تدريس متفق عليها','خطط فردية للطلبة','متابعة شهرية للخطط'];
 
-/* ---------- حساب اكتمال المراحل (يستخدمه الطرفان) ---------- */
+/* ---------- اكتمال الخطوات ---------- */
+const hasPP = d => d.pre!=='' && d.pre!=null && d.post!=='' && d.post!=null;
 function stageDone(d){
-  return [
-    !!(d.title && d.type && d.date),
-    !!(d.problem && d.goal),
-    (d.practices||[]).some(p=>p.text),
-    !!(d.before && d.after),
-    d.pre!=='' && d.pre!=null && d.post!=='' && d.post!=null,
-    !!(d.successes || d.recommendations || d.improvements),
-    !!(d.nominate || d.approved)
-  ];
+  return [ !!d.title, !!(d.problem && (d.practices||[]).some(p=>p&&p.text)), hasPP(d) || !!d.impactNotes ];
 }
 const doneCount = d => stageDone(d).filter(Boolean).length;
-const pct = d => Math.round(doneCount(d)/7*100);
-const delta = d => (d.pre!=='' && d.pre!=null && d.post!=='' && d.post!=null) ? Math.round((+d.post - +d.pre)*10)/10 : null;
+const pct = d => Math.round(doneCount(d)/3*100);
+const delta = d => hasPP(d) ? Math.round((+d.post - +d.pre)*10)/10 : null;
 
 /* =====================================================================
    طبقة الاتصال: نفس أسماء الدوال في Code.gs
@@ -270,9 +302,10 @@ function api(fn, ...args){
 
 /* ---------- الوضع التجريبي ---------- */
 const Demo = (()=>{
-  const KEY='qarar_athar_demo_v2';
+  const KEY='qarar_athar_demo_v3';
   const uid=()=>Math.random().toString(36).slice(2,10);
   const now=()=>new Date().toISOString();
+  const code=()=>{ const L='ABCDEFGHJKLMNPQRSTUVWXYZ'; return L[Math.random()*24|0]+L[Math.random()*24|0]+'-'+(1000+Math.random()*9000|0) };
   function seed(){
     const types=['تحسين التحصيل الدراسي','مجتمعات التعلم المهنية','الزيارات الصفية وجولات التعلم','الحصص العلاجية','الخطط العلاجية والإثرائية','توزيع الأدوار والمسؤوليات','أخرى'];
     const schools=[
@@ -283,75 +316,56 @@ const Demo = (()=>{
       {id:'s5',name:'مدرسة المعرفة للتعليم الأساسي',code:'MR-8462',active:true},
       {id:'s6',name:'مدرسة السلام للتعليم الأساسي',code:'SL-1175',active:true}
     ];
-    const D=(o)=>Object.assign({id:uid(),practices:[],sources:[],pre:'',post:'',created:now(),updated:now()},o);
+    const P=a=>a.map(t=>({text:t}));
+    const D=o=>Object.assign({id:uid(),practices:[],pre:'',post:'',created:now(),updated:now()},o);
     const decisions=[
-      D({id:'d1',schoolId:'s1',type:types[2],title:'تفعيل الزيارات الصفية لمتابعة جودة التدريس',date:'2026-09-14',owner:'مدير المدرسة والمساعد',
-        problem:'تدني مستوى الطلبة في مهارة القراءة (الصفوف 3–5).',sources:['نتائج التحصيل الدراسي','الاختبارات التشخيصية'],target:'طلبة الصفوف 3–5 (124 طالباً)',goal:'رفع نسبة إتقان مهارات القراءة إلى 70٪.',
-        practices:[{text:'تنفيذ جولات تعلم أسبوعية',status:'done'},{text:'زيارات صفية مع تغذية راجعة فورية للمعلمين',status:'done'},{text:'ورشة استراتيجيات القراءة الجهرية',status:'doing'}],
-        before:'تدريس القراءة بطريقة تقليدية وغياب المتابعة المنتظمة.',after:'توظيف استراتيجيات متنوعة لتنمية مهارات القراءة في 85٪ من الحصص المزارة.',changeLevel:'ملحوظ',
-        indicator:'نسبة إتقان مهارات القراءة',tool:'اختبار قبلي/بعدي موحّد',pre:48,post:71,students:124,impactNotes:'تحسن واضح في الطلاقة والفهم القرائي.',
-        successes:'جولات التعلم القصيرة والتغذية الراجعة الفورية.',challenges:'ضيق وقت المعلمين.',recommendations:'تعميم التجربة على الصفين 6 و7.',improvements:'استمرار المتابعة وتعميم الممارسات الناجحة.',
-        nominate:true,story:'من خلال الزيارات المنتظمة تحوّل القرار إلى ممارسة يومية، وارتفعت نسبة الطالبات المتقنات للقراءة بوضوح.',approved:true,supFeedback:'تجربة متميزة تستحق العرض في اللقاء الإشرافي القادم.'}),
-      D({id:'d2',schoolId:'s1',type:types[1],title:'تفعيل مجتمعات التعلم المهنية',date:'2026-09-20',owner:'فريق الإنماء المهني',
-        problem:'تباين ممارسات المعلمين التدريسية.',sources:['التقويم الذاتي','الزيارات الصفية'],target:'معلمو الرياضيات والعلوم',goal:'توحيد استراتيجيات تدريس حل المشكلات.',
-        practices:[{text:'تحديد أولويات الإنماء المهني',status:'done'},{text:'لقاءات تخصصية أسبوعية',status:'doing'},{text:'تبادل الزيارات الصفية',status:'todo'}],
-        before:'لقاءات غير منتظمة.',after:'لقاء تخصصي أسبوعي بجدول معتمد.',changeLevel:'متوسط'}),
-      D({id:'d3',schoolId:'s2',type:types[3],title:'تخصيص حصص علاجية لطلبة صعوبات التعلم',date:'2026-10-01',owner:'أخصائي صعوبات التعلم',
-        problem:'ارتفاع أعداد الطلبة دون المستوى في العمليات الحسابية.',sources:['الاختبارات التشخيصية'],target:'38 طالباً من الصفوف 2–4',goal:'تقليص الفاقد في العمليات الحسابية الأساسية.',
-        practices:[{text:'حصتان علاجيتان أسبوعياً',status:'done'},{text:'ملف إنجاز لكل طالب',status:'done'}],
-        before:'لا توجد حصص علاجية مخصصة.',after:'جدول علاجي ثابت ومتابعة فردية.',changeLevel:'ملحوظ',
-        indicator:'إتقان العمليات الحسابية',tool:'اختبار تشخيصي',pre:35,post:62,students:38,
-        successes:'التعليم بالمجموعات الصغيرة.',recommendations:'إشراك أولياء الأمور.',nominate:true,story:'أثر مباشر وقابل للقياس خلال فصل واحد.'}),
-      D({id:'d4',schoolId:'s2',type:types[5],title:'إعادة توزيع الأدوار والمسؤوليات',date:'2026-09-08',owner:'مدير المدرسة',
-        problem:'تركّز المهام على عدد محدود من الأفراد.',goal:'توزيع متوازن للأدوار يدعم العملية التعليمية.',sources:['التقويم الذاتي']}),
-      D({id:'d5',schoolId:'s3',type:types[0],title:'تشكيل فريق لتحسين التحصيل الدراسي',date:'2026-09-10',owner:'لجنة التحصيل',
-        problem:'انخفاض نتائج الصف العاشر في الرياضيات.',sources:['نتائج التحصيل الدراسي'],target:'طلبة الصف العاشر',goal:'رفع متوسط التحصيل 10 نقاط.',
-        practices:[{text:'تحليل نتائج الفصل السابق',status:'done'},{text:'خطط فردية للطلبة',status:'doing'}],
-        before:'غياب التحليل المنهجي للنتائج.',after:'تقارير تحليل شهرية.',changeLevel:'متوسط',
-        indicator:'متوسط درجات الرياضيات',tool:'الاختبار القصير الموحد',pre:58,post:66,students:96,successes:'التحليل الشهري للنتائج.'}),
-      D({id:'d6',schoolId:'s4',type:types[4],title:'متابعة تنفيذ الخطط العلاجية والإثرائية',date:'2026-10-05',owner:'المساعد',
-        problem:'ضعف متابعة تنفيذ الخطط.',goal:'متابعة 100٪ من الخطط شهرياً.',sources:['الزيارات الصفية'],
-        practices:[{text:'نموذج متابعة شهري',status:'doing'}]}),
-      D({id:'d7',schoolId:'s5',type:types[2],title:'جولات تعلم لقياس تفاعل الطلبة',date:'2026-10-12',owner:'مدير المدرسة'}),
-      D({id:'d8',schoolId:'s4',type:types[0],title:'برنامج القراءة الصباحية',date:'2026-09-25',owner:'معلمات اللغة العربية',
-        problem:'ضعف الطلاقة القرائية.',goal:'تحسين الطلاقة القرائية.',sources:['الاختبارات التشخيصية'],
-        practices:[{text:'15 دقيقة قراءة يومياً',status:'done'}],before:'لا يوجد وقت مخصص للقراءة.',after:'قراءة يومية منتظمة.',
-        indicator:'الطلاقة القرائية',tool:'بطاقة ملاحظة',pre:52,post:64,students:80})
+      D({id:'d1',schoolId:'s1',type:types[2],title:'تفعيل الزيارات الصفية لمتابعة جودة التدريس',date:'2026-09-14',
+        problem:'تدني مستوى الطلبة في مهارة القراءة (الصفوف 3–5).',practices:P(['جولات تعلم أسبوعية','زيارات صفية مع تغذية راجعة','ورشة استراتيجيات القراءة الجهرية']),
+        impactNotes:'تحسن واضح في الطلاقة والفهم القرائي.',nominate:true,approved:true,supFeedback:'تجربة متميزة تستحق العرض في اللقاء الإشرافي القادم.'}),
+      D({id:'d2',schoolId:'s1',type:types[1],title:'تفعيل مجتمعات التعلم المهنية',date:'2026-09-20',
+        problem:'تباين ممارسات المعلمين التدريسية.',practices:P(['لقاءات تخصصية للمعلمين','تبادل الزيارات بين المعلمين'])}),
+      D({id:'d3',schoolId:'s2',type:types[3],title:'تخصيص حصص علاجية لطلبة صعوبات التعلم',date:'2026-10-01',
+        problem:'ارتفاع أعداد الطلبة دون المستوى في العمليات الحسابية.',practices:P(['حصص علاجية أسبوعية','ملف إنجاز لكل طالب']),
+        indicator:'إتقان العمليات الحسابية',pre:35,post:62,students:38,impactNotes:'أثر مباشر وقابل للقياس خلال فصل واحد.',nominate:true}),
+      D({id:'d4',schoolId:'s2',type:types[5],title:'إعادة توزيع الأدوار والمسؤوليات',date:'2026-09-08'}),
+      D({id:'d5',schoolId:'s3',type:types[0],title:'تشكيل فريق لتحسين التحصيل الدراسي',date:'2026-09-10',
+        problem:'انخفاض نتائج الصف العاشر في الرياضيات.',practices:P(['تحليل نتائج الفصل السابق','خطط فردية للطلبة']),indicator:'متوسط درجات الرياضيات',pre:58,post:66,students:96}),
+      D({id:'d6',schoolId:'s4',type:types[4],title:'متابعة تنفيذ الخطط العلاجية والإثرائية',date:'2026-10-05',problem:'ضعف متابعة تنفيذ الخطط.',practices:P(['متابعة شهرية للخطط'])}),
+      D({id:'d7',schoolId:'s5',type:types[2],title:'جولات تعلم لقياس تفاعل الطلبة',date:'2026-10-12'}),
+      D({id:'d8',schoolId:'s4',type:types[0],title:'برنامج القراءة الصباحية',date:'2026-09-25',problem:'ضعف الطلاقة القرائية.',practices:P(['15 دقيقة قراءة يومياً']),
+        indicator:'الطلاقة القرائية',pre:52,post:64,students:80})
     ];
-    // بيانات تجريبية لملف نتائج (124 طالبة) لإظهار التحليل التلقائي
     (function(){ let x=7; const rnd=()=>(x=(x*16807)%2147483647)/2147483647; const rows=[['اسم الطالبة','الصف','القبلي','البعدي']];
       for(let i=1;i<=124;i++){ const pre=Math.round(30+rnd()*50), g=Math.round(-4+rnd()*30); rows.push(['طالبة '+i,['3/1','4/1','5/1','5/2'][i%4],pre,Math.min(100,pre+g+(i%4===2?6:0))]); }
-      const a=analyzeRows(rows,100,65); a.src='نتائج-القراءة.xlsx'; const d=decisions[0]; d.analysis=a; d.anaBasis='mastery'; d.pre=a.mPre; d.post=a.mPost; d.students=a.n; })();
-    const E=(o)=>Object.assign({id:uid(),date:now().slice(0,10),note:''},o);
+      const a=analyzeRows(rows,100,65); a.src='نتائج-القراءة.xlsx'; const d=decisions[0]; d.analysis=a; d.anaBasis='mastery'; d.pre=a.mPre; d.post=a.mPost; d.students=a.n; d.indicator='نسبة إتقان مهارات القراءة'; })();
+    const E=o=>Object.assign({id:uid(),date:now().slice(0,10),note:''},o);
     const evidence=[
-      E({decisionId:'d1',schoolId:'s1',stage:3,title:'جدول جولات التعلم',kind:'pdf',fileName:'جدول-الجولات.pdf'}),
-      E({decisionId:'d1',schoolId:'s1',stage:3,title:'صور من زيارة صفية',kind:'img'}),
-      E({decisionId:'d1',schoolId:'s1',stage:5,title:'نتائج الاختبار القبلي والبعدي',kind:'data',fileName:'نتائج-القراءة.xlsx'}),
-      E({decisionId:'d1',schoolId:'s1',stage:1,title:'محضر اجتماع اتخاذ القرار',kind:'minutes'}),
-      E({decisionId:'d2',schoolId:'s1',stage:3,title:'محضر لقاء تخصصي',kind:'minutes'}),
-      E({decisionId:'d3',schoolId:'s2',stage:3,title:'الجدول العلاجي',kind:'pdf'}),
-      E({decisionId:'d3',schoolId:'s2',stage:5,title:'تحليل الاختبار التشخيصي',kind:'data'}),
-      E({decisionId:'d3',schoolId:'s2',stage:4,title:'فيديو حصة علاجية',kind:'video',url:'https://example.com'}),
+      E({decisionId:'d1',schoolId:'s1',stage:1,title:'محضر اجتماع اتخاذ القرار',kind:'pdf'}),
+      E({decisionId:'d1',schoolId:'s1',stage:2,title:'جدول جولات التعلم',kind:'pdf',fileName:'جدول-الجولات.pdf'}),
+      E({decisionId:'d1',schoolId:'s1',stage:2,title:'صور من زيارة صفية',kind:'img'}),
+      E({decisionId:'d1',schoolId:'s1',stage:3,title:'نتائج الاختبار القبلي والبعدي',kind:'data',fileName:'نتائج-القراءة.xlsx'}),
+      E({decisionId:'d2',schoolId:'s1',stage:2,title:'محضر لقاء تخصصي',kind:'pdf'}),
+      E({decisionId:'d3',schoolId:'s2',stage:2,title:'الجدول العلاجي',kind:'pdf'}),
+      E({decisionId:'d3',schoolId:'s2',stage:3,title:'تحليل الاختبار التشخيصي',kind:'data'}),
+      E({decisionId:'d3',schoolId:'s2',stage:2,title:'فيديو حصة علاجية',kind:'video',url:'https://example.com'}),
       E({decisionId:'d5',schoolId:'s3',stage:2,title:'تحليل نتائج الفصل الأول',kind:'data'}),
-      E({decisionId:'d6',schoolId:'s4',stage:3,title:'نموذج المتابعة الشهري',kind:'link',url:'https://example.com'}),
-      E({decisionId:'d8',schoolId:'s4',stage:4,title:'صور القراءة الصباحية',kind:'img'})
+      E({decisionId:'d6',schoolId:'s4',stage:2,title:'نموذج المتابعة الشهري',kind:'link',url:'https://example.com'}),
+      E({decisionId:'d8',schoolId:'s4',stage:2,title:'صور القراءة الصباحية',kind:'img'})
     ];
-    return {settings:{title:'من القرار إلى الأثر',slogan:'قرار فاعل، ممارسة متطورة، تعلم أفضل',year:'2026/2027',adminCode:'ADMIN-2026',types,
-      ticker:['مبادرة «من القرار إلى الأثر» — العام الدراسي 2026/2027','قرار فاعل، ممارسة متطورة، تعلم أفضل','وثّقوا شواهد كل مرحلة لتكتمل رحلة القرار','سجل «قرارات صنعت أثراً» يستقبل ترشيحاتكم']},
-      schools,decisions,evidence};
+    return {settings:{title:'من القرار إلى الأثر',slogan:'قرار فاعل، ممارسة متطورة، تعلم أفضل',year:'2026/2027',adminCode:'ADMIN-2026',types},schools,decisions,evidence};
   }
   let db; try{ db=JSON.parse(localStorage.getItem(KEY)) }catch(e){}
   if(!db) db=seed();
   const save=()=>{ try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){ throw 'مساحة التخزين التجريبية ممتلئة — احذفي بعض الصور' } };
   const sess=t=>{ if(t==='A') return {role:'admin'}; if(t&&t.startsWith('S:')) return {role:'school',schoolId:t.slice(2)}; throw 'انتهت الجلسة'; };
-  const pub=()=>{const s=db.settings;return {title:s.title,slogan:s.slogan,year:s.year,ticker:s.ticker,types:s.types}};
+  const pub=()=>{const s=db.settings;return {title:s.title,slogan:s.slogan,year:s.year,types:s.types}};
   const needAdmin=t=>{ if(sess(t).role!=='admin') throw 'غير مصرح'; };
   const owns=(t,schoolId)=>{ const s=sess(t); if(s.role!=='admin' && s.schoolId!==schoolId) throw 'غير مصرح'; return s; };
   return {
     getPublicSettings:()=>pub(),
     listSchools:()=>db.schools.filter(s=>s.active).map(s=>({id:s.id,name:s.name})),
-    schoolLogin:(id,code)=>{ const s=db.schools.find(x=>x.id===id&&x.active); if(!s||String(code).trim().toUpperCase()!==s.code.toUpperCase()) throw 'الرمز غير صحيح'; return {token:'S:'+s.id,school:{id:s.id,name:s.name}} },
-    adminLogin:(code)=>{ if(String(code).trim()!==db.settings.adminCode) throw 'رمز المشرفة غير صحيح'; return {token:'A'} },
+    schoolLogin:(id,c)=>{ const s=db.schools.find(x=>x.id===id&&x.active); if(!s||String(c).trim().toUpperCase()!==s.code.toUpperCase()) throw 'الرمز غير صحيح'; return {token:'S:'+s.id,school:{id:s.id,name:s.name}} },
+    adminLogin:(c)=>{ if(String(c).trim()!==db.settings.adminCode) throw 'رمز المشرفة غير صحيح'; return {token:'A'} },
     getSchoolData:(t)=>{ const {schoolId}=sess(t); const s=db.schools.find(x=>x.id===schoolId);
       return {school:{id:s.id,name:s.name},decisions:db.decisions.filter(d=>d.schoolId===schoolId),evidence:db.evidence.filter(e=>e.schoolId===schoolId)} },
     saveDecision:(t,d)=>{ const s=sess(t); if(s.role==='school') d.schoolId=s.schoolId;
@@ -366,294 +380,37 @@ const Demo = (()=>{
       if(e.fileData && /^image\//.test(e.mime) && e.fileData.length<450000) ev.thumb='data:'+e.mime+';base64,'+e.fileData;
       db.evidence.push(ev); save(); return ev },
     deleteEvidence:(t,id)=>{ const e=db.evidence.find(x=>x.id===id); if(!e) return true; owns(t,e.schoolId); db.evidence=db.evidence.filter(x=>x.id!==id); save(); return true },
-    getAdminData:(t)=>{ needAdmin(t); const s=Object.assign({},db.settings); return {settings:s,schools:db.schools,decisions:db.decisions,evidence:db.evidence} },
+    getAdminData:(t)=>{ needAdmin(t); return {settings:Object.assign({},db.settings),schools:db.schools,decisions:db.decisions,evidence:db.evidence} },
     adminReview:(t,id,r)=>{ needAdmin(t); const d=db.decisions.find(x=>x.id===id); d.supFeedback=r.supFeedback; d.approved=!!r.approved; d.updated=now(); save(); return d },
     adminSaveSchool:(t,s)=>{ needAdmin(t);
       if(s.id){ const x=db.schools.find(y=>y.id===s.id); x.name=s.name; x.active=s.active!==false; }
-      else { s={id:uid(),name:s.name,active:true,code:Demo._code()}; db.schools.push(s); }
+      else db.schools.push({id:uid(),name:s.name,active:true,code:code()});
       save(); return db.schools },
-    adminNewCode:(t,id)=>{ needAdmin(t); const x=db.schools.find(y=>y.id===id); x.code=Demo._code(); save(); return x.code },
+    adminImportSchools:(t,list)=>{ needAdmin(t); const have=new Set(db.schools.map(s=>s.name.trim()));
+      let n=0; list.forEach(x=>{ const nm=String(x.name||'').trim(); if(!nm||have.has(nm)) return; have.add(nm); n++;
+        db.schools.push({id:uid(),name:nm,active:true,code:(x.code&&String(x.code).trim())||code()}); });
+      save(); return {added:n,schools:db.schools} },
+    adminNewCode:(t,id)=>{ needAdmin(t); const x=db.schools.find(y=>y.id===id); x.code=code(); save(); return x.code },
     adminSaveSettings:(t,s)=>{ needAdmin(t); Object.assign(db.settings,s); save(); return db.settings },
-    _code:()=>{ const L='ABCDEFGHJKLMNPQRSTUVWXYZ'; return L[Math.random()*24|0]+L[Math.random()*24|0]+'-'+(1000+Math.random()*9000|0) },
     _reset:()=>{ db=seed(); save(); },
-    _demoCodes:()=>db.schools.slice(0,3).map(s=>[s.name,s.code]).concat([['المشرفة',db.settings.adminCode]])
+    _demoCodes:()=>db.schools.slice(0,2).map(s=>[s.name,s.code]).concat([['المشرفة',db.settings.adminCode]])
   };
 })();
 
 /* =====================================================================
    الحالة والأدوات
    ===================================================================== */
-const S = {role:null, token:null, school:null, data:null, pub:null, tab:'dash', loginMode:'school', ed:null, f:{}};
+const S = {role:null, token:null, school:null, data:null, pub:null, tab:'dash', loginMode:'school', ed:null, f:{}, imp:null};
 const $ = s=>document.querySelector(s);
 const h = v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDate = s=>s?new Date(s).toLocaleDateString('ar-OM',{day:'numeric',month:'short',year:'numeric'}):'—';
-function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
+function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
 function fail(e){ toast('⚠️ '+(e&&e.message||e)); }
-
 function renderHeader(){
   if(S.pub){ $('#hTitle').textContent=S.pub.title; $('#hSlogan').textContent=S.pub.slogan; $('#hYear').textContent=S.pub.year; document.title=S.pub.title; }
   $('#who').innerHTML = !S.role ? '' :
-    `<span class="tag">${S.role==='admin'?'👩‍💼 لوحة المشرفة':'🏫 '+h(S.school.name)}</span><button class="btn sm light" onclick="logout()">خروج</button>`;
+    `<span class="tag">${S.role==='admin'?'لوحة المشرفة':h(S.school.name)}</span><button class="btn sm light" onclick="logout()">خروج</button>`;
 }
-
-/* =====================================================================
-   الدخول
-   ===================================================================== */
-async function boot(){
-  try{ S.pub=await api('getPublicSettings'); }catch(e){ S.pub={title:'من القرار إلى الأثر',slogan:'',year:'',ticker:[],types:[]} }
-  renderHeader();
-  const saved=sessionStorage.getItem('qa_sess');
-  if(saved){ try{ Object.assign(S,JSON.parse(saved)); await loadData(); return; }catch(e){ sessionStorage.removeItem('qa_sess'); S.role=null; } }
-  renderLogin();
-}
-async function renderLogin(){
-  const schools = await api('listSchools').catch(()=>[]);
-  const demo = !IS_GAS ? `<div class="demo"><b>نسخة تجريبية</b> — رموز للتجربة: ${Demo._demoCodes().map(([n,c])=>`${h(n)}: <code>${h(c)}</code>`).join(' · ')}
-     <br><a href="#" onclick="Demo._reset();location.reload();return false">إعادة البيانات التجريبية</a></div>` : '';
-  $('#app').innerHTML = `
-  <div class="login"><div class="lg-box">
-    <div class="lg-side">
-      <span class="yr" style="align-self:flex-start">${h(S.pub.year)}</span>
-      <h1>${h(S.pub.title)}</h1>
-      <p>${h(S.pub.slogan)}</p>
-      <p style="font-size:14px;opacity:.8">مبادرة إشرافية لمتابعة القرارات الإدارية لمديري المدارس وقياس أثرها في تعلم الطلبة.</p>
-      <div class="path">${STAGES.map(s=>`<div><i>${s.k}</i>${s.n} — <span style="opacity:.75">${s.q}</span></div>`).join('')}</div>
-    </div>
-    <div class="lg-form">
-      <div class="seg">
-        <button class="${S.loginMode==='school'?'on':''}" onclick="S.loginMode='school';renderLogin()">دخول المدرسة</button>
-        <button class="${S.loginMode==='admin'?'on':''}" onclick="S.loginMode='admin';renderLogin()">دخول المشرفة</button>
-      </div>
-      ${S.loginMode==='school' ? `
-        <div class="fld"><label class="f">اختر/ي المدرسة</label>
-          <select class="in" id="lgSchool"><option value="">— اسم المدرسة —</option>${schools.map(s=>`<option value="${h(s.id)}">${h(s.name)}</option>`).join('')}</select></div>
-        <div class="fld"><label class="f">رمز المدرسة الخاص</label>
-          <input class="in" id="lgCode" placeholder="مثال: RW-4821" style="direction:ltr;text-align:right" autocomplete="off"></div>
-        <p class="sub">🔒 كل مدرسة ترى بياناتها فقط، ولا يمكن لأي مدرسة الاطلاع على قرارات أو شواهد مدرسة أخرى.</p>
-      ` : `
-        <div class="fld"><label class="f">رمز المشرفة</label>
-          <input class="in" id="lgCode" type="password" style="direction:ltr;text-align:right"></div>
-        <p class="sub">تطّلع المشرفة على جميع المدارس ومؤشراتها وشواهدها.</p>
-      `}
-      <div class="err" id="lgErr"></div>
-      <button class="btn" style="width:100%;justify-content:center;padding:12px" onclick="doLogin()">دخول</button>
-      ${demo}
-    </div>
-  </div></div>`;
-  $('#lgCode').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
-}
-async function doLogin(){
-  const code=$('#lgCode').value.trim(); $('#lgErr').textContent='';
-  try{
-    if(S.loginMode==='school'){
-      const id=$('#lgSchool').value; if(!id) throw 'اختر/ي اسم المدرسة';
-      const r=await api('schoolLogin',id,code); S.role='school'; S.token=r.token; S.school=r.school; S.tab='mine';
-    } else { const r=await api('adminLogin',code); S.role='admin'; S.token=r.token; S.tab='dash'; }
-    sessionStorage.setItem('qa_sess',JSON.stringify({role:S.role,token:S.token,school:S.school,tab:S.tab}));
-    await loadData();
-  }catch(e){ $('#lgErr').textContent=e.message||e; }
-}
-function logout(){ sessionStorage.removeItem('qa_sess'); Object.assign(S,{role:null,token:null,school:null,data:null,ed:null}); renderHeader(); renderLogin(); }
-
-async function loadData(){
-  S.data = await api(S.role==='admin'?'getAdminData':'getSchoolData', S.token);
-  if(S.role==='admin'){ const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,ticker:s.ticker,types:s.types}; }
-  renderHeader(); render();
-}
-function render(){ if(S.role==='admin') renderAdmin(); else renderSchool(); if(S.ed) renderEditor(); }
-
-/* =====================================================================
-   واجهة المدرسة
-   ===================================================================== */
-function kpis(list){ return `<div class="grid g4" style="margin-bottom:20px">${list.map(([v,l])=>`<div class="card kpi"><span class="v">${v}</span><span class="l">${l}</span></div>`).join('')}</div>`; }
-function avg(a){ return a.length? Math.round(a.reduce((x,y)=>x+y,0)/a.length):0; }
-
-function decisionCard(d, showSchool){
-  const done=stageDone(d), ev=S.data.evidence.filter(e=>e.decisionId===d.id).length, dl=delta(d);
-  const cur=done.indexOf(false);
-  return `<div class="card dc" onclick="openEditor('${d.id}')">
-    <div class="row"><span class="chip">${h(d.type||'بدون تصنيف')}</span>${d.approved?'<span class="chip gold">⭐ قرار صنع أثراً</span>':d.nominate?'<span class="chip warn">مرشّح</span>':''}</div>
-    <div class="t">${h(d.title||'قرار بدون عنوان')}</div>
-    ${showSchool?`<div class="sub">🏫 ${h(schoolName(d.schoolId))}</div>`:''}
-    <div class="steps">${done.map((x,i)=>`<b class="${x?'d':''} ${x&&i===6?'last':''}" title="${STAGES[i].n}"></b>`).join('')}</div>
-    <div class="meta"><span>${cur<0?'✅ اكتملت المراحل':'المرحلة الحالية: <b>'+STAGES[cur].n+'</b>'}</span><span>📎 ${ev} شاهد</span>
-      ${dl!=null?`<span>الأثر: <span class="delta ${dl<0?'neg':''}">${dl>0?'+':''}${dl} نقطة</span></span>`:''}</div>
-  </div>`;
-}
-function renderSchool(){
-  const D=S.data.decisions, E=S.data.evidence;
-  const deltas=D.map(delta).filter(x=>x!=null);
-  $('#app').innerHTML = `<div class="wrap">
-    <div class="row" style="margin-bottom:18px">
-      <div class="grow"><h2>قرارات ${h(S.school.name)}</h2><div class="sub">سجّل/ي القرار، ثم وثّق/ي رحلته حتى الأثر، وأرفق/ي الشواهد في كل مرحلة.</div></div>
-      <button class="btn gold" onclick="newDecision()">＋ قرار جديد</button>
-    </div>
-    ${kpis([[D.length,'قرارات مسجلة'],[E.length,'شواهد مرفوعة'],[avg(D.map(pct))+'٪','متوسط اكتمال المراحل'],[(deltas.length?'+'+avg(deltas):'—'),'متوسط التحسن (نقطة)']])}
-    ${D.length? `<div class="dlist">${D.slice().sort((a,b)=>b.updated>a.updated?1:-1).map(d=>decisionCard(d)).join('')}</div>`
-      : `<div class="card empty"><div style="font-size:40px">🎯</div><h3>ابدأ/ي بأول قرار</h3><p>مثال: «قرار تفعيل مجتمعات التعلم المهنية» أو «قرار تخصيص حصص علاجية».</p><button class="btn gold" onclick="newDecision()">＋ قرار جديد</button></div>`}
-  </div>`;
-}
-
-/* =====================================================================
-   محرر القرار (المراحل السبع)
-   ===================================================================== */
-function newDecision(){
-  S.ed={d:{id:'n'+Date.now().toString(36),schoolId:S.school.id,title:'',type:'',date:new Date().toISOString().slice(0,10),practices:[{text:'',status:'todo'}],sources:[],pre:'',post:''},stage:1,isNew:true,dirty:true};
-  renderEditor();
-}
-function openEditor(id){ const d=S.data.decisions.find(x=>x.id===id); S.ed={d:JSON.parse(JSON.stringify(d)),stage:Math.max(1,Math.min(7,stageDone(d).indexOf(false)+1||7)),dirty:false}; renderEditor(); }
-function closeEditor(){ if(S.ed&&S.ed.dirty&&S.role==='school'&&!confirm('توجد تعديلات غير محفوظة. إغلاق دون حفظ؟')) return; S.ed=null; $('#ov')&&$('#ov').remove(); }
-function schoolName(id){ const s=(S.data.schools||[]).find(x=>x.id===id); return s?s.name:(S.school&&S.school.id===id?S.school.name:''); }
-
-function fld(label,key,type='text',extra=''){
-  const v=S.ed.d[key]??'';
-  if(type==='area') return `<div class="fld"><label class="f">${label}</label><textarea class="in" data-k="${key}" ${extra}>${h(v)}</textarea></div>`;
-  return `<div class="fld"><label class="f">${label}</label><input class="in" type="${type}" data-k="${key}" value="${h(v)}" ${extra}></div>`;
-}
-function stageBody(k){
-  const d=S.ed.d, types=S.pub.types||[];
-  switch(k){
-  case 1: return `
-    ${fld('عنوان القرار','title','text','placeholder="مثال: قرار تفعيل الزيارات الصفية لمتابعة جودة التدريس"')}
-    <div class="grid g3">
-      <div class="fld"><label class="f">نوع القرار</label><select class="in" data-k="type"><option value="">— اختر —</option>${types.map(t=>`<option ${d.type===t?'selected':''}>${h(t)}</option>`).join('')}</select></div>
-      ${fld('تاريخ اتخاذ القرار','date','date')}
-      ${fld('المسؤول عن التنفيذ','owner')}
-    </div>
-    ${fld('وصف مختصر للقرار','desc','area')}`;
-  case 2: return `
-    ${fld('المشكلة أو التحدي الذي استدعى القرار','problem','area')}
-    <div class="fld"><label class="f">مصادر البيانات التي استند إليها القرار</label><div class="checks">
-      ${SOURCES.map(s=>`<label><input type="checkbox" data-src="${h(s)}" ${(d.sources||[]).includes(s)?'checked':''}> ${h(s)}</label>`).join('')}</div></div>
-    <div class="grid g2">${fld('الفئة المستهدفة','target')}${fld('الهدف المتوقع تحقيقه','goal')}</div>`;
-  case 3: return `
-    <label class="f">الإجراءات والممارسات التي حوّلت القرار إلى واقع</label>
-    <div id="prList">${(d.practices||[]).map((p,i)=>`<div class="pr">
-      <input class="in" data-pr="${i}" value="${h(p.text)}" placeholder="مثال: عقد لقاءات تخصصية لمناقشة التحديات التدريسية">
-      <select class="in" data-prs="${i}">${Object.entries(P_STATUS).map(([v,l])=>`<option value="${v}" ${p.status===v?'selected':''}>${l}</option>`).join('')}</select>
-      <button class="btn sm danger noro" onclick="delPr(${i})">✕</button></div>`).join('')}</div>
-    <button class="btn sm ghost noro" onclick="addPr()">＋ إضافة ممارسة</button>`;
-  case 4: return `
-    <div class="grid g2">${fld('الممارسات قبل تنفيذ القرار','before','area')}${fld('الممارسات بعد تنفيذ القرار','after','area')}</div>
-    <div class="grid g2">
-      <div class="fld"><label class="f">مستوى التغيير</label><select class="in" data-k="changeLevel">${['','ملحوظ','متوسط','محدود'].map(x=>`<option ${d.changeLevel===x?'selected':''}>${x}</option>`).join('')}</select></div>
-      ${fld('التغير في أداء المعلمين / استجابة الطلبة','changeNotes')}
-    </div>`;
-  case 5: { const dl=delta(d); return `
-    ${anaInput(d)}${anaView(d.analysis,S.role==='admin')}
-    <div class="or">أو أدخل/ي القياس يدوياً</div>
-    <div class="grid g3">${fld('المؤشر / المهارة المقاسة','indicator','text','placeholder="مثال: نسبة إتقان مهارات القراءة"')}${fld('أداة القياس','tool')}${fld('عدد الطلبة المستهدفين','students','number')}</div>
-    <div class="grid g2">
-      <div>${fld('القياس القبلي (٪)','pre','number','min="0" max="100"')}${fld('القياس البعدي (٪)','post','number','min="0" max="100"')}</div>
-      <div class="card"><div class="meter">
-        <div><span>${d.pre===''||d.pre==null?'—':h(d.pre)+'٪'}</span><i style="height:${+d.pre||0}%"></i><small>قبلي</small></div>
-        <div><span>${d.post===''||d.post==null?'—':h(d.post)+'٪'}</span><i style="height:${+d.post||0}%"></i><small>بعدي</small></div>
-      </div><div style="text-align:center">${dl!=null?`الأثر: <b class="delta ${dl<0?'neg':''}">${dl>0?'+':''}${dl} نقطة مئوية</b>`:'<span class="sub">أدخل/ي القياسين لحساب الأثر</span>'}</div></div>
-    </div>
-    ${fld('مؤشرات نوعية وملاحظات حول الأثر','impactNotes','area')}`; }
-  case 6: return `
-    <div class="grid g2">${fld('الممارسات الناجحة','successes','area')}${fld('التحديات','challenges','area')}</div>
-    <div class="grid g2">${fld('التوصيات التطويرية','recommendations','area')}${fld('إجراءات التحسين الجديدة','improvements','area')}</div>`;
-  case 7: return `
-    <div class="card" style="margin-bottom:14px"><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer">
-      <input type="checkbox" data-k="nominate" ${d.nominate?'checked':''} style="width:20px;height:20px"> أرشّح هذا القرار لسجل «قرارات صنعت أثراً»</label></div>
-    ${fld('قصة النجاح باختصار (تُعرض في اللقاءات الإشرافية)','story','area')}
-    ${d.approved?'<div class="chip gold" style="font-size:14px;padding:6px 14px">⭐ اعتمدته المشرفة ضمن «قرارات صنعت أثراً»</div>':''}`;
-  }
-}
-function renderEditor(){
-  const {d,stage}=S.ed, done=stageDone(d), st=STAGES[stage-1], ro=S.role==='admin';
-  const ev=S.data.evidence.filter(e=>e.decisionId===d.id && +e.stage===stage);
-  let ov=$('#ov'); if(!ov){ ov=document.createElement('div'); ov.id='ov'; ov.className='ov'; document.body.appendChild(ov); ov.addEventListener('click',e=>{ if(e.target===ov) closeEditor(); }); }
-  ov.innerHTML = `<div class="ed">
-    <nav class="ed-nav"><div class="hd">رحلة القرار</div>
-      ${STAGES.map((s,i)=>`<button class="sn ${done[i]?'done':''} ${stage===s.k?'on':''}" onclick="goStage(${s.k})"><i>${done[i]?'✓':s.k}</i><span><b>${s.n}</b><small>${s.q}</small></span></button>`).join('')}
-    </nav>
-    <section class="ed-main">
-      <div class="ed-head"><div class="grow"><b style="font-size:17px">${h(d.title||'قرار جديد')}</b><div class="sub">${ro?'🏫 '+h(schoolName(d.schoolId))+' · ':''}اكتمال ${pct(d)}٪</div></div>
-        <button class="btn sm ghost" onclick="closeEditor()">إغلاق ✕</button></div>
-      <div class="ed-body ${ro?'ro':''}" id="edBody">
-        <div class="q"><div><span>المرحلة ${st.k} من 7</span><br><b>${st.n}: ${st.q}</b></div><div style="align-self:end"><span>المخرج: ${st.out}</span></div></div>
-        ${stageBody(stage)}
-        <div class="evbox"><div class="row"><h3 class="grow" style="margin:0">📎 الشواهد والأدلة — مرحلة ${st.n}</h3><span class="sub">${ev.length} شاهد</span></div>
-          <div class="ev">${ev.map(evCard).join('') || '<span class="sub">لا توجد شواهد بعد لهذه المرحلة.</span>'}</div>
-          ${ro?'':`<div class="grid g4" style="margin-top:14px;align-items:end">
-            <div class="fld" style="margin:0"><label class="f">عنوان الشاهد</label><input class="in" id="evT" placeholder="مثال: محضر اللقاء"></div>
-            <div class="fld" style="margin:0"><label class="f">نوعه</label><select class="in" id="evK">${Object.entries(EV_KINDS).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
-            <div class="fld" style="margin:0"><label class="f">ملف أو رابط</label><input class="in" id="evF" type="file" style="padding:6px"><input class="in" id="evU" placeholder="أو الصق رابطاً" style="margin-top:6px;direction:ltr"></div>
-            <button class="btn" onclick="addEv()">رفع الشاهد</button></div>`}
-        </div>
-        ${ro?supPanel(d):(d.supFeedback?`<div class="sup"><b>💬 ملاحظات المشرفة:</b><div>${h(d.supFeedback)}</div></div>`:'')}
-      </div>
-      <div class="ed-foot">
-        ${stage>1?`<button class="btn ghost" onclick="goStage(${stage-1})">→ السابقة</button>`:''}
-        ${stage<7?`<button class="btn ghost" onclick="goStage(${stage+1})">التالية ←</button>`:''}
-        <div class="grow"></div>
-        ${ro?'':`${S.ed.isNew?'':`<button class="btn sm danger" onclick="delDecision()">حذف القرار</button>`}<button class="btn gold" onclick="saveDecision()">💾 حفظ</button>`}
-      </div>
-    </section></div>`;
-  const body=$('#edBody');
-  if(ro){ body.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true); body.querySelectorAll('.noro').forEach(x=>x.remove()); body.querySelectorAll('.sup input,.sup textarea,.sup button').forEach(x=>x.disabled=false); return; }
-  body.addEventListener('input',onEdInput); body.addEventListener('change',onEdInput);
-  const evF=$('#evF'); if(evF) evF.addEventListener('change',()=>{ const f=evF.files[0]; if(!f) return; $('#evK').value=guessKind(f.name); if(!$('#evT').value) $('#evT').value=f.name.replace(/\.[^.]+$/,''); });
-}
-function evCard(e){
-  const [l,ic]=EV_KINDS[e.kind]||['شاهد','📎'];
-  const link=e.url?`<a href="${h(e.url)}" target="_blank" rel="noopener">فتح ↗</a>`:'';
-  return `<div class="evc"><div class="th" ${e.thumb?`style="background-image:url('${e.thumb}')"`:''}>${e.thumb?'':ic}</div>
-    <div class="bd"><b>${h(e.title)}</b><span class="sub">${l} · ${h(e.date)}</span>${e.fileName?`<span class="sub">${h(e.fileName)}</span>`:''}
-    <div class="row">${link}${S.role==='school'?`<a href="#" style="color:var(--bad);margin-inline-start:auto" onclick="delEv('${e.id}');return false">حذف</a>`:''}</div></div></div>`;
-}
-function supPanel(d){
-  return `<div class="sup"><h3>👩‍💼 تغذية راجعة من المشرفة</h3>
-    <textarea class="in" id="supF" placeholder="ملاحظات وتوصيات للمدرسة…">${h(d.supFeedback||'')}</textarea>
-    <div class="row" style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="supA" ${d.approved?'checked':''}> اعتماد ضمن «قرارات صنعت أثراً» ⭐</label>
-    <div class="grow"></div><button class="btn gold" onclick="saveReview('${d.id}')">حفظ التغذية الراجعة</button></div></div>`;
-}
-function onEdInput(e){
-  const t=e.target, d=S.ed.d; S.ed.dirty=true;
-  if(t.dataset.k){ d[t.dataset.k]= t.type==='checkbox'?t.checked : t.type==='number'?(t.value===''?'':+t.value) : t.value; }
-  if(t.dataset.src){ d.sources=[...$('#edBody').querySelectorAll('[data-src]')].filter(x=>x.checked).map(x=>x.dataset.src); }
-  if(t.dataset.pr!=null) d.practices[+t.dataset.pr].text=t.value;
-  if(t.dataset.prs!=null) d.practices[+t.dataset.prs].status=t.value;
-  if(e.type==='change' && (t.dataset.k==='pre'||t.dataset.k==='post'||t.dataset.k==='nominate')) keepScroll(renderEditor);
-  else refreshNav();
-}
-function refreshNav(){ const done=stageDone(S.ed.d); document.querySelectorAll('.sn').forEach((b,i)=>{ b.classList.toggle('done',done[i]); b.querySelector('i').textContent=done[i]?'✓':i+1; }); }
-function keepScroll(fn){ const y=$('#edBody')&&$('#edBody').scrollTop; fn(); if($('#edBody')) $('#edBody').scrollTop=y; }
-function goStage(k){ S.ed.stage=k; renderEditor(); }
-function addPr(){ S.ed.d.practices=S.ed.d.practices||[]; S.ed.d.practices.push({text:'',status:'todo'}); S.ed.dirty=true; keepScroll(renderEditor); }
-function delPr(i){ S.ed.d.practices.splice(i,1); S.ed.dirty=true; keepScroll(renderEditor); }
-
-async function saveDecision(silent){
-  const d=S.ed.d; if(!d.title){ S.ed.stage=1; renderEditor(); toast('اكتب/ي عنوان القرار أولاً'); throw 'no-title'; }
-  if(S.ed.isNew) delete d.id;
-  d.stage=doneCount(d);
-  const saved=await api('saveDecision',S.token,d);
-  const i=S.data.decisions.findIndex(x=>x.id===saved.id); if(i>=0) S.data.decisions[i]=saved; else S.data.decisions.push(saved);
-  S.ed.d=JSON.parse(JSON.stringify(saved)); S.ed.isNew=false; S.ed.dirty=false;
-  renderSchool(); renderEditor(); if(!silent) toast('تم الحفظ ✓');
-}
-async function delDecision(){ if(!confirm('حذف القرار وجميع شواهده؟')) return; try{ await api('deleteDecision',S.token,S.ed.d.id); S.ed=null; $('#ov').remove(); await loadData(); toast('تم الحذف'); }catch(e){fail(e)} }
-
-function readFile(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(f); }); }
-async function uploadEvidence(file,title,kind,stage,url){
-  if(file && file.size>20*1024*1024) throw 'حجم الملف أكبر من 20 ميجابايت';
-  if(S.ed.isNew||S.ed.dirty) await saveDecision(true);
-  const payload={decisionId:S.ed.d.id,stage:stage||S.ed.stage,title,kind,url:url||''};
-  if(file){ payload.fileName=file.name; payload.mime=file.type||'application/octet-stream'; payload.fileData=await readFile(file); }
-  toast('جارٍ الرفع…');
-  const ev=await api('addEvidence',S.token,payload); S.data.evidence.push(ev);
-  renderSchool(); keepScroll(renderEditor); toast('تمت إضافة الشاهد ✓');
-}
-async function addEv(){
-  try{
-    const title=$('#evT').value.trim(), kind=$('#evK').value, file=$('#evF').files[0], url=$('#evU').value.trim();
-    if(!title) throw 'اكتب/ي عنوان الشاهد'; if(!file&&!url) throw 'أرفق/ي ملفاً أو رابطاً';
-    await uploadEvidence(file,title,kind,null,url);
-  }catch(e){ if(e!=='no-title') fail(e); }
-}
-async function delEv(id){ if(!confirm('حذف الشاهد؟')) return; try{ await api('deleteEvidence',S.token,id); S.data.evidence=S.data.evidence.filter(x=>x.id!==id); renderSchool(); keepScroll(renderEditor); }catch(e){fail(e)} }
 
 /* =====================================================================
    التحليل التلقائي لنتائج الطلبة (حسابات فقط — بدون ذكاء اصطناعي)
@@ -714,21 +471,6 @@ function analyzeRows(rows, max, thr){
           bands:bands,byClass:byClass,below:below,belowCount:belowAll.length,top:top,text:txt,note:note,
           cols:{pre:head[pre]||'عمود '+(pre+1),post:head[post]||'عمود '+(post+1)}};
 }
-var _xlsx;
-function loadXLSX(){
-  if(window.XLSX) return Promise.resolve();
-  return _xlsx||(_xlsx=new Promise(function(res,rej){ var sc=document.createElement('script'); sc.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
-    sc.onload=res; sc.onerror=function(){ _xlsx=null; rej('تعذّر تحميل قارئ Excel — احفظي الملف بصيغة CSV وأعيدي المحاولة'); }; document.head.appendChild(sc); }));
-}
-async function readTable(file){
-  if(/\.(xlsx|xlsm|xls|ods)$/i.test(file.name)){
-    await loadXLSX(); var wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
-  }
-  var buf=await file.arrayBuffer(), t=new TextDecoder('utf-8').decode(buf);
-  if(t.indexOf('�')>=0){ try{ t=new TextDecoder('windows-1256').decode(buf); }catch(e){} }
-  return parseText(t.replace(/^﻿/,''));
-}
 function extractPercents(text){
   var m=String(text).replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).match(/\d+(?:[.٫]\d+)?\s*[%٪]/g);
   return m&&m.length>=2 ? [toNum(m[0]),toNum(m[1])] : null;
@@ -750,58 +492,351 @@ function anaView(a, ro){
     ${a.belowCount?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">⚠️ ${a.belowCount} دون حد الإتقان بعد التنفيذ — يحتاجون خطة علاجية</summary><div class="names">${a.below.map(x=>`<span>${h(x)}</span>`).join('')}</div></details>`:''}
   </div>`;
 }
-function anaInput(d){
-  return `<div class="card noro" style="margin-bottom:14px"><h3>📊 حلّل/ي نتائج الطلبة تلقائياً</h3>
-    <p class="sub" style="margin-top:-6px">ارفع/ي ملف Excel أو CSV فيه درجات الطلبة قبل التنفيذ وبعده، أو الصق/ي الجدول من Excel، أو اكتب/ي جملة فيها النسبتان (مثل: «ارتفعت النسبة من 48٪ إلى 71٪»). يحسب الموقع النتائج بنفسه دون ذكاء اصطناعي.</p>
-    <div class="grid g3">
-      <div class="fld"><label class="f">ملف النتائج (xlsx / csv)</label><input class="in" id="anF" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" style="padding:6px"></div>
-      <div class="fld"><label class="f">الدرجة العظمى للاختبار</label><input class="in" id="anMax" type="number" value="${(d.analysis&&d.analysis.max)||100}"></div>
-      <div class="fld"><label class="f">حد الإتقان (٪)</label><input class="in" id="anThr" type="number" value="${(d.analysis&&d.analysis.thr)||65}"></div>
-    </div>
-    <textarea class="in" id="anTxt" style="min-height:70px" placeholder="أو الصق/ي هنا الجدول المنسوخ من Excel (اسم الطالب، الصف، القبلي، البعدي) أو اكتب/ي النتيجة نصاً…"></textarea>
-    <div class="row" style="margin-top:10px">
-      <select class="in" id="anBasis" style="width:auto"><option value="mastery">القياس المعتمد: نسبة الإتقان</option><option value="avg" ${d.anaBasis==='avg'?'selected':''}>القياس المعتمد: متوسط الدرجات</option></select>
-      <label style="display:flex;gap:6px;align-items:center;font-size:13.5px"><input type="checkbox" id="anKeep" checked> حفظ الملف ضمن الشواهد</label>
-      <div class="grow"></div>
-      <a href="#" onclick="dlTemplate();return false" class="sub">⬇️ تنزيل قالب جاهز</a>
-      <button class="btn" onclick="runAnalysis()">تحليل</button>
-    </div></div>`;
+/* ---------- قراءة الملفات: Excel / CSV / PDF / نص ---------- */
+function loadScript(src){ return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=src; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
+let _xlsx,_pdf;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve();
+  return _xlsx||(_xlsx=loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js').catch(()=>{ _xlsx=null; throw 'تعذّر تحميل قارئ Excel — تأكدي من الاتصال بالإنترنت أو احفظي الملف بصيغة CSV'; }));
 }
-async function runAnalysis(){
-  const d=S.ed.d, file=$('#anF').files[0], txt=$('#anTxt').value.trim(), basis=$('#anBasis').value;
+function loadPDF(){
+  if(window.pdfjsLib) return Promise.resolve();
+  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  return _pdf||(_pdf=loadScript(base+'pdf.min.js').then(()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'; })
+    .catch(()=>{ _pdf=null; throw 'تعذّر تحميل قارئ PDF — تأكدي من الاتصال بالإنترنت'; }));
+}
+/* يحوّل صفحات PDF إلى صفوف وخلايا (من اليمين لليسار) */
+async function readPdfRows(file){
+  await loadPDF();
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, rows=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const items=(await (await pdf.getPage(p)).getTextContent()).items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.normalize('NFKC'),x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10}));
+    const lines=[];
+    items.sort((a,b)=>b.y-a.y).forEach(it=>{ const L=lines.find(l=>Math.abs(l.y-it.y)<it.h*0.5); if(L) L.items.push(it); else lines.push({y:it.y,items:[it]}); });
+    lines.forEach(l=>{
+      const its=l.items.sort((a,b)=>(b.x+b.w)-(a.x+a.w)), cells=[]; let cur=null;
+      its.forEach(it=>{ const gap=cur?cur.x-(it.x+it.w):1e9;
+        if(gap < it.h*1.2){ cur.s+=(gap>it.h*0.15?' ':'')+it.s; cur.x=it.x; } else { cur={s:it.s,x:it.x}; cells.push(cur); } });
+      rows.push(cells.map(c=>c.s.replace(/\s+/g,' ').trim()));
+    });
+  }
+  return rows;
+}
+async function readTable(file){
+  if(/\.(xlsx|xlsm|xls|ods)$/i.test(file.name)){
+    await loadXLSX(); const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  }
+  if(/\.pdf$/i.test(file.name)) return readPdfRows(file);
+  const buf=await file.arrayBuffer(); let t=new TextDecoder('utf-8').decode(buf);
+  if(t.indexOf('�')>=0){ try{ t=new TextDecoder('windows-1256').decode(buf); }catch(e){} }
+  return parseText(t.replace(/^﻿/,''));
+}
+const READABLE = /\.(xlsx|xlsm|xls|ods|csv|txt|pdf)$/i;
+
+/* ---------- قياس الأثر: لوحة الإدخال المبسطة ---------- */
+function anaInput(d){
+  return `<div class="drop noro" id="anDrop" onclick="$('#anF').click()">
+      <div class="dz-ic">📥</div>
+      <b>ارفعي ملف نتائج الطلبة — Excel أو PDF أو CSV</b>
+      <span>يحتوي عمودين: «القبلي» و«البعدي» (ويمكن إضافة الاسم والصف). الموقع يقرأ الملف ويحسب الأثر تلقائياً.</span>
+      <input type="file" id="anF" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf" hidden onchange="runAnalysis(this.files[0])">
+    </div>
+    <div class="row noro" style="margin:8px 0 4px;font-size:13px">
+      <a href="#" onclick="dlTemplate();return false">⬇️ تنزيل نموذج ملف جاهز</a>
+      <span class="grow"></span>
+      <details class="adv"><summary>إعدادات القياس</summary>
+        <div class="row" style="margin-top:8px">
+          <label>الدرجة العظمى <input class="in" id="anMax" type="number" value="${(d.analysis&&d.analysis.max)||100}" style="width:80px"></label>
+          <label>حد الإتقان ٪ <input class="in" id="anThr" type="number" value="${(d.analysis&&d.analysis.thr)||65}" style="width:70px"></label>
+          <select class="in" id="anBasis" style="width:auto"><option value="mastery">اعتماد نسبة الإتقان</option><option value="avg" ${d.anaBasis==='avg'?'selected':''}>اعتماد متوسط الدرجات</option></select>
+        </div></details>
+    </div>`;
+}
+async function runAnalysis(file, text){
+  const d=S.ed.d, basis=($('#anBasis')||{}).value||'mastery', mx=($('#anMax')||{}).value, th=($('#anThr')||{}).value;
   try{
-    if(!file&&!txt) throw 'ارفع/ي ملفاً أو الصق/ي البيانات';
-    let a=null;
-    if(file){ a=analyzeRows(await readTable(file),$('#anMax').value,$('#anThr').value); a.src=file.name; }
-    else { try{ a=analyzeRows(parseText(txt),$('#anMax').value,$('#anThr').value); a.src='بيانات ملصوقة'; }
-      catch(e){ const p=extractPercents(txt); if(!p) throw e;
-        d.analysis=null; d.pre=p[0]; d.post=p[1]; if(!d.impactNotes) d.impactNotes=txt; S.ed.dirty=true; keepScroll(renderEditor);
-        return toast(`استُخرج من النص: القبلي ${p[0]}٪ والبعدي ${p[1]}٪`); } }
+    let a=null, rows=null;
+    if(file){ if(!READABLE.test(file.name)) throw 'هذا الملف لا يحتوي جدولاً يمكن قراءته — ارفعيه ضمن الشواهد'; toast('جارٍ قراءة الملف…'); rows=await readTable(file); }
+    else rows=parseText(text);
+    try{ a=analyzeRows(rows,mx,th); a.src=file?file.name:'نص مكتوب'; }
+    catch(e){ const p=extractPercents(rows.map(r=>r.join(' ')).join('\n')); if(!p) throw e;
+      d.analysis=null; d.pre=p[0]; d.post=p[1]; S.ed.dirty=true; keepScroll(renderEditor);
+      toast(`قُرئ من ${file?'الملف':'النص'}: القبلي ${p[0]}٪ والبعدي ${p[1]}٪`);
+      if(file && S.role==='school') await uploadEvidence(file,file.name.replace(/\.[^.]+$/,''),'data',3).catch(()=>{});
+      return; }
     d.analysis=a; d.anaBasis=basis;
     d.pre= basis==='avg'?a.avgPre:a.mPre; d.post= basis==='avg'?a.avgPost:a.mPost; d.students=a.n;
     if(!d.indicator) d.indicator= basis==='avg'?'متوسط نتائج الطلبة':'نسبة الطلبة المتقنين';
-    if(!d.tool) d.tool='ملف نتائج القياس القبلي والبعدي';
     if(!d.impactNotes) d.impactNotes=a.text;
-    S.ed.dirty=true; keepScroll(renderEditor); toast('تم التحليل ✓ — لا تنسي الحفظ');
-    if(file && $('#anKeep')&&$('#anKeep').checked!==false && S.role==='school'){
-      try{ await uploadEvidence(file,'ملف نتائج الطلبة (قبلي/بعدي)','data',5); }catch(e){ if(e!=='no-title') fail(e); }
-    }
+    S.ed.dirty=true; keepScroll(renderEditor); toast('تم التحليل ✓');
+    if(file && S.role==='school') await uploadEvidence(file,'ملف نتائج الطلبة (قبلي/بعدي)','data',3).catch(e=>{ if(e!=='no-title') fail(e); });
   }catch(e){ fail(e); }
 }
 function useNarr(){ S.ed.d.impactNotes=S.ed.d.analysis.text; S.ed.dirty=true; keepScroll(renderEditor); }
-function dlTemplate(){
-  const csv='﻿'+'اسم الطالب,الصف,القبلي,البعدي\n'+'مثال: طالبة 1,5/1,45,70\nمثال: طالبة 2,5/1,60,72\nمثال: طالبة 3,5/2,38,55\n';
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='قالب-نتائج-الطلبة.csv'; a.click();
+function downloadCSV(name, rows){
+  const csv='﻿'+rows.map(r=>r.map(c=>{ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
+function dlTemplate(){ downloadCSV('نموذج-نتائج-الطلبة.csv',[['اسم الطالب','الصف','القبلي','البعدي'],['طالبة 1','5/1',45,70],['طالبة 2','5/1',60,72],['طالبة 3','5/2',38,55]]); }
 function guessKind(name){
   const e=(name.split('.').pop()||'').toLowerCase();
   return /^(png|jpe?g|gif|webp|heic|bmp)$/.test(e)?'img': /^(mp4|mov|avi|mkv|webm)$/.test(e)?'video': /^(xlsx?|xlsm|csv|ods)$/.test(e)?'data':'pdf';
 }
 
+/* ---------- قراءة قائمة المدارس من ملف ---------- */
+function schoolsFromRows(rows){
+  const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
+  rows=rows.map(r=>r.map(clean)).filter(r=>r.some(Boolean));
+  const hi=rows.findIndex(r=>r.some(c=>/^(اسم المدرسة|المدرسة|اسم|المدارس|school|name)/i.test(c)));
+  let nameCol=-1, codeCol=-1, body=rows;
+  if(hi>=0 && hi<6){ nameCol=rows[hi].findIndex(c=>/مدرس|اسم|school|name/i.test(c)); codeCol=rows[hi].findIndex(c=>/رمز|كود|code/i.test(c)); body=rows.slice(hi+1); }
+  const out=[];
+  body.forEach(r=>{
+    const hasTxt=c=>/[\u0600-\u06FFa-z]{2}/i.test(c||'');
+    let nm = r.find(c=>/مدرسة/.test(c)) || (nameCol>=0&&hasTxt(r[nameCol])?r[nameCol]:'') || r.filter(hasTxt).sort((a,b)=>b.length-a.length)[0];
+    nm=clean(nm).replace(/^[\d٠-٩]+\s*[-–.)]?\s*/,'').replace(/(\s+[\d٠-٩][\d٠-٩\-–\/]*)+$/,'');
+    if(!nm || nm.length<4 || !isNaN(toNum(nm))) return;
+    out.push({name:nm, code: codeCol>=0 ? clean(r[codeCol]) : ''});
+  });
+  return out;
+}
+
+/* =====================================================================
+   الدخول
+   ===================================================================== */
+async function boot(){
+  try{ S.pub=await api('getPublicSettings'); }catch(e){ S.pub={title:'من القرار إلى الأثر',slogan:'',year:'',types:[]} }
+  renderHeader();
+  const saved=sessionStorage.getItem('qa_sess');
+  if(saved){ try{ Object.assign(S,JSON.parse(saved)); await loadData(); return; }catch(e){ sessionStorage.removeItem('qa_sess'); S.role=null; } }
+  renderLogin();
+}
+async function renderLogin(){
+  const schools = await api('listSchools').catch(()=>[]);
+  const demo = !IS_GAS ? `<div class="demo"><b>نسخة تجريبية</b> — للتجربة: ${Demo._demoCodes().map(([n,c])=>`${h(n)}: <code>${h(c)}</code>`).join(' · ')}
+     <br><a href="#" onclick="Demo._reset();location.reload();return false">إعادة البيانات التجريبية</a></div>` : '';
+  $('#app').innerHTML = `
+  <div class="login"><div class="lg-box">
+    <div class="lg-side">
+      <span class="yr" style="align-self:flex-start">${h(S.pub.year)}</span>
+      <h1>${h(S.pub.title)}</h1>
+      <p>${h(S.pub.slogan)}</p>
+      <div class="path">${STAGES.map(s=>`<div><i>${s.k}</i><span><b>${s.n}</b><br><small>${s.q}</small></span></div>`).join('')}</div>
+      <p style="font-size:13.5px;opacity:.8;margin-top:auto">ثلاث خطوات بسيطة: سجّلوا القرار، ثم ما فعلتموه، ثم ارفعوا النتائج ليُحسب الأثر تلقائياً.</p>
+    </div>
+    <div class="lg-form">
+      <div class="seg">
+        <button class="${S.loginMode==='school'?'on':''}" onclick="S.loginMode='school';renderLogin()">دخول المدرسة</button>
+        <button class="${S.loginMode==='admin'?'on':''}" onclick="S.loginMode='admin';renderLogin()">دخول المشرفة</button>
+      </div>
+      ${S.loginMode==='school' ? `
+        <div class="fld"><label class="f">اسم المدرسة</label>
+          <select class="in big" id="lgSchool"><option value="">— اختاري المدرسة —</option>${schools.map(s=>`<option value="${h(s.id)}">${h(s.name)}</option>`).join('')}</select></div>
+        <div class="fld"><label class="f">رمز المدرسة</label>
+          <input class="in big" id="lgCode" placeholder="RW-4821" style="direction:ltr;text-align:right" autocomplete="off"></div>
+        <p class="sub">🔒 كل مدرسة ترى بياناتها فقط.</p>
+      ` : `
+        <div class="fld"><label class="f">رمز المشرفة</label>
+          <input class="in big" id="lgCode" type="password" style="direction:ltr;text-align:right"></div>
+      `}
+      <div class="err" id="lgErr"></div>
+      <button class="btn big" style="width:100%;justify-content:center" onclick="doLogin()">دخول</button>
+      ${demo}
+    </div>
+  </div></div>`;
+  $('#lgCode').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+}
+async function doLogin(){
+  const code=$('#lgCode').value.trim(); $('#lgErr').textContent='';
+  try{
+    if(S.loginMode==='school'){
+      const id=$('#lgSchool').value; if(!id) throw 'اختاري اسم المدرسة';
+      const r=await api('schoolLogin',id,code); S.role='school'; S.token=r.token; S.school=r.school;
+    } else { const r=await api('adminLogin',code); S.role='admin'; S.token=r.token; S.tab='dash'; }
+    sessionStorage.setItem('qa_sess',JSON.stringify({role:S.role,token:S.token,school:S.school,tab:S.tab}));
+    await loadData();
+  }catch(e){ $('#lgErr').textContent=e.message||e; }
+}
+function logout(){ sessionStorage.removeItem('qa_sess'); Object.assign(S,{role:null,token:null,school:null,data:null,ed:null}); $('#ov')&&$('#ov').remove(); renderHeader(); renderLogin(); }
+async function loadData(){
+  S.data = await api(S.role==='admin'?'getAdminData':'getSchoolData', S.token);
+  if(S.role==='admin'){ const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,types:s.types}; }
+  renderHeader(); render();
+}
+function render(){ if(S.role==='admin') renderAdmin(); else renderSchool(); if(S.ed) renderEditor(); }
+
+/* =====================================================================
+   واجهة المدرسة
+   ===================================================================== */
+function kpis(list){ return `<div class="grid g4" style="margin-bottom:20px">${list.map(([v,l])=>`<div class="card kpi"><span class="v">${v}</span><span class="l">${l}</span></div>`).join('')}</div>`; }
+function avg(a){ return a.length? Math.round(a.reduce((x,y)=>x+y,0)/a.length):0; }
+function schoolName(id){ const s=(S.data.schools||[]).find(x=>x.id===id); return s?s.name:(S.school&&S.school.id===id?S.school.name:''); }
+
+function decisionCard(d, showSchool){
+  const done=stageDone(d), ev=S.data.evidence.filter(e=>e.decisionId===d.id).length, dl=delta(d), cur=done.indexOf(false);
+  return `<div class="card dc" onclick="openEditor('${d.id}')">
+    <div class="row"><span class="chip">${h(d.type||'قرار')}</span>${d.approved?'<span class="chip gold">⭐ قرار صنع أثراً</span>':d.nominate?'<span class="chip warn">مرشّح</span>':''}</div>
+    <div class="t">${h(d.title||'قرار بدون عنوان')}</div>
+    ${showSchool?`<div class="sub">${h(schoolName(d.schoolId))}</div>`:''}
+    <div class="steps">${done.map((x,i)=>`<b class="${x?'d':''}"><span>${STAGES[i].n}</span></b>`).join('')}</div>
+    <div class="meta"><span>${cur<0?'✅ مكتمل':'التالي: <b>'+STAGES[cur].n+'</b>'}</span><span>📎 ${ev} شاهد</span>
+      ${dl!=null?`<span>الأثر: <span class="delta ${dl<0?'neg':''}">${dl>0?'+':''}${dl} نقطة</span></span>`:''}</div>
+  </div>`;
+}
+function renderSchool(){
+  const D=S.data.decisions, E=S.data.evidence, deltas=D.map(delta).filter(x=>x!=null);
+  $('#app').innerHTML = `<div class="wrap">
+    <div class="hero">
+      <div class="grow"><h2>قرارات ${h(S.school.name)}</h2>
+        <div class="howto">${STAGES.map(s=>`<span><i>${s.k}</i>${s.n}</span>`).join('<em>←</em>')}</div></div>
+      <button class="btn gold big" onclick="newDecision()">＋ إضافة قرار</button>
+    </div>
+    ${D.length?kpis([[D.length,'قرارات'],[E.length,'شواهد'],[D.filter(d=>doneCount(d)===3).length,'قرارات مكتملة'],[(deltas.length?'+'+avg(deltas):'—'),'متوسط الأثر (نقطة)']]):''}
+    ${D.length? `<div class="dlist">${D.slice().sort((a,b)=>b.updated>a.updated?1:-1).map(d=>decisionCard(d)).join('')}</div>`
+      : `<div class="card empty"><div style="font-size:44px">🎯</div><h3>ابدئي بأول قرار</h3><p>اختاري نوع القرار بضغطة، وسيُقترح العنوان تلقائياً.</p><button class="btn gold big" onclick="newDecision()">＋ إضافة قرار</button></div>`}
+  </div>`;
+}
+
+/* =====================================================================
+   محرر القرار — ثلاث خطوات
+   ===================================================================== */
+function newDecision(){
+  S.ed={d:{id:'n'+Date.now().toString(36),schoolId:S.school.id,title:'',type:'',date:new Date().toISOString().slice(0,10),practices:[],pre:'',post:''},stage:1,isNew:true,dirty:true};
+  renderEditor();
+}
+function openEditor(id){ const d=S.data.decisions.find(x=>x.id===id); const i=stageDone(d).indexOf(false); S.ed={d:JSON.parse(JSON.stringify(d)),stage:i<0?3:i+1,dirty:false}; renderEditor(); }
+function closeEditor(){ if(S.ed&&S.ed.dirty&&S.role==='school'&&!confirm('توجد تعديلات غير محفوظة. إغلاق دون حفظ؟')) return; S.ed=null; $('#ov')&&$('#ov').remove(); }
+
+function fld(label,key,type='text',extra=''){
+  const v=S.ed.d[key]??'';
+  if(type==='area') return `<div class="fld"><label class="f">${label}</label><textarea class="in" data-k="${key}" ${extra}>${h(v)}</textarea></div>`;
+  return `<div class="fld"><label class="f">${label}</label><input class="in" type="${type}" data-k="${key}" value="${h(v)}" ${extra}></div>`;
+}
+function stageBody(k){
+  const d=S.ed.d, types=S.pub.types||[];
+  if(k===1) return `
+    <label class="f">نوع القرار <small class="sub">(اضغطي على واحد)</small></label>
+    <div class="pick">${types.map(t=>`<button class="pk ${d.type===t?'on':''}" onclick="pickType(this.dataset.v)" data-v="${h(t)}">${h(t)}</button>`).join('')}</div>
+    ${fld('عنوان القرار','title','text','class="in big" placeholder="مثال: تفعيل الزيارات الصفية لمتابعة جودة التدريس"')}
+    <div style="max-width:220px">${fld('تاريخ القرار','date','date')}</div>`;
+  if(k===2) return `
+    ${fld('لماذا اتخذنا القرار؟','problem','area','placeholder="المشكلة أو التحدي باختصار…" style="min-height:70px"')}
+    <div class="hints noro">${WHY_HINTS.map(x=>`<button class="hn" onclick="addWhy(this.textContent)">${h(x)}</button>`).join('')}</div>
+    <label class="f" style="margin-top:18px">ماذا فعلنا لتنفيذه؟</label>
+    <div class="pills">${(d.practices||[]).map((p,i)=>`<span class="pill">${h(p.text)}<button class="noro" onclick="delPr(${i})" title="حذف">×</button></span>`).join('')||'<span class="sub">لم تُضف ممارسات بعد</span>'}</div>
+    <div class="row noro" style="margin-top:10px"><input class="in grow" id="prNew" placeholder="اكتبي ممارسة واضغطي Enter"><button class="btn" onclick="addPr()">إضافة</button></div>
+    <div class="hints noro">${DO_HINTS.filter(x=>!(d.practices||[]).some(p=>p.text===x)).map(x=>`<button class="hn" onclick="addPr(this.textContent)">＋ ${h(x)}</button>`).join('')}</div>`;
+  const dl=delta(d);
+  return `
+    ${anaInput(d)}${anaView(d.analysis,S.role==='admin')}
+    <div class="noro" style="margin:6px 0 12px"><label class="f">أو اكتبي النتيجة بجملة</label>
+      <div class="row"><input class="in grow" id="anTxt" placeholder="مثال: ارتفعت نسبة الإتقان في القراءة من 48٪ إلى 71٪"><button class="btn ghost" onclick="runAnalysis(null,$('#anTxt').value)">قراءة النتيجة</button></div></div>
+    <div class="grid g3 pp">
+      ${fld('قبل (٪)','pre','number','min="0" max="100"')}${fld('بعد (٪)','post','number','min="0" max="100"')}
+      <div class="fld"><label class="f">الأثر</label><div class="res">${dl!=null?`<b class="delta ${dl<0?'neg':''}">${dl>0?'+':''}${dl}</b> نقطة`:'—'}</div></div>
+    </div>
+    ${fld('ماذا لاحظتم؟ (اختياري)','impactNotes','area','style="min-height:70px"')}
+    <label class="nom"><input type="checkbox" data-k="nominate" ${d.nominate?'checked':''}> ترشيح القرار لسجل «قرارات صنعت أثراً»</label>
+    ${d.approved?'<div class="chip gold" style="font-size:14px;padding:6px 14px;margin-top:10px">⭐ اعتمدته المشرفة ضمن «قرارات صنعت أثراً»</div>':''}`;
+}
+function pickType(t){ const d=S.ed.d; d.type=t; if(!d.title||Object.values(TITLE_HINT).includes(d.title)) d.title=TITLE_HINT[t]||''; S.ed.dirty=true; keepScroll(renderEditor); if(!d.title) setTimeout(()=>$('[data-k=title]').focus(),0); }
+function addWhy(x){ const d=S.ed.d; d.problem=(d.problem?d.problem.replace(/[.،]?\s*$/,'، '):'')+x+'.'; S.ed.dirty=true; keepScroll(renderEditor); }
+function addPr(x){ const t=(x||($('#prNew')&&$('#prNew').value)||'').replace(/^＋\s*/,'').trim(); if(!t) return; S.ed.d.practices=(S.ed.d.practices||[]).concat({text:t}); S.ed.dirty=true; keepScroll(renderEditor); if(!x) setTimeout(()=>$('#prNew')&&$('#prNew').focus(),0); }
+function delPr(i){ S.ed.d.practices.splice(i,1); S.ed.dirty=true; keepScroll(renderEditor); }
+
+function renderEditor(){
+  const {d,stage}=S.ed, done=stageDone(d), st=STAGES[stage-1], ro=S.role==='admin';
+  const ev=S.data.evidence.filter(e=>e.decisionId===d.id && +e.stage===stage);
+  let ov=$('#ov'); if(!ov){ ov=document.createElement('div'); ov.id='ov'; ov.className='ov'; document.body.appendChild(ov); ov.addEventListener('click',e=>{ if(e.target===ov) closeEditor(); }); }
+  ov.innerHTML = `<div class="ed">
+    <div class="ed-head"><div class="grow"><b style="font-size:17px">${h(d.title||'قرار جديد')}</b>${ro?`<div class="sub">${h(schoolName(d.schoolId))}</div>`:''}</div>
+      <button class="btn sm ghost" onclick="closeEditor()">إغلاق ✕</button></div>
+    <div class="stepper">${STAGES.map((s,i)=>`<button class="st ${done[i]?'done':''} ${stage===s.k?'on':''}" onclick="goStage(${s.k})"><i>${done[i]?'✓':s.k}</i><span><b>${s.n}</b><small>${s.q}</small></span></button>`).join('<span class="ln"></span>')}</div>
+    <div class="ed-body ${ro?'ro':''}" id="edBody">
+      ${stageBody(stage)}
+      <div class="evbox"><div class="row"><b class="grow">📎 الشواهد ${ev.length?`<span class="sub">(${ev.length})</span>`:''}</b></div>
+        <div class="ev">${ev.map(evCard).join('')}</div>
+        ${ro?(ev.length?'':'<span class="sub">لا توجد شواهد</span>'):`
+        <div class="drop sm" id="evDrop" onclick="$('#evF').click()"><b>＋ اسحبي الملفات هنا أو اضغطي للاختيار</b><span>صور، PDF، Word، Excel، فيديو — يمكن اختيار أكثر من ملف</span>
+          <input type="file" id="evF" multiple hidden onchange="addFiles(this.files)"></div>
+        <div class="row" style="margin-top:8px"><input class="in grow" id="evU" placeholder="أو الصقي رابطاً (Drive، يوتيوب…)" style="direction:ltr"><button class="btn ghost" onclick="addLink()">إضافة الرابط</button></div>`}
+      </div>
+      ${ro?supPanel(d):(d.supFeedback?`<div class="sup"><b>💬 ملاحظات المشرفة:</b><div>${h(d.supFeedback)}</div></div>`:'')}
+    </div>
+    <div class="ed-foot">
+      ${stage>1?`<button class="btn ghost" onclick="goStage(${stage-1})">→ السابق</button>`:''}
+      <div class="grow"></div>
+      ${ro?(stage<3?`<button class="btn" onclick="goStage(${stage+1})">التالي ←</button>`:''):`
+        ${S.ed.isNew?'':`<button class="btn sm danger" onclick="delDecision()">حذف</button>`}
+        ${stage<3?`<button class="btn gold big" onclick="saveNext()">حفظ والتالي ←</button>`:`<button class="btn gold big" onclick="saveDecision().then(()=>{S.ed.dirty=false;closeEditor()}).catch(()=>{})">حفظ وإنهاء ✓</button>`}`}
+    </div></div>`;
+  const body=$('#edBody');
+  if(ro){ body.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true); body.querySelectorAll('.noro').forEach(x=>x.remove()); body.querySelectorAll('.pk').forEach(b=>b.disabled=true); body.querySelectorAll('.sup input,.sup textarea,.sup button').forEach(x=>x.disabled=false); return; }
+  body.addEventListener('input',onEdInput); body.addEventListener('change',onEdInput);
+  const pn=$('#prNew'); if(pn) pn.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addPr(); } });
+  [['#evDrop',f=>addFiles(f)],['#anDrop',f=>runAnalysis(f[0])]].forEach(([sel,fn])=>{ const z=$(sel); if(!z) return;
+    z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')}); z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over'); if(e.dataTransfer.files.length) fn(e.dataTransfer.files);}); });
+}
+function evCard(e){
+  const [l,ic]=EV_KINDS[e.kind]||['شاهد','📎'];
+  const link=e.url?`<a href="${h(e.url)}" target="_blank" rel="noopener">فتح ↗</a>`:'';
+  return `<div class="evc"><div class="th" ${e.thumb?`style="background-image:url('${e.thumb}')"`:''}>${e.thumb?'':ic}</div>
+    <div class="bd"><b>${h(e.title)}</b><span class="sub">${l} · ${h(e.date)}</span>
+    <div class="row">${link}${S.role==='school'?`<a href="#" style="color:var(--bad);margin-inline-start:auto" onclick="delEv('${e.id}');return false">حذف</a>`:''}</div></div></div>`;
+}
+function supPanel(d){
+  return `<div class="sup"><h3>ملاحظات المشرفة</h3>
+    <textarea class="in" id="supF" placeholder="ملاحظات وتوصيات للمدرسة…">${h(d.supFeedback||'')}</textarea>
+    <div class="row" style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="supA" ${d.approved?'checked':''}> اعتماد ضمن «قرارات صنعت أثراً» ⭐</label>
+    <div class="grow"></div><button class="btn gold" onclick="saveReview('${d.id}')">حفظ</button></div></div>`;
+}
+function onEdInput(e){
+  const t=e.target, d=S.ed.d; if(!t.dataset.k) return; S.ed.dirty=true;
+  d[t.dataset.k]= t.type==='checkbox'?t.checked : t.type==='number'?(t.value===''?'':+t.value) : t.value;
+  if(e.type==='change' && (t.dataset.k==='pre'||t.dataset.k==='post')) keepScroll(renderEditor); else refreshNav();
+}
+function refreshNav(){ const done=stageDone(S.ed.d); document.querySelectorAll('.st').forEach((b,i)=>{ b.classList.toggle('done',done[i]); b.querySelector('i').textContent=done[i]?'✓':i+1; }); }
+function keepScroll(fn){ const y=$('#edBody')&&$('#edBody').scrollTop; fn(); if($('#edBody')) $('#edBody').scrollTop=y; }
+function goStage(k){ S.ed.stage=k; renderEditor(); $('#edBody').scrollTop=0; }
+async function saveNext(){ try{ await saveDecision(true); goStage(S.ed.stage+1); toast('تم الحفظ ✓'); }catch(e){ if(e!=='no-title') fail(e); } }
+
+async function saveDecision(silent){
+  const d=S.ed.d; if(!d.title){ S.ed.stage=1; renderEditor(); toast('اكتبي عنوان القرار أولاً'); throw 'no-title'; }
+  if(S.ed.isNew) delete d.id;
+  d.stage=doneCount(d);
+  const saved=await api('saveDecision',S.token,d);
+  const i=S.data.decisions.findIndex(x=>x.id===saved.id); if(i>=0) S.data.decisions[i]=saved; else S.data.decisions.push(saved);
+  S.ed.d=JSON.parse(JSON.stringify(saved)); S.ed.isNew=false; S.ed.dirty=false;
+  renderSchool(); renderEditor(); if(!silent) toast('تم الحفظ ✓');
+}
+async function delDecision(){ if(!confirm('حذف القرار وجميع شواهده؟')) return; try{ await api('deleteDecision',S.token,S.ed.d.id); S.ed=null; $('#ov').remove(); await loadData(); toast('تم الحذف'); }catch(e){fail(e)} }
+
+function readFile(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(f); }); }
+async function uploadEvidence(file,title,kind,stage,url){
+  if(file && file.size>20*1024*1024) throw 'حجم الملف «'+file.name+'» أكبر من 20 ميجابايت';
+  if(S.ed.isNew||S.ed.dirty) await saveDecision(true);
+  const payload={decisionId:S.ed.d.id,stage:stage||S.ed.stage,title,kind,url:url||''};
+  if(file){ payload.fileName=file.name; payload.mime=file.type||'application/octet-stream'; payload.fileData=await readFile(file); }
+  const ev=await api('addEvidence',S.token,payload); S.data.evidence.push(ev);
+  renderSchool(); keepScroll(renderEditor);
+}
+async function addFiles(files){
+  files=[...files]; if(!files.length) return;
+  try{ for(let i=0;i<files.length;i++){ toast(`جارٍ رفع ${i+1} من ${files.length}…`); await uploadEvidence(files[i],files[i].name.replace(/\.[^.]+$/,''),guessKind(files[i].name)); }
+    toast(files.length>1?`تم رفع ${files.length} شواهد ✓`:'تم رفع الشاهد ✓'); }catch(e){ if(e!=='no-title') fail(e); }
+}
+async function addLink(){
+  const u=$('#evU').value.trim(); if(!u) return;
+  try{ await uploadEvidence(null, /youtu/.test(u)?'فيديو':'رابط', /youtu|vimeo/.test(u)?'video':'link', null, u); toast('تمت إضافة الرابط ✓'); }catch(e){ if(e!=='no-title') fail(e); }
+}
+async function delEv(id){ if(!confirm('حذف الشاهد؟')) return; try{ await api('deleteEvidence',S.token,id); S.data.evidence=S.data.evidence.filter(x=>x.id!==id); renderSchool(); keepScroll(renderEditor); }catch(e){fail(e)} }
+
 /* =====================================================================
    لوحة المشرفة
    ===================================================================== */
-const ATABS=[['dash','📊 المؤشرات'],['schools','🏫 المدارس'],['decisions','📋 القرارات'],['evidence','📎 الشواهد'],['impact','⭐ قرارات صنعت أثراً'],['settings','⚙️ الإعدادات']];
+const ATABS=[['dash','المؤشرات'],['schools','المدارس والرموز'],['decisions','القرارات'],['evidence','الشواهد'],['impact','قرارات صنعت أثراً'],['settings','الإعدادات']];
 function setTab(t){ S.tab=t; const s=JSON.parse(sessionStorage.getItem('qa_sess')||'{}'); s.tab=t; sessionStorage.setItem('qa_sess',JSON.stringify(s)); renderAdmin(); window.scrollTo(0,0); }
 function schoolStats(){
   const {schools,decisions,evidence}=S.data;
@@ -821,26 +856,46 @@ function renderAdmin(){
     const reach=STAGES.map((s,i)=>[s.k+'. '+s.n,decisions.filter(d=>stageDone(d)[i]).length]);
     const evKind=Object.entries(EV_KINDS).map(([k,[l,ic]])=>[ic+' '+l,evidence.filter(e=>e.kind===k).length]).filter(r=>r[1]);
     const top=decisions.filter(d=>delta(d)!=null).sort((a,b)=>delta(b)-delta(a)).slice(0,5);
+    const A=decisions.map(d=>d.analysis).filter(Boolean), nS=A.reduce((x,a)=>x+a.n,0), nI=A.reduce((x,a)=>x+a.improved,0);
     body=`${kpis([[part.length+' / '+active.length,'مدارس بدأت التوثيق'],[decisions.length,'قرارات مسجلة'],[evidence.length,'شواهد مرفوعة'],[(dl.length?'+'+avg(dl):'—'),'متوسط الأثر على الطلبة (نقطة)']])}
-      ${(()=>{ const A=decisions.map(d=>d.analysis).filter(Boolean), nS=A.reduce((x,a)=>x+a.n,0), nI=A.reduce((x,a)=>x+a.improved,0);
-        return kpis([[avg(decisions.map(pct))+'٪','متوسط اكتمال رحلة القرار'],[nS||'—','طلبة شملهم التحليل التلقائي'],[nS?Math.round(nI/nS*100)+'٪':'—','نسبة الطلبة المتحسّنين'],[decisions.filter(d=>d.approved).length,'قرارات صنعت أثراً ⭐']]); })()}
+      ${kpis([[avg(decisions.map(pct))+'٪','متوسط اكتمال الخطوات'],[nS||'—','طلبة شملهم التحليل'],[nS?Math.round(nI/nS*100)+'٪':'—','نسبة الطلبة المتحسّنين'],[decisions.filter(d=>d.approved).length,'قرارات صنعت أثراً ⭐']])}
       <div class="grid g2">
         <div class="card"><h3>أنواع القرارات</h3>${byType.length?bars(byType):'<span class="sub">لا بيانات</span>'}</div>
-        <div class="card"><h3>وصول القرارات إلى كل مرحلة</h3>${bars(reach,'gold')}</div>
-        <div class="card"><h3>أعلى القرارات أثراً (قبلي ← بعدي)</h3>
-          <table class="t"><tr><th>القرار</th><th>المدرسة</th><th>قبلي</th><th>بعدي</th><th>الأثر</th></tr>
+        <div class="card"><h3>وصول القرارات إلى كل خطوة</h3>${bars(reach,'gold')}
+          <h3 style="margin-top:18px">أنواع الشواهد</h3>${evKind.length?bars(evKind):'<span class="sub">لا بيانات</span>'}</div>
+        <div class="card"><h3>أعلى القرارات أثراً (قبل ← بعد)</h3>
+          <table class="t"><tr><th>القرار</th><th>المدرسة</th><th>قبل</th><th>بعد</th><th>الأثر</th></tr>
           ${top.map(d=>`<tr class="cl" onclick="openEditor('${d.id}')"><td>${d.approved?'<span class="star">⭐</span> ':''}${h(d.title)}</td><td class="sub">${h(schoolName(d.schoolId))}</td><td>${d.pre}٪</td><td>${d.post}٪</td><td class="delta">+${delta(d)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">لا توجد قياسات بعد</td></tr>'}</table></div>
-        <div class="card"><h3>أنواع الشواهد</h3>${evKind.length?bars(evKind):'<span class="sub">لا بيانات</span>'}
-          <h3 style="margin-top:18px">مدارس تحتاج متابعة</h3>
-          ${schoolStats().filter(x=>x.s.active&&x.pct<30).map(x=>`<div class="row" style="margin-bottom:6px"><span class="grow">${h(x.s.name)}</span><span class="chip warn">${x.n?x.pct+'٪ اكتمال':'لم تبدأ'}</span></div>`).join('')||'<span class="sub">جميع المدارس تسير بشكل جيد 👏</span>'}
+        <div class="card"><h3>مدارس تحتاج متابعة</h3>
+          ${schoolStats().filter(x=>x.s.active&&x.pct<40).map(x=>`<div class="row" style="margin-bottom:6px"><span class="grow">${h(x.s.name)}</span><span class="chip warn">${x.n?x.pct+'٪ اكتمال':'لم تبدأ'}</span></div>`).join('')||'<span class="sub">جميع المدارس تسير بشكل جيد 👏</span>'}
         </div>
       </div>`;
   }
   if(S.tab==='schools'){
-    body=`<div class="card"><table class="t"><tr><th>المدرسة</th><th>القرارات</th><th>الشواهد</th><th>اكتمال المراحل</th><th>متوسط الأثر</th><th>⭐</th><th>آخر تحديث</th></tr>
-      ${schoolStats().filter(x=>x.s.active).map(x=>`<tr class="cl" onclick="S.f.school='${x.s.id}';setTab('decisions')"><td><b>${h(x.s.name)}</b></td><td>${x.n}</td><td>${x.ev}</td>
-        <td><span class="pbar"><i style="width:${x.pct}%"></i></span>${x.pct}٪</td><td>${x.imp==null?'—':`<span class="delta">+${x.imp}</span>`}</td><td>${x.stars||''}</td><td class="sub">${x.last?fmtDate(x.last):'—'}</td></tr>`).join('')}
-    </table><p class="sub">اضغطي على مدرسة لعرض قراراتها.</p></div>`;
+    body=`<div class="card" style="margin-bottom:16px">
+      <div class="row"><h3 class="grow" style="margin:0">إضافة المدارس</h3>
+        <button class="btn ghost" onclick="exportCodes()">⬇️ تنزيل الأسماء والرموز (Excel)</button>
+        <button class="btn ghost" onclick="printCodes()">🖨️ طباعة الرموز</button></div>
+      <div class="grid g2" style="margin-top:12px">
+        <div class="drop" id="scDrop" onclick="$('#scF').click()"><div class="dz-ic">📄</div><b>رفع قائمة المدارس — Excel أو PDF أو CSV</b>
+          <span>يقرأ الموقع أسماء المدارس من الملف، ويولّد لكل مدرسة رمزاً خاصاً. إذا كان في الملف عمود «الرمز» يُستخدم كما هو.</span>
+          <input type="file" id="scF" hidden accept=".xlsx,.xls,.csv,.txt,.pdf,.ods" onchange="importSchoolsFile(this.files[0])"></div>
+        <div><label class="f">أو الصقي الأسماء (اسم مدرسة في كل سطر)</label><textarea class="in" id="scTxt" style="min-height:96px"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn" onclick="importSchoolsText()">قراءة الأسماء</button></div></div>
+      </div>
+      ${S.imp?`<div class="imp"><div class="row"><b class="grow">وُجدت ${S.imp.length} مدرسة — راجعي القائمة ثم اضغطي إضافة</b>
+          <button class="btn sm ghost" onclick="S.imp=null;renderAdmin()">إلغاء</button><button class="btn gold" onclick="confirmImport()">إضافة المحدد</button></div>
+        <div class="implist">${S.imp.map((x,i)=>{ const dup=schools.some(s=>s.name.trim()===x.name); return `<label class="${dup?'dup':''}"><input type="checkbox" data-imp="${i}" ${dup?'disabled':'checked'}> ${h(x.name)} ${x.code?`<span class="code">${h(x.code)}</span>`:''}${dup?' <small>(موجودة)</small>':''}</label>`; }).join('')}</div></div>`:''}
+    </div>
+    <div class="card"><table class="t"><tr><th>#</th><th>المدرسة</th><th>الرمز</th><th>القرارات</th><th>الشواهد</th><th>الاكتمال</th><th>الأثر</th><th></th></tr>
+      ${schoolStats().map((x,i)=>`<tr style="${x.s.active?'':'opacity:.5'}"><td class="sub">${i+1}</td><td><b class="cl" onclick="S.f.school='${x.s.id}';setTab('decisions')" style="cursor:pointer">${h(x.s.name)}</b></td>
+        <td><span class="code">${h(x.s.code)}</span></td><td>${x.n}</td><td>${x.ev}</td>
+        <td><span class="pbar"><i style="width:${x.pct}%"></i></span>${x.pct}٪</td><td>${x.imp==null?'—':`<span class="delta">+${x.imp}</span>`}</td>
+        <td style="white-space:nowrap"><button class="btn sm ghost" onclick="copyCode('${h(x.s.code)}')">نسخ</button>
+          <button class="btn sm ghost" onclick="renameSchool('${x.s.id}')">تعديل</button>
+          <button class="btn sm ghost" onclick="newCode('${x.s.id}')">رمز جديد</button>
+          <button class="btn sm ${x.s.active?'danger':'ghost'}" onclick="saveSchool('${x.s.id}',null,${!x.s.active})">${x.s.active?'إيقاف':'تفعيل'}</button></td></tr>`).join('')}
+    </table></div>`;
   }
   if(S.tab==='decisions'){
     const f=S.f; let L=decisions.filter(d=>(!f.school||d.schoolId===f.school)&&(!f.type||d.type===f.type)&&(!f.st||(f.st==='imp'?delta(d)!=null:f.st==='star'?d.approved:f.st==='nom'?(d.nominate&&!d.approved):true)));
@@ -856,49 +911,59 @@ function renderAdmin(){
     body=`<div class="filters">
       <select class="in" onchange="S.f.eschool=this.value;renderAdmin()"><option value="">كل المدارس</option>${schools.map(s=>`<option value="${s.id}" ${f.eschool===s.id?'selected':''}>${h(s.name)}</option>`).join('')}</select>
       <select class="in" onchange="S.f.ekind=this.value;renderAdmin()"><option value="">كل الأنواع</option>${Object.entries(EV_KINDS).map(([k,[l]])=>`<option value="${k}" ${f.ekind===k?'selected':''}>${l}</option>`).join('')}</select>
-      <select class="in" onchange="S.f.estage=this.value;renderAdmin()"><option value="">كل المراحل</option>${STAGES.map(s=>`<option value="${s.k}" ${+f.estage===s.k?'selected':''}>${s.n}</option>`).join('')}</select>
+      <select class="in" onchange="S.f.estage=this.value;renderAdmin()"><option value="">كل الخطوات</option>${STAGES.map(s=>`<option value="${s.k}" ${+f.estage===s.k?'selected':''}>${s.n}</option>`).join('')}</select>
       <span class="sub" style="align-self:center">${L.length} شاهد</span></div>
-      <div class="ev">${L.map(e=>{ const d=decisions.find(x=>x.id===e.decisionId)||{}; return evCard(e).replace('<div class="bd">',`<div class="bd"><span class="chip">${STAGES[e.stage-1]?.n||''}</span><span class="sub">🏫 ${h(schoolName(e.schoolId))}</span><a href="#" onclick="openEditor('${d.id}');return false" class="sub">${h(d.title||'')}</a>`); }).join('')||'<div class="card empty">لا توجد شواهد</div>'}</div>`;
+      <div class="ev">${L.map(e=>{ const d=decisions.find(x=>x.id===e.decisionId)||{}; return evCard(e).replace('<div class="bd">',`<div class="bd"><span class="chip">${(STAGES[e.stage-1]||{}).n||''}</span><span class="sub">${h(schoolName(e.schoolId))}</span><a href="#" onclick="openEditor('${d.id}');return false" class="sub">${h(d.title||'')}</a>`); }).join('')||'<div class="card empty">لا توجد شواهد</div>'}</div>`;
   }
   if(S.tab==='impact'){
     const L=decisions.filter(d=>d.approved||d.nominate).sort((a,b)=>(b.approved-a.approved)||((delta(b)||0)-(delta(a)||0)));
-    body=`<div class="row noprint" style="margin-bottom:14px"><div class="grow sub">سجل إلكتروني للقرارات التي أحدثت تغييراً إيجابياً — للعرض في اللقاءات الإشرافية وتبادل الخبرات.</div><button class="btn ghost" onclick="window.print()">🖨️ طباعة السجل</button></div>
-      <div class="printhead"><h2>سجل «قرارات صنعت أثراً» — ${h(settings.title)} ${h(settings.year)}</h2><div>تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني — مديرة مدرسة أم مالك الأنصارية للبنات</div></div>
+    body=`<div class="row noprint" style="margin-bottom:14px"><div class="grow sub">القرارات التي أحدثت تغييراً إيجابياً — للعرض في اللقاءات الإشرافية وتبادل الخبرات.</div><button class="btn ghost" onclick="window.print()">🖨️ طباعة السجل</button></div>
+      <div class="printhead"><h2>سجل «قرارات صنعت أثراً» — ${h(settings.title)} ${h(settings.year)}</h2><div>فكرة: الدكتورة نعيمة بنت حميد العلوي — مشرفة إدارة مدرسية · تصميم وإعداد: الأستاذة أحلام بنت علي الحمداني</div></div>
       <div class="hl">${L.map(d=>`<div class="card hlc"><div class="row"><span class="chip">${h(d.type)}</span>${d.approved?'<span class="chip gold">⭐ معتمد</span>':'<span class="chip warn">مرشّح — <a href="#" onclick="openEditor(\''+d.id+'\');return false">مراجعة</a></span>'}</div>
-        <h3 style="margin:10px 0 2px">${h(d.title)}</h3><div class="sub">🏫 ${h(schoolName(d.schoolId))}</div>
+        <h3 style="margin:10px 0 2px">${h(d.title)}</h3><div class="sub">${h(schoolName(d.schoolId))}</div>
         <dl class="chain"><dt>المبرر</dt><dd>${h(d.problem||'—')}</dd><dt>الممارسة</dt><dd>${h((d.practices||[]).map(p=>p.text).filter(Boolean).join('، ')||'—')}</dd>
-        <dt>التغيير</dt><dd>${h(d.after||'—')}</dd><dt>الأثر</dt><dd>${delta(d)!=null?`<b>${d.pre}٪ ← ${d.post}٪</b> <span class="delta">(+${delta(d)})</span> `:''}${h(d.indicator||'')}</dd>
-        <dt>التحسين</dt><dd>${h(d.improvements||d.recommendations||'—')}</dd></dl>
-        ${d.story?`<p style="background:var(--gold-soft);padding:10px;border-radius:10px;margin:10px 0 0">“${h(d.story)}”</p>`:''}</div>`).join('')||'<div class="card empty">لا توجد ترشيحات بعد</div>'}</div>`;
+        <dt>الأثر</dt><dd>${delta(d)!=null?`<b>${d.pre}٪ ← ${d.post}٪</b> <span class="delta">(+${delta(d)})</span> `:''}${h(d.indicator||'')}</dd></dl>
+        ${d.impactNotes?`<p style="background:var(--gold-soft);padding:10px;border-radius:10px;margin:10px 0 0">${h(d.impactNotes)}</p>`:''}</div>`).join('')||'<div class="card empty">لا توجد ترشيحات بعد</div>'}</div>`;
   }
   if(S.tab==='settings'){
-    body=`<div class="grid g2">
-      <div class="card"><h3>المدارس ورموز الدخول</h3><p class="sub">لكل مدرسة رمز خاص؛ أرسليه لمدير/ة المدرسة فقط. يمكن توليد رمز جديد في أي وقت.</p>
-        <table class="t"><tr><th>المدرسة</th><th>الرمز</th><th></th></tr>
-        ${schools.map(s=>`<tr style="${s.active?'':'opacity:.5'}"><td><input class="in" value="${h(s.name)}" onchange="saveSchool('${s.id}',this.value,${s.active})"></td><td><span class="code">${h(s.code)}</span></td>
-          <td style="white-space:nowrap"><button class="btn sm ghost" onclick="copyCode('${h(s.code)}')">نسخ</button> <button class="btn sm ghost" onclick="newCode('${s.id}')">رمز جديد</button>
-          <button class="btn sm ${s.active?'danger':'ghost'}" onclick="saveSchool('${s.id}',null,${!s.active})">${s.active?'إيقاف':'تفعيل'}</button></td></tr>`).join('')}</table>
-        <div class="row" style="margin-top:12px"><input class="in grow" id="nsName" placeholder="اسم مدرسة جديدة"><button class="btn" onclick="addSchool()">＋ إضافة</button></div></div>
-      <div class="card"><h3>بيانات المبادرة</h3>
+    body=`<div class="card" style="max-width:720px"><h3>بيانات المبادرة</h3>
         <div class="fld"><label class="f">اسم المبادرة</label><input class="in" id="stTitle" value="${h(settings.title)}"></div>
         <div class="fld"><label class="f">الشعار</label><input class="in" id="stSlogan" value="${h(settings.slogan)}"></div>
         <div class="fld"><label class="f">العام الدراسي</label><input class="in" id="stYear" value="${h(settings.year)}"></div>
         <div class="fld"><label class="f">أنواع القرارات (نوع في كل سطر)</label><textarea class="in" id="stTypes" rows="7">${h((settings.types||[]).join('\n'))}</textarea></div>
         <div class="fld"><label class="f">رمز دخول المشرفة</label><input class="in" id="stAdmin" value="${h(settings.adminCode)}" style="direction:ltr"></div>
-        <button class="btn gold" onclick="saveSettings()">💾 حفظ الإعدادات</button></div>
-    </div>`;
+        <button class="btn gold" onclick="saveSettings()">حفظ الإعدادات</button></div>`;
   }
   $('#app').innerHTML=`<div class="wrap"><div class="tabs">${ATABS.map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
+  const z=$('#scDrop'); if(z){ z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')}); z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over'); if(e.dataTransfer.files[0]) importSchoolsFile(e.dataTransfer.files[0]);}); }
 }
+async function importSchoolsFile(f){
+  if(!f) return;
+  try{ toast('جارٍ قراءة الملف…'); const L=schoolsFromRows(await readTable(f)); if(!L.length) throw 'لم أجد أسماء مدارس في الملف'; S.imp=L; renderAdmin(); }catch(e){ fail(e); }
+}
+function importSchoolsText(){ const L=schoolsFromRows(parseText($('#scTxt').value).map(r=>[r.join(' ')])); if(!L.length) return toast('لم أجد أسماء'); S.imp=L; renderAdmin(); }
+async function confirmImport(){
+  const pick=[...document.querySelectorAll('[data-imp]')].filter(x=>x.checked).map(x=>S.imp[+x.dataset.imp]);
+  if(!pick.length) return toast('لم تُحدَّد أي مدرسة');
+  try{ const r=await api('adminImportSchools',S.token,pick); S.data.schools=r.schools; S.imp=null; renderAdmin(); toast(`أُضيفت ${r.added} مدرسة وتم توليد رموزها ✓`); }catch(e){fail(e)}
+}
+function exportCodes(){ downloadCSV('أسماء-المدارس-والرموز.csv',[['م','اسم المدرسة','رمز الدخول','الحالة']].concat(S.data.schools.map((s,i)=>[i+1,s.name,s.code,s.active?'فعالة':'موقوفة']))); }
+function printCodes(){
+  const w=window.open('','_blank'); if(!w) return toast('اسمحي بالنوافذ المنبثقة للطباعة');
+  w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>رموز المدارس</title><style>body{font-family:Tajawal,Arial;padding:20px}h2{text-align:center}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c{border:1.5px dashed #0f4c5c;border-radius:10px;padding:12px}.c b{display:block;font-size:15px}.c span{font-family:monospace;font-size:22px;letter-spacing:2px;direction:ltr;display:inline-block;margin-top:6px;color:#0f4c5c}</style></head><body>
+    <h2>${h(S.data.settings.title)} — رموز دخول المدارس</h2><div class="g">${S.data.schools.filter(s=>s.active).map(s=>`<div class="c"><b>${h(s.name)}</b>الرمز: <span>${h(s.code)}</span></div>`).join('')}</div></body></html>`);
+  w.document.close(); setTimeout(()=>w.print(),300);
+}
+async function renameSchool(id){ const s=S.data.schools.find(x=>x.id===id); const n=prompt('اسم المدرسة',s.name); if(n&&n.trim()) saveSchool(id,n.trim(),s.active); }
 async function saveReview(id){ try{ const d=await api('adminReview',S.token,id,{supFeedback:$('#supF').value,approved:$('#supA').checked}); const i=S.data.decisions.findIndex(x=>x.id===id); S.data.decisions[i]=d; S.ed.d=JSON.parse(JSON.stringify(d)); renderAdmin(); renderEditor(); toast('تم الحفظ ✓'); }catch(e){fail(e)} }
 async function saveSchool(id,name,active){ try{ const s=S.data.schools.find(x=>x.id===id); S.data.schools=await api('adminSaveSchool',S.token,{id,name:name??s.name,active}); renderAdmin(); toast('تم ✓'); }catch(e){fail(e)} }
-async function addSchool(){ const n=$('#nsName').value.trim(); if(!n) return; try{ S.data.schools=await api('adminSaveSchool',S.token,{name:n}); renderAdmin(); toast('أُضيفت المدرسة وتم توليد رمزها ✓'); }catch(e){fail(e)} }
 async function newCode(id){ if(!confirm('سيتوقف الرمز القديم عن العمل. متابعة؟')) return; try{ const c=await api('adminNewCode',S.token,id); S.data.schools.find(x=>x.id===id).code=c; renderAdmin(); toast('الرمز الجديد: '+c); }catch(e){fail(e)} }
 function copyCode(c){ navigator.clipboard&&navigator.clipboard.writeText(c); toast('نُسخ الرمز '+c); }
 async function saveSettings(){
   const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
   try{ S.data.settings=await api('adminSaveSettings',S.token,{title:$('#stTitle').value,slogan:$('#stSlogan').value,year:$('#stYear').value,types:lines('#stTypes'),adminCode:$('#stAdmin').value.trim()||S.data.settings.adminCode});
-    const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,ticker:s.ticker,types:s.types}; renderHeader(); toast('تم حفظ الإعدادات ✓'); }catch(e){fail(e)}
+    const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,types:s.types}; renderHeader(); toast('تم حفظ الإعدادات ✓'); }catch(e){fail(e)}
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.ed) closeEditor(); });
 boot();

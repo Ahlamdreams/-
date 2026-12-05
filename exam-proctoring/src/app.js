@@ -203,6 +203,17 @@ async function readAny(file) {
   const buf = new Uint8Array(await file.arrayBuffer()), ext = file.name.split('.').pop().toLowerCase();
   if (ext === 'pdf' || (buf[0] === 0x25 && buf[1] === 0x50)) return await readPDF(buf);
   if (ext === 'docx') return readDocx(buf);
+  if (/^(png|jpe?g|webp|bmp|gif|tiff?)$/.test(ext) || (file.type || '').startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fail(new Error('تعذّر فتح الصورة. جرّبي صورة PNG أو JPG')); i.src = url; });
+      // تكبير الصور الصغيرة يحسّن القراءة
+      const k = Math.max(1, Math.min(3, 2400 / Math.max(img.width, img.height)));
+      const cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k;
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+      return [await ocrToSheet(cv)];
+    } finally { URL.revokeObjectURL(url); }
+  }
   if (['xlsx', 'xls', 'ods', 'xlsm'].includes(ext) || (buf[0] === 0x50 && buf[1] === 0x4B) || (buf[0] === 0xD0 && buf[1] === 0xCF)) {
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     return wb.SheetNames.map(name => ({ name, aoa: XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' }) }));
@@ -229,7 +240,7 @@ async function readPDF(buf) {
   if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محمّلة');
   pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'lib/pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
-  const aoa = [], boxes = []; // boxes: كل خانة نص مع موقعها في الصفحة
+  const aoa = [], boxes = [], pos = []; // boxes: كل خانة نص مع موقعها في الصفحة
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p), H = page.view[3] - page.view[1];
     const tc = await page.getTextContent();
@@ -246,10 +257,130 @@ async function readPDF(buf) {
         else { cur = { text: it.str, left: x, right: x + w, y: it.transform[5], h: fs, page: p, top: (it.transform[5]) / H }; cells.push(cur); }
       });
       cells.forEach(c => { c.text = c.text.normalize('NFKC').replace(/\s+/g, ' ').trim(); boxes.push(c); });
-      aoa.push(cells.map(c => c.text));
+      aoa.push(cells.map(c => c.text)); pos.push(cells);
     });
   }
-  return [{ name: 'PDF', aoa, boxes }];
+  // PDF ممسوح ضوئياً (صور بدون نص) ← قراءة الصور بالتعرف الضوئي
+  if (boxes.length < 5) {
+    const out = { name: 'PDF', aoa: [], boxes: [], pos: [] };
+    for (let p = 1; p <= Math.min(pdf.numPages, 6); p++) {
+      const page = await pdf.getPage(p), vp = page.getViewport({ scale: 2.5 });
+      const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      const r = await ocrToSheet(cv, `صفحة ${p} من ${Math.min(pdf.numPages, 6)}`, p);
+      out.aoa.push(...r.aoa); out.boxes.push(...r.boxes); out.pos.push(...r.pos);
+    }
+    return [out];
+  }
+  return [{ name: 'PDF', aoa, boxes, pos }];
+}
+
+/* ============ قراءة الصور (التعرف الضوئي على الحروف) ============ */
+const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
+function loadScript(src) {
+  return new Promise((ok, fail) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => fail(new Error('تعذّر تحميل أداة قراءة الصور — تأكدي من الاتصال بالإنترنت')); document.head.appendChild(e); });
+}
+let ocrWorker = null;
+async function getOcr(label) {
+  if (!window.Tesseract) { toast('⏳ تحميل أداة قراءة الصور (مرة واحدة)…', 60000); await loadScript(TESS + 'tesseract.min.js'); }
+  ocrWorker = ocrWorker || await Tesseract.createWorker(['ara', 'eng'], 1, {
+    workerPath: TESS + 'worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+    logger: m => { if (/load|initializ/.test(m.status)) toast('⏳ تجهيز قراءة الصور… ' + Math.round((m.progress || 0) * 100) + '%', 60000); },
+  });
+  return ocrWorker;
+}
+/* خطوط الجدول: صفوف/أعمدة فيها خط داكن طويل */
+function findLines(dark, W, H, horiz) {
+  const len = horiz ? W : H, cnt = horiz ? H : W, min = Math.max(40, len * 0.18), marks = [];
+  for (let i = 0; i < cnt; i++) {
+    let run = 0, gap = 0, max = 0;
+    for (let j = 0; j < len; j++) {
+      const d = horiz ? dark[i * W + j] : dark[j * W + i];
+      if (d) { run += 1 + gap; gap = 0; } else if (run && gap < 3) gap++; else { max = Math.max(max, run); run = 0; gap = 0; }
+    }
+    marks.push(Math.max(max, run) >= min);
+  }
+  const lines = []; let st = -1;
+  marks.forEach((m, i) => { if (m && st < 0) st = i; if ((!m || i === marks.length - 1) && st >= 0) { lines.push(Math.round((st + i) / 2)); st = -1; } });
+  return lines;
+}
+/* تعديل ميلان الصورة (تصوير بالجوال): نجرب زوايا ونختار التي تجعل السطور أفقية تماماً */
+function deskew(cv) {
+  const k = Math.min(1, 800 / Math.max(cv.width, cv.height)), w = Math.round(cv.width * k), h = Math.round(cv.height * k);
+  const sm = document.createElement('canvas'); sm.width = w; sm.height = h; sm.getContext('2d').drawImage(cv, 0, 0, w, h);
+  const d = sm.getContext('2d').getImageData(0, 0, w, h).data, pts = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 150) pts.push(x, y); }
+  if (pts.length < 200) return cv;
+  let best = 0, bs = -1;
+  for (let a = -8; a <= 8.001; a += 0.2) {
+    const t = Math.tan(a * Math.PI / 180), hist = new Float64Array(h * 2 + 2);
+    for (let i = 0; i < pts.length; i += 2) { const yy = Math.round(pts[i + 1] - pts[i] * t) + h; if (yy >= 0 && yy < hist.length) hist[yy]++; }
+    let sc = 0; for (const v of hist) sc += v * v;
+    if (sc > bs) { bs = sc; best = a; }
+  }
+  if (Math.abs(best) < 0.15) return cv;
+  const r = best * Math.PI / 180, out = document.createElement('canvas');
+  out.width = cv.width; out.height = cv.height;
+  const g = out.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out.width, out.height);
+  g.translate(out.width / 2, out.height / 2); g.rotate(-r); g.drawImage(cv, -cv.width / 2, -cv.height / 2);
+  return out;
+}
+async function ocrToSheet(cv0, label = '', page = 1) {
+  const cv = deskew(cv0), w = await getOcr(label), W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+  const px = ctx.getImageData(0, 0, W, H).data, dark = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) dark[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) < 150 ? 1 : 0;
+  const hs = findLines(dark, W, H, true), vs = findLines(dark, W, H, false);
+  const aoa = [], boxes = [], pos = [];
+  if (hs.length >= 3 && vs.length >= 3) {
+    // جدول بخطوط واضحة: نقرأ كل خانة وحدها
+    await w.setParameters({ tessedit_pageseg_mode: '6' });
+    const xs = [...vs].sort((a, b) => b - a); // من اليمين لليسار
+    const total = (hs.length - 1) * (xs.length - 1); let done = 0;
+    for (let r = 0; r < hs.length - 1; r++) {
+      const y0 = hs[r] + 3, y1 = hs[r + 1] - 3; if (y1 - y0 < 10) { done += xs.length - 1; continue; }
+      const cells = [];
+      for (let c = 0; c < xs.length - 1; c++) {
+        const x1 = xs[c] - 3, x0 = xs[c + 1] + 3; done++;
+        if (x1 - x0 < 10) continue;
+        let ink = 0; for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) ink += dark[y * W + x];
+        const box = { text: '', left: x0, right: x1, y: H - y1, h: y1 - y0, page, top: 1 - y0 / H };
+        if (ink > 6) {
+          toast(`⏳ قراءة الصورة ${label}… ${Math.round(done / total * 100)}%`, 60000);
+          const k = Math.max(1, 60 / (y1 - y0)); // تكبير الخانات الصغيرة
+          const cc = document.createElement('canvas'); cc.width = (x1 - x0) * k + 20; cc.height = (y1 - y0) * k + 20;
+          const g = cc.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cc.width, cc.height);
+          g.drawImage(cv, x0, y0, x1 - x0, y1 - y0, 10, 10, (x1 - x0) * k, (y1 - y0) * k);
+          const { data } = await w.recognize(cc);
+          box.text = data.text.replace(/[|_\[\]{}]/g, ' ').normalize('NFKC').replace(/\s+/g, ' ').trim();
+        }
+        cells.push(box); if (box.text) boxes.push(box);
+      }
+      if (cells.some(c => c.text)) { aoa.push(cells.map(c => c.text)); pos.push(cells); }
+    }
+  } else {
+    // بدون خطوط واضحة (مثلاً صورة مائلة من الجوال): نمسح الخطوط الطويلة ثم نقرأ الصورة كلها
+    const img = ctx.getImageData(0, 0, W, H), d = img.data, wipe = i => { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; };
+    for (let y = 0; y < H; y++) { let st = -1; for (let x = 0; x <= W; x++) { const k = x < W && dark[y * W + x]; if (k && st < 0) st = x; if (!k && st >= 0) { if (x - st > 50) for (let i = st; i < x; i++) wipe(y * W + i); st = -1; } } }
+    for (let x = 0; x < W; x++) { let st = -1; for (let y = 0; y <= H; y++) { const k = y < H && dark[y * W + x]; if (k && st < 0) st = y; if (!k && st >= 0) { if (y - st > 50) for (let i = st; i < y; i++) wipe(i * W + x); st = -1; } } }
+    const clean = document.createElement('canvas'); clean.width = W; clean.height = H; clean.getContext('2d').putImageData(img, 0, 0);
+    await w.setParameters({ tessedit_pageseg_mode: '6' });
+    toast(`⏳ قراءة الصورة ${label}…`, 60000);
+    const { data } = await w.recognize(clean);
+    for (const line of data.lines || []) {
+      const words = (line.words || []).filter(x => x.text.trim() && x.confidence > 20).sort((a, b) => b.bbox.x0 - a.bbox.x0);
+      if (!words.length) continue;
+      const lh = Math.max(8, line.bbox.y1 - line.bbox.y0), cells = []; let cur = null;
+      for (const x of words) {
+        const gap = cur ? cur.left - x.bbox.x1 : Infinity;
+        if (gap < lh * 0.9) { cur.text += ' ' + x.text; cur.left = x.bbox.x0; }
+        else { cur = { text: x.text, left: x.bbox.x0, right: x.bbox.x1, y: H - line.bbox.y1, h: lh, page, top: 1 - line.bbox.y0 / H }; cells.push(cur); }
+      }
+      cells.forEach(c => { c.text = c.text.replace(/[|_\[\]{}]/g, ' ').normalize('NFKC').replace(/\s+/g, ' ').trim(); boxes.push(c); });
+      aoa.push(cells.map(c => c.text)); pos.push(cells);
+    }
+  }
+  toast('✅ تمت قراءة الصورة — راجعي النتيجة', 4000);
+  return { name: 'صورة', aoa, boxes, pos };
 }
 function readDocx(buf) {
   const cfb = XLSX.CFB.read(buf, { type: 'array' });
@@ -477,7 +608,50 @@ $('#eTemplate').onclick = () => {
 };
 
 /* قراءة جدول الامتحانات من مصفوفة */
+/* PDF/صورة: نضع كل خانة تحت عنوان العمود الذي يقع فوقها (لأن الخانات الفارغة لا تظهر في النص) */
+function alignToHeader(sheet) {
+  const { aoa, pos } = sheet; if (!pos) return aoa;
+  const isHdr = row => { const n = row.map(norm); return n.some(c => /تاريخ/.test(c)) || (n.some(c => /ماده|المقرر/.test(c)) && n.some(c => /صف|يوم/.test(c))); };
+  const hr = aoa.findIndex((r, i) => i < 25 && isHdr(r)); if (hr < 0) return aoa;
+  const H = pos[hr], out = aoa.slice(0, hr + 1);
+  for (let r = hr + 1; r < aoa.length; r++) {
+    if (pos[r][0] && H[0] && pos[r][0].page !== H[0].page && isHdr(aoa[r])) { out.push(aoa[r]); continue; }
+    const row = Array(H.length).fill('');
+    pos[r].forEach(c => {
+      let best = 0, bv = -Infinity;
+      H.forEach((h, j) => { const ov = Math.min(c.right, h.right) - Math.max(c.left, h.left); const v = ov > 0 ? ov : -Math.abs((c.left + c.right) - (h.left + h.right)) / 2; if (v > bv) { bv = v; best = j; } });
+      row[best] = row[best] ? row[best] + ' ' + c.text : c.text;
+    });
+    out.push(row);
+  }
+  return out;
+}
 function parseExams(aoa) {
+  const viaHeader = parseExamsHeader(aoa);
+  return viaHeader.length ? viaHeader : parseExamsLoose(aoa);
+}
+/* بدون عناوين واضحة: أي سطر فيه تاريخ + اسم مادة */
+function parseExamsLoose(aoa) {
+  const out = []; let lastDate = '';
+  const dayRe = new RegExp('(^|\\s)(' + DAYS.map(norm).join('|') + ')(\\s|$)', 'g');
+  for (const row of aoa) {
+    const cells = row.map(c => c instanceof Date ? c : String(c ?? '').trim());
+    const di = cells.findIndex(c => toYMD(c)); if (di >= 0) lastDate = toYMD(cells[di]);
+    if (!lastDate) continue;
+    const time = orderTime(cells.map(c => toLatinDigits(c).match(/\d{1,2}[:.]\d{2}\s*[-–]\s*\d{1,2}[:.]\d{2}/)).find(Boolean)?.[0] || '');
+    const grade = cells.map(c => /صف|عاشر|عشر|تاسع|ثامن|سابع|سادس|خامس|رابع/.test(norm(c)) && String(c).length < 25 ? String(c) : '').find(Boolean) || '';
+    cells.forEach(c => {
+      if (c instanceof Date || typeof c === 'number') return;
+      // نحذف التاريخ واسم اليوم والوقت من الخانة ونبقي المادة
+      let t = toLatinDigits(c).replace(/\d{1,4}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{1,4}/g, ' ').replace(/\d{1,2}[:.]\d{2}/g, ' ');
+      if (t === grade) return;
+      const sj = guessSubject(t) || guessSubject(norm(t).replace(dayRe, ' '));
+      if (sj && !out.some(e => e.date === lastDate && norm(e.subject) === norm(sj) && e.grade === grade)) out.push({ id: uid(), date: lastDate, period: '1', grade, subject: sj.replace(/^(يوم|اليوم)\s+/, ''), time });
+    });
+  }
+  return out;
+}
+function parseExamsHeader(aoa) {
   aoa = aoa.filter(r => r && r.some(c => String(c ?? '').trim()));
   const out = [];
   let hr = -1, H = [];
@@ -498,33 +672,50 @@ function parseExams(aoa) {
     } else {
       // شكل مصفوفة: الأعمدة الأخرى = الصفوف الدراسية
       const skip = new Set([cD, cP, cT, cDay].filter(x => x >= 0));
-      const gradeCols = aoa[hr].map((c, j) => [j, String(c ?? '').trim()]).filter(([j, c]) => !skip.has(j) && c);
+      let gradeCols = aoa[hr].map((c, j) => [j, String(c ?? '').trim()]).filter(([j, c]) => !skip.has(j) && c);
+      // نكتفي بالأعمدة التي عنوانها صف دراسي (يُسقط عموداً مثل «اليوم» إذا قُرئ خطأً من صورة)
+      if (gradeCols.some(([, c]) => gradeNum(c) != null)) gradeCols = gradeCols.filter(([, c]) => gradeNum(c) != null);
       for (const row of aoa.slice(hr + 1)) {
         const d = toYMD(row[cD]) || lastDate; if (toYMD(row[cD])) lastDate = d; if (!d) continue;
-        gradeCols.forEach(([j, g]) => { const subj = String(row[j] ?? '').trim(); if (subj && !/^[-–—x×]$/.test(subj)) out.push({ id: uid(), date: d, period: String(gradeNum(row[cP]) || 1), grade: g, subject: subj, time: cT >= 0 ? fmtTime(row[cT]) : '' }); });
+        gradeCols.forEach(([j, g]) => { const subj = String(row[j] ?? '').trim(); if (subj && !/^[-–—x×]$/.test(subj) && !toYMD(subj) && !DAYS.some(dd => norm(dd) === norm(subj))) out.push({ id: uid(), date: d, period: String(gradeNum(row[cP]) || 1), grade: g, subject: subj, time: cT >= 0 ? fmtTime(row[cT]) : '' }); });
       }
-    }
-  } else {
-    // بدون عناوين: أي صف فيه تاريخ + نص
-    for (const row of aoa) {
-      const di = row.findIndex(c => toYMD(c)); if (di < 0) continue;
-      row.forEach((c, j) => { const s = String(c ?? '').trim(); if (j !== di && s && !toYMD(c) && !DAYS.some(d => norm(d) === norm(s)) && /[\u0600-ۿ]/.test(s)) out.push({ id: uid(), date: toYMD(row[di]), period: '1', grade: '', subject: s, time: '' }); });
     }
   }
   return out;
 }
+/* الوقت قد يُقرأ معكوساً من اليمين (9:30 - 8:00) ← نرتبه من الأصغر للأكبر */
+function orderTime(t) {
+  const m = String(t || '').match(/(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/); if (!m) return String(t || '').trim();
+  const a = `${+m[1]}:${m[2]}`, b = `${+m[3]}:${m[4]}`;
+  return (+m[1] * 60 + +m[2]) <= (+m[3] * 60 + +m[4]) ? `${a} - ${b}` : `${b} - ${a}`;
+}
 function fmtTime(v) {
   if (v instanceof Date) return `${v.getHours()}:${pad(v.getMinutes())}`;
   if (typeof v === 'number' && v < 1) { const m = Math.round(v * 1440); return `${Math.floor(m / 60)}:${pad(m % 60)}`; }
-  return String(v ?? '').trim();
+  return orderTime(toLatinDigits(v ?? ''));
 }
 function importExams(list) {
+  // وقت مقروء جزئياً من صورة ← نأخذ الوقت الكامل الأكثر تكراراً في نفس اليوم
+  const okT = t => /^\d{1,2}:\d{2} - \d{1,2}:\d{2}$/.test(t);
+  list.forEach(e => {
+    if (okT(e.time)) return;
+    const same = list.filter(x => x.date === e.date && okT(x.time)).map(x => x.time);
+    if (!e.time && new Set(same).size !== 1) return; // فارغ: نملؤه فقط إذا كان لليوم وقت واحد
+    const pick = same.sort((a, b) => same.filter(v => v === b).length - same.filter(v => v === a).length)[0];
+    if (pick) e.time = pick;
+  });
   if (!list.length) return toast('⚠\uFE0F لم أستطع قراءة امتحانات من الملف. استخدمي النموذج أو أدخلي يدويا\u064B.', 5000);
   if (S.exams.length && confirm('هل تريدين استبدال الامتحانات الحالية؟ (إلغاء = إضافة إليها)')) S.exams = [];
   S.exams.push(...list); save(); renderExams(); toast(`تمت قراءة ${list.length} امتحانا\u064B في ${new Set(list.map(e => e.date)).size} يوما\u064B`);
 }
 $('#eFile').addEventListener('change', async e => {
-  try { const sheets = await readAny(e.target.files[0]); importExams(sheets.flatMap(s => parseExams(s.aoa))); }
+  const f = e.target.files[0];
+  try {
+    const sheets = await readAny(f);
+    const list = sheets.flatMap(s => parseExams(alignToHeader(s)));
+    importExams(list);
+    if (list.length && (sheets.some(s => s.name === 'صورة') || /\.pdf$/i.test(f.name))) toast('✅ تمت القراءة — راجعي التواريخ والمواد في الجدول وصحّحي أي خطأ', 7000);
+  }
   catch (err) { console.error(err); toast('⚠\uFE0F ' + err.message, 5000); }
   e.target.value = '';
 });

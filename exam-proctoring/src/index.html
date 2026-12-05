@@ -116,7 +116,7 @@
         <h2>استخراج أسماء المعلمات من أي ملف</h2>
         <p class="hint">ارفعي الجدول المدرسي أو أي ملف فيه الأسماء: <b>Excel</b> أو <b>CSV</b> أو <b>PDF</b> أو <b>Word</b> أو <b>نص</b> — وسيستخرج البرنامج الأسماء (والمادة إن وُجدت) لتراجعيها قبل الإضافة. أو الصقي الأسماء مباشرة (كل اسم في سطر، ويمكن كتابة المادة بعد فاصلة أو شرطة).</p>
         <div class="row wrap">
-          <label class="btn file">📂 اختيار ملف<input type="file" id="tFile" accept=".xlsx,.xls,.csv,.ods,.pdf,.docx,.txt" multiple hidden></label>
+          <label class="btn file">📂 اختيار ملف<input type="file" id="tFile" accept=".xlsx,.xls,.csv,.ods,.pdf,.docx,.txt,image/*" multiple hidden></label>
           <button class="btn ghost" id="tTemplate">⬇ نموذج Excel للمعلمات</button>
         </div>
         <textarea id="tPaste" rows="4" placeholder="مثال:&#10;فاطمة سالم الحارثية - رياضيات&#10;مريم علي البلوشية، لغة عربية"></textarea>
@@ -140,9 +140,9 @@
     <section id="tab-exams" class="tab">
       <div class="card">
         <h2>رفع جدول الامتحانات</h2>
-        <p class="hint">يقبل ملف Excel/CSV بأحد شكلين: <b>قائمة</b> (التاريخ، المادة، الصف، الفترة، الوقت) أو <b>جدول</b> (التواريخ في الصفوف والصفوف الدراسية في الأعمدة والمادة داخل الخانة). ويمكن الإدخال يدوياً أو اللصق من Excel.</p>
+        <p class="hint">يقبل <b>أي ملف</b>: Excel أو CSV أو Word أو PDF أو <b>صورة</b> (تصوير الجدول بالجوال). الصورة تحتاج إنترنت وتأخذ دقيقة تقريباً، وراجعي النتيجة بعدها. وأفضل شكل: <b>قائمة</b> (التاريخ، المادة، الصف، الفترة، الوقت) أو <b>جدول</b> (التواريخ في الصفوف والصفوف الدراسية في الأعمدة والمادة داخل الخانة). ويمكن الإدخال يدوياً أو اللصق من Excel.</p>
         <div class="row wrap">
-          <label class="btn file">📂 اختيار ملف<input type="file" id="eFile" accept=".xlsx,.xls,.csv,.ods,.txt,.docx" hidden></label>
+          <label class="btn file">📂 اختيار ملف<input type="file" id="eFile" accept=".xlsx,.xls,.csv,.ods,.txt,.docx,.pdf,image/*" hidden></label>
           <button class="btn ghost" id="eTemplate">⬇ نموذج Excel للامتحانات</button>
           <button class="btn" id="eAdd">➕ إضافة امتحان</button>
           <button class="btn danger ghost" id="eClear">حذف الكل</button>

@@ -16,7 +16,7 @@ CDN = '''<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.fu
 html = re.sub(r'<link rel="stylesheet" href="style.css[^"]*">', lambda m: '<style>\n' + css + '\n</style>', html)
 html = re.sub(r'<script src="lib/xlsx.full.min.js"></script>\s*<script src="lib/pdf.min.js"></script>', lambda m: CDN, html)
 html = re.sub(r'<script src="app.js[^"]*"></script>', lambda m: '<script>\n' + js + '\n</script>', html)
-assert 'app.js?' not in html and 'style.css' not in html
+assert 'app.js?' not in html and 'href="style.css' not in html
 os.makedirs(os.path.join(D, 'google-apps-script'), exist_ok=True)
 for out in ('index.html', os.path.join('google-apps-script', 'index.html')):
     open(os.path.join(D, out), 'w', encoding='utf-8').write(html)

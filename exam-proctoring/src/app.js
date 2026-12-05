@@ -844,3 +844,4 @@ $('#demoBtn').onclick = () => {
 renderSettings();
 if (GAS) cloudLoad();
 if (!navigator.storage || !window.localStorage) toast('⚠️ هذا المتصفح لا يدعم حفظ البيانات');
+window.APP_READY = true;

@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>توزيع المراقبة — جدول مراقبة الامتحانات</title>
   <link rel="stylesheet" href="style.css?v=1">
+  <script>
+    /* تشخيص: إذا لم يعمل الكود تظهر رسالة واضحة بالسبب */
+    (function () {
+      var shown = false;
+      function show(msg) {
+        if (shown) return; shown = true;
+        var box = document.createElement('div');
+        box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b91c1c;color:#fff;padding:14px 18px;font:16px Tahoma,Arial;direction:rtl;line-height:1.7';
+        box.innerHTML = '⚠️ ' + msg;
+        (document.body || document.documentElement).appendChild(box);
+      }
+      window.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'SCRIPT') return; // فشل تحميل مكتبة: له بديل
+        show('حدث خطأ في الكود:<br><b dir="ltr">' + String(e.message || e).replace(/</g, '&lt;') + '</b> (سطر ' + (e.lineno || '?') + ')<br>صوّري هذه الرسالة وأرسليها.');
+      });
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          if (!window.APP_READY) show('الكود لم يعمل. غالباً الملف لم يُنسخ كاملاً: يجب أن يكون آخر سطر في الملف هو &lt;/html&gt;. انسخي الملف كاملاً مرة أخرى (Ctrl+A ثم Ctrl+C).');
+        }, 2500);
+      });
+    })();
+  </script>
 </head>
 <body>
 <div id="app">

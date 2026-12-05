@@ -226,29 +226,30 @@ function parseText(text) {
   return rows;
 }
 async function readPDF(buf) {
-  if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محم\u0651لة');
+  if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محمّلة');
   pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'lib/pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
-  const aoa = [];
+  const aoa = [], boxes = []; // boxes: كل خانة نص مع موقعها في الصفحة
   for (let p = 1; p <= pdf.numPages; p++) {
-    const tc = await (await pdf.getPage(p)).getTextContent();
+    const page = await pdf.getPage(p), H = page.view[3] - page.view[1];
+    const tc = await page.getTextContent();
     const lines = {};
     tc.items.forEach(it => { if (!it.str.trim()) return; const y = Math.round(it.transform[5] / 3); (lines[y] = lines[y] || []).push(it); });
     Object.keys(lines).sort((a, b) => b - a).forEach(y => {
       const items = lines[y].sort((a, b) => b.transform[4] - a.transform[4]);
-      // ندمج القطع المتقاربة في خانة واحدة
       // العناصر مرتبة من اليمين لليسار؛ الفجوة الصغيرة = نفس الكلمة، المتوسطة = مسافة، الكبيرة = خانة جديدة
       const cells = []; let cur = null;
       items.forEach(it => {
         const x = it.transform[4], w = it.width || 0, fs = Math.abs(it.transform[0]) || 10;
         const gap = cur ? cur.left - (x + w) : Infinity;
         if (gap < fs * 1.2) { cur.text += (gap > fs * 0.18 ? ' ' : '') + it.str; cur.left = x; }
-        else { cur = { text: it.str, left: x }; cells.push(cur); }
+        else { cur = { text: it.str, left: x, right: x + w, y: it.transform[5], h: fs, page: p, top: (it.transform[5]) / H }; cells.push(cur); }
       });
-      aoa.push(cells.map(c => c.text.normalize('NFKC').replace(/\s+/g, ' ').trim()));
+      cells.forEach(c => { c.text = c.text.normalize('NFKC').replace(/\s+/g, ' ').trim(); boxes.push(c); });
+      aoa.push(cells.map(c => c.text));
     });
   }
-  return [{ name: 'PDF', aoa }];
+  return [{ name: 'PDF', aoa, boxes }];
 }
 function readDocx(buf) {
   const cfb = XLSX.CFB.read(buf, { type: 'array' });
@@ -265,14 +266,36 @@ function readDocx(buf) {
 }
 
 /* استخراج المرشحات من الأوراق */
+/* رمز الشعبة مثل 10/2 أو 10-2 أو ١٠/٢ ← رقم الصف */
+function classGrade(txt) {
+  const m = toLatinDigits(txt).match(/(?:^|[^\d])(1[0-2]|[1-9])\s*[\/\\\-]\s*\d{1,2}(?:[^\d]|$)/);
+  if (m) return +m[1];
+  const n = norm(txt);
+  return /(^|\s)(الصف|صف)\s/.test(' ' + n) || (n.split(' ').length <= 3 && /عشر|عاشر|تاسع|ثامن|سابع|سادس|خامس|رابع|ثالث/.test(n)) ? gradeNum(n) : null;
+}
+function splitNameSubject(p) {
+  /* "فاطمة سالم الحارثية رياضيات" ← اسم + مادة في نفس الخانة */
+  if (looksLikeName(p)) return { name: p, subj: '' };
+  const w = stripTitle(p).split(/\s+/);
+  for (let k = w.length - 1; k >= 2; k--) {
+    const a = w.slice(0, k).join(' '), b = w.slice(k).join(' ');
+    if (looksLikeName(a) && guessSubject(b)) return { name: a, subj: guessSubject(b) };
+    const a2 = w.slice(w.length - k).join(' '), b2 = w.slice(0, w.length - k).join(' ');
+    if (looksLikeName(a2) && guessSubject(b2)) return { name: a2, subj: guessSubject(b2) };
+  }
+  return null;
+}
 function extractTeachers(sheets) {
-  const found = new Map(); // normName -> {name, subj:{}, count}
-  const add = (name, subj) => {
+  const found = new Map(); // normName -> {name, subj:{}, grades:{}, count}
+  const add = (name, subj, grade, w = 1) => {
     const clean = stripTitle(name).replace(/\s+/g, ' ').trim(); if (!looksLikeName(clean)) return;
-    const k = norm(clean); const o = found.get(k) || { name: clean, subj: {}, count: 0 };
-    o.count++; if (subj) o.subj[subj] = (o.subj[subj] || 0) + 1; found.set(k, o);
+    const k = norm(clean); const o = found.get(k) || { name: clean, subj: {}, grades: {}, count: 0 };
+    o.count++;
+    if (subj) { const sk = subj.trim(); o.subj[sk] = (o.subj[sk] || 0) + w; }
+    if (grade) o.grades[grade] = (o.grades[grade] || 0) + 1;
+    found.set(k, o);
   };
-  for (const { aoa } of sheets) {
+  for (const { aoa, boxes } of sheets) {
     // هل يوجد عمود عنوانه "الاسم" أو "المعلمة"؟
     let hdrRow = -1, nameCol = -1, subjCol = -1;
     for (let r = 0; r < Math.min(12, aoa.length) && hdrRow < 0; r++) {
@@ -281,39 +304,92 @@ function extractTeachers(sheets) {
       if (nc >= 0) { hdrRow = r; nameCol = nc; subjCol = row.findIndex((c, j) => j !== nc && /ماده|تخصص|المقرر/.test(c) && c.length < 20); }
     }
     if (hdrRow >= 0) {
-      for (const row of aoa.slice(hdrRow + 1)) add(String(row[nameCol] ?? ''), subjCol >= 0 ? String(row[subjCol] ?? '').trim() : '');
+      for (const row of aoa.slice(hdrRow + 1)) add(String(row[nameCol] ?? ''), subjCol >= 0 ? String(row[subjCol] ?? '').trim() : '', null, 3);
     }
-    // مسح كل الخانات (الجدول المدرسي: الاسم داخل خانة مع المادة أحيانا\u064B)
+    // مسح كل الخانات (الجدول المدرسي: الاسم داخل خانة مع المادة أحياناً)
     for (const row of aoa) {
       const rowSubj = row.map(c => guessSubject(String(c ?? ''))).find(Boolean) || '';
       for (const c of row) {
         if (c instanceof Date || typeof c === 'number') continue;
-        const parts = String(c ?? '').split(/\n|[-–—:|،,\/()]|\s{2,}/).map(x => x.trim()).filter(Boolean);
-        const subj = parts.map(guessSubject).find(Boolean) || rowSubj;
-        parts.forEach(p => {
-          if (looksLikeName(p)) return add(p, subj);
-          // "فاطمة سالم الحارثية رياضيات" ← اسم + مادة في نفس الخانة
-          const w = stripTitle(p).split(/\s+/);
-          for (let k = w.length - 1; k >= 2; k--) {
-            const a = w.slice(0, k).join(' '), b = w.slice(k).join(' ');
-            if (looksLikeName(a) && guessSubject(b)) return add(a, guessSubject(b));
-            const a2 = w.slice(w.length - k).join(' '), b2 = w.slice(0, w.length - k).join(' ');
-            if (looksLikeName(a2) && guessSubject(b2)) return add(a2, guessSubject(b2));
-          }
-        });
+        const txt = String(c ?? ''), g = classGrade(txt);
+        const parts = txt.split(/\n|[-–—:|،,\/()]|\s{2,}/).map(x => x.trim()).filter(Boolean);
+        const subj = parts.map(guessSubject).find(Boolean);
+        parts.forEach(p => { const r = splitNameSubject(p); if (r) add(r.name, r.subj || subj || rowSubj, g, r.subj || subj ? 2 : 1); });
+      }
+    }
+    if (!boxes) continue;
+    // PDF: نربط الاسم بالمادة المكتوبة فوقه أو تحته في نفس الخانة
+    const subjBoxes = boxes.filter(b => guessSubject(b.text));
+    const gradeBoxes = boxes.filter(b => classGrade(b.text));
+    const near = (b, list) => {
+      let best = null, bd = Infinity;
+      for (const o of list) {
+        if (o === b || o.page !== b.page) continue;
+        const dy = Math.abs(o.y - b.y), lineH = Math.max(b.h, o.h);
+        if (dy < lineH * 0.5 || dy > lineH * 3) continue; // نفس السطر عولج سابقاً
+        const overlap = Math.min(b.right, o.right) - Math.max(b.left, o.left);
+        const cx = Math.abs((b.left + b.right) - (o.left + o.right)) / 2;
+        if (overlap <= 0 && cx > lineH * 2) continue;
+        const d = dy + cx * 0.5; if (d < bd) { bd = d; best = o; }
+      }
+      return best;
+    };
+    const pages = [...new Set(boxes.map(b => b.page))];
+    for (const pg of pages) {
+      const pb = boxes.filter(b => b.page === pg);
+      // جدول معلمة واحدة: اسمها في أعلى الصفحة ومادتها هي الأكثر تكراراً في الصفحة
+      const cnt = {};
+      pb.forEach(b => { const s = guessSubject(b.text); if (s) cnt[norm(s)] = (cnt[norm(s)] || { s, n: 0 }), cnt[norm(s)].n++; });
+      const tops = Object.values(cnt).sort((a, b) => b.n - a.n), totalS = tops.reduce((a, b) => a + b.n, 0);
+      const pageSubj = tops[0] && tops[0].n >= 3 && tops[0].n >= totalS * 0.6 ? tops[0].s : '';
+      const pageGrades = pb.map(b => classGrade(b.text)).filter(Boolean);
+      const headerNames = [];
+      for (const b of pb) {
+        const parts = b.text.split(/[-–—:|،,\/()]|\s{2,}/).map(x => x.trim()).filter(Boolean);
+        for (const p of parts) {
+          const r = splitNameSubject(p); if (!r) continue;
+          // إذا كانت المادة في نفس الخانة أو نفس السطر فقد عولجت؛ وإلا نبحث فوق/تحت
+          const sameLine = r.subj || subjBoxes.some(o => o.page === b.page && Math.abs(o.y - b.y) < Math.max(o.h, b.h) * 0.5);
+          const sb = sameLine ? null : near(b, subjBoxes), gb = near(b, gradeBoxes);
+          if (sb) add(r.name, guessSubject(sb.text), gb ? classGrade(gb.text) : classGrade(sb.text), 3);
+          if (b.top > 0.8) headerNames.push(r.name);
+        }
+      }
+      // جدول صف: رقم الصف في أعلى الصفحة ← يُضاف لكل معلمة في الصفحة
+      const hdrGrade = pb.filter(b => b.top > 0.8).map(b => classGrade(b.text)).find(Boolean);
+      if (hdrGrade && !pageSubj) pb.forEach(b => b.text.split(/[-–—:|،,\/()]|\s{2,}/).forEach(p => { const r = splitNameSubject(p.trim()); if (r) add(r.name, '', hdrGrade, 0); }));
+      const uniq = [...new Set(headerNames.map(norm))];
+      if (pageSubj && uniq.length === 1) {
+        const nm = headerNames.find(n => norm(n) === uniq[0]);
+        add(nm, pageSubj, null, 5);
+        pageGrades.forEach(g => add(nm, '', g, 0));
       }
     }
   }
-  return [...found.values()].map(o => ({ name: o.name, count: o.count, subject: Object.entries(o.subj).sort((a, b) => b[1] - a[1])[0]?.[0] || '' }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ar'));
+  return [...found.values()].map(o => ({
+    name: o.name, count: o.count,
+    subject: Object.entries(o.subj).sort((a, b) => b[1] - a[1])[0]?.[0] || '',
+    grades: Object.keys(o.grades).map(Number).sort((a, b) => a - b).join('، '),
+  })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ar'));
 }
 function showCandidates(list) {
+  // معلمات موجودات بدون مادة: نكمل مادتهن وصفوفهن تلقائياً
+  let filled = 0;
+  for (const c of list) {
+    const t = S.teachers.find(t => normName(t.name) === norm(c.name)); if (!t) continue;
+    if (!t.subject && c.subject) { t.subject = c.subject; filled++; }
+    if (!t.grades && c.grades) t.grades = c.grades;
+  }
+  if (filled) { save(); renderTeachers(); }
   const existing = new Set(S.teachers.map(t => normName(t.name)));
   const fresh = list.filter(c => !existing.has(norm(c.name)));
-  if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جر\u0651بي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
-  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسما\u064B (${list.length - fresh.length} موجود مسبقا\u064B). راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة.</div>
+  if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جرّبي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
+  const withSubj = fresh.filter(c => c.subject).length;
+  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسماً (${list.length - fresh.length} موجود مسبقاً${filled ? `، وأكملت مادة ${filled} منهن` : ''}). عرفت مادة <b>${withSubj}</b> من ${fresh.length}. راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة والصفوف.</div>
     <div class="row wrap" style="margin-top:6px"><button class="btn sm ghost" id="cAll">تحديد الكل</button><button class="btn sm ghost" id="cNone">إلغاء الكل</button></div>
-    <div class="cands">${fresh.map((c, i) => `<label><input type="checkbox" data-ci="${i}" checked><input type="text" data-cn="${i}" value="${esc(c.name)}"><input type="text" data-cs="${i}" value="${esc(c.subject)}" placeholder="المادة" style="max-width:95px">${c.count > 1 ? `<small>×${c.count}</small>` : ''}</label>`).join('')}</div>
+    <div class="tablewrap" style="max-height:420px"><table class="tbl"><tr><th></th><th>الاسم</th><th>المادة</th><th>الصفوف</th><th>مرات الظهور</th></tr>
+    ${fresh.map((c, i) => `<tr><td><input type="checkbox" data-ci="${i}" checked></td><td><input data-cn="${i}" value="${esc(c.name)}"></td><td><input data-cs="${i}" value="${esc(c.subject)}" placeholder="المادة"${c.subject ? '' : ' style="border-color:#f59e0b"'}></td><td><input data-cg="${i}" value="${esc(c.grades)}" placeholder="مثل 10، 11" style="max-width:110px"></td><td class="num">${c.count}</td></tr>`).join('')}
+    </table></div>
     <button class="btn" id="cAdd">➕ إضافة المحدد إلى القائمة</button> <button class="btn ghost" id="cCancel">إلغاء</button>`;
   $('#cAll').onclick = () => $$('[data-ci]').forEach(x => x.checked = true);
   $('#cNone').onclick = () => $$('[data-ci]').forEach(x => x.checked = false);
@@ -321,8 +397,8 @@ function showCandidates(list) {
   $('#cAdd').onclick = () => {
     let n = 0;
     $$('[data-ci]').filter(x => x.checked).forEach(x => {
-      const i = x.dataset.ci, name = $(`[data-cn="${i}"]`).value.trim(), subject = $(`[data-cs="${i}"]`).value.trim();
-      if (name && !S.teachers.some(t => normName(t.name) === norm(name))) { S.teachers.push({ id: uid(), name, subject, grades: '', exempt: false, notes: '' }); n++; }
+      const i = x.dataset.ci, name = $(`[data-cn="${i}"]`).value.trim(), subject = $(`[data-cs="${i}"]`).value.trim(), grades = $(`[data-cg="${i}"]`).value.trim();
+      if (name && !S.teachers.some(t => normName(t.name) === norm(name))) { S.teachers.push({ id: uid(), name, subject, grades, exempt: false, notes: '' }); n++; }
     });
     save(); $('#tCandidates').innerHTML = ''; renderTeachers(); toast(`تمت إضافة ${n} معلمة`);
   };
@@ -342,7 +418,7 @@ $('#tPasteBtn').onclick = () => {
   for (const l of lines) {
     const parts = l.split(/\t|[-–—،,:|]/).map(x => x.trim()).filter(Boolean);
     const name = parts.find(p => looksLikeName(p)) || (parts[0] && !guessSubject(parts[0]) ? stripTitle(parts[0]) : '');
-    if (name) list.push({ name: stripTitle(name), subject: parts.map(guessSubject).find(Boolean) || parts.find(p => p !== name && !/\d/.test(p)) || '', count: 1 });
+    if (name) list.push({ grades: '', name: stripTitle(name), subject: parts.map(guessSubject).find(Boolean) || parts.find(p => p !== name && !/\d/.test(p)) || '', count: 1 });
   }
   if (!list.length) return toast('لم أجد أسماء');
   showCandidates(list);

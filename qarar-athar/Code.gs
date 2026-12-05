@@ -6,7 +6,7 @@
  * التشغيل:
  * 1) أنشئي Google Sheet جديداً ← الإضافات ← Apps Script.
  * 2) الصقي هذا الملف في Code.gs، وأضيفي ملف HTML باسم index والصقي فيه index.html.
- * 3) شغّلي الدالة setup() مرة واحدة (تُنشئ الأوراق والإعدادات ومجلد الشواهد).
+ * 3) (اختياري) شغّلي setup() مرة واحدة — وإن لم تشغّليها تُنشأ الأوراق تلقائياً عند أول دخول.
  * 4) نشر ← نشر جديد ← تطبيق ويب: التنفيذ باسمي، والوصول: أي شخص.
  *
  * الخصوصية: كل طلب يمر بالرمز المؤقت (token)، والخادم يُرجع لكل مدرسة بياناتها فقط.
@@ -24,7 +24,11 @@ function doGet() {
 
 /* ======================= الإعداد الأولي ======================= */
 function setup() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try { setupInner_(); } finally { lock.releaseLock(); }
+}
+function setupInner_() {
+  const ss = ss_();
   const mk = (name, head) => {
     let sh = ss.getSheetByName(name);
     if (!sh) sh = ss.insertSheet(name);
@@ -53,7 +57,23 @@ function setup() {
 }
 
 /* ======================= أدوات ======================= */
-const sheet_ = n => SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n);
+/* جدول البيانات: المرتبط بالسكربت، وإن كان السكربت مستقلاً يُنشأ جدول ويُحفظ معرّفه */
+function ss_() {
+  let ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  if (ss) return ss;
+  const P = PropertiesService.getScriptProperties(), id = P.getProperty('SSID');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  ss = SpreadsheetApp.create('بيانات — من القرار إلى الأثر');
+  P.setProperty('SSID', ss.getId());
+  return ss;
+}
+/* يُرجع الورقة، وإن لم تكن موجودة يُجري الإعداد تلقائياً (لا حاجة لتشغيل setup يدوياً) */
+function sheet_(n) {
+  let sh = ss_().getSheetByName(n);
+  if (!sh || sh.getLastRow() === 0) { setupInner_(); sh = ss_().getSheetByName(n); }
+  return sh;
+}
 const uid_ = () => 'x' + Utilities.getUuid().replace(/-/g, '').slice(0, 9); // حرف في البداية حتى لا يحوّله Sheets إلى رقم
 const now_ = () => new Date().toISOString();
 function rows_(name) {

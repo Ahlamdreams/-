@@ -573,6 +573,7 @@ function sessions() {
 const periodsOn = date => new Set(S.exams.filter(e => e.date === date).map(e => e.period || '1')).size;
 const dayCfg = date => (S.days[date] = S.days[date] || { halls: '', floor: '' });
 
+let lastAdded = null;
 function renderExams() {
   S.exams.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || String(a.period).localeCompare(String(b.period)) || String(a.grade).localeCompare(String(b.grade), 'ar', { numeric: true }));
   $('#eTable').innerHTML = `<tr><th class="num">#</th><th>التاريخ</th><th>اليوم</th><th>الفترة</th><th>الصف</th><th>المادة</th><th>الوقت</th><th></th></tr>` +
@@ -581,7 +582,14 @@ function renderExams() {
       <td><select data-f="period">${[1, 2, 3].map(p => `<option${String(e.period || 1) === String(p) ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
       <td><input data-f="grade" value="${esc(e.grade)}"></td><td><input data-f="subject" value="${esc(e.subject)}"></td>
       <td><input data-f="time" value="${esc(e.time)}" placeholder="8:00 - 10:00"></td>
-      <td><button class="x" data-del>✖</button></td></tr>`).join('');
+      <td style="white-space:nowrap"><button class="x" data-dup title="تكرار السطر" style="color:var(--pri)">⧉</button><button class="x" data-del title="حذف">✖</button></td></tr>`).join('') +
+    (S.exams.length ? '' : `<tr><td colspan="8" style="text-align:center;padding:24px" class="hint">لا توجد امتحانات بعد — اختاري طريقة من الأعلى: صورة، PDF، Excel، لصق، أو كتابة يدوية.</td></tr>`) +
+    `<datalist id="gradeList">${[...new Set(S.exams.map(e => e.grade).concat(['الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر']).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join('')}</datalist>` +
+    `<datalist id="subjList2">${[...new Set(S.exams.map(e => e.subject).concat(S.teachers.map(t => t.subject), ['اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الانجليزية', 'التربية الاسلامية', 'الدراسات الاجتماعية']).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join('')}</datalist>`;
+  $$('#eTable tr[data-id] input[data-f=grade]').forEach(i => i.setAttribute('list', 'gradeList'));
+  $$('#eTable tr[data-id] input[data-f=subject]').forEach(i => i.setAttribute('list', 'subjList2'));
+  if (lastAdded) { const tr = $(`#eTable tr[data-id="${lastAdded}"]`); if (tr) { tr.classList.add('new'); tr.scrollIntoView({ block: 'nearest' }); } lastAdded = null; }
+  if (!$('#qDate').value) { const d = examDates(); $('#qDate').value = d.length ? d[d.length - 1] : ''; }
   const teacherNames = S.teachers.map(t => `<option value="${esc(t.name)}">`).join('');
   $('#dTable').innerHTML = `<tr><th>التاريخ</th><th>اليوم</th><th>المواد</th><th style="width:110px">عدد القاعات</th><th>مراقبات الدور</th></tr>` +
     examDates().map(d => {
@@ -597,11 +605,27 @@ $('#eTable').addEventListener('change', e => {
   if (['date', 'period'].includes(e.target.dataset.f)) renderExams();
 });
 $('#eTable').addEventListener('click', e => {
+  if (e.target.closest('[data-dup]')) {
+    const ex = S.exams.find(x => x.id === e.target.closest('tr').dataset.id);
+    const copy = { ...ex, id: uid(), subject: '' }; S.exams.push(copy); lastAdded = copy.id; save(); renderExams();
+    $(`#eTable tr[data-id="${copy.id}"] input[data-f=subject]`)?.focus(); return;
+  }
   if (!e.target.closest('[data-del]')) return;
   S.exams = S.exams.filter(x => x.id !== e.target.closest('tr').dataset.id); save(); renderExams();
 });
 $('#dTable').addEventListener('input', e => { const tr = e.target.closest('tr[data-d]'); if (!tr) return; dayCfg(tr.dataset.d)[e.target.dataset.df] = e.target.value; save(); });
-$('#eAdd').onclick = () => { const last = S.exams[S.exams.length - 1]; S.exams.push({ id: uid(), date: last ? last.date : '', period: '1', grade: '', subject: '', time: last ? last.time : '' }); save(); renderExams(); };
+$('#quickAdd').addEventListener('submit', e => {
+  e.preventDefault();
+  const date = $('#qDate').value, subject = $('#qSubject').value.trim();
+  if (!date) return toast('اختاري التاريخ'), $('#qDate').focus();
+  if (!subject) return toast('اكتبي المادة'), $('#qSubject').focus();
+  const ex = { id: uid(), date, period: $('#qPeriod').value, grade: $('#qGrade').value.trim(), subject, time: orderTime($('#qTime').value) };
+  S.exams.push(ex); lastAdded = ex.id; save(); renderExams();
+  $('#qSubject').value = ''; $('#qSubject').focus(); // نبقي التاريخ والصف والوقت لإضافة التالي بسرعة
+  toast(`✅ أُضيف: ${dayName(date)} ${fmtDate(date)} — ${ex.grade ? ex.grade + ' — ' : ''}${subject}`);
+});
+$('#mType').onclick = () => { const q = $('#quickAdd'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); q.classList.remove('flash'); void q.offsetWidth; q.classList.add('flash'); ($('#qDate').value ? $('#qSubject') : $('#qDate')).focus(); };
+$('#mPaste').onclick = () => { $('#pasteBox').hidden = !$('#pasteBox').hidden; if (!$('#pasteBox').hidden) $('#ePaste').focus(); };
 $('#eClear').onclick = () => { if (confirm('حذف كل الامتحانات؟')) { S.exams = []; S.days = {}; save(); renderExams(); } };
 $('#eTemplate').onclick = () => {
   const wb = XLSX.utils.book_new();
@@ -710,8 +734,9 @@ function importExams(list) {
   if (S.exams.length && confirm('هل تريدين استبدال الامتحانات الحالية؟ (إلغاء = إضافة إليها)')) S.exams = [];
   S.exams.push(...list); save(); renderExams(); toast(`تمت قراءة ${list.length} امتحانا\u064B في ${new Set(list.map(e => e.date)).size} يوما\u064B`);
 }
-$('#eFile').addEventListener('change', async e => {
-  const f = e.target.files[0];
+$$('.eIn').forEach(inp => inp.addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  toast('⏳ جاري قراءة الملف…', 60000);
   try {
     const sheets = await readAny(f);
     const list = sheets.flatMap(s => parseExams(alignToHeader(s)));
@@ -720,8 +745,8 @@ $('#eFile').addEventListener('change', async e => {
   }
   catch (err) { console.error(err); toast('⚠\uFE0F ' + err.message, 5000); }
   e.target.value = '';
-});
-$('#ePasteBtn').onclick = () => importExams(parseExams(parseText($('#ePaste').value)));
+}));
+$('#ePasteBtn').onclick = () => { importExams(parseExams(parseText($('#ePaste').value))); if (S.exams.length) $('#ePaste').value = ''; };
 
 /* ============================ القيود ============================ */
 /* لكل معلمة وتاريخ: 'ex' عذر، 'blk' ممنوع (مادتها)، 'soft' ي\u064Fفض\u0651ل الإبعاد، '' متاح */

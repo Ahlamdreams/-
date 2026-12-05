@@ -35,7 +35,7 @@
       <span class="logo">📝</span>
       <div>
         <h1>توزيع المراقبة</h1>
-        <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small> <small class="cloud" style="opacity:.7">الإصدار 8 — 5 ديسمبر 2026</small>
+        <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small> <small class="cloud" style="opacity:.7">الإصدار 9 — 5 ديسمبر 2026</small>
       </div>
     </div>
     <nav id="tabs">
@@ -140,16 +140,36 @@
     <!-- ============ جدول الامتحانات ============ -->
     <section id="tab-exams" class="tab">
       <div class="card">
-        <h2>رفع جدول الامتحانات</h2>
-        <p class="hint">يقبل <b>أي ملف</b>: Excel أو CSV أو Word أو PDF أو <b>صورة</b> (تصوير الجدول بالجوال). الصورة تحتاج إنترنت وتأخذ دقيقة تقريباً، وراجعي النتيجة بعدها. وأفضل شكل: <b>قائمة</b> (التاريخ، المادة، الصف، الفترة، الوقت) أو <b>جدول</b> (التواريخ في الصفوف والصفوف الدراسية في الأعمدة والمادة داخل الخانة). ويمكن الإدخال يدوياً أو اللصق من Excel.</p>
-        <div class="row wrap">
-          <label class="btn file">📂 اختيار ملف<input type="file" id="eFile" accept=".xlsx,.xls,.csv,.ods,.txt,.docx,.pdf,image/*" hidden></label>
-          <button class="btn ghost" id="eTemplate">⬇ نموذج Excel للامتحانات</button>
-          <button class="btn" id="eAdd">➕ إضافة امتحان</button>
-          <button class="btn danger ghost" id="eClear">حذف الكل</button>
+        <h2>إضافة جدول الامتحانات</h2>
+        <p class="hint">اختاري الطريقة المناسبة — ويمكنك الجمع بينها (مثلاً: صورة ثم تعديل أو إضافة يدوية):</p>
+        <div class="methods">
+          <label class="method">📷<b>تصوير بالكاميرا</b><small>من الجوال مباشرة</small><input type="file" class="eIn" accept="image/*" capture="environment" hidden></label>
+          <label class="method">🖼️<b>صورة</b><small>JPG / PNG / لقطة شاشة</small><input type="file" class="eIn" accept="image/*" hidden></label>
+          <label class="method">📄<b>ملف PDF</b><small>نصي أو ممسوح ضوئياً</small><input type="file" class="eIn" accept=".pdf" hidden></label>
+          <label class="method">📊<b>ملف Excel</b><small>xlsx / xls / csv</small><input type="file" class="eIn" id="eFile" accept=".xlsx,.xls,.csv,.ods" hidden></label>
+          <label class="method">📝<b>Word أو ملف آخر</b><small>docx / txt</small><input type="file" class="eIn" accept=".docx,.txt,.xlsx,.xls,.csv,.ods,.pdf,image/*" hidden></label>
+          <button class="method" id="mPaste" type="button">📋<b>لصق من Excel</b><small>نسخ ولصق الجدول</small></button>
+          <button class="method" id="mType" type="button">✍️<b>كتابة يدوية</b><small>امتحان امتحان</small></button>
         </div>
-        <textarea id="ePaste" rows="3" placeholder="أو الصقي الجدول هنا من Excel (مع سطر العناوين)"></textarea>
-        <button class="btn" id="ePasteBtn">قراءة الجدول الملصق</button>
+        <div id="pasteBox" hidden>
+          <textarea id="ePaste" rows="4" placeholder="انسخي الجدول من Excel أو Google Sheets (مع سطر العناوين) والصقيه هنا"></textarea>
+          <button class="btn" id="ePasteBtn">قراءة الجدول الملصق</button>
+        </div>
+        <form class="quick" id="quickAdd" autocomplete="off">
+          <label>التاريخ<input type="date" id="qDate" required></label>
+          <label>الفترة<select id="qPeriod"><option>1</option><option>2</option><option>3</option></select></label>
+          <label>الصف<input id="qGrade" list="gradeList" placeholder="مثل: الخامس"></label>
+          <label>المادة<input id="qSubject" list="subjList2" placeholder="مثل: الرياضيات" required></label>
+          <label>الوقت<input id="qTime" placeholder="8:00 - 9:30"></label>
+          <button class="btn" type="submit">➕ إضافة</button>
+        </form>
+        <div class="row wrap between" style="margin-top:10px">
+          <span class="hint">✏️ <b>للتعديل:</b> اضغطي على أي خانة في الجدول وغيّريها مباشرة — يُحفظ تلقائياً. ⧉ لتكرار سطر، ✖ لحذفه.</span>
+          <div class="row wrap">
+            <button class="btn sm ghost" id="eTemplate">⬇ نموذج Excel</button>
+            <button class="btn sm danger ghost" id="eClear">🗑️ حذف الكل</button>
+          </div>
+        </div>
         <div class="tablewrap"><table class="tbl" id="eTable"></table></div>
       </div>
       <div class="card">

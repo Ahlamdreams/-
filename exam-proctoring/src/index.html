@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>توزيع المراقبة — جدول مراقبة الامتحانات</title>
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">📝</span>
+      <div>
+        <h1>توزيع المراقبة</h1>
+        <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small>
+      </div>
+    </div>
+    <nav id="tabs">
+      <button data-tab="settings" class="active">⚙️ الإعدادات</button>
+      <button data-tab="teachers">👩‍🏫 المعلمات</button>
+      <button data-tab="exams">📅 جدول الامتحانات</button>
+      <button data-tab="excuses">🚫 الأعذار</button>
+      <button data-tab="plan">🗂️ التوزيع والطباعة</button>
+      <button data-tab="correct">✅ التصحيح</button>
+      <button data-tab="backup">💾 حفظ</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ الإعدادات ============ -->
+    <section id="tab-settings" class="tab active">
+      <div class="steps">
+        <b>الخطوات:</b>
+        <span>١ الإعدادات</span> ← <span>٢ أسماء المعلمات</span> ← <span>٣ جدول الامتحانات</span> ← <span>٤ الأعذار (اختياري)</span> ← <span>٥ اضغطي «وزّعي» ثم اطبعي</span>
+        <button class="btn ghost" id="demoBtn">🧪 تجربة ببيانات نموذجية</button>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>بيانات المدرسة</h2>
+          <label>اسم المدرسة <input id="s_school" placeholder="مدرسة ..."></label>
+          <label>عنوان الامتحانات <input id="s_title" placeholder="امتحانات نهاية الفصل الدراسي الأول 2026/2027"></label>
+          <label>اسم مديرة المدرسة (يظهر في الطباعة) <input id="s_manager"></label>
+          <label>اسم المسؤولة عن الكنترول/اللجنة <input id="s_committee"></label>
+        </div>
+        <div class="card">
+          <h2>القاعات</h2>
+          <div class="row">
+            <label>عدد القاعات <input type="number" id="s_hallsCount" min="1" max="80"></label>
+            <label>عدد المراقبات في كل قاعة
+              <select id="s_perHall"><option value="1">مراقبة واحدة</option><option value="2">مراقبتان</option></select>
+            </label>
+          </div>
+          <p class="hint">يمكنك تغيير اسم كل قاعة، وجعل بعض القاعات بمراقبتين وأخرى بمراقبة واحدة:</p>
+          <div id="hallsList" class="halls"></div>
+        </div>
+        <div class="card">
+          <h2>قواعد التوزيع</h2>
+          <label class="chk"><input type="checkbox" id="s_blockSame"> لا تراقب المعلمة في يوم امتحان مادتها</label>
+          <label class="chk"><input type="checkbox" id="s_blockNext"> ولا في يوم الامتحان التالي (للتصحيح)</label>
+          <label>ومحاولة إبعادها أيضاً عن
+            <select id="s_avoidExtra">
+              <option value="0">لا شيء</option><option value="1">يوم امتحان إضافي بعده</option>
+              <option value="2">يومين إضافيين بعده</option><option value="3">3 أيام إضافية بعده</option>
+            </select>
+            <small class="hint">(إذا أمكن فقط، دون أن يخرب العدالة)</small>
+          </label>
+          <label>الحد الأعلى لأيام المراقبة لكل معلمة
+            <select id="s_maxPer">
+              <option value="0">تلقائي (بالتساوي حسب الحاجة)</option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+              <option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option>
+            </select>
+          </label>
+          <p class="hint">التوزيع يتم على جولات: كل المعلمات يأخذن يوماً، ثم يوماً ثانياً، ثم ثالثاً… حتى تتساوى الأنصبة.</p>
+          <label class="chk"><input type="checkbox" id="s_onePerDay"> مراقبة واحدة فقط للمعلمة في اليوم (إذا كان في اليوم أكثر من فترة)</label>
+          <label class="chk"><input type="checkbox" id="s_floorCounts"> مراقبة الدور تُحسب من نصيب المعلمة</label>
+          <label>توزيع مراقبات الدور تلقائياً إذا تُرك اليوم فارغاً — العدد:
+            <input type="number" id="s_floorAuto" min="0" max="10" style="width:80px">
+            <small class="hint">(0 = أكتبهن بنفسي في تبويب جدول الامتحانات)</small>
+          </label>
+        </div>
+        <div class="card">
+          <h2>أيام العطلة الأسبوعية</h2>
+          <p class="hint">تُستخدم لحساب مدة التصحيح بأيام الدوام.</p>
+          <div id="weekendBox" class="chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ المعلمات ============ -->
+    <section id="tab-teachers" class="tab">
+      <div class="card">
+        <h2>استخراج أسماء المعلمات من أي ملف</h2>
+        <p class="hint">ارفعي الجدول المدرسي أو أي ملف فيه الأسماء: <b>Excel</b> أو <b>CSV</b> أو <b>PDF</b> أو <b>Word</b> أو <b>نص</b> — وسيستخرج البرنامج الأسماء (والمادة إن وُجدت) لتراجعيها قبل الإضافة. أو الصقي الأسماء مباشرة (كل اسم في سطر، ويمكن كتابة المادة بعد فاصلة أو شرطة).</p>
+        <div class="row wrap">
+          <label class="btn file">📂 اختيار ملف<input type="file" id="tFile" accept=".xlsx,.xls,.csv,.ods,.pdf,.docx,.txt" multiple hidden></label>
+          <button class="btn ghost" id="tTemplate">⬇ نموذج Excel للمعلمات</button>
+        </div>
+        <textarea id="tPaste" rows="4" placeholder="مثال:&#10;فاطمة سالم الحارثية - رياضيات&#10;مريم علي البلوشية، لغة عربية"></textarea>
+        <button class="btn" id="tPasteBtn">استخراج من النص الملصق</button>
+        <div id="tCandidates"></div>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <h2>قائمة المعلمات (<span id="tCount">0</span>)</h2>
+          <div class="row">
+            <button class="btn" id="tAdd">➕ إضافة معلمة</button>
+            <button class="btn danger ghost" id="tClear">حذف الكل</button>
+          </div>
+        </div>
+        <p class="hint"><b>المادة</b> مهمة حتى لا تراقب المعلمة يوم امتحان مادتها. <b>الصفوف</b> اختيارية: إذا كتبتِها (مثل: 10، 11) يُطبّق المنع على امتحانات هذه الصفوف فقط. يمكن كتابة أكثر من مادة بينها فاصلة.</p>
+        <div class="tablewrap"><table class="tbl" id="tTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ============ جدول الامتحانات ============ -->
+    <section id="tab-exams" class="tab">
+      <div class="card">
+        <h2>رفع جدول الامتحانات</h2>
+        <p class="hint">يقبل ملف Excel/CSV بأحد شكلين: <b>قائمة</b> (التاريخ، المادة، الصف، الفترة، الوقت) أو <b>جدول</b> (التواريخ في الصفوف والصفوف الدراسية في الأعمدة والمادة داخل الخانة). ويمكن الإدخال يدوياً أو اللصق من Excel.</p>
+        <div class="row wrap">
+          <label class="btn file">📂 اختيار ملف<input type="file" id="eFile" accept=".xlsx,.xls,.csv,.ods,.txt,.docx" hidden></label>
+          <button class="btn ghost" id="eTemplate">⬇ نموذج Excel للامتحانات</button>
+          <button class="btn" id="eAdd">➕ إضافة امتحان</button>
+          <button class="btn danger ghost" id="eClear">حذف الكل</button>
+        </div>
+        <textarea id="ePaste" rows="3" placeholder="أو الصقي الجدول هنا من Excel (مع سطر العناوين)"></textarea>
+        <button class="btn" id="ePasteBtn">قراءة الجدول الملصق</button>
+        <div class="tablewrap"><table class="tbl" id="eTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>أيام الامتحانات: القاعات ومراقبات الدور</h2>
+        <p class="hint">لكل يوم: عدد القاعات المستخدمة (اتركيه فارغاً = كل القاعات)، وأسماء مراقبات الدور (افصلي بينها بفاصلة). مراقبة الدور لا تُوضع في قاعة في نفس اليوم.</p>
+        <div class="tablewrap"><table class="tbl" id="dTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ============ الأعذار ============ -->
+    <section id="tab-excuses" class="tab">
+      <div class="card">
+        <h2>أعذار المعلمات</h2>
+        <p class="hint">اضغطي على الخانة لتحديد أن المعلمة <b>لا تستطيع</b> المراقبة في ذلك اليوم (🚫). الخانات الملونة بالأصفر 📘 تعني أن المعلمة ممنوعة تلقائياً بسبب امتحان مادتها، والبرتقالية ⏳ أيام يُفضّل إبعادها عنها.</p>
+        <input id="xSearch" class="search" placeholder="🔍 بحث عن معلمة...">
+        <div class="tablewrap"><table class="tbl matrix" id="xTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ============ التوزيع ============ -->
+    <section id="tab-plan" class="tab">
+      <div class="card">
+        <div class="row wrap between">
+          <div class="row wrap">
+            <button class="btn big" id="distBtn">🎲 وزّعي المراقبة</button>
+            <button class="btn ghost" id="pAllBtn">🖨️ طباعة كل الأيام / PDF</button>
+            <button class="btn ghost" id="pTeachBtn">🖨️ كشف المعلمات</button>
+            <button class="btn ghost" id="xlsxBtn">⬇ Excel</button>
+          </div>
+          <small class="hint">للحفظ PDF: اضغطي طباعة ثم اختاري «حفظ كـ PDF».</small>
+        </div>
+        <div id="pWarnings"></div>
+      </div>
+      <div id="pDays"></div>
+      <div class="card">
+        <h2>نصيب كل معلمة</h2>
+        <div id="pLoads"></div>
+      </div>
+    </section>
+
+    <!-- ============ التصحيح ============ -->
+    <section id="tab-correct" class="tab">
+      <div class="card">
+        <div class="row between wrap">
+          <h2>متابعة التصحيح</h2>
+          <button class="btn ghost" id="cPrint">🖨️ طباعة الإحصائية</button>
+        </div>
+        <p class="hint">لكل مادة: سجّلي تاريخ انتهاء التصحيح، ويحسب البرنامج المدة بأيام الدوام (بدون أيام العطلة) من يوم الامتحان، ثم يرتّب المواد والمعلمات من الأسرع إنجازاً.</p>
+        <div class="tablewrap"><table class="tbl" id="cTable"></table></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>🏆 الأسرع إنجازاً — حسب المادة</h2><div id="cStatsSubj"></div></div>
+        <div class="card"><h2>🏅 الأسرع إنجازاً — حسب المعلمة</h2><div id="cStatsTeach"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ الحفظ ============ -->
+    <section id="tab-backup" class="tab">
+      <div class="card">
+        <h2>الحفظ والنسخ الاحتياطي</h2>
+        <p class="hint">كل شيء يُحفظ تلقائياً في هذا المتصفح على هذا الجهاز. لنقل العمل لجهاز آخر أو للاحتفاظ به: نزّلي نسخة احتياطية ثم استرجعيها هناك.</p>
+        <div class="row wrap">
+          <button class="btn" id="bExport">⬇ تنزيل نسخة احتياطية</button>
+          <label class="btn ghost file">⬆ استرجاع نسخة<input type="file" id="bImport" accept=".json" hidden></label>
+          <button class="btn danger ghost" id="bReset">🗑️ مسح كل البيانات</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+<div id="print"></div>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

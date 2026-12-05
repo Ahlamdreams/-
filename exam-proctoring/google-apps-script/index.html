@@ -327,7 +327,10 @@ label.chk { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>window.PDF_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+<script>
+  window.PDF_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  if (!window.XLSX || !window.pdfjsLib) { window.PDF_WORKER = 'lib/pdf.worker.min.js'; document.write('<script src="lib/xlsx.full.min.js"><\/script><script src="lib/pdf.min.js"><\/script>'); }
+</script>
 <script>
 /* توزيع المراقبة — يعمل بالكامل في المتصفح بدون إنترنت. البيانات تُحفظ في localStorage. */
 'use strict';

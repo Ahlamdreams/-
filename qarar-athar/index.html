@@ -291,6 +291,45 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
 .easy{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .easy div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:14.5px}
 .easy i{font-style:normal;font-size:20px}
+/* ===== توصيف المبادرة ===== */
+.about{max-width:1100px;margin:10px auto 40px;padding:0 20px}
+.ab-head{text-align:center;margin:20px 0}
+.ab-kick{display:inline-block;background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:13px;padding:3px 14px;border-radius:999px}
+.ab-head h2{font-size:30px;margin:8px 0 2px;color:var(--teal)}
+.shimmer-dark{display:inline-block;margin:0;font-size:17px;font-weight:700;background:linear-gradient(100deg,var(--teal) 0%,var(--gold) 35%,var(--teal2) 50%,var(--gold) 65%,var(--teal) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite;padding:.15em 0}
+.ab-idea{position:relative;background:#fff;border-radius:20px;padding:28px 30px 22px;box-shadow:var(--shadow);border-top:5px solid var(--gold);overflow:hidden}
+.ab-idea:before{content:"";position:absolute;inset:auto -60px -60px auto;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,39,.15),transparent 70%)}
+.ab-q{position:absolute;top:6px;right:18px;font-size:60px;color:var(--gold);opacity:.35;line-height:1}
+.ab-idea>p{font-size:17.5px;line-height:2;margin:6px 0 18px;position:relative}
+.ab-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.ab-facts{grid-template-columns:1fr}}
+.ab-facts div{background:var(--bg);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center}
+.ab-facts i{font-style:normal;font-size:24px;grid-row:span 2}
+.ab-facts small{color:var(--muted);font-size:12.5px}.ab-facts b{color:var(--teal);font-size:15px}
+.ab-title{text-align:center;font-size:21px;color:var(--teal);margin:34px 0 16px}
+.journey{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;position:relative}
+.journey:before{content:"";position:absolute;top:44px;right:6%;left:6%;height:3px;background:linear-gradient(90deg,var(--gold),var(--teal2));border-radius:3px;z-index:0}
+@media(max-width:1000px){.journey{grid-template-columns:repeat(2,1fr)}.journey:before{display:none}}
+.jn{position:relative;z-index:1;background:#fff;border-radius:16px;padding:14px 10px 12px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px;align-items:center;transition:transform .5s ease,opacity .5s ease,box-shadow .2s}
+.jn:hover{box-shadow:0 12px 30px rgba(16,40,48,.14)}
+.jn-no{position:absolute;top:8px;right:10px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.jn-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,var(--teal-soft),#fff);border:2px solid var(--teal2);margin-bottom:6px}
+.jn:last-child .jn-ic{border-color:var(--gold);background:linear-gradient(135deg,var(--gold-soft),#fff)}
+.jn b{font-size:14.5px;color:var(--teal);line-height:1.4}
+.jn em{font-style:normal;color:#7a5d00;font-weight:700;font-size:13px}
+.jn small{color:var(--muted);font-size:12px;line-height:1.5}
+.example{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+@media(max-width:1000px){.example{grid-template-columns:repeat(2,1fr)}}
+.ex{position:relative;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.ex span{display:block;background:var(--teal);color:#fff;font-weight:800;text-align:center;padding:6px}
+.ex:last-child span{background:var(--gold);color:#2d2300}
+.ex p{margin:0;padding:10px 12px;font-size:13.5px;line-height:1.8}
+.ex{overflow:visible}.ex span{border-radius:14px 14px 0 0}
+.ex:not(:last-child):after{content:"←";position:absolute;left:-15px;top:50%;transform:translateY(-50%);color:var(--gold);font-weight:800}
+@media(max-width:1000px){.ex:after{display:none}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.shown{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 @media print{
   .top,.banner,.credit,.tabs,.noprint,.filters{display:none!important}
   body{background:#fff;padding:0}
@@ -349,6 +388,14 @@ table.t tr.cl{cursor:pointer} table.t tr.cl:hover td{background:#f7faf9}
    1) داخل Google Apps Script: تُستدعى دوال Code.gs عبر google.script.run
    2) خارجه (فتح الملف مباشرة): وضع تجريبي يحفظ في المتصفح (localStorage)
    ===================================================================== */
+/* تخزين آمن: إذا منع المتصفح الوصول لذاكرته (مثل التضمين داخل Google Sites) نستخدم ذاكرة مؤقتة بدل التوقف */
+function safeStore(t){ try{ const st=window[t], k='__qa'; st.setItem(k,'1'); st.removeItem(k); return st; }
+  catch(e){ const m={}; return {getItem:k=>k in m?m[k]:null, setItem:(k,v)=>{m[k]=String(v)}, removeItem:k=>{delete m[k]}}; } }
+const SS=safeStore('sessionStorage'), LS=safeStore('localStorage');
+/* إن حدث خطأ يُعرض بدل صفحة فارغة */
+function showFatal(e){ const app=document.getElementById('app'); if(!app||app.innerHTML.trim()) return;
+  app.innerHTML='<div class="wrap"><div class="card" style="max-width:640px;margin:30px auto;text-align:center"><h3>تعذّر تشغيل الصفحة</h3><p class="sub">'+String((e&&(e.message||e.reason&&e.reason.message||e.reason))||e).replace(/</g,'&lt;')+'</p><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div></div>'; }
+window.addEventListener('error',showFatal); window.addEventListener('unhandledrejection',showFatal);
 const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 
 /* عناصر القرار (تُكتب كلها في صفحة واحدة) */
@@ -384,13 +431,14 @@ function api(fn, ...args){
 
 /* ---------- الوضع التجريبي ---------- */
 const Demo = (()=>{
-  const KEY='qarar_athar_demo_v3';
+  const KEY='qarar_athar_demo_v4';
   const uid=()=>Math.random().toString(36).slice(2,10);
   const now=()=>new Date().toISOString();
   const code=()=>{ const L='ABCDEFGHJKLMNPQRSTUVWXYZ'; return L[Math.random()*24|0]+L[Math.random()*24|0]+'-'+(1000+Math.random()*9000|0) };
   function seed(){
     const types=['تحسين التحصيل الدراسي','مجتمعات التعلم المهنية','الزيارات الصفية وجولات التعلم','الحصص العلاجية','الخطط العلاجية والإثرائية','توزيع الأدوار والمسؤوليات','أخرى'];
     const schools=[
+      {id:'s0',name:'مدرسة النور التجريبية للتعليم الأساسي',code:'12345',active:true},
       {id:'s1',name:'مدرسة الرواد للتعليم الأساسي',code:'RW-4821',active:true},
       {id:'s2',name:'مدرسة النهضة للتعليم الأساسي',code:'NH-7314',active:true},
       {id:'s3',name:'مدرسة الأمل للتعليم ما بعد الأساسي',code:'AM-2096',active:true},
@@ -434,11 +482,11 @@ const Demo = (()=>{
       E({decisionId:'d6',schoolId:'s4',stage:2,title:'نموذج المتابعة الشهري',kind:'link',url:'https://example.com'}),
       E({decisionId:'d8',schoolId:'s4',stage:2,title:'صور القراءة الصباحية',kind:'img'})
     ];
-    return {settings:{title:'من القرار إلى الأثر',slogan:'قرار فاعل، ممارسة متطورة، تعلم أفضل',year:'2026/2027',adminCode:'ADMIN-2026',types},schools,decisions,evidence};
+    return {settings:{title:'من القرار إلى الأثر',slogan:'قرار فاعل، ممارسة متطورة، تعلم أفضل',year:'2026/2027',adminCode:'12345',types},schools,decisions,evidence};
   }
-  let db; try{ db=JSON.parse(localStorage.getItem(KEY)) }catch(e){}
+  let db; try{ db=JSON.parse(LS.getItem(KEY)) }catch(e){}
   if(!db) db=seed();
-  const save=()=>{ try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){ throw 'مساحة التخزين التجريبية ممتلئة — احذفي بعض الصور' } };
+  const save=()=>{ try{LS.setItem(KEY,JSON.stringify(db))}catch(e){ throw 'مساحة التخزين التجريبية ممتلئة — احذفي بعض الصور' } };
   const sess=t=>{ if(t==='A') return {role:'admin'}; if(t&&t.startsWith('S:')) return {role:'school',schoolId:t.slice(2)}; throw 'انتهت الجلسة'; };
   const pub=()=>{const s=db.settings;return {title:s.title,slogan:s.slogan,year:s.year,types:s.types}};
   const needAdmin=t=>{ if(sess(t).role!=='admin') throw 'غير مصرح'; };
@@ -475,7 +523,7 @@ const Demo = (()=>{
     adminNewCode:(t,id)=>{ needAdmin(t); const x=db.schools.find(y=>y.id===id); x.code=code(); save(); return x.code },
     adminSaveSettings:(t,s)=>{ needAdmin(t); Object.assign(db.settings,s); save(); return db.settings },
     _reset:()=>{ db=seed(); save(); },
-    _demoCodes:()=>db.schools.slice(0,2).map(s=>[s.name,s.code]).concat([['المشرفة',db.settings.adminCode]])
+    _demoCodes:()=>db.schools.slice(0,1).map(s=>[s.name,s.code]).concat([['المشرفة',db.settings.adminCode]])
   };
 })();
 
@@ -671,8 +719,8 @@ function schoolsFromRows(rows){
 async function boot(){
   try{ S.pub=await api('getPublicSettings'); }catch(e){ S.pub={title:'من القرار إلى الأثر',slogan:'',year:'',types:[]} }
   renderHeader();
-  const saved=sessionStorage.getItem('qa_sess');
-  if(saved){ try{ Object.assign(S,JSON.parse(saved)); await loadData(); return; }catch(e){ sessionStorage.removeItem('qa_sess'); S.role=null; } }
+  const saved=SS.getItem('qa_sess');
+  if(saved){ try{ Object.assign(S,JSON.parse(saved)); await loadData(); return; }catch(e){ SS.removeItem('qa_sess'); S.role=null; } }
   renderLogin();
 }
 async function renderLogin(){
@@ -709,8 +757,54 @@ async function renderLogin(){
       <button class="btn big" style="width:100%;justify-content:center" onclick="doLogin()">دخول</button>
       ${demo}
     </div>
-  </div></div>`;
+  </div></div>
+  ${aboutHTML()}`;
+  revealOnScroll();
   $('#lgCode').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+}
+/* =====================================================================
+   توصيف المبادرة (يظهر في الصفحة الرئيسية)
+   ===================================================================== */
+const JOURNEY = [
+  ['🎯','رصد القرار','ماذا قررنا؟','سجل القرارات الإدارية المستهدفة'],
+  ['🔍','تحليل القرار','لماذا اتخذنا القرار؟','مبررات القرار والهدف التطويري منه'],
+  ['🛠️','تحويل القرار إلى ممارسة','كيف نُفّذ القرار؟','شواهد التنفيذ والممارسات الناتجة'],
+  ['🔄','رصد التغيير','ما الذي تغيّر؟','شواهد التغيير والتطور في الأداء'],
+  ['📈','قياس الأثر','ماذا تحقق للطلبة؟','مؤشرات كمية ونوعية لأثر القرار'],
+  ['💡','التغذية الراجعة والتحسين','كيف نطوّر الأثر؟','خطة تحسين مبنية على النتائج'],
+  ['⭐','إبراز القرارات ذات الأثر','قرارات صنعت أثراً','توثيق التجارب وتبادل الخبرات']
+];
+const EXAMPLE = [
+  ['القرار','تفعيل الزيارات الصفية لمتابعة جودة التدريس.'],
+  ['المبرر','تدني مستوى الطلبة في مهارة القراءة.'],
+  ['الممارسة','تنفيذ جولات تعلم وزيارات صفية وتقديم تغذية راجعة للمعلمين.'],
+  ['التغيير','توظيف استراتيجيات متنوعة لتنمية مهارات القراءة.'],
+  ['الأثر','تحسن مستوى الطلبة في مهارات القراءة وفق القياس القبلي والبعدي.'],
+  ['التحسين','استمرار المتابعة وتعميم الممارسات الناجحة.']
+];
+function aboutHTML(){
+  return `<section class="about">
+    <div class="ab-head reveal"><span class="ab-kick">عن المبادرة</span><h2>${h(S.pub.title)}</h2><p class="shimmer-dark">${h(S.pub.slogan)}</p></div>
+    <div class="ab-idea reveal">
+      <div class="ab-q">❝</div>
+      <p>مبادرة إشرافية تهدف إلى متابعة القرارات الإدارية التي يتخذها مدير المدرسة، وتحليل مدى انعكاسها على تطوير الممارسات الإدارية والتعليمية، والتحقق من أثرها في تحسين جودة التعليم والتعلم ورفع المستوى التحصيلي للطلبة.</p>
+      <div class="ab-facts">
+        <div><i>👥</i><small>الفئة المستهدفة</small><b>مديرو المدارس</b></div>
+        <div><i>📅</i><small>الفترة الزمنية</small><b>العام الدراسي ${h(S.pub.year)}</b></div>
+        <div><i>🏆</i><small>المخرج النهائي</small><b>سجل «قرارات صنعت أثراً»</b></div>
+      </div>
+    </div>
+    <h3 class="ab-title reveal">رحلة القرار: من القرار إلى الأثر</h3>
+    <div class="journey">${JOURNEY.map(([ic,n,q,o],i)=>`<div class="jn reveal" style="transition-delay:${i*70}ms"><span class="jn-no">${i+1}</span><div class="jn-ic">${ic}</div><b>${n}</b><em>${q}</em><small>${o}</small></div>`).join('')}</div>
+    <h3 class="ab-title reveal">نموذج تطبيقي</h3>
+    <div class="example reveal">${EXAMPLE.map(([k,v])=>`<div class="ex"><span>${k}</span><p>${v}</p></div>`).join('')}</div>
+  </section>`;
+}
+function revealOnScroll(){
+  const els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('shown')); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('shown'); io.unobserve(e.target); } }),{threshold:.15});
+  els.forEach(e=>io.observe(e));
 }
 async function doLogin(){
   const code=$('#lgCode').value.trim(); $('#lgErr').textContent='';
@@ -719,11 +813,11 @@ async function doLogin(){
       const id=$('#lgSchool').value; if(!id) throw 'اختاري اسم المدرسة';
       const r=await api('schoolLogin',id,code); S.role='school'; S.token=r.token; S.school=r.school;
     } else { const r=await api('adminLogin',code); S.role='admin'; S.token=r.token; S.tab='dash'; }
-    sessionStorage.setItem('qa_sess',JSON.stringify({role:S.role,token:S.token,school:S.school,tab:S.tab}));
+    SS.setItem('qa_sess',JSON.stringify({role:S.role,token:S.token,school:S.school,tab:S.tab}));
     await loadData();
   }catch(e){ $('#lgErr').textContent=e.message||e; }
 }
-function logout(){ sessionStorage.removeItem('qa_sess'); Object.assign(S,{role:null,token:null,school:null,data:null,ed:null}); $('#ov')&&$('#ov').remove(); renderHeader(); renderLogin(); }
+function logout(){ SS.removeItem('qa_sess'); Object.assign(S,{role:null,token:null,school:null,data:null,ed:null}); $('#ov')&&$('#ov').remove(); renderHeader(); renderLogin(); }
 async function loadData(){
   S.data = await api(S.role==='admin'?'getAdminData':'getSchoolData', S.token);
   if(S.role==='admin'){ const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,types:s.types}; }
@@ -908,7 +1002,7 @@ async function delEv(id){ if(!confirm('حذف الشاهد؟')) return; try{ awa
    لوحة المشرفة
    ===================================================================== */
 const ATABS=[['dash','المؤشرات'],['schools','المدارس والرموز'],['decisions','القرارات'],['evidence','الشواهد'],['impact','قرارات صنعت أثراً'],['settings','الإعدادات']];
-function setTab(t){ S.tab=t; const s=JSON.parse(sessionStorage.getItem('qa_sess')||'{}'); s.tab=t; sessionStorage.setItem('qa_sess',JSON.stringify(s)); renderAdmin(); window.scrollTo(0,0); }
+function setTab(t){ S.tab=t; const s=JSON.parse(SS.getItem('qa_sess')||'{}'); s.tab=t; SS.setItem('qa_sess',JSON.stringify(s)); renderAdmin(); window.scrollTo(0,0); }
 function schoolStats(){
   const {schools,decisions,evidence}=S.data;
   return schools.map(s=>{ const D=decisions.filter(d=>d.schoolId===s.id); const dl=D.map(delta).filter(x=>x!=null);
@@ -1036,7 +1130,7 @@ async function saveSettings(){
     const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,types:s.types}; renderHeader(); toast('تم حفظ الإعدادات ✓'); }catch(e){fail(e)}
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.ed) closeEditor(); });
-boot();
+boot().catch(e=>{ console.error(e); try{ renderLogin(); }catch(x){ showFatal(e); } });
 </script>
 </body>
 </html>

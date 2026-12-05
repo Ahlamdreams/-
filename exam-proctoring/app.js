@@ -55,7 +55,32 @@ function load() {
   return defaults();
 }
 let saveTimer;
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('⚠️ تعذّر الحفظ: ' + e.message); } }, 200); }
+/* عند التشغيل من Google Apps Script تُحفظ البيانات أيضاً في ملف على Google Drive */
+const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+let cloudTimer;
+function cloudStatus(t) { const el = $('#cloud'); if (el) el.textContent = t; }
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!GAS) toast('⚠️ تعذّر الحفظ: ' + e.message); } }, 200);
+  if (GAS) {
+    cloudStatus('⏳ جاري الحفظ…'); clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(() => google.script.run
+      .withSuccessHandler(() => cloudStatus('☁️ محفوظ في Google Drive'))
+      .withFailureHandler(e => { cloudStatus('⚠️ لم يُحفظ'); toast('⚠️ تعذّر الحفظ في Google: ' + (e.message || e), 5000); })
+      .saveData(JSON.stringify(S)), 1500);
+  }
+}
+function cloudLoad() {
+  cloudStatus('⏳ جاري تحميل البيانات…');
+  google.script.run
+    .withSuccessHandler(txt => {
+      try { const d = txt && JSON.parse(txt); if (d && d.settings) { const def = defaults(); S = { ...def, ...d, settings: { ...def.settings, ...d.settings } }; } } catch (e) { console.warn(e); }
+      cloudStatus('☁️ محفوظ في Google Drive'); renderSettings();
+      const act = $('#tabs button.active'); if (act) renderTab(act.dataset.tab);
+    })
+    .withFailureHandler(e => { cloudStatus('⚠️ تعذّر التحميل'); toast('⚠️ تعذّر تحميل البيانات من Google: ' + (e.message || e), 6000); })
+    .loadData();
+}
 const teacherById = id => S.teachers.find(t => t.id === id);
 
 /* ============================ التبويبات ============================ */
@@ -202,7 +227,7 @@ function parseText(text) {
 }
 async function readPDF(buf) {
   if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محمّلة');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'lib/pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
   const aoa = [];
   for (let p = 1; p <= pdf.numPages; p++) {
@@ -817,4 +842,5 @@ $('#demoBtn').onclick = () => {
 
 /* ============================ البدء ============================ */
 renderSettings();
+if (GAS) cloudLoad();
 if (!navigator.storage || !window.localStorage) toast('⚠️ هذا المتصفح لا يدعم حفظ البيانات');

@@ -12,6 +12,7 @@ h2 { font-size: 18px; margin-bottom: 10px; color: var(--pri); }
 .brand .logo { font-size: 34px; }
 .brand h1 { font-size: 22px; }
 .brand small { opacity: .85; }
+.brand .cloud { display: block; font-size: 12px; }
 #tabs { display: flex; gap: 4px; overflow-x: auto; margin-top: 10px; }
 #tabs button { background: transparent; color: #e0f2f1; border: 0; padding: 10px 14px; font: inherit; cursor: pointer; border-radius: 10px 10px 0 0; white-space: nowrap; }
 #tabs button.active { background: var(--bg); color: var(--pri); font-weight: 700; }

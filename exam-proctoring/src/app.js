@@ -517,7 +517,9 @@ function showCandidates(list) {
   const fresh = list.filter(c => !existing.has(norm(c.name)));
   if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جرّبي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
   const withSubj = fresh.filter(c => c.subject).length;
-  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسماً (${list.length - fresh.length} موجود مسبقاً${filled ? `، وأكملت مادة ${filled} منهن` : ''}). عرفت مادة <b>${withSubj}</b> من ${fresh.length}. راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة والصفوف.</div>
+  const noSubjNote = fresh.length && withSubj < fresh.length / 2
+    ? `<div class="warn">⚠️ هذا الملف لا يحتوي على مواد المعلمات (مثل «الجدول العام» أو قائمة أسماء فقط). لقراءة الاسم الكامل مع المادة ارفعي <b>«جدول المعلمات»</b> من برنامج الجداول (صفحة لكل معلمة، فيها اسمها في الأعلى ومادتها في الخانات).</div>` : '';
+  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسماً (${list.length - fresh.length} موجود مسبقاً${filled ? `، وأكملت مادة ${filled} منهن` : ''}). عرفت مادة <b>${withSubj}</b> من ${fresh.length}. راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة والصفوف.</div>${noSubjNote}
     <div class="row wrap" style="margin-top:6px"><button class="btn sm ghost" id="cAll">تحديد الكل</button><button class="btn sm ghost" id="cNone">إلغاء الكل</button></div>
     <div class="tablewrap" style="max-height:420px"><table class="tbl"><tr><th></th><th>الاسم</th><th>المادة</th><th>الصفوف</th><th>مرات الظهور</th></tr>
     ${fresh.map((c, i) => `<tr><td><input type="checkbox" data-ci="${i}" checked></td><td><input data-cn="${i}" value="${esc(c.name)}"></td><td><input data-cs="${i}" value="${esc(c.subject)}" placeholder="المادة"${c.subject ? '' : ' style="border-color:#f59e0b"'}></td><td><input data-cg="${i}" value="${esc(c.grades)}" placeholder="مثل 10، 11" style="max-width:110px"></td><td class="num">${c.count}</td></tr>`).join('')}

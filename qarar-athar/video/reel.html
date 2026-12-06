@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>من القرار إلى الأثر — فيديو توضيحي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=block" rel="stylesheet">
+<style>
+:root{--teal:#0f4c5c;--teal2:#16697a;--dark:#0b3a47;--gold:#c9a227;--gold2:#f3dc8a;--cream:#fbf6e6}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Tajawal",sans-serif;color:#fff}
+.stage{position:relative;width:1080px;height:1920px;overflow:hidden;
+  background:radial-gradient(900px 700px at 90% -10%,rgba(201,162,39,.35),transparent 60%),radial-gradient(800px 700px at 0% 110%,rgba(22,105,122,.95),transparent 70%),linear-gradient(160deg,#0b3a47,#0f4c5c 50%,#16697a)}
+.stage:before{content:"";position:absolute;inset:0;opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Ccircle cx='28' cy='28' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  animation:drift 40s linear infinite}
+@keyframes drift{from{background-position:0 0}to{background-position:-224px 448px}}
+.glow{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(243,220,138,.22),transparent 65%);filter:blur(10px);animation:float 12s ease-in-out infinite alternate}
+.glow.g1{top:180px;left:-260px}.glow.g2{bottom:260px;right:-300px;animation-duration:15s}
+@keyframes float{from{transform:translate(0,0)}to{transform:translate(120px,-160px)}}
+
+/* المشاهد */
+.sc{position:absolute;inset:0 0 150px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px;opacity:0;
+  animation:scene var(--d) linear var(--s) both}
+@keyframes scene{0%{opacity:0;transform:translateY(60px)}7%{opacity:1;transform:none}92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-60px)}}
+.in{animation:pop .9s cubic-bezier(.2,.9,.25,1.2) calc(var(--s) + var(--k,0s)) both}
+@keyframes pop{from{opacity:0;transform:translateY(50px) scale(.92)}to{opacity:1;transform:none}}
+.fade{animation:fadein 1s ease calc(var(--s) + var(--k,0s)) both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+.tag{display:inline-block;background:var(--gold);color:#2b2100;font-weight:800;font-size:40px;padding:12px 36px;border-radius:60px}
+h1{font-size:132px;line-height:1.15;margin:40px 0 20px;font-weight:900;text-shadow:0 8px 30px rgba(0,0,0,.25)}
+h2{font-size:84px;line-height:1.3;margin:0 0 30px;font-weight:900}
+p{font-size:48px;line-height:1.6;margin:0;opacity:.92}
+.gold{color:var(--gold2)}
+.shimmer{display:inline-block;padding:.15em 0 .1em;background:linear-gradient(100deg,#f3dc8a 0%,#c9a227 30%,#fff6d0 50%,#c9a227 70%,#f3dc8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{from{background-position:250% 0}to{background-position:-250% 0}}
+
+.card{background:rgba(255,255,255,.1);border:2px solid rgba(243,220,138,.55);border-radius:40px;padding:50px 60px;backdrop-filter:blur(6px);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.card small{display:block;color:var(--gold2);font-size:40px;font-weight:800;margin-bottom:14px}
+.card b{display:block;font-size:66px;line-height:1.35;font-weight:900}
+.card span{display:block;font-size:42px;opacity:.85;margin-top:12px}
+
+/* سلسلة المراحل */
+.chain{display:flex;flex-direction:column;gap:30px;width:100%;margin-top:30px}
+.step{display:flex;align-items:center;gap:34px;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.16);border-radius:34px;padding:30px 40px;text-align:right}
+.step i{font-style:normal;flex:none;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:62px;background:linear-gradient(145deg,#f3dc8a,#c9a227);box-shadow:0 10px 30px rgba(201,162,39,.4)}
+.step b{display:block;font-size:58px;font-weight:900}
+.step span{display:block;font-size:38px;opacity:.85}
+.arrow{font-size:54px;color:var(--gold2);line-height:.6;margin:-14px 0}
+
+/* لوحة الأثر */
+.bars{display:flex;justify-content:center;align-items:flex-end;gap:90px;height:560px;margin:40px 0 20px}
+.bar{width:220px;border-radius:28px 28px 10px 10px;position:relative;transform-origin:bottom;animation:grow 1.4s cubic-bezier(.2,.9,.25,1) calc(var(--s) + var(--k)) both}
+.bar.b1{height:48%;background:rgba(255,255,255,.35)}
+.bar.b2{height:71%;background:linear-gradient(180deg,#f3dc8a,#c9a227)}
+.bar em{position:absolute;top:-96px;left:0;right:0;font-style:normal;font-size:76px;font-weight:900}
+.bar u{position:absolute;bottom:-80px;left:0;right:0;text-decoration:none;font-size:42px;opacity:.9}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.delta{display:inline-block;margin-top:110px;background:#1f9d6b;color:#fff;font-weight:900;font-size:56px;padding:14px 44px;border-radius:60px}
+
+/* نموذج الإدخال */
+.phone{width:760px;background:#fff;color:#123;border-radius:50px;padding:46px;text-align:right;box-shadow:0 40px 100px rgba(0,0,0,.35)}
+.phone .lbl{font-size:32px;color:#64748b;font-weight:700;margin:6px 0 10px}
+.phone .box{border:2px solid #e2e8f0;border-radius:22px;padding:22px 26px;font-size:38px;margin-bottom:24px;background:#fafaf8}
+.phone .btn{background:var(--teal);color:#fff;text-align:center;font-weight:800;font-size:42px;padding:24px;border-radius:24px}
+.chips{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.chip{font-size:40px;font-weight:700;background:rgba(255,255,255,.12);border:2px solid rgba(243,220,138,.5);border-radius:60px;padding:16px 32px}
+
+/* لوحة المشرفة */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:30px;width:100%;margin-top:40px}
+.kpi{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:34px;padding:34px 20px}
+.kpi b{display:block;font-size:90px;font-weight:900;color:var(--gold2);line-height:1.1}
+.kpi span{font-size:38px;opacity:.9}
+.star{margin-top:40px;background:linear-gradient(145deg,#f3dc8a,#c9a227);color:#2b2100;border-radius:36px;padding:36px 40px;font-size:48px;font-weight:900;width:100%}
+
+/* الشريط السفلي */
+.credit{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(90deg,#0b3a47,#0f4c5c,#0b3a47);border-top:6px solid var(--gold);overflow:hidden;z-index:5;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.track{position:absolute;top:0;left:0;height:100%;display:flex;direction:ltr;animation:tk 22s linear infinite}
+.copy{flex:none;display:flex;align-items:center;direction:rtl;white-space:nowrap}
+.item{font-size:44px;padding:0 60px}
+.item b{font-weight:900}
+.dot{font-style:normal;color:var(--gold);font-size:40px}
+@keyframes tk{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.credit:after{content:"";position:absolute;top:0;bottom:0;width:240px;left:-300px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:sweep 6s ease-in-out infinite}
+@keyframes sweep{0%{left:-300px}60%,100%{left:110%}}
+
+/* شعار علوي صغير */
+.brand{position:absolute;top:70px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:20px;font-size:40px;font-weight:800;opacity:.9;z-index:4;animation:fadein 1s ease 4.6s both}
+.brand svg{width:64px;height:64px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="brand"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="#c9a227" stroke-width="3"/><circle cx="24" cy="24" r="12" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/><circle cx="29" cy="19" r="4.5" fill="#c9a227"/><path d="M10 38l14-14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M17 23h8v8" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>من القرار إلى الأثر</div>
+
+  <!-- 1: البداية — من إعداد -->
+  <section class="sc" style="--s:0s;--d:5s">
+    <span class="tag in" style="--k:.2s">مبادرة إشرافية · 2026/2027</span>
+    <h1 class="in" style="--k:.5s">من القرار<br><span class="shimmer">إلى الأثر</span></h1>
+    <div class="card in" style="--k:1.3s;margin-top:50px"><small>فكرة وإعداد</small><b class="shimmer">الدكتورة نعيمة بنت حميد العلوي</b><span>مشرفة إدارة مدرسية</span></div>
+  </section>
+
+  <!-- 2: السؤال -->
+  <section class="sc" style="--s:5s;--d:5s">
+    <div class="in" style="--k:.2s;font-size:150px">🤔</div>
+    <h2 class="in" style="--k:.5s">كم قراراً يتخذه<br>مدير المدرسة؟</h2>
+    <p class="in" style="--k:1.3s;font-size:60px">وكم منها <span class="gold" style="font-weight:900">نعرف أثره</span><br>على تعلّم الطلبة؟</p>
+  </section>
+
+  <!-- 3: السلسلة -->
+  <section class="sc" style="--s:10s;--d:7.5s">
+    <h2 class="in" style="--k:.1s;margin-bottom:0">كل قرار… <span class="gold">رحلة واحدة</span></h2>
+    <div class="chain">
+      <div class="step in" style="--k:.6s"><i>🎯</i><div><b>القرار</b><span>ما الذي قررته المدرسة؟</span></div></div>
+      <div class="arrow fade" style="--k:1.2s">▼</div>
+      <div class="step in" style="--k:1.5s"><i>💡</i><div><b>المبرر</b><span>لماذا؟ ما الحاجة التي ظهرت؟</span></div></div>
+      <div class="arrow fade" style="--k:2.1s">▼</div>
+      <div class="step in" style="--k:2.4s"><i>🛠️</i><div><b>الممارسة</b><span>ماذا فعلنا على أرض الواقع؟</span></div></div>
+      <div class="arrow fade" style="--k:3s">▼</div>
+      <div class="step in" style="--k:3.3s"><i>📈</i><div><b>الأثر</b><span>ماذا تغيّر في تعلّم الطلبة؟</span></div></div>
+    </div>
+  </section>
+
+  <!-- 4: المنصة -->
+  <section class="sc" style="--s:17.5s;--d:6s">
+    <h2 class="in" style="--k:.1s">منصة واحدة<br><span class="gold">لكل مدرسة</span></h2>
+    <div class="phone in" style="--k:.6s">
+      <div class="lbl">اسم المدرسة</div><div class="box">أم مالك الأنصارية الصفوف (5-6)</div>
+      <div class="lbl">رمز المدرسة</div><div class="box" style="direction:ltr;text-align:right">• • • •</div>
+      <div class="btn">دخول 🔒</div>
+    </div>
+    <div class="chips">
+      <span class="chip in" style="--k:1.6s">✍️ تكتب القرار</span>
+      <span class="chip in" style="--k:2s">📎 ترفع ملفاً أو صورة</span>
+      <span class="chip in" style="--k:2.4s">🎨 رابط Canva و Drive</span>
+    </div>
+    <p class="in" style="--k:3s;margin-top:34px;font-size:40px">🔐 كل مدرسة ترى بياناتها فقط</p>
+  </section>
+
+  <!-- 5: الأثر بالأرقام -->
+  <section class="sc" style="--s:23.5s;--d:6s">
+    <h2 class="in" style="--k:.1s">ترفع المدرسة نتائج الطلبة…<br><span class="gold">ويُحسب الأثر تلقائياً</span></h2>
+    <div class="bars">
+      <div class="bar b1" style="--k:.9s"><em>48%</em><u>قبل</u></div>
+      <div class="bar b2" style="--k:1.5s"><em>71%</em><u>بعد</u></div>
+    </div>
+    <span class="delta in" style="--k:2.6s">+23 نقطة في نسبة الإتقان</span>
+  </section>
+
+  <!-- 6: المشرفة -->
+  <section class="sc" style="--s:29.5s;--d:6s">
+    <h2 class="in" style="--k:.1s">والمشرفة ترى<br><span class="gold">الصورة كاملة</span></h2>
+    <div class="kpis">
+      <div class="kpi in" style="--k:.7s"><b>16</b><span>مدرسة</span></div>
+      <div class="kpi in" style="--k:1s"><b>📊</b><span>مؤشرات وأنواع القرارات</span></div>
+      <div class="kpi in" style="--k:1.3s"><b>📎</b><span>الشواهد والأدلة</span></div>
+      <div class="kpi in" style="--k:1.6s"><b>💬</b><span>ملاحظات وتوصيات</span></div>
+    </div>
+    <div class="star in" style="--k:2.4s">⭐ سجل «قرارات صنعت أثراً»</div>
+  </section>
+
+  <!-- 7: الختام — التصميم -->
+  <section class="sc" style="--s:35.5s;--d:30s">
+    <h1 class="in" style="--k:.2s;font-size:104px">قرار فاعل<br>ممارسة متطورة<br><span class="shimmer">تعلّم أفضل</span></h1>
+    <div class="card in" style="--k:1.4s;margin-top:50px"><small>تصميم وإعداد المنصة</small><b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b><span>مديرة مدرسة أم مالك الأنصارية للبنات</span></div>
+    <p class="in" style="--k:2.4s;margin-top:40px;font-size:40px">فكرة: الدكتورة نعيمة بنت حميد العلوي — مشرفة إدارة مدرسية</p>
+  </section>
+
+  <footer class="credit"><div class="track">
+    <div class="copy"><span class="item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="dot">✦</i></div>
+    <div class="copy"><span class="item">تصميم وإعداد: <b class="shimmer">الأستاذة أحلام بنت علي الحمداني</b> — مديرة مدرسة أم مالك الأنصارية للبنات</span><i class="dot">✦</i></div>
+  </div></footer>
+</div>
+<script>
+/* للتصوير إطاراً بإطار: يضبط كل الحركات على الزمن t (بالثواني) */
+window.seek=function(t){ document.getAnimations().forEach(function(a){ a.pause(); a.currentTime=t*1000; }); };
+window.DURATION=43;
+</script>
+</body>
+</html>

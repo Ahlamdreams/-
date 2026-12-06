@@ -109,7 +109,7 @@ const Demo = (()=>{
   const owns=(t,schoolId)=>{ const s=sess(t); if(s.role!=='admin' && s.schoolId!==schoolId) throw 'غير مصرح'; return s; };
   return {
     getPublicSettings:()=>pub(),
-    getStart:()=>({pub:pub(),schools:db.schools.filter(s=>s.active).map(s=>({id:s.id,name:s.name}))}),
+    getStart:()=>({v:3,pub:pub(),schools:db.schools.filter(s=>s.active).map(s=>({id:s.id,name:s.name}))}),
     listSchools:()=>db.schools.filter(s=>s.active).map(s=>({id:s.id,name:s.name})),
     schoolLogin:(id,c)=>{ const s=db.schools.find(x=>x.id===id&&x.active); if(!s||String(c).trim().toUpperCase()!==s.code.toUpperCase()) throw 'الرمز غير صحيح'; return {token:'S:'+s.id,school:{id:s.id,name:s.name}} },
     adminLogin:(c)=>{ if(String(c).trim()!==db.settings.adminCode) throw 'رمز المشرفة غير صحيح'; return {token:'A'} },
@@ -353,7 +353,9 @@ async function refreshStart(){
     const st=await api('getStart'), changed=JSON.stringify(st)!==JSON.stringify({pub:S.pub,schools:S.schools});
     S.pub=st.pub; S.schools=st.schools; LS.setItem('qa_start',JSON.stringify(st));
     if(!S.role){ renderHeader(); if(changed||!$('#lgCode')) renderLogin(true); }
-  }catch(e){ if(!S.schools){ S.schools=[]; if(!S.role) renderLogin(); } }
+    S.startErr = st.v>=3 ? '' : 'ملف Code.gs في المشروع قديم — استبدليه بالنسخة الجديدة ثم انشري «إصداراً جديداً».';
+    if(S.startErr&&!S.role) renderLogin(true);
+  }catch(e){ S.startErr='تعذّر جلب قائمة المدارس من الخادم: '+e+' — غالباً ملف Code.gs قديم أو لم يُنشر «إصدار جديد».'; if(!S.schools) S.schools=[]; if(!S.role) renderLogin(true); }
 }
 async function renderLogin(keep){
   const prevSchool=keep&&$('#lgSchool')?$('#lgSchool').value:'', prevCode=keep&&$('#lgCode')?$('#lgCode').value:'';
@@ -373,6 +375,7 @@ async function renderLogin(keep){
         <div class="fld"><label class="f">رمز المدرسة</label>
           <input class="in big" id="lgCode" style="direction:ltr;text-align:right" autocomplete="off"></div>
         <p class="sub">🔒 كل مدرسة ترى بياناتها فقط.</p>
+        ${S.startErr?`<div class="err" style="background:#fdecea;color:#9b1c1c;border-radius:10px;padding:10px;font-size:13.5px">⚠️ ${h(S.startErr)}</div>`:''}
       ` : `
         <div class="fld"><label class="f">رمز المشرفة</label>
           <input class="in big" id="lgCode" type="password" style="direction:ltr;text-align:right"></div>

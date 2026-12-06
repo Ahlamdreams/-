@@ -12,6 +12,7 @@
  * الخصوصية: كل طلب يمر بالرمز المؤقت (token)، والخادم يُرجع لكل مدرسة بياناتها فقط.
  */
 
+const SERVER_VERSION = 3; // يجب أن يطابق ما تنتظره صفحة index
 const SH = { SCHOOLS: 'المدارس', DEC: 'القرارات', EV: 'الشواهد', SET: 'الإعدادات' };
 const STAGE_NAMES = ['القرار','المبرر والممارسة','قياس الأثر'];
 
@@ -162,20 +163,18 @@ function decRow_(d) {
 function getPublicSettings() { const s = getSettings_(); return { title: s.title, slogan: s.slogan, year: s.year, ticker: s.ticker || [], types: s.types || [] }; }
 /* بيانات صفحة الدخول في طلب واحد، ومحفوظة مؤقتاً لتسريع فتح الموقع */
 function getStart() {
-  const C = CacheService.getScriptCache(), hit = C.get('start');
+  const C = CacheService.getScriptCache(), hit = C.get('start3');
   if (hit) return JSON.parse(hit);
-  const out = { pub: getPublicSettings(), schools: listSchools() };
-  C.put('start', JSON.stringify(out), 21600);
+  const out = { pub: getPublicSettings(), schools: listSchools(), v: SERVER_VERSION };
+  C.put('start3', JSON.stringify(out), 21600);
   return out;
 }
-function clearStart_() { CacheService.getScriptCache().remove('start'); }
+function clearStart_() { CacheService.getScriptCache().remove('start3'); }
 function listSchools() { ensureSchools_(); return schools_().filter(s => s.active).map(s => ({ id: s.id, name: s.name })); }
-/* تُضاف مدارس الفريق تلقائياً مرة واحدة عند فتح الموقع (دون الحاجة لتشغيل addSchools يدوياً) */
+/* تُضاف مدارس الفريق تلقائياً إن نقص منها شيء (دون الحاجة لتشغيل addSchools يدوياً) */
 function ensureSchools_() {
-  const P = PropertiesService.getScriptProperties(), KEY = 'schools_added_v2';
-  if (P.getProperty(KEY)) return;
-  addSchools();
-  P.setProperty(KEY, '1');
+  const have = new Set(schools_().map(s => String(s.name).trim()));
+  if (SCHOOL_LIST.some(([n]) => !have.has(n))) addSchools();
 }
 
 /* الأرقام العربية (٠١٢…) تُقبل كأرقام إنجليزية */

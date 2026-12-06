@@ -358,7 +358,7 @@ async function renderLogin(){
         <div class="fld"><label class="f">اسم المدرسة</label>
           <select class="in big" id="lgSchool"><option value="">— اختاري المدرسة —</option>${schools.map(s=>`<option value="${h(s.id)}">${h(s.name)}</option>`).join('')}</select></div>
         <div class="fld"><label class="f">رمز المدرسة</label>
-          <input class="in big" id="lgCode" placeholder="مثال: 2264" inputmode="numeric" style="direction:ltr;text-align:right" autocomplete="off"></div>
+          <input class="in big" id="lgCode" style="direction:ltr;text-align:right" autocomplete="off"></div>
         <p class="sub">🔒 كل مدرسة ترى بياناتها فقط.</p>
       ` : `
         <div class="fld"><label class="f">رمز المشرفة</label>

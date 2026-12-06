@@ -54,6 +54,7 @@ function setupInner_() {
   const sc = sheet_(SH.SCHOOLS);
   if (sc.getLastRow() === 1) sc.appendRow([uid_(), 'مدرسة النور التجريبية للتعليم الأساسي', '12345', true]);
   if (sc.getLastRow() === 2) SCHOOL_LIST.forEach(([n, k]) => sc.appendRow([uid_(), n, k, true]));
+  settingsMemo_ = null;
   Logger.log('رمز المشرفة: ' + getSettings_().adminCode + ' — رمز المدرسة التجريبية: 12345');
 }
 
@@ -89,6 +90,7 @@ function addSchools() {
     });
     sh.getRange(2, 3, Math.max(sh.getLastRow() - 1, 1), 1).setNumberFormat('@');
   });
+  clearStart_();
   Logger.log('تمت إضافة ' + SCHOOL_LIST.length + ' مدرسة برموزها');
 }
 
@@ -116,14 +118,17 @@ function rows_(name) {
   const sh = sheet_(name), v = sh.getDataRange().getValues(); v.shift();
   return v.map((r, i) => ({ r, row: i + 2 }));
 }
+let settingsMemo_ = null;
 function getSettings_() {
+  if (settingsMemo_) return JSON.parse(JSON.stringify(settingsMemo_));
   const o = {};
   rows_(SH.SET).forEach(({ r }) => { let v = r[1]; try { if (/^[\[{]/.test(v)) v = JSON.parse(v); } catch (e) {} o[r[0]] = v; });
-  return o;
+  settingsMemo_ = o; return JSON.parse(JSON.stringify(o));
 }
 function putSetting_(k, v) {
   const sh = sheet_(SH.SET), f = rows_(SH.SET).find(x => x.r[0] === k), val = typeof v === 'string' ? v : JSON.stringify(v);
   if (f) sh.getRange(f.row, 2).setValue(val); else sh.appendRow([k, val]);
+  settingsMemo_ = null;
 }
 function newCode_() {
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -155,6 +160,15 @@ function decRow_(d) {
 
 /* ======================= دوال الواجهة ======================= */
 function getPublicSettings() { const s = getSettings_(); return { title: s.title, slogan: s.slogan, year: s.year, ticker: s.ticker || [], types: s.types || [] }; }
+/* بيانات صفحة الدخول في طلب واحد، ومحفوظة مؤقتاً لتسريع فتح الموقع */
+function getStart() {
+  const C = CacheService.getScriptCache(), hit = C.get('start');
+  if (hit) return JSON.parse(hit);
+  const out = { pub: getPublicSettings(), schools: listSchools() };
+  C.put('start', JSON.stringify(out), 21600);
+  return out;
+}
+function clearStart_() { CacheService.getScriptCache().remove('start'); }
 function listSchools() { ensureSchools_(); return schools_().filter(s => s.active).map(s => ({ id: s.id, name: s.name })); }
 /* تُضاف مدارس الفريق تلقائياً مرة واحدة عند فتح الموقع (دون الحاجة لتشغيل addSchools يدوياً) */
 function ensureSchools_() {
@@ -270,6 +284,7 @@ function adminSaveSchool(token, s) {
     if (s.id) { const x = schools_().find(y => y.id === s.id); sh.getRange(x.row, 2, 1, 3).setValues([[s.name, x.code, s.active !== false]]); }
     else sh.appendRow([uid_(), s.name, newCode_(), true]);
   });
+  clearStart_();
   return getAdminData(token).schools;
 }
 /** رفع قائمة مدارس دفعة واحدة (الأسماء تُقرأ من Excel / PDF في المتصفح) */
@@ -286,6 +301,7 @@ function adminImportSchools(token, list) {
     if (rows.length) sheet_(SH.SCHOOLS).getRange(sheet_(SH.SCHOOLS).getLastRow() + 1, 1, rows.length, 4).setValues(rows);
     added = rows.length;
   });
+  clearStart_();
   return { added: added, schools: getAdminData(token).schools };
 }
 function adminNewCode(token, id) {
@@ -298,5 +314,6 @@ function adminSaveSettings(token, s) {
   admin_(token);
   ['title', 'slogan', 'year', 'adminCode'].forEach(k => s[k] != null && putSetting_(k, String(s[k])));
   ['types', 'ticker'].forEach(k => s[k] && putSetting_(k, s[k]));
+  clearStart_();
   const st = getSettings_(); delete st.folderId; return st;
 }

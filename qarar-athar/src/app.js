@@ -109,6 +109,7 @@ const Demo = (()=>{
   const owns=(t,schoolId)=>{ const s=sess(t); if(s.role!=='admin' && s.schoolId!==schoolId) throw 'غير مصرح'; return s; };
   return {
     getPublicSettings:()=>pub(),
+    getStart:()=>({pub:pub(),schools:db.schools.filter(s=>s.active).map(s=>({id:s.id,name:s.name}))}),
     listSchools:()=>db.schools.filter(s=>s.active).map(s=>({id:s.id,name:s.name})),
     schoolLogin:(id,c)=>{ const s=db.schools.find(x=>x.id===id&&x.active); if(!s||String(c).trim().toUpperCase()!==s.code.toUpperCase()) throw 'الرمز غير صحيح'; return {token:'S:'+s.id,school:{id:s.id,name:s.name}} },
     adminLogin:(c)=>{ if(String(c).trim()!==db.settings.adminCode) throw 'رمز المشرفة غير صحيح'; return {token:'A'} },
@@ -337,14 +338,26 @@ function schoolsFromRows(rows){
    الدخول
    ===================================================================== */
 async function boot(){
-  try{ S.pub=await api('getPublicSettings'); }catch(e){ S.pub={title:'من القرار إلى الأثر',slogan:'',year:'',types:[]} }
+  /* عرض فوري من آخر نسخة محفوظة في المتصفح، ثم التحديث من الخادم في الخلفية */
+  let cached=null; try{ cached=JSON.parse(LS.getItem('qa_start')||'null'); }catch(e){}
+  if(cached){ S.pub=cached.pub; S.schools=cached.schools; }
+  else S.pub={title:'من القرار إلى الأثر',slogan:'قرار فاعل، ممارسة متطورة، تعلم أفضل',year:'2026/2027',types:[]};
   renderHeader();
   const saved=SS.getItem('qa_sess');
-  if(saved){ try{ Object.assign(S,JSON.parse(saved)); await loadData(); return; }catch(e){ SS.removeItem('qa_sess'); S.role=null; } }
-  renderLogin();
+  if(saved){ try{ Object.assign(S,JSON.parse(saved)); await loadData(); refreshStart(); return; }catch(e){ SS.removeItem('qa_sess'); S.role=null; } }
+  if(cached) renderLogin();
+  await refreshStart();
 }
-async function renderLogin(){
-  const schools = await api('listSchools').catch(()=>[]);
+async function refreshStart(){
+  try{
+    const st=await api('getStart'), changed=JSON.stringify(st)!==JSON.stringify({pub:S.pub,schools:S.schools});
+    S.pub=st.pub; S.schools=st.schools; LS.setItem('qa_start',JSON.stringify(st));
+    if(!S.role){ renderHeader(); if(changed||!$('#lgCode')) renderLogin(true); }
+  }catch(e){ if(!S.schools){ S.schools=[]; if(!S.role) renderLogin(); } }
+}
+async function renderLogin(keep){
+  const prevSchool=keep&&$('#lgSchool')?$('#lgSchool').value:'', prevCode=keep&&$('#lgCode')?$('#lgCode').value:'';
+  const schools = S.schools||[];
   const demo = !IS_GAS ? `<div class="demo"><b>نسخة تجريبية</b> — للتجربة: ${Demo._demoCodes().map(([n,c])=>`${h(n)}: <code>${h(c)}</code>`).join(' · ')}
      <br><a href="#" onclick="Demo._reset();location.reload();return false">إعادة البيانات التجريبية</a></div>` : '';
   $('#app').innerHTML = `
@@ -372,6 +385,7 @@ async function renderLogin(){
   ${aboutHTML()}`;
   revealOnScroll();
   $('#lgCode').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+  if(prevSchool&&$('#lgSchool')) $('#lgSchool').value=prevSchool; if(prevCode) $('#lgCode').value=prevCode;
 }
 /* =====================================================================
    توصيف المبادرة (يظهر في الصفحة الرئيسية)

@@ -149,7 +149,11 @@ const Demo = (()=>{
 const S = {role:null, token:null, school:null, data:null, pub:null, tab:'dash', loginMode:'school', ed:null, f:{}, imp:null};
 const $ = s=>document.querySelector(s);
 const h = v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtDate = s=>s?new Date(s).toLocaleDateString('ar-OM',{day:'numeric',month:'short',year:'numeric'}):'—';
+/* تحويل الأرقام العربية (٠١٢…) إلى أرقام إنجليزية (012…) */
+const enDigits = v=>String(v==null?'':v).replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0);
+/* ما يُكتب في أي حقل يُحوَّل إلى أرقام إنجليزية مباشرة */
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!('value' in t)||t.type==='file') return; const v=t.value, n=enDigits(v); if(v!==n){ const p=t.selectionStart; t.value=n; try{ t.setSelectionRange(p,p); }catch(x){} } },true);
+const fmtDate = s=>s?new Date(s).toLocaleDateString('ar-OM-u-nu-latn',{day:'numeric',month:'short',year:'numeric'}):'—';
 function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
 function fail(e){ toast('⚠️ '+(e&&e.message||e)); }
 function renderHeader(){
@@ -354,7 +358,7 @@ async function renderLogin(){
         <div class="fld"><label class="f">اسم المدرسة</label>
           <select class="in big" id="lgSchool"><option value="">— اختاري المدرسة —</option>${schools.map(s=>`<option value="${h(s.id)}">${h(s.name)}</option>`).join('')}</select></div>
         <div class="fld"><label class="f">رمز المدرسة</label>
-          <input class="in big" id="lgCode" placeholder="RW-4821" style="direction:ltr;text-align:right" autocomplete="off"></div>
+          <input class="in big" id="lgCode" placeholder="مثال: 2264" inputmode="numeric" style="direction:ltr;text-align:right" autocomplete="off"></div>
         <p class="sub">🔒 كل مدرسة ترى بياناتها فقط.</p>
       ` : `
         <div class="fld"><label class="f">رمز المشرفة</label>
@@ -414,7 +418,7 @@ function revealOnScroll(){
   els.forEach(e=>io.observe(e));
 }
 async function doLogin(){
-  const code=$('#lgCode').value.trim(); $('#lgErr').textContent='';
+  const code=enDigits($('#lgCode').value).trim(); $('#lgErr').textContent='';
   try{
     if(S.loginMode==='school'){
       const id=$('#lgSchool').value; if(!id) throw 'اختاري اسم المدرسة';

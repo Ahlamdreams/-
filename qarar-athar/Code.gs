@@ -157,13 +157,15 @@ function decRow_(d) {
 function getPublicSettings() { const s = getSettings_(); return { title: s.title, slogan: s.slogan, year: s.year, ticker: s.ticker || [], types: s.types || [] }; }
 function listSchools() { return schools_().filter(s => s.active).map(s => ({ id: s.id, name: s.name })); }
 
+/* الأرقام العربية (٠١٢…) تُقبل كأرقام إنجليزية */
+const enDigits_ = v => String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, ch => ch.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, ch => ch.charCodeAt(0) - 0x6F0);
 function schoolLogin(id, code) {
   const s = schools_().find(x => x.id === String(id) && x.active);
-  if (!s || String(code).trim().toUpperCase() !== s.code.toUpperCase()) throw new Error('الرمز غير صحيح');
+  if (!s || enDigits_(code).trim().toUpperCase() !== enDigits_(s.code).trim().toUpperCase()) throw new Error('الرمز غير صحيح');
   return { token: newToken_({ role: 'school', schoolId: s.id }), school: { id: s.id, name: s.name } };
 }
 function adminLogin(code) {
-  if (String(code).trim() !== String(getSettings_().adminCode)) throw new Error('رمز المشرفة غير صحيح');
+  if (enDigits_(code).trim() !== enDigits_(getSettings_().adminCode).trim()) throw new Error('رمز المشرفة غير صحيح');
   return { token: newToken_({ role: 'admin' }) };
 }
 

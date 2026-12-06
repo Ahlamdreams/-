@@ -155,7 +155,14 @@ function decRow_(d) {
 
 /* ======================= دوال الواجهة ======================= */
 function getPublicSettings() { const s = getSettings_(); return { title: s.title, slogan: s.slogan, year: s.year, ticker: s.ticker || [], types: s.types || [] }; }
-function listSchools() { return schools_().filter(s => s.active).map(s => ({ id: s.id, name: s.name })); }
+function listSchools() { ensureSchools_(); return schools_().filter(s => s.active).map(s => ({ id: s.id, name: s.name })); }
+/* تُضاف مدارس الفريق تلقائياً مرة واحدة عند فتح الموقع (دون الحاجة لتشغيل addSchools يدوياً) */
+function ensureSchools_() {
+  const P = PropertiesService.getScriptProperties(), KEY = 'schools_added_v2';
+  if (P.getProperty(KEY)) return;
+  addSchools();
+  P.setProperty(KEY, '1');
+}
 
 /* الأرقام العربية (٠١٢…) تُقبل كأرقام إنجليزية */
 const enDigits_ = v => String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, ch => ch.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, ch => ch.charCodeAt(0) - 0x6F0);

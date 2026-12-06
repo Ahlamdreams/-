@@ -760,8 +760,14 @@ function renderAdmin(){
         <div class="fld"><label class="f">الشعار</label><input class="in" id="stSlogan" value="${h(settings.slogan)}"></div>
         <div class="fld"><label class="f">العام الدراسي</label><input class="in" id="stYear" value="${h(settings.year)}"></div>
         <div class="fld"><label class="f">أنواع القرارات (نوع في كل سطر)</label><textarea class="in" id="stTypes" rows="7">${h((settings.types||[]).join('\n'))}</textarea></div>
-        <div class="fld"><label class="f">رمز دخول المشرفة</label><input class="in" id="stAdmin" value="${h(settings.adminCode)}" style="direction:ltr"></div>
-        <button class="btn gold" onclick="saveSettings()">حفظ الإعدادات</button></div>`;
+        <button class="btn gold" onclick="saveSettings()">حفظ الإعدادات</button></div>
+      <div class="card" style="max-width:720px;margin-top:16px;border-top:5px solid var(--gold)"><h3>🔑 رمز دخول المشرفة</h3>
+        <p class="sub" style="margin-top:0">الرمز الحالي: <code id="curAdm" style="direction:ltr;display:inline-block;font-size:16px;letter-spacing:2px">••••••</code>
+          <a href="#" onclick="const c=$('#curAdm');c.textContent=c.textContent.startsWith('•')?${h(JSON.stringify(String(settings.adminCode||'')))}:'••••••';return false">إظهار / إخفاء</a></p>
+        <div class="grid g2"><div class="fld"><label class="f">الرمز الجديد</label><input class="in" id="admNew" type="password" autocomplete="new-password" style="direction:ltr;text-align:right"></div>
+          <div class="fld"><label class="f">تأكيد الرمز الجديد</label><input class="in" id="admNew2" type="password" autocomplete="new-password" style="direction:ltr;text-align:right"></div></div>
+        <p class="sub">4 أحرف أو أرقام على الأقل. بعد الحفظ يُستخدم الرمز الجديد للدخول، ويتوقف الرمز القديم.</p>
+        <button class="btn gold" onclick="changeAdminCode()">تغيير الرمز</button></div>`;
   }
   $('#app').innerHTML=`<div class="wrap"><div class="tabs">${ATABS.map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
   const z=$('#scDrop'); if(z){ z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')}); z.addEventListener('dragleave',()=>z.classList.remove('over'));
@@ -800,9 +806,16 @@ async function saveReview(id){ try{ const d=await api('adminReview',S.token,id,{
 async function saveSchool(id,name,active){ try{ const s=S.data.schools.find(x=>x.id===id); S.data.schools=await api('adminSaveSchool',S.token,{id,name:name??s.name,active}); renderAdmin(); toast('تم ✓'); }catch(e){fail(e)} }
 async function newCode(id){ if(!confirm('سيتوقف الرمز القديم عن العمل. متابعة؟')) return; try{ const c=await api('adminNewCode',S.token,id); S.data.schools.find(x=>x.id===id).code=c; renderAdmin(); toast('الرمز الجديد: '+c); }catch(e){fail(e)} }
 function copyCode(c){ navigator.clipboard&&navigator.clipboard.writeText(c); toast('نُسخ الرمز '+c); }
+async function changeAdminCode(){
+  const a=enDigits($('#admNew').value).trim(), b=enDigits($('#admNew2').value).trim();
+  if(a.length<4) return toast('الرمز يجب أن يكون 4 أحرف أو أرقام على الأقل');
+  if(a!==b) return toast('الرمزان غير متطابقين');
+  if(!confirm('تغيير رمز دخول المشرفة إلى الرمز الجديد؟')) return;
+  try{ S.data.settings=await api('adminSaveSettings',S.token,{adminCode:a}); renderAdmin(); toast('تم تغيير رمز المشرفة ✓ — استخدميه في الدخول القادم'); }catch(e){fail(e)}
+}
 async function saveSettings(){
   const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
-  try{ S.data.settings=await api('adminSaveSettings',S.token,{title:$('#stTitle').value,slogan:$('#stSlogan').value,year:$('#stYear').value,types:lines('#stTypes'),adminCode:$('#stAdmin').value.trim()||S.data.settings.adminCode});
+  try{ S.data.settings=await api('adminSaveSettings',S.token,{title:$('#stTitle').value,slogan:$('#stSlogan').value,year:$('#stYear').value,types:lines('#stTypes')});
     const s=S.data.settings; S.pub={title:s.title,slogan:s.slogan,year:s.year,types:s.types}; renderHeader(); toast('تم حفظ الإعدادات ✓'); }catch(e){fail(e)}
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.ed) closeEditor(); });

@@ -95,6 +95,16 @@ h3{font-size:16px;margin:0 0 10px}
 .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:1fr 1fr}
 @media(max-width:900px){.g4,.g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
 @media(max-width:560px){.g4,.g3{grid-template-columns:1fr}.cr-item{font-size:13.5px}}
+/* الهاتف: شريط التصميم ثابت بلا حركة، والنص كامل في المنتصف */
+@media(max-width:760px){
+  .credit{height:auto;min-height:46px;padding:7px 12px;display:flex;align-items:center;justify-content:center}
+  .cr-track{position:static;animation:none;display:block;direction:rtl;height:auto;width:100%}
+  .cr-copy{min-width:0;white-space:normal;justify-content:center;text-align:center}
+  .cr-copy+.cr-copy,.cr-copy .cr-item~*{display:none}
+  .cr-item{padding:0;font-size:12.5px;line-height:1.7}
+  .cr-item b{font-size:13px}
+  body{padding-bottom:78px}
+}
 
 .btn{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{background:var(--teal2)}

@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.11.30';
+const APP_VERSION = '2026.12.06';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -296,6 +296,8 @@ function loadConfig() {
   if (!CFG.display.v6) { CFG.display.v6 = 1; CFG.display.cast = true; }
   if (!CFG.display.castTicker) CFG.display.castTicker = 'scroll';
   if (CFG.display.showBrand == null) CFG.display.showBrand = true;
+  // شريط أبطأ وتبديل أهدأ لشريط المناوبة (أريح للعين وللمشاركة اللاسلكية) — لمرة واحدة
+  if (!CFG.display.v8) { CFG.display.v8 = 1; CFG.ticker.speed = Math.min(+CFG.ticker.speed || 90, 45); CFG.display.dutyStripSec = Math.max(+CFG.display.dutyStripSec || 7, 15); }
   // كل مشهد يبقى دقيقتين قبل أن يتغير (بطلب المدرسة) — لمرة واحدة
   if (!CFG.display.v7) { CFG.display.v7 = 1; const A = CFG.autoSlides; A.duration = 120; A.nowDuration = 120; A.durs = A.durs || {}; for (const k of ['now', 'classday', 'welcome', 'schedule', 'duty', 'subs', 'absent', 'phrase']) A.durs[k] = 120; }
   // إلغاء مشهد "توقيت اليوم" (بطلب المدرسة) — لمرة واحدة
@@ -3039,7 +3041,7 @@ const TABS = {
     const T = CFG.ticker;
     const ta = h('textarea', { onchange: e => { T.texts = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); save(); } }, T.texts.join('\n'));
     sec.append(panel('الشريط الإخباري المتحرك (أسفل الشاشة)',
-      h('div', { class: 'row' }, chk(T, 'enabled', 'إظهار الشريط'), field('العنوان', bindInput(T, 'label')), field('السرعة', bindInput(T, 'speed', { type: 'range', min: 30, max: 250 })),
+      h('div', { class: 'row' }, chk(T, 'enabled', 'إظهار الشريط'), field('العنوان', bindInput(T, 'label')), field('السرعة (يسار = أبطأ)', bindInput(T, 'speed', { type: 'range', min: 15, max: 250 }, () => updateTicker(true))),
         chk(T, 'includeDuty', 'إضافة المناوبة الحالية'), chk(T, 'includeSubs', 'إضافة حصص الاحتياط'), chk(T, 'includeAbsent', 'إضافة الغياب')),
       h('p', { class: 'hint' }, 'كل سطر = خبر:'), ta));
 

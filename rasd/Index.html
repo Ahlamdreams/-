@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رَصْد — إجازات المعلمات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4fb; --surface:#ffffff; --surface-2:#f1eef8; --line:#e6e1f0;
+  --ink:#1d1830; --ink-2:#5f5874; --ink-3:#8f88a3;
+  --brand:#5b3fd6; --brand-2:#7c5cf0; --brand-soft:#ece7ff;
+  --danger:#d33a3b; --ok:#0a7d26;
+  --t1:#257de0; --t2:#f47230; --t3:#00b894; --t4:#f2a600; --t5:#ee7fac; --t6:#008a17; --t7:#6a4ce2;
+  --radius:18px; --shadow:0 1px 2px rgba(29,24,48,.05),0 8px 24px rgba(29,24,48,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 60px}
+
+/* header */
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;margin-inline-end:auto}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--brand),#a46cf5);display:grid;place-items:center;box-shadow:0 8px 20px rgba(91,63,214,.3)}
+.logo svg{width:30px;height:30px}
+.brand h1{font-size:28px;font-weight:800;letter-spacing:-.3px;line-height:1}
+.brand p{font-size:13.5px;color:var(--ink-2);margin-top:4px}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:2px}
+.tab{border:0;background:none;padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:700;color:var(--ink-2);font-size:14.5px}
+.tab.on{background:var(--brand);color:#fff}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14.5px;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover{background:#4c32c0}
+.btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--brand-2)}
+.btn:disabled{opacity:.6;cursor:wait}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:17px;font-weight:800;margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--ink-3);margin-bottom:14px}
+.view{display:none}.view.on{display:block}
+
+/* form */
+.form-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+@media(max-width:900px){.form-grid{grid-template-columns:1fr}}
+.field{margin-bottom:16px}
+.field label.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+.field .hint{font-weight:400;color:var(--ink-3);font-size:12.5px}
+.in{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font-size:15px;outline:none;transition:border .15s}
+.in:focus{border-color:var(--brand-2);box-shadow:0 0 0 4px var(--brand-soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr 110px;gap:10px}
+@media(max-width:560px){.row2{grid-template-columns:1fr 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px;transition:all .15s}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip:hover{border-color:var(--ink-3)}
+.chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);box-shadow:inset 0 0 0 1px var(--c)}
+.chip.on::after{content:'✓';font-size:12px;color:var(--ink)}
+
+.combo{position:relative}
+.combo-list{position:absolute;inset-inline:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:260px;overflow:auto;z-index:20;display:none}
+.combo-list.open{display:block}
+.combo-list div{padding:9px 13px;cursor:pointer;font-size:14.5px}
+.combo-list div:hover,.combo-list div.act{background:var(--brand-soft)}
+.combo-list .empty{color:var(--ink-3);cursor:default}
+
+.drop{border:2px dashed #cfc6e6;border-radius:16px;background:var(--surface-2);min-height:230px;display:grid;place-items:center;text-align:center;padding:18px;cursor:pointer;position:relative;transition:all .15s;outline:none}
+.drop:hover,.drop.over,.drop:focus{border-color:var(--brand-2);background:var(--brand-soft)}
+.drop .big{font-size:15.5px;font-weight:800}
+.drop .small{font-size:13px;color:var(--ink-2);margin-top:6px}
+.drop kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:12px;font-family:inherit}
+.drop img{max-width:100%;max-height:340px;border-radius:12px;display:block;box-shadow:var(--shadow)}
+.drop .rm{position:absolute;top:10px;inset-inline-start:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-weight:700;font-size:13px;cursor:pointer;color:var(--danger)}
+.summary{margin-top:14px;background:var(--surface-2);border-radius:14px;padding:14px;font-size:14px;color:var(--ink-2)}
+.summary b{color:var(--ink)}
+
+/* dashboard */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.filters .in{width:auto;padding:8px 12px;font-size:14px}
+.filters .count{margin-inline-start:auto;color:var(--ink-3);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:16px 18px}
+.kpi .k{font-size:13px;color:var(--ink-2);font-weight:700}
+.kpi .v{font-size:32px;font-weight:800;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px;color:var(--ink-3)}
+.kpi.hero{background:linear-gradient(135deg,var(--brand),#8f5cf2);color:#fff;border:0}
+.kpi.hero .k,.kpi.hero .d{color:rgba(255,255,255,.85)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+.hbar{display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:10px;padding:5px 0;cursor:default;border-radius:8px}
+.hbar:hover{background:var(--surface-2)}
+.hbar .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px}
+.hbar .nm .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.hbar .track{height:20px;position:relative}
+.hbar .fill{height:100%;border-radius:4px 4px 4px 4px;min-width:3px;display:flex;overflow:hidden;gap:2px}
+.hbar .fill span{height:100%}
+.hbar .num{font-size:14px;font-weight:800;text-align:start;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--ink-2);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:10px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;cursor:default}
+.col .bar{width:70%;max-width:38px;background:var(--t1);border-radius:4px 4px 0 0;min-height:2px;transition:filter .15s}
+.col:hover .bar{filter:brightness(.88)}
+.col .val{font-size:12px;font-weight:800;margin-bottom:3px;color:var(--ink-2)}
+.col-labels{display:flex;gap:6px;margin-top:6px}
+.col-labels span{flex:1;text-align:center;font-size:11.5px;color:var(--ink-3)}
+
+.today-list{display:flex;flex-direction:column;gap:8px}
+.today-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:15px}
+.today-item .t{font-weight:700;font-size:14.5px}
+.today-item .s{font-size:12.5px;color:var(--ink-2)}
+.empty-state{color:var(--ink-3);font-size:14px;padding:20px 4px;text-align:center}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-size:12.5px;color:var(--ink-2);font-weight:700;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
+th:first-child{border-start-start-radius:10px}th:last-child{border-start-end-radius:10px}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#faf9fd}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--ink);white-space:nowrap}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ico{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 9px;cursor:pointer;font-size:13px;font-weight:700}
+.ico:hover{border-color:var(--brand-2)}
+.ico.del:hover{border-color:var(--danger);color:var(--danger)}
+.tbl-wrap{overflow:auto}
+
+/* tooltip */
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:8px 11px;border-radius:10px;font-size:13px;z-index:99;opacity:0;transition:opacity .1s;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#tip b{font-weight:800}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,16,36,.55);display:none;place-items:center;z-index:50;padding:20px;backdrop-filter:blur(3px)}
+.modal.open{display:grid}
+.modal .box{background:#fff;border-radius:20px;max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal.img .box{max-width:min(1000px,96vw);padding:12px;text-align:center}
+.modal.img img{max-width:100%;max-height:80vh;border-radius:12px}
+.t-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.t-list span{background:var(--surface-2);border-radius:999px;padding:4px 6px 4px 12px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.t-list button{border:0;background:none;cursor:pointer;color:var(--ink-3);font-size:15px;line-height:1;padding:0 4px}
+.t-list button:hover{color:var(--danger)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;opacity:0;transition:all .25s;z-index:100}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.banner{background:#fff8e6;border:1px solid #f2d68a;color:#6b5100;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px;display:none}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:200;font-weight:700;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="loading" id="loading">جارٍ تحميل البيانات…</div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8.5 15.5l2.2 2.2 4.8-4.8"/></svg></div>
+      <div><h1>رَصْد</h1><p>سجل إجازات وزيارات المعلمات — بنظرة واحدة</p></div>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-v="dash">لوحة الإحصائيات</button>
+      <button class="tab" data-v="new">تسجيل جديد</button>
+    </nav>
+    <button class="btn ghost" id="btnTeachers">👩‍🏫 المعلمات</button>
+  </header>
+
+  <div class="banner" id="demoBanner">وضع التجربة: البيانات تُحفظ في هذا المتصفح فقط. عند تشغيل الصفحة من Google Apps Script تُحفظ في جدول Google وتُرفع الصور إلى Drive.</div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view on" id="v-dash">
+    <div class="filters">
+      <select class="in" id="fPeriod">
+        <option value="all">كل الفترات</option>
+        <option value="month" selected>هذا الشهر</option>
+        <option value="3m">آخر 3 أشهر</option>
+        <option value="year">هذه السنة</option>
+      </select>
+      <select class="in" id="fType"><option value="">كل الأنواع</option></select>
+      <select class="in" id="fTeacher"><option value="">كل المعلمات</option></select>
+      <span class="count" id="fCount"></span>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi hero"><div class="k">غائبات اليوم</div><div class="v" id="kToday">0</div><div class="d" id="kTodayD"></div></div>
+      <div class="card kpi"><div class="k">عدد الطلبات</div><div class="v" id="kCount">0</div><div class="d">في الفترة المختارة</div></div>
+      <div class="card kpi"><div class="k">مجموع أيام الغياب</div><div class="v" id="kDays">0</div><div class="d">أيام عمل</div></div>
+      <div class="card kpi"><div class="k">النوع الأكثر</div><div class="v" id="kTop" style="font-size:24px">—</div><div class="d" id="kTopD"></div></div>
+      <div class="card kpi"><div class="k">معلمات لديهن إجازات</div><div class="v" id="kTeachers">0</div><div class="d" id="kTeachersD"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>الأيام حسب نوع الإجازة</h2>
+        <div class="sub">مجموع أيام العمل لكل نوع</div>
+        <div id="chType"></div>
+      </div>
+      <div class="card">
+        <h2>المعلمات الأكثر غياباً</h2>
+        <div class="sub">مجموع الأيام لكل معلمة، مقسّمة حسب النوع</div>
+        <div id="chTeacher"></div>
+        <div class="legend" id="chTeacherLegend"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>الحركة الشهرية</h2>
+        <div class="sub">أيام الغياب في آخر 12 شهراً (لا يتأثر بفلتر الفترة)</div>
+        <div class="cols" id="chMonth"></div>
+        <div class="col-labels" id="chMonthL"></div>
+      </div>
+      <div class="card">
+        <h2>غائبات اليوم والأيام القادمة</h2>
+        <div class="sub">إجازات تشمل اليوم أو تبدأ خلال 7 أيام</div>
+        <div class="today-list" id="todayList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div><h2>السجل</h2><div class="sub" style="margin:0">كل الطلبات في الفترة المختارة</div></div>
+        <input class="in" id="search" placeholder="🔍 بحث بالاسم أو الملاحظة…" style="width:240px;margin-inline-start:auto">
+        <button class="btn ghost" id="btnCsv">⬇ تصدير Excel</button>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>المعلمة</th><th>النوع</th><th>من</th><th>إلى</th><th>الأيام</th><th>تاريخ الاعتماد</th><th>ملاحظات</th><th>المرفق</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ============ NEW RECORD ============ -->
+  <section class="view" id="v-new">
+    <div class="form-grid">
+      <div class="card">
+        <h2>تسجيل إجازة أو زيارة</h2>
+        <div class="sub">اختاري المعلمة والنوع والتواريخ، ثم أرفقي صورة الطلب أو المعتمد</div>
+
+        <div class="field">
+          <label class="lbl">المعلمة</label>
+          <div class="combo">
+            <input class="in" id="teacherIn" placeholder="اكتبي للبحث أو اختاري من القائمة…" autocomplete="off">
+            <div class="combo-list" id="teacherList"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">النوع <span class="hint">— اضغطي لاختيار النوع</span></label>
+          <div class="chips" id="typeChips"></div>
+          <input class="in" id="typeNote" placeholder="اكتبي النوع أو تفصيلاً إضافياً (اختياري)" style="margin-top:10px">
+        </div>
+
+        <div class="field">
+          <label class="lbl">الفترة</label>
+          <div class="row2">
+            <div><div class="hint" style="margin-bottom:4px">من تاريخ</div><input type="date" class="in" id="dFrom"></div>
+            <div><div class="hint" style="margin-bottom:4px">إلى تاريخ</div><input type="date" class="in" id="dTo"></div>
+            <div><div class="hint" style="margin-bottom:4px">عدد الأيام</div><input type="number" min="0" step="0.5" class="in" id="dDays"></div>
+          </div>
+          <div class="hint" style="margin-top:6px">يُحسب عدد الأيام تلقائياً بدون الجمعة والسبت، ويمكنك تعديله.</div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">تاريخ الاعتماد</label>
+          <input type="date" class="in" id="dApproved">
+        </div>
+
+        <div class="field">
+          <label class="lbl">ملاحظات <span class="hint">(اختياري)</span></label>
+          <textarea class="in" id="notes" rows="2" placeholder="مثال: زيارة مستشفى، مرافقة والدتها…"></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="btn primary" id="btnSave">💾 حفظ السجل</button>
+          <button class="btn ghost" id="btnReset">مسح الحقول</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>المرفق</h2>
+        <div class="sub">صورة الطلب، التقرير الطبي، أو لقطة شاشة للاعتماد</div>
+        <div class="drop" id="drop" tabindex="0">
+          <div id="dropEmpty">
+            <div style="font-size:40px">🖼️</div>
+            <div class="big">الصقي الصورة هنا <span dir="ltr"><kbd>Ctrl</kbd> + <kbd>V</kbd></span></div>
+            <div class="small">أو اسحبيها وأفلتيها، أو اضغطي لاختيار ملف</div>
+            <div class="small" style="margin-top:10px">تلميح: صوّري الشاشة بـ <span dir="ltr"><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></span> ثم الصقي مباشرة</div>
+          </div>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="summary" id="summary"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- teachers modal -->
+<div class="modal" id="mTeachers"><div class="box">
+  <h2 style="font-size:19px;font-weight:800">قائمة المعلمات</h2>
+  <div class="sub" style="color:var(--ink-3);font-size:13px;margin:4px 0 12px">الصقي الأسماء من Excel أو Word — اسم في كل سطر</div>
+  <textarea class="in" id="tNames" rows="6" placeholder="أ. فاطمة الأحمد&#10;أ. سلمى محمد&#10;أ. هند علي"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn primary" id="btnAddT">إضافة الأسماء</button>
+    <button class="btn ghost" data-close>إغلاق</button>
+  </div>
+  <div style="margin-top:16px;font-weight:700;font-size:14px">المسجّلات (<span id="tCount">0</span>)</div>
+  <div class="t-list" id="tList"></div>
+</div></div>
+
+<div class="modal img" id="mImg"><div class="box"><img id="imgFull" alt="المرفق"><div style="margin-top:8px"><button class="btn ghost" data-close>إغلاق</button></div></div></div>
+
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== types ===================== */
+const TYPES = [
+  {k:'مرضية',  c:'var(--t1)'},
+  {k:'طارئة',  c:'var(--t2)'},
+  {k:'اعتيادية',c:'var(--t3)'},
+  {k:'زيارة',  c:'var(--t4)'},
+  {k:'مرافقة مريض',c:'var(--t5)'},
+  {k:'أمومة',  c:'var(--t6)'},
+  {k:'أخرى',   c:'var(--t7)'}
+];
+const typeColor = k => (TYPES.find(t=>t.k===k)||TYPES[TYPES.length-1]).c;
+
+/* ===================== backend bridge ===================== */
+const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const LS_KEY = 'rasd-data-v1';
+function local(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {teachers:[],records:[]}; }catch(e){ return {teachers:[],records:[]}; } }
+function localSave(d){ localStorage.setItem(LS_KEY, JSON.stringify(d)); return d; }
+const api = {
+  call(fn, ...args){
+    if (GAS) return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+    return Promise.resolve(this.local[fn](...args));
+  },
+  local:{
+    getData(){ return local(); },
+    addTeachers(names){ const d=local(); const s=new Set(d.teachers.map(t=>t.name)); names.forEach(n=>{n=n.trim(); if(n&&!s.has(n)){s.add(n); d.teachers.push({name:n,dept:''});}}); return localSave(d); },
+    removeTeacher(name){ const d=local(); d.teachers=d.teachers.filter(t=>t.name!==name); return localSave(d); },
+    saveRecord(r){ const d=local(); const id=Math.random().toString(36).slice(2,10); const rec={...r,id,createdAt:new Date().toISOString(),fileId:r.image?('local-'+id):''}; if(r.image) localStorage.setItem('rasd-img-'+id, r.image); delete rec.image; d.records.push(rec); return localSave(d); },
+    deleteRecord(id){ const d=local(); d.records=d.records.filter(r=>r.id!==id); localStorage.removeItem('rasd-img-'+id); return localSave(d); },
+    getAttachment(fid){ return localStorage.getItem('rasd-img-'+fid.replace('local-','')); }
+  }
+};
+
+/* ===================== state & helpers ===================== */
+let DATA = {teachers:[], records:[]};
+let form = {teacher:'', type:'', image:null};
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => { const z=new Date(d.getTime()-d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); };
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const today = () => iso(new Date());
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fmt = s => { if(!s) return '—'; const d=parse(s); return `${d.getDate()} ${AR_MONTHS[d.getMonth()]}`; };
+const fmtY = s => { if(!s) return '—'; const d=parse(s); return `${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+function workdays(a,b){ if(!a) return 0; b=b||a; let d=parse(a), e=parse(b), n=0; if(e<d) return 0; while(d<=e){ const w=d.getDay(); if(w!==5&&w!==6) n++; d.setDate(d.getDate()+1);} return n; }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+const AV_COLORS=['#5b3fd6','#257de0','#0a8f76','#c2571d','#b8437a','#3b7d1a','#7a5a00'];
+const avColor = n => AV_COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AV_COLORS.length];
+const initial = n => n.replace(/^(أ\.|أ\/|الأستاذة|أستاذة)\s*/,'').trim().charAt(0) || '؟';
+
+/* tooltip */
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{
+  const el=e.target.closest('[data-tip]');
+  if(!el){ tip.style.opacity=0; return; }
+  tip.innerHTML=el.dataset.tip; tip.style.opacity=1;
+  const w=tip.offsetWidth, h=tip.offsetHeight;
+  tip.style.left=Math.min(window.innerWidth-w-8, Math.max(8,e.clientX-w/2))+'px';
+  tip.style.top=(e.clientY-h-14<8? e.clientY+18 : e.clientY-h-14)+'px';
+});
+
+/* ===================== tabs ===================== */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  if(v==='new') setTimeout(()=>$('#teacherIn').focus(),50);
+}
+
+/* ===================== teacher combo ===================== */
+const tIn=$('#teacherIn'), tList=$('#teacherList');
+let comboIdx=-1;
+function renderCombo(){
+  const q=tIn.value.trim();
+  const items=DATA.teachers.map(t=>t.name).filter(n=>!q||n.includes(q));
+  comboIdx=-1;
+  tList.innerHTML = items.length ? items.map(n=>`<div data-n="${esc(n)}">${esc(n)}</div>`).join('')
+    : `<div class="empty">${DATA.teachers.length?'لا توجد نتيجة — سيُضاف الاسم كما كتبتِه':'لا توجد أسماء بعد — أضيفيها من زر «المعلمات»'}</div>`;
+  tList.classList.add('open');
+}
+tIn.addEventListener('focus',renderCombo);
+tIn.addEventListener('input',()=>{form.teacher=tIn.value.trim(); renderCombo(); updateSummary();});
+tIn.addEventListener('keydown',e=>{
+  const opts=[...tList.querySelectorAll('[data-n]')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); comboIdx=(comboIdx+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length; opts.forEach((o,i)=>o.classList.toggle('act',i===comboIdx)); opts[comboIdx]?.scrollIntoView({block:'nearest'}); }
+  if(e.key==='Enter'&&opts[comboIdx]){ e.preventDefault(); pickTeacher(opts[comboIdx].dataset.n); }
+  if(e.key==='Escape') tList.classList.remove('open');
+});
+tList.addEventListener('mousedown',e=>{ const o=e.target.closest('[data-n]'); if(o){ e.preventDefault(); pickTeacher(o.dataset.n);} });
+tIn.addEventListener('blur',()=>setTimeout(()=>tList.classList.remove('open'),120));
+function pickTeacher(n){ tIn.value=n; form.teacher=n; tList.classList.remove('open'); updateSummary(); }
+
+/* ===================== type chips ===================== */
+$('#typeChips').innerHTML = TYPES.map(t=>`<button type="button" class="chip" style="--c:${t.c}" data-k="${t.k}"><span class="dot" style="background:${t.c}"></span>${t.k}</button>`).join('');
+$('#typeChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  form.type = form.type===c.dataset.k ? '' : c.dataset.k;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.k===form.type));
+  if(form.type==='أخرى') $('#typeNote').focus();
+  updateSummary();
+});
+$('#typeNote').addEventListener('input',updateSummary);
+
+/* ===================== dates ===================== */
+let daysTouched=false;
+function recalcDays(){
+  const a=$('#dFrom').value, b=$('#dTo').value;
+  if(a && b && b<a) $('#dTo').value=a;
+  if(!daysTouched) $('#dDays').value = a ? workdays(a, $('#dTo').value||a) : '';
+  updateSummary();
+}
+$('#dFrom').addEventListener('change',()=>{ if(!$('#dTo').value) $('#dTo').value=$('#dFrom').value; recalcDays(); });
+$('#dTo').addEventListener('change',recalcDays);
+$('#dDays').addEventListener('input',()=>{daysTouched=true; updateSummary();});
+$('#dApproved').addEventListener('change',updateSummary);
+
+/* ===================== image: paste / drop / pick ===================== */
+const drop=$('#drop');
+drop.addEventListener('click',e=>{ if(e.target.closest('.rm')) return; if(!form.image) $('#file').click(); else openImage(form.image); });
+drop.addEventListener('keydown',e=>{ if(e.key==='Enter') $('#file').click(); });
+$('#file').addEventListener('change',e=>{ const f=e.target.files[0]; if(f) loadImage(f); e.target.value=''; });
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{ const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/')); if(f) loadImage(f); });
+document.addEventListener('paste',e=>{
+  if(!$('#v-new').classList.contains('on')) return;
+  const item=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+  if(item){ e.preventDefault(); loadImage(item.getAsFile()); }
+});
+function loadImage(file){
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{
+    // تصغير الصورة لتسريع الرفع مع الحفاظ على الوضوح
+    const MAX=1800, s=Math.min(1, MAX/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas'); cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s);
+    const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
+    form.image=cv.toDataURL('image/jpeg',0.88); URL.revokeObjectURL(url); renderDrop(); toast('تم إرفاق الصورة ✓');
+  };
+  img.src=url;
+}
+function renderDrop(){
+  const old=drop.querySelector('.preview'); if(old) old.remove();
+  $('#dropEmpty').style.display=form.image?'none':'';
+  if(form.image){
+    const w=document.createElement('div'); w.className='preview';
+    w.innerHTML=`<img src="${form.image}" alt="المرفق"><button class="rm" type="button">✕ إزالة</button>`;
+    w.querySelector('.rm').onclick=e=>{e.stopPropagation(); form.image=null; renderDrop();};
+    drop.appendChild(w);
+  }
+  updateSummary();
+}
+
+function updateSummary(){
+  const days=$('#dDays').value, a=$('#dFrom').value, b=$('#dTo').value;
+  const typeTxt=[form.type,$('#typeNote').value.trim()].filter(Boolean).join(' — ');
+  $('#summary').innerHTML = `<div>المعلمة: <b>${esc(form.teacher)||'—'}</b></div>
+    <div>النوع: <b>${esc(typeTxt)||'—'}</b></div>
+    <div>الفترة: <b>${a?fmtY(a):'—'}${b&&b!==a?' ← '+fmtY(b):''}</b> ${days?`(<b>${days}</b> يوم)`:''}</div>
+    <div>الاعتماد: <b>${fmtY($('#dApproved').value)}</b> · المرفق: <b>${form.image?'✓ مرفق':'لا يوجد'}</b></div>`;
+}
+
+function resetForm(){
+  form={teacher:'',type:'',image:null}; daysTouched=false;
+  ['#teacherIn','#typeNote','#dFrom','#dTo','#dDays','#notes'].forEach(s=>$(s).value='');
+  $('#dApproved').value=today();
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  renderDrop();
+}
+$('#btnReset').onclick=resetForm;
+
+$('#btnSave').onclick=async()=>{
+  const teacher=tIn.value.trim(), type=form.type||($('#typeNote').value.trim()?'أخرى':'');
+  if(!teacher) return toast('اختاري المعلمة أولاً'), tIn.focus();
+  if(!type) return toast('اختاري نوع الإجازة');
+  if(!$('#dFrom').value) return toast('حدّدي تاريخ البداية'), $('#dFrom').focus();
+  const rec={teacher, type, typeNote:$('#typeNote').value.trim(), from:$('#dFrom').value, to:$('#dTo').value||$('#dFrom').value,
+    days:Number($('#dDays').value)||0, approvedOn:$('#dApproved').value, notes:$('#notes').value.trim(), image:form.image};
+  const btn=$('#btnSave'); btn.disabled=true; btn.textContent='جارٍ الحفظ…';
+  try{
+    if(!DATA.teachers.some(t=>t.name===teacher)) await api.call('addTeachers',[teacher]);
+    DATA = await api.call('saveRecord', rec);
+    toast('تم حفظ السجل بنجاح ✓'); resetForm(); renderAll(); show('dash');
+  }catch(err){ toast('تعذّر الحفظ: '+(err.message||err)); }
+  finally{ btn.disabled=false; btn.textContent='💾 حفظ السجل'; }
+};
+
+/* ===================== teachers modal ===================== */
+$('#btnTeachers').onclick=()=>{ renderTeachers(); $('#mTeachers').classList.add('open'); };
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('[data-close]')) m.classList.remove('open'); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')); });
+function renderTeachers(){
+  $('#tCount').textContent=DATA.teachers.length;
+  $('#tList').innerHTML = DATA.teachers.map(t=>`<span>${esc(t.name)}<button title="حذف" data-rm="${esc(t.name)}">×</button></span>`).join('') || '<div class="empty-state">لا توجد أسماء بعد</div>';
+}
+$('#btnAddT').onclick=async()=>{
+  const names=$('#tNames').value.split(/\r?\n|،|,|\t/).map(s=>s.trim()).filter(Boolean);
+  if(!names.length) return toast('اكتبي أو الصقي الأسماء أولاً');
+  DATA=await api.call('addTeachers',names); $('#tNames').value=''; renderTeachers(); renderAll(); toast(`تمت إضافة الأسماء ✓`);
+};
+$('#tList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rm]'); if(!b) return;
+  if(!confirm(`حذف «${b.dataset.rm}» من القائمة؟ (لن تُحذف سجلاتها)`)) return;
+  DATA=await api.call('removeTeacher',b.dataset.rm); renderTeachers(); renderAll();
+});
+
+/* ===================== image viewer ===================== */
+function openImage(src){ $('#imgFull').src=src; $('#mImg').classList.add('open'); }
+const imgCache={};
+async function viewAttachment(fid){
+  try{
+    if(!imgCache[fid]){ toast('جارٍ فتح المرفق…'); imgCache[fid]=await api.call('getAttachment',fid); }
+    if(imgCache[fid]) openImage(imgCache[fid]); else toast('المرفق غير متاح');
+  }catch(e){ toast('تعذّر فتح المرفق'); }
+}
+
+/* ===================== dashboard ===================== */
+['#fPeriod','#fType','#fTeacher'].forEach(s=>$(s).addEventListener('change',renderDash));
+$('#search').addEventListener('input',renderTable);
+
+function periodRange(){
+  const v=$('#fPeriod').value, n=new Date();
+  if(v==='month') return [iso(new Date(n.getFullYear(),n.getMonth(),1)), iso(new Date(n.getFullYear(),n.getMonth()+1,0))];
+  if(v==='3m') return [iso(new Date(n.getFullYear(),n.getMonth()-2,1)), iso(new Date(n.getFullYear(),n.getMonth()+1,0))];
+  if(v==='year') return [`${n.getFullYear()}-01-01`,`${n.getFullYear()}-12-31`];
+  return ['0000-01-01','9999-12-31'];
+}
+function filtered(ignorePeriod){
+  const [a,b]=periodRange(), ty=$('#fType').value, te=$('#fTeacher').value;
+  return DATA.records.filter(r=>(ignorePeriod||(r.from<=b&&(r.to||r.from)>=a)) && (!ty||r.type===ty) && (!te||r.teacher===te));
+}
+
+function renderFilters(){
+  const keep=[$('#fType').value,$('#fTeacher').value];
+  $('#fType').innerHTML='<option value="">كل الأنواع</option>'+TYPES.map(t=>`<option>${t.k}</option>`).join('');
+  const names=[...new Set([...DATA.teachers.map(t=>t.name),...DATA.records.map(r=>r.teacher)])].sort((a,b)=>a.localeCompare(b,'ar'));
+  $('#fTeacher').innerHTML='<option value="">كل المعلمات</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');
+  $('#fType').value=keep[0]; $('#fTeacher').value=keep[1];
+}
+
+function renderAll(){ renderFilters(); renderDash(); }
+
+function renderDash(){
+  const rows=filtered(), t=today();
+  $('#fCount').textContent = `${rows.length} سجل`;
+  const days=rows.reduce((s,r)=>s+(+r.days||0),0);
+  $('#kCount').textContent=rows.length;
+  $('#kDays').textContent=+days.toFixed(1);
+  const tset=new Set(rows.map(r=>r.teacher));
+  $('#kTeachers').textContent=tset.size;
+  $('#kTeachersD').textContent = DATA.teachers.length? `من أصل ${DATA.teachers.length} معلمة` : '';
+  const onToday=DATA.records.filter(r=>r.from<=t && (r.to||r.from)>=t);
+  $('#kToday').textContent=onToday.length;
+  $('#kTodayD').textContent=fmtY(t);
+
+  // by type
+  const byType={}; rows.forEach(r=>byType[r.type]=(byType[r.type]||0)+(+r.days||0));
+  const typeRows=TYPES.map(x=>({k:x.k,c:x.c,v:byType[x.k]||0, n:rows.filter(r=>r.type===x.k).length})).filter(x=>x.n>0).sort((a,b)=>b.v-a.v);
+  const top=typeRows[0];
+  $('#kTop').textContent= top? top.k : '—';
+  $('#kTopD').textContent= top? `${top.n} طلب · ${+top.v.toFixed(1)} يوم` : '';
+  const maxT=Math.max(1,...typeRows.map(x=>x.v));
+  $('#chType').innerHTML = typeRows.length ? typeRows.map(x=>`
+    <div class="hbar" data-tip="<b>${x.k}</b><br>${+x.v.toFixed(1)} يوم · ${x.n} طلب">
+      <div class="nm"><span class="dot" style="background:${x.c}"></span>${x.k}</div>
+      <div class="track"><div class="fill" style="width:${x.v/maxT*100}%"><span style="flex:1;background:${x.c}"></span></div></div>
+      <div class="num">${+x.v.toFixed(1)}</div>
+    </div>`).join('') : '<div class="empty-state">لا توجد بيانات في هذه الفترة</div>';
+
+  // by teacher (stacked by type)
+  const byT={}; rows.forEach(r=>{ const o=byT[r.teacher]||(byT[r.teacher]={total:0,parts:{}}); o.total+=(+r.days||0); o.parts[r.type]=(o.parts[r.type]||0)+(+r.days||0); });
+  const tRows=Object.entries(byT).sort((a,b)=>b[1].total-a[1].total).slice(0,8);
+  const maxP=Math.max(1,...tRows.map(([,o])=>o.total));
+  $('#chTeacher').innerHTML = tRows.length ? tRows.map(([n,o])=>{
+    const parts=TYPES.filter(x=>o.parts[x.k]);
+    const tipTxt=`<b>${esc(n)}</b><br>`+parts.map(x=>`${x.k}: ${+o.parts[x.k].toFixed(1)} يوم`).join('<br>');
+    return `<div class="hbar" data-tip="${esc(tipTxt)}">
+      <div class="nm" title="${esc(n)}">${esc(n)}</div>
+      <div class="track"><div class="fill" style="width:${o.total/maxP*100}%">${parts.map(x=>`<span style="flex:${o.parts[x.k]};background:${x.c}"></span>`).join('')}</div></div>
+      <div class="num">${+o.total.toFixed(1)}</div></div>`;
+  }).join('') : '<div class="empty-state">لا توجد بيانات في هذه الفترة</div>';
+  const usedTypes=TYPES.filter(x=>rows.some(r=>r.type===x.k));
+  $('#chTeacherLegend').innerHTML = usedTypes.length>1 ? usedTypes.map(x=>`<span><i style="background:${x.c}"></i>${x.k}</span>`).join('') : '';
+
+  // monthly (last 12 months, respects type/teacher filters)
+  const all=filtered(true), n=new Date(), months=[];
+  for(let i=11;i>=0;i--){ const d=new Date(n.getFullYear(),n.getMonth()-i,1); months.push({key:iso(d).slice(0,7), label:AR_MONTHS[d.getMonth()], y:d.getFullYear(), v:0, c:0}); }
+  all.forEach(r=>{ const m=months.find(x=>x.key===r.from.slice(0,7)); if(m){ m.v+=(+r.days||0); m.c++; } });
+  const maxM=Math.max(1,...months.map(m=>m.v));
+  $('#chMonth').innerHTML = months.map((m,i)=>`<div class="col" data-tip="<b>${m.label} ${m.y}</b><br>${+m.v.toFixed(1)} يوم · ${m.c} طلب">
+      ${m.v&&(i===11||m.v===maxM)?`<div class="val">${+m.v.toFixed(1)}</div>`:''}
+      <div class="bar" style="height:${m.v/maxM*85}%;${i===11?'':'background:#84b9f3'}"></div></div>`).join('');
+  $('#chMonthL').innerHTML = months.map(m=>`<span>${m.label.slice(0,3)}</span>`).join('');
+
+  // today & upcoming
+  const in7=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()+7));
+  const up=DATA.records.filter(r=>(r.to||r.from)>=t && r.from<=in7).sort((a,b)=>a.from.localeCompare(b.from));
+  $('#todayList').innerHTML = up.length ? up.slice(0,7).map(r=>{
+    const now=r.from<=t;
+    return `<div class="today-item"><div class="av" style="background:${avColor(r.teacher)}">${esc(initial(r.teacher))}</div>
+      <div style="flex:1;min-width:0"><div class="t">${esc(r.teacher)}</div>
+      <div class="s">${now?'غائبة الآن':'تبدأ '+fmt(r.from)} · حتى ${fmt(r.to||r.from)}</div></div>
+      <span class="tag" style="--c:${typeColor(r.type)}"><i></i>${esc(r.type)}</span></div>`;
+  }).join('') : '<div class="empty-state">🎉 لا توجد غيابات اليوم أو خلال الأسبوع القادم</div>';
+
+  renderTable();
+}
+
+function renderTable(){
+  const q=$('#search').value.trim();
+  const rows=filtered().filter(r=>!q||[r.teacher,r.type,r.typeNote,r.notes].join(' ').includes(q))
+    .sort((a,b)=>b.from.localeCompare(a.from));
+  $('#tbody').innerHTML = rows.length ? rows.map(r=>`<tr>
+    <td style="font-weight:700">${esc(r.teacher)}</td>
+    <td><span class="tag" style="--c:${typeColor(r.type)}"><i></i>${esc(r.type)}</span>${r.typeNote?`<div style="font-size:12px;color:var(--ink-3);margin-top:3px">${esc(r.typeNote)}</div>`:''}</td>
+    <td style="white-space:nowrap">${fmtY(r.from)}</td>
+    <td style="white-space:nowrap">${fmtY(r.to)}</td>
+    <td style="font-weight:800">${r.days}</td>
+    <td style="white-space:nowrap">${fmtY(r.approvedOn)}</td>
+    <td style="max-width:220px;color:var(--ink-2)">${esc(r.notes)}</td>
+    <td>${r.fileId?`<button class="ico" data-img="${esc(r.fileId)}">🖼️ عرض</button>`:'<span style="color:var(--ink-3)">—</span>'}</td>
+    <td><button class="ico del" data-del="${esc(r.id)}" title="حذف">🗑</button></td></tr>`).join('')
+    : `<tr><td colspan="9"><div class="empty-state">لا توجد سجلات — ابدئي من «تسجيل جديد»</div></td></tr>`;
+}
+$('#tbody').addEventListener('click',async e=>{
+  const im=e.target.closest('[data-img]'); if(im) return viewAttachment(im.dataset.img);
+  const d=e.target.closest('[data-del]');
+  if(d && confirm('حذف هذا السجل ومرفقه نهائياً؟')){ DATA=await api.call('deleteRecord',d.dataset.del); renderAll(); toast('تم الحذف'); }
+});
+
+$('#btnCsv').onclick=()=>{
+  const rows=filtered();
+  const head=['المعلمة','النوع','تفصيل','من','إلى','الأيام','تاريخ الاعتماد','ملاحظات'];
+  const csv=[head,...rows.map(r=>[r.teacher,r.type,r.typeNote,r.from,r.to,r.days,r.approvedOn,r.notes])]
+    .map(l=>l.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`رصد-الإجازات-${today()}.csv`; a.click();
+};
+
+/* ===================== boot ===================== */
+(async()=>{
+  if(!GAS) $('#demoBanner').style.display='block';
+  try{ DATA = await api.call('getData'); }
+  catch(e){ toast('تعذّر تحميل البيانات: '+(e.message||e)); }
+  resetForm(); renderAll();
+  $('#loading').remove();
+})();
+</script>
+</body>
+</html>

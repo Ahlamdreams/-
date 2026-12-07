@@ -1,5 +1,5 @@
 /**
- * توزيع المراقبة — تطبيق ويب على Google Apps Script
+ * توزيع المراقب الذكي — تطبيق ويب على Google Apps Script
  * الملفات المطلوبة في المشروع: Code.gs (هذا الملف) و index.html
  * البيانات تُحفظ في ملف JSON على Google Drive لصاحب السكريبت، فتظهر نفسها من أي جهاز.
  */
@@ -7,7 +7,7 @@ const DATA_FILE_KEY = 'EXAM_PROCTORING_DATA_FILE_ID';
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('توزيع المراقبة')
+    .setTitle('توزيع المراقب الذكي')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 

@@ -16,7 +16,15 @@ const LOG_HEADERS = ['المعرّف', 'تاريخ التسجيل', 'المعل�
   'من تاريخ', 'إلى تاريخ', 'عدد الأيام', 'تاريخ الاعتماد', 'ملاحظات', 'معرّف المرفق', 'رابط المرفق'];
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
+  // يقبل اسم ملف الواجهة بأكثر من شكل: Index أو index أو Index.html
+  let page = null;
+  for (const name of ['Index', 'index', 'Index.html', 'index.html', 'رصد']) {
+    try { page = HtmlService.createHtmlOutputFromFile(name); break; } catch (e) {}
+  }
+  if (!page) {
+    return HtmlService.createHtmlOutput('<h2 dir="rtl" style="font-family:sans-serif">لم يُعثر على ملف الواجهة. أنشئي ملف HTML باسم Index والصقي فيه كود Index.html.</h2>');
+  }
+  return page
     .setTitle('رَصْد — إجازات المعلمات')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);

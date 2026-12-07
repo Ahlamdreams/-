@@ -46,6 +46,7 @@ const defaults = () => ({
     halls: Array.from({ length: 10 }, (_, i) => ({ name: 'قاعة ' + (i + 1), per: 2 })), perHall: 2,
     blockSame: true, blockNext: true, avoidExtra: 1, maxPer: 0, onePerDay: true, floorCounts: true, floorAuto: 0,
     weekend: [5, 6],
+    skillOn: true, skillExtra: 1, subjQuota: {}, skillSubj: {},
   },
   teachers: [], exams: [], days: {}, excuses: {}, plan: null, correction: {},
 });
@@ -103,6 +104,7 @@ function renderSettings() {
   $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_avoidExtra').value = s.avoidExtra;
   $('#s_maxPer').value = s.maxPer; $('#s_onePerDay').checked = s.onePerDay; $('#s_floorCounts').checked = s.floorCounts; $('#s_floorAuto').value = s.floorAuto;
   $('#hallsList').innerHTML = s.halls.map((h, i) => `<div class="hall"><input data-hn="${i}" value="${esc(h.name)}"><select data-hp="${i}"><option value="1"${h.per == 1 ? ' selected' : ''}>1</option><option value="2"${h.per == 2 ? ' selected' : ''}>2</option></select></div>`).join('');
+  renderSubjQuota();
   $('#weekendBox').innerHTML = DAYS.map((d, i) => `<label><input type="checkbox" data-wk="${i}"${s.weekend.includes(i) ? ' checked' : ''}> ${d}</label>`).join('');
   renderHeader();
 }
@@ -946,6 +948,60 @@ $('#xTable').addEventListener('click', e => {
   save(); renderExcuses();
 });
 
+/* ============================ أيام المراقبة حسب المادة ============================ */
+const SKILL_RE = /فن|بصري|موسيق|بدني|رياضيه$|الرياضه|تقني|معلومات|حاسوب|حاسب|مهارات|حياتي|تشكيل|اقتصاد منزلي/;
+const subjKey = t => (t.subject || '').trim() || 'بدون مادة';
+function isSkill(subj) { const o = S.settings.skillSubj?.[subj]; return o != null ? o : subj !== 'بدون مادة' && SKILL_RE.test(norm(subj)); }
+function autoFloorOf(x) {
+  const s = S.settings;
+  return !floorNamesOn(x.date).length && s.floorAuto > 0 && (x.period === [...new Set(S.exams.filter(e => e.date === x.date).map(e => e.period || '1'))].sort()[0]) ? +s.floorAuto : 0;
+}
+/* عدد الأيام المستهدف لكل معلمة: مخصص للمعلمة ← مخصص للمادة ← المواد المهارية (المعدل + زيادة) ← الباقي بالتساوي */
+function planTargets() {
+  const s = S.settings, pool = S.teachers.filter(t => !t.exempt && t.name.trim()), sess = sessions();
+  let N = sess.reduce((a, x) => a + hallsFor(x.date).reduce((b, h) => b + (+h.per || 1), 0) + autoFloorOf(x), 0);
+  if (s.floorCounts) for (const d of examDates()) N += floorTeacherIds(d).filter(id => pool.some(t => t.id === id)).length;
+  const q = {}, kind = {};
+  pool.forEach(t => { const v = +t.quota > 0 ? +t.quota : +(s.subjQuota?.[subjKey(t)]) > 0 ? +s.subjQuota[subjKey(t)] : 0; if (v) { q[t.id] = v; kind[t.id] = +t.quota > 0 ? 'teacher' : 'subject'; } });
+  const rest = pool.filter(t => !q[t.id]), F = Object.values(q).reduce((a, b) => a + b, 0);
+  const avgAll = rest.length ? Math.max(0, N - F) / rest.length : 0;
+  const skills = s.skillOn ? rest.filter(t => isSkill(subjKey(t))) : [];
+  if (skills.length && skills.length < rest.length) {
+    const sq = Math.max(1, Math.round(avgAll) + (+s.skillExtra || 0));
+    skills.forEach(t => { q[t.id] = sq; kind[t.id] = 'skill'; });
+  }
+  const regular = rest.filter(t => !q[t.id]), F2 = Object.values(q).reduce((a, b) => a + b, 0);
+  return { N, q, kind, avg: regular.length ? Math.max(0, N - F2) / regular.length : 0, pool };
+}
+function renderSubjQuota() {
+  const s = S.settings, box = $('#sqBox'); if (!box) return;
+  $('#s_skillOn').checked = !!s.skillOn; $('#s_skillExtra').value = s.skillExtra;
+  if (!S.teachers.length) { box.innerHTML = '<p class="hint">أضيفي المعلمات أولا\u064B لتظهر هنا موادهن.</p>'; return; }
+  const T = planTargets(), L = S.plan ? computeLoads() : null, groups = {};
+  S.teachers.filter(t => !t.exempt && t.name.trim()).forEach(t => (groups[subjKey(t)] ??= []).push(t));
+  const names = Object.keys(groups).sort((a, b) => isSkill(b) - isSkill(a) || a.localeCompare(b, 'ar'));
+  box.innerHTML = `<div class="tablewrap" style="max-height:none"><table class="tbl sq"><tr><th>المادة</th><th>المعلمات</th><th>مادة مهارية</th><th>أيام مخصصة<br><small>(فارغ = تلقائي)</small></th><th>المتوقع لكل معلمة</th><th>بعد التوزيع الحالي</th></tr>
+    ${names.map(g => {
+      const list = groups[g], exp = [...new Set(list.map(t => T.q[t.id] ?? null))], ex = exp.map(v => v == null ? (Math.floor(T.avg) === Math.ceil(T.avg) ? T.avg : Math.floor(T.avg) + ' أو ' + Math.ceil(T.avg)) : v).join(' / ');
+      const act = L ? [...new Set(list.map(t => L[t.id].total))].sort((a, b) => a - b) : [];
+      return `<tr${isSkill(g) ? ' class="skill"' : ''}><td><b>${esc(g)}</b></td><td class="c">${list.length}</td>
+        <td class="c"><input type="checkbox" data-sk="${esc(g)}"${isSkill(g) ? ' checked' : ''}></td>
+        <td><input type="number" min="0" max="30" data-sq="${esc(g)}" value="${esc(s.subjQuota?.[g] || '')}" placeholder="تلقائي" style="width:90px"></td>
+        <td class="c">${ex} ${list.some(t => T.kind[t.id] === 'teacher') ? '<small class="hint">(بعضهن مخصص فرديا\u064B)</small>' : ''}</td>
+        <td class="c">${L ? (act.length > 1 ? act[0] + ' إلى ' + act[act.length - 1] : act[0]) : '<span class="hint">—</span>'}</td></tr>`;
+    }).join('')}</table></div>
+    <p class="hint">المجموع المطلوب لكل الامتحانات: <b>${T.N}</b> مراقبة. بعد أي تغيير اضغطي «🎲 وز\u0651عي» من جديد.</p>`;
+}
+$('#s_skillOn').addEventListener('change', e => { S.settings.skillOn = e.target.checked; save(); renderSubjQuota(); });
+$('#s_skillExtra').addEventListener('change', e => { S.settings.skillExtra = Math.max(0, +e.target.value || 0); save(); renderSubjQuota(); });
+$('#sqBox').addEventListener('change', e => {
+  const t = e.target, s = S.settings;
+  if (t.dataset.sk !== undefined) { s.skillSubj = s.skillSubj || {}; s.skillSubj[t.dataset.sk] = t.checked; }
+  else if (t.dataset.sq !== undefined) { s.subjQuota = s.subjQuota || {}; const v = Math.max(0, +t.value || 0); if (v) s.subjQuota[t.dataset.sq] = v; else delete s.subjQuota[t.dataset.sq]; }
+  else return;
+  save(); setTimeout(renderSubjQuota, 0);
+});
+
 /* ============================ خوارزمية التوزيع ============================ */
 function hallsFor(date) {
   const n = dayCfg(date).halls === '' || dayCfg(date).halls == null ? S.settings.halls.length : Math.min(+dayCfg(date).halls, S.settings.halls.length);
@@ -968,7 +1024,7 @@ function distribute() {
   }
   const need = {}, assigned = {};
   for (const x of sess) {
-    const autoFloor = !floorNamesOn(x.date).length && s.floorAuto > 0 && (x.period === [...new Set(S.exams.filter(e => e.date === x.date).map(e => e.period || '1'))].sort()[0]) ? s.floorAuto : 0;
+    const autoFloor = autoFloorOf(x);
     x.autoFloor = autoFloor;
     need[x.key] = hallsFor(x.date).reduce((a, h) => a + (+h.per || 1), 0) + autoFloor;
     assigned[x.key] = [];
@@ -984,7 +1040,7 @@ function distribute() {
   const cap = s.maxPer > 0 ? s.maxPer : Infinity;
   const totalNeed = () => Object.values(need).reduce((a, b) => a + b, 0);
   // نصيب مخصص لبعض المعلمات (مثلا\u064B المواد المهارية أكثر): ي\u064Fعطى أولا\u064B ثم يوز\u064E\u0651ع الباقي بالتساوي على البقية
-  const quotaOf = t => +t.quota > 0 ? +t.quota : 0, fixed = new Set(pool.filter(quotaOf).map(t => t.id));
+  const TG = planTargets(), quotaOf = t => TG.q[t.id] || 0, fixed = new Set(pool.filter(quotaOf).map(t => t.id));
   const capOf = id => fixed.has(id) ? quotaOf(teacherById(id)) : cap;
   const free = pool.filter(t => !fixed.has(t.id));
   // جولات: الجولة r تعطي كل معلمة نصيبها رقم r قبل أن تأخذ أي معلمة النصيب r+1
@@ -1057,7 +1113,7 @@ function distribute() {
   S.plan = plan; save();
   const missing = totalNeed();
   toast(missing ? `⚠\uFE0F تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح', 4000);
-  renderPlan(); if ($('#tab-board').classList.contains('active')) renderBoard();
+  renderPlan(); if ($('#tab-board').classList.contains('active')) renderBoard(); renderSubjQuota();
 }
 $('#distBtn').onclick = () => { if (S.plan && Object.keys(S.plan).length && !confirm('سي\u064Fعاد التوزيع من جديد وست\u064Fمسح التعديلات اليدوية. متابعة؟')) return; distribute(); };
 
@@ -1141,7 +1197,7 @@ function renderBoard() {
   if (!sess.length || !S.teachers.length) { box.innerHTML = '<p class="hint">أضيفي المعلمات وجدول الامتحانات أولا\u064B.</p>'; return; }
   if (!S.plan) { box.innerHTML = '<p>اضغطي <b>«🎲 وز\u0651عي تلقائيا\u064B»</b> أولا\u064B، ثم عد\u0651لي التظليل كما تريدين.</p>'; return; }
   const scroll = box.querySelector('.tablewrap'), sx = scroll ? [scroll.scrollLeft, scroll.scrollTop] : null;
-  const C = buildConstraints(), L = computeLoads();
+  const C = buildConstraints(), L = computeLoads(), TG = planTargets();
   const teachers = S.teachers.filter(t => !t.exempt && t.name.trim());
   const groups = {}; teachers.forEach(t => (groups[t.subject.trim() || 'بدون مادة'] ??= []).push(t));
   const gNames = Object.keys(groups).sort((a, b) => (a === 'بدون مادة') - (b === 'بدون مادة') || a.localeCompare(b, 'ar'));
@@ -1161,10 +1217,10 @@ function renderBoard() {
   const cols = sess.length + 3;
   box.innerHTML = `<div class="tablewrap board"><table class="tbl btbl"><thead><tr><th class="bname">المعلمة</th>${head}<th>المجموع</th><th>أيام مخصصة</th></tr></thead><tbody>
     ${gNames.map(g => {
-      const list = groups[g].sort((a, b) => a.name.localeCompare(b.name, 'ar')), qs = [...new Set(list.map(t => String(t.quota ?? '')))];
-      return `<tr class="grp"><td class="bname"><b>${esc(g)}</b> <small>(${list.length})</small></td><td colspan="${cols - 2}"></td><td><input type="number" min="0" max="30" data-gq="${esc(g)}" value="${qs.length === 1 ? esc(qs[0]) : ''}" placeholder="${qs.length > 1 ? 'مختلف' : 'تلقائي'}" title="عدد أيام المراقبة لكل معلمات هذه المادة"></td></tr>` +
-        list.map(t => { const tot = L[t.id]?.total ?? 0, q = +t.quota || 0;
-          return `<tr><td class="bname">${esc(t.name)}</td>${sess.map(x => cell(t, x)).join('')}<td class="btot${q && tot !== q ? ' off' : ''}">${tot}${q ? `<small>/${q}</small>` : ''}</td><td><input type="number" min="0" max="30" data-q="${t.id}" value="${esc(t.quota ?? '')}" placeholder="تلقائي"></td></tr>`; }).join('');
+      const list = groups[g].sort((a, b) => a.name.localeCompare(b.name, 'ar')), sk = isSkill(g);
+      return `<tr class="grp"><td class="bname"><b>${esc(g)}</b> <small>(${list.length})</small>${sk ? ' <span class="tag on">مهارية</span>' : ''}</td><td colspan="${cols - 2}"></td><td><input type="number" min="0" max="30" data-gq="${esc(g)}" value="${esc(S.settings.subjQuota?.[g] || '')}" placeholder="${sk && TG.kind[list[0].id] === 'skill' ? 'تلقائي ' + TG.q[list[0].id] : 'تلقائي'}" title="عدد أيام المراقبة لكل معلمات هذه المادة"></td></tr>` +
+        list.map(t => { const tot = L[t.id]?.total ?? 0, q = TG.q[t.id] || 0;
+          return `<tr><td class="bname">${esc(t.name)}</td>${sess.map(x => cell(t, x)).join('')}<td class="btot${q && tot !== q ? ' off' : ''}">${tot}${q ? `<small>/${q}</small>` : ''}</td><td><input type="number" min="0" max="30" data-q="${t.id}" value="${esc(+t.quota > 0 ? t.quota : '')}" placeholder="${q ? 'تلقائي ' + q : 'تلقائي'}"></td></tr>`; }).join('');
     }).join('')}</tbody></table></div>`;
   if (sx) { const w = box.querySelector('.tablewrap'); w.scrollLeft = sx[0]; w.scrollTop = sx[1]; }
 }
@@ -1190,7 +1246,7 @@ $('#bBoard').addEventListener('click', e => {
 $('#bBoard').addEventListener('change', e => {
   const t = e.target, v = t.value === '' ? '' : Math.max(0, +t.value || 0);
   if (t.dataset.q) { teacherById(t.dataset.q).quota = v; }
-  else if (t.dataset.gq !== undefined) S.teachers.filter(x => !x.exempt && (x.subject.trim() || 'بدون مادة') === t.dataset.gq).forEach(x => x.quota = v);
+  else if (t.dataset.gq !== undefined) { const sq = S.settings.subjQuota ||= {}; if (v) sq[t.dataset.gq] = v; else delete sq[t.dataset.gq]; }
   else return;
   save(); setTimeout(renderBoard, 0); toast('ح\u064Fفظ. اضغطي «🎲 وز\u0651عي تلقائيا\u064B» ليطب\u0651ق التوزيع الأيام المخصصة.', 4000);
 });

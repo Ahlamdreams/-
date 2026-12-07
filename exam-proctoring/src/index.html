@@ -37,7 +37,7 @@
         <h1>توزيع المراقب الذكي</h1>
         <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small>
       </div>
-      <small class="ver">الإصدار 10 — 7 ديسمبر 2026</small>
+      <small class="ver">الإصدار 11 — 7 ديسمبر 2026</small>
     </div>
     <nav id="tabs">
       <button data-tab="settings" class="active">⚙️ الإعدادات</button>
@@ -105,13 +105,22 @@
               <option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option>
             </select>
           </label>
-          <p class="hint">التوزيع يتم على جولات: كل المعلمات يأخذن يوماً، ثم يوماً ثانياً، ثم ثالثاً… حتى تتساوى الأنصبة.</p>
+          <p class="hint">التوزيع يتم على جولات: كل المعلمات يأخذن يوماً، ثم يوماً ثانياً، ثم ثالثاً… حتى تتساوى الأنصبة (مع مراعاة «أيام المراقبة حسب المادة» بالأسفل).</p>
           <label class="chk"><input type="checkbox" id="s_onePerDay"> مراقبة واحدة فقط للمعلمة في اليوم (إذا كان في اليوم أكثر من فترة)</label>
           <label class="chk"><input type="checkbox" id="s_floorCounts"> مراقبة الدور تُحسب من نصيب المعلمة</label>
           <label>توزيع مراقبات الدور تلقائياً إذا تُرك اليوم فارغاً — العدد:
             <input type="number" id="s_floorAuto" min="0" max="10" style="width:80px">
             <small class="hint">(0 = أكتبهن بنفسي في تبويب جدول الامتحانات)</small>
           </label>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <h2>📊 أيام المراقبة حسب المادة</h2>
+          <p class="hint">حدّدي كم يوم مراقبة تأخذ معلمات كل مادة، أو اتركيها «تلقائي» فيوزَّع الباقي بالتساوي. معلمات <b>المواد المهارية</b> (الفنون البصرية، الفنون الموسيقية، التربية البدنية والصحية، تقنية المعلومات…) يأخذن تلقائياً أياماً أكثر، فتقل أيام البقية.</p>
+          <div class="row wrap">
+            <label class="chk"><input type="checkbox" id="s_skillOn"> المواد المهارية تأخذ أياماً أكثر تلقائياً</label>
+            <label class="chk">بزيادة <input type="number" id="s_skillExtra" min="0" max="5" style="width:70px"> يوم عن المعدل</label>
+          </div>
+          <div id="sqBox"></div>
         </div>
         <div class="card">
           <h2>أيام العطلة الأسبوعية</h2>

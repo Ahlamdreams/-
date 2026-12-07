@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>توزيع المراقبة — جدول مراقبة الامتحانات</title>
+  <title>توزيع المراقب الذكي</title>
   <link rel="stylesheet" href="style.css?v=1">
   <script>
     /* تشخيص: إذا لم يعمل الكود تظهر رسالة واضحة بالسبب */
@@ -32,11 +32,12 @@
 <div id="app">
   <header class="top">
     <div class="brand">
-      <span class="logo">📝</span>
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="16" fill="#ffffff1f" stroke="url(#lg)" stroke-width="2.5"/><rect x="17" y="13" width="30" height="40" rx="5" fill="#fff"/><rect x="25" y="9" width="14" height="8" rx="3" fill="#fbbf24"/><path d="M22 27l3 3 5-6M22 39l3 3 5-6" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 28h9M33 40h9" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/></svg>
       <div>
-        <h1>توزيع المراقبة</h1>
-        <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small> <small class="cloud" style="opacity:.7">الإصدار 9 — 5 ديسمبر 2026</small>
+        <h1>توزيع المراقب الذكي</h1>
+        <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small>
       </div>
+      <small class="ver">الإصدار 10 — 7 ديسمبر 2026</small>
     </div>
     <nav id="tabs">
       <button data-tab="settings" class="active">⚙️ الإعدادات</button>
@@ -44,6 +45,7 @@
       <button data-tab="exams">📅 جدول الامتحانات</button>
       <button data-tab="excuses">🚫 الأعذار</button>
       <button data-tab="plan">🗂️ التوزيع والطباعة</button>
+      <button data-tab="board">🧭 كشاف التوزيع</button>
       <button data-tab="correct">✅ التصحيح</button>
       <button data-tab="backup">💾 حفظ</button>
     </nav>
@@ -52,9 +54,16 @@
   <main>
     <!-- ============ الإعدادات ============ -->
     <section id="tab-settings" class="tab active">
+      <div class="hero">
+        <div class="hero-txt">
+          <h2>أهلاً بكِ في «توزيع المراقب الذكي» 👋</h2>
+          <p>وزّعي مراقبة الامتحانات على المعلمات بعدل وفي دقائق: لا مراقبة في يوم امتحان مادتها ولا اليوم التالي، مع مراعاة الأعذار، ثم عدّلي من «كشاف التوزيع» واطبعي.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 220 140" aria-hidden="true"><rect x="10" y="18" width="150" height="104" rx="12" fill="#fff" opacity=".95"/><g fill="#ccfbf1"><rect x="24" y="44" width="20" height="14" rx="3"/><rect x="50" y="44" width="20" height="14" rx="3" fill="#14b8a6"/><rect x="76" y="44" width="20" height="14" rx="3"/><rect x="102" y="44" width="20" height="14" rx="3" fill="#14b8a6"/><rect x="128" y="44" width="20" height="14" rx="3"/><rect x="24" y="64" width="20" height="14" rx="3" fill="#14b8a6"/><rect x="50" y="64" width="20" height="14" rx="3"/><rect x="76" y="64" width="20" height="14" rx="3" fill="#14b8a6"/><rect x="102" y="64" width="20" height="14" rx="3"/><rect x="128" y="64" width="20" height="14" rx="3" fill="#14b8a6"/><rect x="24" y="84" width="20" height="14" rx="3"/><rect x="50" y="84" width="20" height="14" rx="3" fill="#14b8a6"/><rect x="76" y="84" width="20" height="14" rx="3"/><rect x="102" y="84" width="20" height="14" rx="3"/><rect x="128" y="84" width="20" height="14" rx="3" fill="#14b8a6"/></g><rect x="10" y="18" width="150" height="18" rx="9" fill="#0f766e"/><circle cx="178" cy="96" r="30" fill="#fbbf24"/><path d="M164 96l9 9 18-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <div class="steps">
         <b>الخطوات:</b>
-        <span>١ الإعدادات</span> ← <span>٢ أسماء المعلمات</span> ← <span>٣ جدول الامتحانات</span> ← <span>٤ الأعذار (اختياري)</span> ← <span>٥ اضغطي «وزّعي» ثم اطبعي</span>
+        <span>١ الإعدادات</span> ← <span>٢ أسماء المعلمات</span> ← <span>٣ جدول الامتحانات</span> ← <span>٤ الأعذار (اختياري)</span> ← <span>٥ «وزّعي» ثم عدّلي من الكشاف واطبعي</span>
         <button class="btn ghost" id="demoBtn">🧪 تجربة ببيانات نموذجية</button>
       </div>
       <div class="grid2">
@@ -63,7 +72,9 @@
           <label>اسم المدرسة <input id="s_school" placeholder="مدرسة ..."></label>
           <label>عنوان الامتحانات <input id="s_title" placeholder="امتحانات نهاية الفصل الدراسي الأول 2026/2027"></label>
           <label>اسم مديرة المدرسة (يظهر في الطباعة) <input id="s_manager"></label>
-          <label>اسم المسؤولة عن الكنترول/اللجنة <input id="s_committee"></label>
+          <label>صورة الديباجة (أعلى الصفحة المطبوعة: الشعار واسم المدرسة)</label>
+          <div class="row wrap"><label class="btn ghost file">🖼️ رفع صورة الديباجة<input type="file" id="s_banner" accept="image/*" hidden></label><button class="btn danger ghost sm" id="bannerDel" hidden>إزالة الصورة</button></div>
+          <div id="bannerPrev" class="banner-prev"></div>
         </div>
         <div class="card">
           <h2>القاعات</h2>
@@ -210,6 +221,20 @@
       </div>
     </section>
 
+    <!-- ============ كشاف التوزيع ============ -->
+    <section id="tab-board" class="tab">
+      <div class="card">
+        <div class="row wrap between">
+          <h2 style="margin:0">🧭 كشاف التوزيع</h2>
+          <div class="row wrap"><button class="btn" id="bDist">🎲 وزّعي تلقائياً</button><button class="btn ghost" id="bPrint">🖨️ طباعة الكشف</button></div>
+        </div>
+        <p class="hint">المعلمات مرتبات حسب المادة، والأيام في الأعلى. <b>المظلّل = عليها مراقبة</b> (ق1 = القاعة 1). اضغطي على خانة مظللة لإزالتها، ثم اضغطي على خانة معلمة أخرى في نفس العمود لإعطائها المراقبة.
+        و«أيام مخصصة» = عدد أيام المراقبة لمعلمة أو لكل معلمات المادة (مثلاً المواد المهارية 3 أو 4)، ثم اضغطي «وزّعي تلقائياً».</p>
+        <div class="legend"><span><i class="bc on">ق1</i> مراقبة</span><span><i class="bc fl">دور</i> مراقبة دور</span><span><i class="bc blk">📘</i> يوم مادتها/التالي</span><span><i class="bc ex">🚫</i> عذر</span><span><i class="bc soft">·</i> يُفضّل إبعادها</span><span><b class="cnt full">6/6</b> مكتمل</span><span><b class="cnt need">4/6</b> ناقص</span></div>
+        <div id="bBoard"></div>
+      </div>
+    </section>
+
     <!-- ============ التصحيح ============ -->
     <section id="tab-correct" class="tab">
       <div class="card">
@@ -241,6 +266,17 @@
   </main>
 </div>
 
+<div id="imp" class="modal" hidden>
+  <div class="modal-card">
+    <div class="row between"><h2>مراجعة الامتحانات المقروءة</h2><button class="x" id="impCancel" title="إغلاق">✖</button></div>
+    <p class="hint">اختاري ما تريدين فقط (مثلاً الخامس والسادس، أو الفترة المسائية)، وصحّحي أي خانة قبل الإضافة.</p>
+    <div id="impBody"></div>
+    <div class="row wrap" style="margin-top:10px">
+      <button class="btn" id="impAdd">➕ إضافة المحدد (<span id="impCount">0</span>)</button>
+      <button class="btn ghost" id="impReplace">🔄 استبدال الجدول الحالي بالمحدد</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 <div id="print"></div>
 

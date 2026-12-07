@@ -42,7 +42,7 @@ const addDays = (s, n) => { const d = parseYMD(s); d.setDate(d.getDate() + n); r
 const KEY = 'exam-proctoring-v1';
 const defaults = () => ({
   settings: {
-    school: '', title: '', manager: '', committee: '',
+    school: '', title: '', manager: '', banner: '',
     halls: Array.from({ length: 10 }, (_, i) => ({ name: 'قاعة ' + (i + 1), per: 2 })), perHall: 2,
     blockSame: true, blockNext: true, avoidExtra: 1, maxPer: 0, onePerDay: true, floorCounts: true, floorAuto: 0,
     weekend: [5, 6],
@@ -91,14 +91,14 @@ $('#tabs').addEventListener('click', e => {
   renderTab(b.dataset.tab);
 });
 function renderTab(t) {
-  ({ settings: renderSettings, teachers: renderTeachers, exams: renderExams, excuses: renderExcuses, plan: renderPlan, correct: renderCorrection, backup: () => { } })[t]?.();
+  ({ settings: renderSettings, teachers: renderTeachers, exams: renderExams, excuses: renderExcuses, plan: renderPlan, board: renderBoard, correct: renderCorrection, backup: () => { } })[t]?.();
 }
 function renderHeader() { $('#schoolLine').textContent = [S.settings.school, S.settings.title].filter(Boolean).join(' — ') || 'جدول مراقبة الامتحانات — بسهولة وعدالة'; }
 
 /* ============================ الإعدادات ============================ */
 function renderSettings() {
   const s = S.settings;
-  $('#s_school').value = s.school; $('#s_title').value = s.title; $('#s_manager').value = s.manager; $('#s_committee').value = s.committee;
+  $('#s_school').value = s.school; $('#s_title').value = s.title; $('#s_manager').value = s.manager; renderBanner();
   $('#s_hallsCount').value = s.halls.length; $('#s_perHall').value = s.perHall;
   $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_avoidExtra').value = s.avoidExtra;
   $('#s_maxPer').value = s.maxPer; $('#s_onePerDay').checked = s.onePerDay; $('#s_floorCounts').checked = s.floorCounts; $('#s_floorAuto').value = s.floorAuto;
@@ -107,7 +107,20 @@ function renderSettings() {
   renderHeader();
 }
 const bindVal = (id, key, fn = v => v) => $(id).addEventListener('input', e => { S.settings[key] = fn(e.target.type === 'checkbox' ? e.target.checked : e.target.value); save(); renderHeader(); });
-bindVal('#s_school', 'school'); bindVal('#s_title', 'title'); bindVal('#s_manager', 'manager'); bindVal('#s_committee', 'committee');
+bindVal('#s_school', 'school'); bindVal('#s_title', 'title'); bindVal('#s_manager', 'manager');
+function renderBanner() { const b = S.settings.banner; $('#bannerPrev').innerHTML = b ? `<img src="${b}" alt="الديباجة">` : '<span class="hint">لا توجد صورة — ستظهر بدلها أسماء المدرسة والعنوان.</span>'; $('#bannerDel').hidden = !b; }
+$('#s_banner').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const sc = Math.min(1, 1600 / img.width), cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+    S.settings.banner = cv.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(url); save(); renderBanner(); toast('✅ ستظهر الديباجة أعلى كل صفحة مطبوعة');
+  };
+  img.onerror = () => toast('⚠\uFE0F لم أستطع فتح الصورة'); img.src = url;
+});
+$('#bannerDel').onclick = () => { delete S.settings.banner; save(); renderBanner(); };
 ['blockSame', 'blockNext', 'onePerDay', 'floorCounts'].forEach(k => bindVal('#s_' + k, k));
 bindVal('#s_avoidExtra', 'avoidExtra', Number); bindVal('#s_maxPer', 'maxPer', Number); bindVal('#s_floorAuto', 'floorAuto', v => Math.max(0, +v || 0));
 $('#s_hallsCount').addEventListener('change', e => {
@@ -155,12 +168,13 @@ function gradeMatch(teacherGrades, examGrade) {
 /* ============================ المعلمات ============================ */
 function renderTeachers() {
   $('#tCount').textContent = S.teachers.length;
-  $('#tTable').innerHTML = `<tr><th class="num">#</th><th>الاسم</th><th>المادة</th><th>الصفوف (اختياري)</th><th>مستثناة من المراقبة</th><th>ملاحظات</th><th></th></tr>` +
+  $('#tTable').innerHTML = `<tr><th class="num">#</th><th>الاسم</th><th>المادة</th><th>الصفوف (اختياري)</th><th>مستثناة من المراقبة</th><th title="اتركيها فارغة للتوزيع التلقائي المتساوي">أيام مراقبة مخصصة</th><th>ملاحظات</th><th></th></tr>` +
     S.teachers.map((t, i) => `<tr data-id="${t.id}"><td class="num">${i + 1}</td>
       <td><input data-f="name" value="${esc(t.name)}"></td>
       <td><input data-f="subject" value="${esc(t.subject)}" list="subjList"></td>
       <td><input data-f="grades" value="${esc(t.grades)}" placeholder="مثل: 10، 11"></td>
       <td style="text-align:center"><input type="checkbox" data-f="exempt"${t.exempt ? ' checked' : ''}></td>
+      <td><input type="number" min="0" max="30" data-f="quota" value="${esc(t.quota ?? '')}" placeholder="تلقائي" style="width:80px"></td>
       <td><input data-f="notes" value="${esc(t.notes)}"></td>
       <td><button class="x" data-del title="حذف">✖</button></td></tr>`).join('') +
     `<datalist id="subjList">${[...new Set(S.exams.map(e => e.subject).concat(S.teachers.map(t => t.subject)).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('')}</datalist>`;
@@ -206,8 +220,8 @@ async function readAny(file) {
   if (/^(png|jpe?g|webp|bmp|gif|tiff?)$/.test(ext) || (file.type || '').startsWith('image/')) {
     const url = URL.createObjectURL(file);
     try {
-      const img = await new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fail(new Error('تعذّر فتح الصورة. جرّبي صورة PNG أو JPG')); i.src = url; });
-      // تكبير الصور الصغيرة يحسّن القراءة
+      const img = await new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fail(new Error('تعذ\u0651ر فتح الصورة. جر\u0651بي صورة PNG أو JPG')); i.src = url; });
+      // تكبير الصور الصغيرة يحس\u0651ن القراءة
       const k = Math.max(1, Math.min(3, 2400 / Math.max(img.width, img.height)));
       const cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k;
       const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
@@ -237,7 +251,7 @@ function parseText(text) {
   return rows;
 }
 async function readPDF(buf) {
-  if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محمّلة');
+  if (!window.pdfjsLib) throw new Error('مكتبة PDF غير محم\u0651لة');
   pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'lib/pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
   const aoa = [], boxes = [], pos = []; // boxes: كل خانة نص مع موقعها في الصفحة
@@ -260,7 +274,7 @@ async function readPDF(buf) {
       aoa.push(cells.map(c => c.text)); pos.push(cells);
     });
   }
-  // PDF ممسوح ضوئياً (صور بدون نص) ← قراءة الصور بالتعرف الضوئي
+  // PDF ممسوح ضوئيا\u064B (صور بدون نص) ← قراءة الصور بالتعرف الضوئي
   if (boxes.length < 5) {
     const out = { name: 'PDF', aoa: [], boxes: [], pos: [] };
     for (let p = 1; p <= Math.min(pdf.numPages, 6); p++) {
@@ -278,12 +292,12 @@ async function readPDF(buf) {
 /* ============ قراءة الصور (التعرف الضوئي على الحروف) ============ */
 const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
 function loadScript(src) {
-  return new Promise((ok, fail) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => fail(new Error('تعذّر تحميل أداة قراءة الصور — تأكدي من الاتصال بالإنترنت')); document.head.appendChild(e); });
+  return new Promise((ok, fail) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => fail(new Error('تعذ\u0651ر تحميل أداة قراءة الصور — تأكدي من الاتصال بالإنترنت')); document.head.appendChild(e); });
 }
 let ocrWorker = null;
 async function getOcr(label) {
   if (!window.Tesseract) { toast('⏳ تحميل أداة قراءة الصور (مرة واحدة)…', 60000); await loadScript(TESS + 'tesseract.min.js'); }
-  ocrWorker = ocrWorker || await Tesseract.createWorker(['ara', 'eng'], 1, {
+  ocrWorker = ocrWorker || await Tesseract.createWorker(window.OCR_LANGS || ['ara'], 1, {
     workerPath: TESS + 'worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
     logger: m => { if (/load|initializ/.test(m.status)) toast('⏳ تجهيز قراءة الصور… ' + Math.round((m.progress || 0) * 100) + '%', 60000); },
   });
@@ -304,7 +318,17 @@ function findLines(dark, W, H, horiz) {
   marks.forEach((m, i) => { if (m && st < 0) st = i; if ((!m || i === marks.length - 1) && st >= 0) { lines.push(Math.round((st + i) / 2)); st = -1; } });
   return lines;
 }
-/* تعديل ميلان الصورة (تصوير بالجوال): نجرب زوايا ونختار التي تجعل السطور أفقية تماماً */
+/* قراءة جزء من الصورة بعد تكبيره (وتحويله لأبيض وأسود عند الحاجة) */
+async function readCrop(w, cv, [x0, y0, x1, y1], targetH, bw) {
+  const k = Math.max(1, targetH / (y1 - y0)), cc = document.createElement('canvas');
+  cc.width = Math.round((x1 - x0) * k + 24); cc.height = Math.round((y1 - y0) * k + 24);
+  const g = cc.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cc.width, cc.height);
+  g.imageSmoothingQuality = 'high'; g.drawImage(cv, x0, y0, x1 - x0, y1 - y0, 12, 12, (x1 - x0) * k, (y1 - y0) * k);
+  if (bw) { const im = g.getImageData(0, 0, cc.width, cc.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const v = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 140 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; } g.putImageData(im, 0, 0); }
+  const { data } = await w.recognize(cc);
+  return data.text.replace(/[|_\[\]{}]/g, ' ').normalize('NFKC').replace(/\s+/g, ' ').trim();
+}
+/* تعديل ميلان الصورة (تصوير بالجوال): نجرب زوايا ونختار التي تجعل السطور أفقية تماما\u064B */
 function deskew(cv) {
   const k = Math.min(1, 800 / Math.max(cv.width, cv.height)), w = Math.round(cv.width * k), h = Math.round(cv.height * k);
   const sm = document.createElement('canvas'); sm.width = w; sm.height = h; sm.getContext('2d').drawImage(cv, 0, 0, w, h);
@@ -344,21 +368,27 @@ async function ocrToSheet(cv0, label = '', page = 1) {
         if (x1 - x0 < 10) continue;
         let ink = 0; for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) ink += dark[y * W + x];
         const box = { text: '', left: x0, right: x1, y: H - y1, h: y1 - y0, page, top: 1 - y0 / H };
+        box.crop = [x0, y0, x1, y1];
         if (ink > 6) {
           toast(`⏳ قراءة الصورة ${label}… ${Math.round(done / total * 100)}%`, 60000);
-          const k = Math.max(1, 60 / (y1 - y0)); // تكبير الخانات الصغيرة
-          const cc = document.createElement('canvas'); cc.width = (x1 - x0) * k + 20; cc.height = (y1 - y0) * k + 20;
-          const g = cc.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cc.width, cc.height);
-          g.drawImage(cv, x0, y0, x1 - x0, y1 - y0, 10, 10, (x1 - x0) * k, (y1 - y0) * k);
-          const { data } = await w.recognize(cc);
-          box.text = data.text.replace(/[|_\[\]{}]/g, ' ').normalize('NFKC').replace(/\s+/g, ' ').trim();
+          box.text = await readCrop(w, cv, box.crop, 60);
         }
         cells.push(box); if (box.text) boxes.push(box);
       }
       if (cells.some(c => c.text)) { aoa.push(cells.map(c => c.text)); pos.push(cells); }
     }
+    // خانات التاريخ: نعيد قراءتها مكب\u0651رة وبالأرقام فقط (الأرقام العربية الصغيرة ت\u064Fقرأ خطأ\u064B كثيرا\u064B)
+    let dc = -1;
+    await w.setParameters({ tessedit_char_whitelist: '0123456789٠١٢٣٤٥٦٧٨٩/-.', tessedit_pageseg_mode: '7' });
+    for (let r = 0; r < aoa.length; r++) {
+      if (isExamHeader(aoa[r])) { dc = aoa[r].findIndex(c => /تاريخ/.test(norm(c))); continue; }
+      const bx = dc >= 0 && pos[r][dc]; if (!bx || !bx.crop || !bx.text || plausible(toYMD(bx.text))) continue;
+      toast(`⏳ قراءة التواريخ ${label}…`, 60000);
+      for (const hgt of [110, 80]) { const t = await readCrop(w, cv, bx.crop, hgt, true); if (plausible(toYMD(t))) { bx.text = aoa[r][dc] = t; break; } }
+    }
+    await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '6' });
   } else {
-    // بدون خطوط واضحة (مثلاً صورة مائلة من الجوال): نمسح الخطوط الطويلة ثم نقرأ الصورة كلها
+    // بدون خطوط واضحة (مثلا\u064B صورة مائلة من الجوال): نمسح الخطوط الطويلة ثم نقرأ الصورة كلها
     const img = ctx.getImageData(0, 0, W, H), d = img.data, wipe = i => { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; };
     for (let y = 0; y < H; y++) { let st = -1; for (let x = 0; x <= W; x++) { const k = x < W && dark[y * W + x]; if (k && st < 0) st = x; if (!k && st >= 0) { if (x - st > 50) for (let i = st; i < x; i++) wipe(y * W + i); st = -1; } } }
     for (let x = 0; x < W; x++) { let st = -1; for (let y = 0; y <= H; y++) { const k = y < H && dark[y * W + x]; if (k && st < 0) st = y; if (!k && st >= 0) { if (y - st > 50) for (let i = st; i < y; i++) wipe(i * W + x); st = -1; } } }
@@ -438,7 +468,7 @@ function extractTeachers(sheets) {
     if (hdrRow >= 0) {
       for (const row of aoa.slice(hdrRow + 1)) add(String(row[nameCol] ?? ''), subjCol >= 0 ? String(row[subjCol] ?? '').trim() : '', null, 3);
     }
-    // مسح كل الخانات (الجدول المدرسي: الاسم داخل خانة مع المادة أحياناً)
+    // مسح كل الخانات (الجدول المدرسي: الاسم داخل خانة مع المادة أحيانا\u064B)
     for (const row of aoa) {
       const rowSubj = row.map(c => guessSubject(String(c ?? ''))).find(Boolean) || '';
       for (const c of row) {
@@ -458,7 +488,7 @@ function extractTeachers(sheets) {
       for (const o of list) {
         if (o === b || o.page !== b.page) continue;
         const dy = Math.abs(o.y - b.y), lineH = Math.max(b.h, o.h);
-        if (dy < lineH * 0.5 || dy > lineH * 3) continue; // نفس السطر عولج سابقاً
+        if (dy < lineH * 0.5 || dy > lineH * 3) continue; // نفس السطر عولج سابقا\u064B
         const overlap = Math.min(b.right, o.right) - Math.max(b.left, o.left);
         const cx = Math.abs((b.left + b.right) - (o.left + o.right)) / 2;
         if (overlap <= 0 && cx > lineH * 2) continue;
@@ -469,7 +499,7 @@ function extractTeachers(sheets) {
     const pages = [...new Set(boxes.map(b => b.page))];
     for (const pg of pages) {
       const pb = boxes.filter(b => b.page === pg);
-      // جدول معلمة واحدة: اسمها في أعلى الصفحة ومادتها هي الأكثر تكراراً في الصفحة
+      // جدول معلمة واحدة: اسمها في أعلى الصفحة ومادتها هي الأكثر تكرارا\u064B في الصفحة
       const cnt = {};
       pb.forEach(b => { const s = guessSubject(b.text); if (s) cnt[norm(s)] = (cnt[norm(s)] || { s, n: 0 }), cnt[norm(s)].n++; });
       const tops = Object.values(cnt).sort((a, b) => b.n - a.n), totalS = tops.reduce((a, b) => a + b.n, 0);
@@ -487,7 +517,7 @@ function extractTeachers(sheets) {
           if (b.top > 0.8) headerNames.push(r.name);
         }
       }
-      // جدول صف: رقم الصف في أعلى الصفحة ← يُضاف لكل معلمة في الصفحة
+      // جدول صف: رقم الصف في أعلى الصفحة ← ي\u064Fضاف لكل معلمة في الصفحة
       const hdrGrade = pb.filter(b => b.top > 0.8).map(b => classGrade(b.text)).find(Boolean);
       if (hdrGrade && !pageSubj) pb.forEach(b => b.text.split(/[-–—:|،,\/()]|\s{2,}/).forEach(p => { const r = splitNameSubject(p.trim()); if (r) add(r.name, '', hdrGrade, 0); }));
       const uniq = [...new Set(headerNames.map(norm))];
@@ -505,7 +535,7 @@ function extractTeachers(sheets) {
   })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ar'));
 }
 function showCandidates(list) {
-  // معلمات موجودات بدون مادة: نكمل مادتهن وصفوفهن تلقائياً
+  // معلمات موجودات بدون مادة: نكمل مادتهن وصفوفهن تلقائيا\u064B
   let filled = 0;
   for (const c of list) {
     const t = S.teachers.find(t => normName(t.name) === norm(c.name)); if (!t) continue;
@@ -515,11 +545,11 @@ function showCandidates(list) {
   if (filled) { save(); renderTeachers(); }
   const existing = new Set(S.teachers.map(t => normName(t.name)));
   const fresh = list.filter(c => !existing.has(norm(c.name)));
-  if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جرّبي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
+  if (!list.length) { $('#tCandidates').innerHTML = `<div class="warn">لم أستطع العثور على أسماء في هذا الملف. جر\u0651بي ملف Excel أو الصقي الأسماء في المربع.</div>`; return; }
   const withSubj = fresh.filter(c => c.subject).length;
   const noSubjNote = fresh.length && withSubj < fresh.length / 2
-    ? `<div class="warn">⚠️ هذا الملف لا يحتوي على مواد المعلمات (مثل «الجدول العام» أو قائمة أسماء فقط). لقراءة الاسم الكامل مع المادة ارفعي <b>«جدول المعلمات»</b> من برنامج الجداول (صفحة لكل معلمة، فيها اسمها في الأعلى ومادتها في الخانات).</div>` : '';
-  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسماً (${list.length - fresh.length} موجود مسبقاً${filled ? `، وأكملت مادة ${filled} منهن` : ''}). عرفت مادة <b>${withSubj}</b> من ${fresh.length}. راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة والصفوف.</div>${noSubjNote}
+    ? `<div class="warn">⚠\uFE0F هذا الملف لا يحتوي على مواد المعلمات (مثل «الجدول العام» أو قائمة أسماء فقط). لقراءة الاسم الكامل مع المادة ارفعي <b>«جدول المعلمات»</b> من برنامج الجداول (صفحة لكل معلمة، فيها اسمها في الأعلى ومادتها في الخانات).</div>` : '';
+  $('#tCandidates').innerHTML = `<div class="ok">وجدت <b>${list.length}</b> اسما\u064B (${list.length - fresh.length} موجود مسبقا\u064B${filled ? `، وأكملت مادة ${filled} منهن` : ''}). عرفت مادة <b>${withSubj}</b> من ${fresh.length}. راجعي القائمة: أزيلي علامة ✔ عن أي شيء ليس اسم معلمة، ويمكنك تعديل الاسم والمادة والصفوف.</div>${noSubjNote}
     <div class="row wrap" style="margin-top:6px"><button class="btn sm ghost" id="cAll">تحديد الكل</button><button class="btn sm ghost" id="cNone">إلغاء الكل</button></div>
     <div class="tablewrap" style="max-height:420px"><table class="tbl"><tr><th></th><th>الاسم</th><th>المادة</th><th>الصفوف</th><th>مرات الظهور</th></tr>
     ${fresh.map((c, i) => `<tr><td><input type="checkbox" data-ci="${i}" checked></td><td><input data-cn="${i}" value="${esc(c.name)}"></td><td><input data-cs="${i}" value="${esc(c.subject)}" placeholder="المادة"${c.subject ? '' : ' style="border-color:#f59e0b"'}></td><td><input data-cg="${i}" value="${esc(c.grades)}" placeholder="مثل 10، 11" style="max-width:110px"></td><td class="num">${c.count}</td></tr>`).join('')}
@@ -622,7 +652,7 @@ $('#quickAdd').addEventListener('submit', e => {
   const ex = { id: uid(), date, period: $('#qPeriod').value, grade: $('#qGrade').value.trim(), subject, time: orderTime($('#qTime').value) };
   S.exams.push(ex); lastAdded = ex.id; save(); renderExams();
   $('#qSubject').value = ''; $('#qSubject').focus(); // نبقي التاريخ والصف والوقت لإضافة التالي بسرعة
-  toast(`✅ أُضيف: ${dayName(date)} ${fmtDate(date)} — ${ex.grade ? ex.grade + ' — ' : ''}${subject}`);
+  toast(`✅ أ\u064Fضيف: ${dayName(date)} ${fmtDate(date)} — ${ex.grade ? ex.grade + ' — ' : ''}${subject}`);
 });
 $('#mType').onclick = () => { const q = $('#quickAdd'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); q.classList.remove('flash'); void q.offsetWidth; q.classList.add('flash'); ($('#qDate').value ? $('#qSubject') : $('#qDate')).focus(); };
 $('#mPaste').onclick = () => { $('#pasteBox').hidden = !$('#pasteBox').hidden; if (!$('#pasteBox').hidden) $('#ePaste').focus(); };
@@ -635,26 +665,49 @@ $('#eTemplate').onclick = () => {
 
 /* قراءة جدول الامتحانات من مصفوفة */
 /* PDF/صورة: نضع كل خانة تحت عنوان العمود الذي يقع فوقها (لأن الخانات الفارغة لا تظهر في النص) */
+function isExamHeader(row) {
+  const n = row.map(c => c instanceof Date ? '' : norm(c));
+  return n.some(c => /تاريخ/.test(c) && c.length < 20) || (n.some(c => /ماده|مواد|المقرر/.test(c)) && n.some(c => /صف|يوم/.test(c)));
+}
 function alignToHeader(sheet) {
   const { aoa, pos } = sheet; if (!pos) return aoa;
-  const isHdr = row => { const n = row.map(norm); return n.some(c => /تاريخ/.test(c)) || (n.some(c => /ماده|المقرر/.test(c)) && n.some(c => /صف|يوم/.test(c))); };
-  const hr = aoa.findIndex((r, i) => i < 25 && isHdr(r)); if (hr < 0) return aoa;
-  const H = pos[hr], out = aoa.slice(0, hr + 1);
-  for (let r = hr + 1; r < aoa.length; r++) {
-    if (pos[r][0] && H[0] && pos[r][0].page !== H[0].page && isHdr(aoa[r])) { out.push(aoa[r]); continue; }
+  const out = []; let H = null;
+  for (let r = 0; r < aoa.length; r++) {
+    if (isExamHeader(aoa[r])) { H = pos[r]; out.push(aoa[r]); continue; }
+    if (!H || !pos[r]) { out.push(aoa[r]); continue; }
     const row = Array(H.length).fill('');
     pos[r].forEach(c => {
       let best = 0, bv = -Infinity;
       H.forEach((h, j) => { const ov = Math.min(c.right, h.right) - Math.max(c.left, h.left); const v = ov > 0 ? ov : -Math.abs((c.left + c.right) - (h.left + h.right)) / 2; if (v > bv) { bv = v; best = j; } });
       row[best] = row[best] ? row[best] + ' ' + c.text : c.text;
     });
-    out.push(row);
+    // سطر عنوان عريض (مثل «جدول الصف السادس») يبقى كما هو
+    out.push(pos[r].length === 1 && pos[r][0].right - pos[r][0].left > (H[0].right - H[H.length - 1].left) * 0.6 ? [pos[r][0].text] : row);
   }
   return out;
 }
-function parseExams(aoa) {
-  const viaHeader = parseExamsHeader(aoa);
-  return viaHeader.length ? viaHeader : parseExamsLoose(aoa);
+const CANON = ['اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'التربية الإسلامية', 'الدراسات الاجتماعية', 'تقنية المعلومات', 'الفنون البصرية', 'الفنون الموسيقية', 'التربية البدنية والصحية', 'المهارات الحياتية', 'هذا وطني', 'الفيزياء', 'الكيمياء', 'الأحياء', 'الجغرافيا', 'التاريخ', 'الرياضيات المتقدمة', 'الرياضيات الأساسية', 'العلوم والبيئة', 'علوم الأرض والبيئة', 'التربية الفنية', 'التربية الموسيقية', 'الحاسوب', 'القرآن الكريم'];
+function bigrams(s) { const t = norm(s).replace(/(^|\s)ال/g, '$1').replace(/\s+/g, ' '); const b = []; for (let i = 0; i < t.length - 1; i++) b.push(t.slice(i, i + 2)); return b; }
+function dice(a, b) { const A = bigrams(a), B = bigrams(b); if (!A.length || !B.length) return 0; const m = {}; A.forEach(x => m[x] = (m[x] || 0) + 1); let n = 0; B.forEach(x => { if (m[x] > 0) { n++; m[x]--; } }); return 2 * n / (A.length + B.length); }
+/* اسم مادة مقروء من صورة بأخطاء ← أقرب مادة معروفة */
+function canonSubject(t) {
+  const pool = [...new Set(CANON.concat(S.teachers.map(x => x.subject), S.exams.map(x => x.subject)).filter(Boolean))];
+  let best = '', bs = 0; for (const c of pool) { const v = dice(t, c); if (v > bs) { bs = v; best = c; } }
+  return bs >= 0.45 ? best : '';
+}
+function cleanDuration(t) {
+  const n = norm(t); if (/\d/.test(toLatinDigits(t)) && /\d{1,2}[:.]\d{2}/.test(toLatinDigits(t))) return t;
+  if (/نصف/.test(n)) return 'ساعة ونصف';
+  if (/ساعت|ساعتين/.test(n)) return 'ساعتان';
+  if (/ربع/.test(n)) return 'ساعة وربع';
+  if (/ساع/.test(n)) return 'ساعة';
+  return /دقيق/.test(n) ? t : '';
+}
+function parseExams(aoa, ocr) {
+  const viaHeader = parseExamsHeader(aoa, ocr).filter(e => e.date || e._day >= 0);
+  let list = viaHeader.length ? viaHeader : parseExamsLoose(aoa);
+  if (ocr) list = list.map(e => ({ ...e, subject: canonSubject(e.subject) || (guessSubject(e.subject) ? e.subject.replace(/[A-Za-z!<>?@#$%^*]+/g, '').replace(/\s+/g, ' ').trim() : ''), time: cleanDuration(e.time) })).filter(e => e.subject);
+  return list;
 }
 /* بدون عناوين واضحة: أي سطر فيه تاريخ + اسم مادة */
 function parseExamsLoose(aoa) {
@@ -677,39 +730,70 @@ function parseExamsLoose(aoa) {
   }
   return out;
 }
-function parseExamsHeader(aoa) {
+const dayIdxOf = v => { const n = ' ' + norm(v) + ' '; return DAYS.findIndex(d => n.includes(' ' + norm(d) + ' ') || n.includes(' ' + norm(d).replace(/^ال/, '') + ' ')); };
+const plausible = d => { if (!d) return false; const [y, m, dd] = d.split('-').map(Number); return y >= 2020 && y <= 2040 && m >= 1 && m <= 12 && dd >= 1 && dd <= 31; };
+const isHoliday = row => row.some(c => /اجاز|عطل/.test(norm(c)));
+/* عنوان الجدول (فوق العناوين): الصف والفترة */
+function titleInfo(rows) {
+  const t = rows.map(r => r.join(' ')).join(' '), n = norm(t);
+  const hasGrade = /الصف|صف |خامس|سادس|سابع|ثامن|تاسع|عاشر|عشر/.test(n);
+  let grade = '';
+  if (hasGrade) { const g = gradeNum(n.replace(/.*?(الصف|صف)\s*/, '')) ?? gradeNum(n); if (g) grade = GRADE_NAMES[g] || String(g); }
+  return { grade, period: /مسائ/.test(n) ? '2' : /صباح/.test(n) ? '1' : '' };
+}
+const GRADE_NAMES = { 1: 'الأول', 2: 'الثاني', 3: 'الثالث', 4: 'الرابع', 5: 'الخامس', 6: 'السادس', 7: 'السابع', 8: 'الثامن', 9: 'التاسع', 10: 'العاشر', 11: 'الحادي عشر', 12: 'الثاني عشر' };
+/* تواريخ ناقصة أو مقروءة خطأ\u064B ← نحسبها من أسماء الأيام وترتيبها */
+function resolveDates(list, start, ocr) {
+  // تاريخ لا يطابق اسم اليوم: من صورة ← خطأ قراءة فنحذفه؛ من ملف مكتوب ← نثق بالتاريخ
+  list.forEach(e => { if (!plausible(e.date) || (ocr && e._day >= 0 && parseYMD(e.date).getDay() !== e._day)) e.date = ''; });
+  const nextWith = (from, day, back) => { let d = from; for (let i = 0; i < 14; i++) { if (parseYMD(d).getDay() === day) return d; d = addDays(d, back ? -1 : 1); } return ''; };
+  if (start && !list.some(e => e.date)) { const i = list.findIndex(e => e._day >= 0); if (i >= 0) list[i].date = nextWith(start, list[i]._day); }
+  for (let i = 1; i < list.length; i++) { const e = list[i], p = list[i - 1]; if (!e.date && p.date && e._day >= 0) e.date = parseYMD(p.date).getDay() === e._day && e._seq === p._seq ? p.date : nextWith(addDays(p.date, parseYMD(p.date).getDay() === e._day ? 0 : 1), e._day); }
+  for (let i = list.length - 2; i >= 0; i--) { const e = list[i], n = list[i + 1]; if (!e.date && n.date && e._day >= 0) e.date = parseYMD(n.date).getDay() === e._day ? n.date : nextWith(addDays(n.date, -1), e._day, true); }
+  return list;
+}
+function parseExamsHeader(aoa, ocr) {
   aoa = aoa.filter(r => r && r.some(c => String(c ?? '').trim()));
-  const out = [];
-  let hr = -1, H = [];
-  for (let r = 0; r < Math.min(15, aoa.length); r++) {
-    const row = aoa[r].map(c => (c instanceof Date ? '' : norm(c)));
-    if (row.some(c => /تاريخ/.test(c)) || (row.some(c => /ماده|المقرر/.test(c)) && row.some(c => /صف|يوم/.test(c)))) { hr = r; H = row; break; }
-  }
-  const col = re => H.findIndex(c => re.test(c) && c.length < 30);
-  if (hr >= 0) {
-    const cD = col(/تاريخ/), cS = col(/ماده|المقرر|الامتحان|الاختبار/), cG = col(/صف|مستوي|شعب/), cP = col(/فتره|جلسه|حصه/), cT = col(/وقت|زمن|موعد|الساعه/), cDay = col(/^(ال)?يوم$/);
-    let lastDate = '';
+  const out = [], hrs = aoa.map((r, i) => i < 400 && isExamHeader(r) ? i : -1).filter(i => i >= 0);
+  hrs.forEach((hr, si) => {
+    const end = si + 1 < hrs.length ? hrs[si + 1] : aoa.length, H = aoa[hr].map(c => (c instanceof Date ? '' : norm(c)));
+    // عنوان الجدول: حتى 3 أسطر فوق العناوين (بدون تواريخ)
+    const prevEnd = si ? hrs[si - 1] + 1 : 0, title = aoa.slice(Math.max(prevEnd, hr - 3), hr).filter(r => !r.some(c => plausible(toYMD(c))));
+    const T = titleInfo(title);
+    const col = re => H.findIndex(c => re.test(c) && c.length < 30);
+    const cD = col(/تاريخ/), cG = col(/صف|مستوي|شعب/), cP = col(/فتره|جلسه|حصه/), cT = col(/وقت|زمن|موعد|الساعه|المده/), cDay = col(/^(ال)?يوم$/);
+    let cS = col(/ماده|مواد|المقرر/); if (cS < 0) cS = col(/^(ال)?(امتحان|اختبار)$/);
+    let last = null, seq = 0;
+    const rows = aoa.slice(hr + 1, end);
+    const base = row => {
+      const raw = cD >= 0 ? toYMD(row[cD]) : '', dayI = dayIdxOf(cDay >= 0 ? row[cDay] : row.join(' '));
+      // خانة تاريخ ويوم فارغتان = خلايا مدموجة ← نفس يوم السطر السابق
+      if (!raw && dayI < 0 && last && !String(cD >= 0 ? row[cD] ?? '' : '').trim()) return { date: last.date, _day: last._day, _seq: last._seq };
+      const r = { date: plausible(raw) ? raw : '', _day: dayI, _seq: ++seq }; last = r; return r;
+    };
+    const period = row => String(cP >= 0 && gradeNum(row[cP]) ? gradeNum(row[cP]) : (cP >= 0 && /مسائ/.test(norm(row[cP])) ? 2 : T.period || 1));
     if (cS >= 0) {
-      for (const row of aoa.slice(hr + 1)) {
-        const d = toYMD(row[cD]) || lastDate; if (toYMD(row[cD])) lastDate = d;
-        const subj = String(row[cS] ?? '').trim(); if (!subj || !d) continue;
-        String(subj).split(/\n/).map(x => x.trim()).filter(Boolean).forEach(sj => out.push({ id: uid(), date: d, period: String(gradeNum(row[cP]) || 1), grade: cG >= 0 ? String(row[cG] ?? '').trim() : '', subject: sj, time: cT >= 0 ? fmtTime(row[cT]) : '' }));
+      for (const row of rows) {
+        if (isHoliday(row)) { last = null; continue; }
+        const b = base(row), subj = String(row[cS] ?? '').trim(); if (!subj) continue;
+        subj.split(/\n/).map(x => x.trim()).filter(Boolean).forEach(sj => out.push({ id: uid(), ...b, period: period(row), grade: cG >= 0 ? String(row[cG] ?? '').trim() : T.grade, subject: sj, time: cT >= 0 ? fmtTime(row[cT]) : '' }));
       }
     } else {
       // شكل مصفوفة: الأعمدة الأخرى = الصفوف الدراسية
       const skip = new Set([cD, cP, cT, cDay].filter(x => x >= 0));
       let gradeCols = aoa[hr].map((c, j) => [j, String(c ?? '').trim()]).filter(([j, c]) => !skip.has(j) && c);
-      // نكتفي بالأعمدة التي عنوانها صف دراسي (يُسقط عموداً مثل «اليوم» إذا قُرئ خطأً من صورة)
+      // نكتفي بالأعمدة التي عنوانها صف دراسي (ي\u064Fسقط عمودا\u064B مثل «اليوم» إذا ق\u064Fرئ خطأ\u064B من صورة)
       if (gradeCols.some(([, c]) => gradeNum(c) != null)) gradeCols = gradeCols.filter(([, c]) => gradeNum(c) != null);
-      for (const row of aoa.slice(hr + 1)) {
-        const d = toYMD(row[cD]) || lastDate; if (toYMD(row[cD])) lastDate = d; if (!d) continue;
-        gradeCols.forEach(([j, g]) => { const subj = String(row[j] ?? '').trim(); if (subj && !/^[-–—x×]$/.test(subj) && !toYMD(subj) && !DAYS.some(dd => norm(dd) === norm(subj))) out.push({ id: uid(), date: d, period: String(gradeNum(row[cP]) || 1), grade: g, subject: subj, time: cT >= 0 ? fmtTime(row[cT]) : '' }); });
+      for (const row of rows) {
+        if (isHoliday(row)) { last = null; continue; }
+        const b = base(row);
+        gradeCols.forEach(([j, g]) => { const subj = String(row[j] ?? '').trim(); if (subj && !/^[-–—x×]$/.test(subj) && !toYMD(subj) && dayIdxOf(subj) < 0) out.push({ id: uid(), ...b, period: period(row), grade: g, subject: subj, time: cT >= 0 ? fmtTime(row[cT]) : '' }); });
       }
     }
-  }
-  return out;
+  });
+  return resolveDates(out, null, ocr);
 }
-/* الوقت قد يُقرأ معكوساً من اليمين (9:30 - 8:00) ← نرتبه من الأصغر للأكبر */
+/* الوقت قد ي\u064Fقرأ معكوسا\u064B من اليمين (9:30 - 8:00) ← نرتبه من الأصغر للأكبر */
 function orderTime(t) {
   const m = String(t || '').match(/(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/); if (!m) return String(t || '').trim();
   const a = `${+m[1]}:${m[2]}`, b = `${+m[3]}:${m[4]}`;
@@ -720,33 +804,106 @@ function fmtTime(v) {
   if (typeof v === 'number' && v < 1) { const m = Math.round(v * 1440); return `${Math.floor(m / 60)}:${pad(m % 60)}`; }
   return orderTime(toLatinDigits(v ?? ''));
 }
-function importExams(list) {
-  // وقت مقروء جزئياً من صورة ← نأخذ الوقت الكامل الأكثر تكراراً في نفس اليوم
+function fillTimes(list) {
+  // وقت مقروء جزئيا\u064B ← نأخذ الوقت الكامل الأكثر تكرارا\u064B في نفس اليوم
   const okT = t => /^\d{1,2}:\d{2} - \d{1,2}:\d{2}$/.test(t);
   list.forEach(e => {
-    if (okT(e.time)) return;
+    if (okT(e.time) || /ساع|دقيق/.test(e.time)) return;
     const same = list.filter(x => x.date === e.date && okT(x.time)).map(x => x.time);
     if (!e.time && new Set(same).size !== 1) return; // فارغ: نملؤه فقط إذا كان لليوم وقت واحد
     const pick = same.sort((a, b) => same.filter(v => v === b).length - same.filter(v => v === a).length)[0];
     if (pick) e.time = pick;
   });
-  if (!list.length) return toast('⚠\uFE0F لم أستطع قراءة امتحانات من الملف. استخدمي النموذج أو أدخلي يدويا\u064B.', 5000);
-  if (S.exams.length && confirm('هل تريدين استبدال الامتحانات الحالية؟ (إلغاء = إضافة إليها)')) S.exams = [];
-  S.exams.push(...list); save(); renderExams(); toast(`تمت قراءة ${list.length} امتحانا\u064B في ${new Set(list.map(e => e.date)).size} يوما\u064B`);
+}
+/* نافذة مراجعة قبل الإضافة: اختيار الصفوف والفترات، تعديل، وتاريخ أول امتحان إذا لم ت\u064Fقرأ التواريخ */
+let IMP = null;
+function importExams(list) {
+  if (!list.length) return toast('⚠\uFE0F لم أستطع قراءة امتحانات من الملف. جر\u0651بي صورة أوضح، أو الكتابة اليدوية.', 6000);
+  fillTimes(list);
+  list.forEach(e => { e._on = true; if (e._day == null || e._day < 0) e._day = e.date ? parseYMD(e.date).getDay() : -1; });
+  IMP = { list, grades: {}, periods: {} };
+  [...new Set(list.map(e => e.grade || ''))].forEach(g => IMP.grades[g] = true);
+  [...new Set(list.map(e => e.period || '1'))].forEach(p => IMP.periods[p] = true);
+  renderImport(); $('#imp').hidden = false; document.body.style.overflow = 'hidden';
+}
+function impVisible(e) { return IMP.grades[e.grade || ''] !== false && IMP.periods[e.period || '1'] !== false; }
+function renderImport() {
+  const L = IMP.list, missing = L.filter(e => !e.date).length, chosen = L.filter(e => e._on && impVisible(e));
+  const chip = (obj, k, label) => `<label class="chipx"><input type="checkbox" data-${obj}="${esc(k)}"${IMP[obj][k] !== false ? ' checked' : ''}> ${esc(label)} <small>(${L.filter(e => (obj === 'grades' ? e.grade || '' : e.period || '1') === k).length})</small></label>`;
+  $('#impBody').innerHTML = `
+    <div class="imp-filters">
+      <div><b>الصفوف:</b> ${Object.keys(IMP.grades).filter(g => L.some(e => (e.grade || '') === g)).map(g => chip('grades', g, g || 'بدون صف')).join('')}</div>
+      ${Object.keys(IMP.periods).length > 1 ? `<div><b>الفترة:</b> ${Object.keys(IMP.periods).map(p => chip('periods', p, p === '2' ? 'المسائية (2)' : p === '1' ? 'الصباحية (1)' : 'الفترة ' + p)).join('')}</div>` : ''}
+      <div class="row wrap"><b>الصف للسطور المحددة:</b><input id="impGrade" list="gradeList" placeholder="مثل: الخامس" style="width:140px"><button class="btn sm" id="impGradeBtn">تطبيق</button><button class="btn sm ghost" id="impCopyBtn" title="مثلا\u064B: نفس الجدول للخامس والسادس">➕ نسخة لصف آخر</button>
+        <b style="margin-inline-start:12px">الفترة:</b><select id="impPer"><option value="">—</option><option>1</option><option>2</option><option>3</option></select><button class="btn sm" id="impPerBtn">تطبيق</button></div>
+    </div>
+    ${missing ? `<div class="warn">📅 لم أستطع قراءة <b>${missing}</b> تاريخ${missing > 2 ? 'ا\u064B' : ''} من الملف. اكتبي <b>تاريخ أول امتحان</b> وسأحسب الباقي من أسماء الأيام:
+      <input type="date" id="impStart"> <button class="btn sm" id="impStartBtn">احسبي التواريخ</button></div>` : ''}
+    <div class="tablewrap" style="max-height:48vh"><table class="tbl"><tr><th><input type="checkbox" id="impAll" checked></th><th>التاريخ</th><th>اليوم</th><th>الفترة</th><th>الصف</th><th>المادة</th><th>الوقت/المدة</th></tr>
+    ${L.map((e, i) => impVisible(e) ? `<tr data-i="${i}"${e._on ? '' : ' style="opacity:.45"'}><td><input type="checkbox" data-on${e._on ? ' checked' : ''}></td>
+      <td><input type="date" data-f="date" value="${esc(e.date)}"${e.date ? '' : ' style="border-color:#f59e0b"'}></td><td>${e.date ? dayName(e.date) : (e._day >= 0 ? DAYS[e._day] + ' ؟' : '—')}</td>
+      <td><select data-f="period">${[1, 2, 3].map(p => `<option${String(e.period || 1) === String(p) ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
+      <td><input data-f="grade" list="gradeList" value="${esc(e.grade)}"></td><td><input data-f="subject" list="subjList2" value="${esc(e.subject)}"></td><td><input data-f="time" value="${esc(e.time)}"></td></tr>` : '').join('')}
+    </table></div>`;
+  $('#impCount').textContent = chosen.length;
+  $('#impReplace').hidden = !S.exams.length;
+}
+$('#impBody').addEventListener('change', e => {
+  const t = e.target, L = IMP.list;
+  if (t.dataset.grades !== undefined) { IMP.grades[t.dataset.grades] = t.checked; return renderImport(); }
+  if (t.dataset.periods !== undefined) { IMP.periods[t.dataset.periods] = t.checked; return renderImport(); }
+  if (t.id === 'impAll') { L.filter(impVisible).forEach(x => x._on = t.checked); return renderImport(); }
+  const tr = t.closest('tr[data-i]'); if (!tr) return;
+  const ex = L[+tr.dataset.i];
+  if (t.dataset.on !== undefined) ex._on = t.checked; else if (t.dataset.f) { ex[t.dataset.f] = t.value; if (t.dataset.f === 'date' && t.value) ex._day = parseYMD(t.value).getDay(); }
+  if (t.dataset.f === 'grade' || t.dataset.f === 'period') { IMP.grades[ex.grade || ''] ??= true; IMP.periods[ex.period || '1'] ??= true; }
+  renderImport();
+});
+$('#impBody').addEventListener('click', e => {
+  const L = IMP.list, sel = () => L.filter(x => x._on && impVisible(x));
+  if (e.target.id === 'impStartBtn') {
+    const st = $('#impStart').value; if (!st) return toast('اختاري التاريخ');
+    L.forEach(x => { if (x._autoDate) x.date = ''; });
+    const before = new Set(L.filter(x => x.date).map(x => x.id));
+    resolveDates(L, st, true); L.forEach(x => { if (x.date && !before.has(x.id)) x._autoDate = true; });
+    renderImport(); toast('✅ ح\u064Fسبت التواريخ — تأكدي منها');
+  }
+  if (e.target.id === 'impGradeBtn') { const g = $('#impGrade').value.trim(); sel().forEach(x => x.grade = g); IMP.grades[g] = true; renderImport(); }
+  if (e.target.id === 'impCopyBtn') {
+    const g = $('#impGrade').value.trim(); if (!g) return toast('اكتبي اسم الصف أولا\u064B (مثل: السادس)');
+    const add = sel().filter(x => (x.grade || '') !== g).map(x => ({ ...x, id: uid(), grade: g }));
+    if (!add.length) return; L.push(...add); L.sort((a, b) => (a.date || '~').localeCompare(b.date || '~') || (a.grade || '').localeCompare(b.grade || '', 'ar'));
+    IMP.grades[g] = true; renderImport(); toast(`✅ أ\u064Fضيفت ${add.length} مادة للصف ${g}`);
+  }
+  if (e.target.id === 'impPerBtn') { const p = $('#impPer').value; if (!p) return; sel().forEach(x => x.period = p); IMP.periods[p] = true; renderImport(); }
+});
+function closeImport() { $('#imp').hidden = true; document.body.style.overflow = ''; IMP = null; }
+function finishImport(replace) {
+  const pick = IMP.list.filter(e => e._on && impVisible(e));
+  const bad = pick.filter(e => !e.date || !e.subject.trim());
+  if (bad.length) return toast(`⚠\uFE0F ${bad.length} سطر بدون تاريخ أو مادة — أكمليها أو أزيلي علامتها`, 5000);
+  if (!pick.length) return toast('لم تختاري أي امتحان');
+  if (replace) { S.exams = []; S.plan = null; }
+  pick.forEach(e => S.exams.push({ id: uid(), date: e.date, period: String(e.period || '1'), grade: (e.grade || '').trim(), subject: e.subject.trim(), time: orderTime(e.time) }));
+  save(); closeImport(); renderExams();
+  toast(`✅ أ\u064Fضيف ${pick.length} امتحانا\u064B في ${new Set(pick.map(e => e.date)).size} يوما\u064B`, 4000);
 }
 $$('.eIn').forEach(inp => inp.addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   toast('⏳ جاري قراءة الملف…', 60000);
   try {
     const sheets = await readAny(f);
-    const list = sheets.flatMap(s => parseExams(alignToHeader(s)));
+    const list = sheets.flatMap(s => parseExams(alignToHeader(s), s.name === 'صورة'));
+    toast('✅ تمت القراءة — راجعي واختاري ما تريدين إضافته', 4000);
     importExams(list);
-    if (list.length && (sheets.some(s => s.name === 'صورة') || /\.pdf$/i.test(f.name))) toast('✅ تمت القراءة — راجعي التواريخ والمواد في الجدول وصحّحي أي خطأ', 7000);
   }
   catch (err) { console.error(err); toast('⚠\uFE0F ' + err.message, 5000); }
   e.target.value = '';
 }));
-$('#ePasteBtn').onclick = () => { importExams(parseExams(parseText($('#ePaste').value))); if (S.exams.length) $('#ePaste').value = ''; };
+$('#ePasteBtn').onclick = () => importExams(parseExams(parseText($('#ePaste').value)));
+$('#impAdd').onclick = () => finishImport(false);
+$('#impReplace').onclick = () => { if (confirm('سي\u064Fحذف جدول الامتحانات الحالي وي\u064Fستبدل بهذا. متابعة؟')) finishImport(true); };
+$('#impCancel').onclick = closeImport;
 
 /* ============================ القيود ============================ */
 /* لكل معلمة وتاريخ: 'ex' عذر، 'blk' ممنوع (مادتها)، 'soft' ي\u064Fفض\u0651ل الإبعاد، '' متاح */
@@ -826,20 +983,24 @@ function distribute() {
   };
   const cap = s.maxPer > 0 ? s.maxPer : Infinity;
   const totalNeed = () => Object.values(need).reduce((a, b) => a + b, 0);
+  // نصيب مخصص لبعض المعلمات (مثلا\u064B المواد المهارية أكثر): ي\u064Fعطى أولا\u064B ثم يوز\u064E\u0651ع الباقي بالتساوي على البقية
+  const quotaOf = t => +t.quota > 0 ? +t.quota : 0, fixed = new Set(pool.filter(quotaOf).map(t => t.id));
+  const capOf = id => fixed.has(id) ? quotaOf(teacherById(id)) : cap;
+  const free = pool.filter(t => !fixed.has(t.id));
   // جولات: الجولة r تعطي كل معلمة نصيبها رقم r قبل أن تأخذ أي معلمة النصيب r+1
-  for (let r = 1; totalNeed() > 0 && r <= Math.min(cap, 60); r++) {
+  for (const grp of [pool.filter(t => fixed.has(t.id)), free]) for (let r = 1; totalNeed() > 0 && r <= Math.min(Math.max(0, ...grp.map(t => capOf(t.id))), 60); r++) {
     let progress = true;
     while (progress && totalNeed() > 0) {
       progress = false;
       // الأكثر تقييدا\u064B أولا\u064B (أقل عدد أيام متاحة)، ثم عشوائي
-      const order = shuffle(pool.filter(t => load[t.id] < r)).map(t => ({ t, opts: sess.filter(x => need[x.key] > 0 && eligible(t.id, x)).length }))
+      const order = shuffle(grp.filter(t => load[t.id] < r && load[t.id] < capOf(t.id))).map(t => ({ t, opts: sess.filter(x => need[x.key] > 0 && eligible(t.id, x)).length }))
         .sort((a, b) => a.opts - b.opts).map(o => o.t);
       for (const t of order) {
         if (load[t.id] >= r) continue;
         const opts = sess.filter(x => need[x.key] > 0 && eligible(t.id, x));
         if (!opts.length) continue;
         // الأقل عقوبة، ثم الأكثر حاجة نسبة\u064B إلى عدد المتاحات له
-        const supply = x => pool.filter(o => load[o.id] < cap && eligible(o.id, x)).length || 1;
+        const supply = x => pool.filter(o => load[o.id] < capOf(o.id) && eligible(o.id, x)).length || 1;
         const pen = x => C[t.id]?.[x.date] === 'soft' ? 1 : 0;
         const best = shuffle(opts).map(x => ({ x, p: pen(x), q: need[x.key] / supply(x) })).sort((a, b) => a.p - b.p || b.q - a.q)[0].x;
         assigned[best.key].push(t.id); need[best.key]--; load[t.id]++; byDate[t.id].add(best.date); progress = true;
@@ -849,7 +1010,7 @@ function distribute() {
   }
   // موازنة: نقل مراقبة من صاحبة النصيب الأعلى إلى صاحبة النصيب الأقل متى أمكن
   for (let iter = 0; iter < 500; iter++) {
-    const sorted = [...pool].sort((a, b) => load[a.id] - load[b.id]);
+    const sorted = [...free].sort((a, b) => load[a.id] - load[b.id]);
     let moved = false;
     for (const lo of sorted) {
       for (const hi of [...sorted].reverse()) {
@@ -868,10 +1029,10 @@ function distribute() {
       outer: for (const lo of sorted) for (const x of sess) {
         if (!eligible(lo.id, x)) continue;
         for (const mid of assigned[x.key]) {
-          if (load[mid] !== load[lo.id] + 1) continue;
+          if (fixed.has(mid) || load[mid] !== load[lo.id] + 1) continue;
           for (const y of sess) {
-            if (y.date === x.date || !assigned[y.key].some(h => load[h] - load[lo.id] >= 2)) continue;
-            const hiId = assigned[y.key].find(h => load[h] - load[lo.id] >= 2);
+            const hiId = assigned[y.key].find(h => !fixed.has(h) && load[h] - load[lo.id] >= 2);
+            if (y.date === x.date || !hiId) continue;
             if (!eligible(mid, y)) continue;
             const ax = assigned[x.key], ay = assigned[y.key];
             ax[ax.indexOf(mid)] = lo.id; ay[ay.indexOf(hiId)] = mid;
@@ -896,7 +1057,7 @@ function distribute() {
   S.plan = plan; save();
   const missing = totalNeed();
   toast(missing ? `⚠\uFE0F تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح', 4000);
-  renderPlan();
+  renderPlan(); if ($('#tab-board').classList.contains('active')) renderBoard();
 }
 $('#distBtn').onclick = () => { if (S.plan && Object.keys(S.plan).length && !confirm('سي\u064Fعاد التوزيع من جديد وست\u064Fمسح التعديلات اليدوية. متابعة؟')) return; distribute(); };
 
@@ -973,14 +1134,77 @@ $('#pDays').addEventListener('click', e => { const b = e.target.closest('[data-p
 $('#pAllBtn').onclick = () => { if (!S.plan) return toast('وز\u0651عي أولا\u064B'); printSessions(sessions().map(x => x.key)); };
 $('#pTeachBtn').onclick = () => { if (!S.plan) return toast('وز\u0651عي أولا\u064B'); printTeachers(); };
 
+/* ============================ كشاف التوزيع ============================ */
+function hallShort(n) { const m = String(n || '').match(/\d+/); return m ? 'ق' + m[0] : String(n || '').slice(0, 6); }
+function renderBoard() {
+  const box = $('#bBoard'), sess = sessions();
+  if (!sess.length || !S.teachers.length) { box.innerHTML = '<p class="hint">أضيفي المعلمات وجدول الامتحانات أولا\u064B.</p>'; return; }
+  if (!S.plan) { box.innerHTML = '<p>اضغطي <b>«🎲 وز\u0651عي تلقائيا\u064B»</b> أولا\u064B، ثم عد\u0651لي التظليل كما تريدين.</p>'; return; }
+  const scroll = box.querySelector('.tablewrap'), sx = scroll ? [scroll.scrollLeft, scroll.scrollTop] : null;
+  const C = buildConstraints(), L = computeLoads();
+  const teachers = S.teachers.filter(t => !t.exempt && t.name.trim());
+  const groups = {}; teachers.forEach(t => (groups[t.subject.trim() || 'بدون مادة'] ??= []).push(t));
+  const gNames = Object.keys(groups).sort((a, b) => (a === 'بدون مادة') - (b === 'بدون مادة') || a.localeCompare(b, 'ar'));
+  const head = sess.map(x => {
+    const p = S.plan[x.key] || { halls: [] }, need = hallsFor(x.date).reduce((a, h) => a + (+h.per || 1), 0), got = p.halls.flat().filter(Boolean).length;
+    return `<th class="bday"><div>${dayName(x.date)}</div><small>${fmtDate(x.date)}${periodsOn(x.date) > 1 ? ' · ف' + x.period : ''}</small>
+      <div class="bex">${x.exams.map(e => esc(e.subject)).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}</div><span class="cnt ${got < need ? 'need' : 'full'}">${got}/${need}</span></th>`;
+  }).join('');
+  const cell = (t, x) => {
+    const p = S.plan[x.key] || { halls: [], floor: [] }, hi = p.halls.findIndex(h => h.includes(t.id)), c = C[t.id]?.[x.date] || '';
+    const manualFloor = floorTeacherIds(x.date).includes(t.id);
+    if (hi >= 0) return `<td class="bc on" data-t="${t.id}" data-k="${x.key}" title="${esc(hallsFor(x.date)[hi]?.name || '')} — اضغطي للإزالة">${esc(hallShort(hallsFor(x.date)[hi]?.name))}</td>`;
+    if ((p.floor || []).includes(t.id)) return `<td class="bc fl" data-t="${t.id}" data-k="${x.key}" title="مراقبة دور — اضغطي للإزالة">دور</td>`;
+    if (manualFloor) return `<td class="bc fl fixed" title="مراقبة دور (من تبويب الامتحانات)">دور</td>`;
+    return `<td class="bc ${c}" data-t="${t.id}" data-k="${x.key}" title="${c === 'ex' ? 'عذر' : c === 'blk' ? 'يوم مادتها / اليوم التالي' : c === 'soft' ? 'ي\u064Fفض\u0651ل إبعادها' : 'اضغطي للإضافة'}">${{ ex: '🚫', blk: '📘', soft: '·' }[c] || ''}</td>`;
+  };
+  const cols = sess.length + 3;
+  box.innerHTML = `<div class="tablewrap board"><table class="tbl btbl"><thead><tr><th class="bname">المعلمة</th>${head}<th>المجموع</th><th>أيام مخصصة</th></tr></thead><tbody>
+    ${gNames.map(g => {
+      const list = groups[g].sort((a, b) => a.name.localeCompare(b.name, 'ar')), qs = [...new Set(list.map(t => String(t.quota ?? '')))];
+      return `<tr class="grp"><td class="bname"><b>${esc(g)}</b> <small>(${list.length})</small></td><td colspan="${cols - 2}"></td><td><input type="number" min="0" max="30" data-gq="${esc(g)}" value="${qs.length === 1 ? esc(qs[0]) : ''}" placeholder="${qs.length > 1 ? 'مختلف' : 'تلقائي'}" title="عدد أيام المراقبة لكل معلمات هذه المادة"></td></tr>` +
+        list.map(t => { const tot = L[t.id]?.total ?? 0, q = +t.quota || 0;
+          return `<tr><td class="bname">${esc(t.name)}</td>${sess.map(x => cell(t, x)).join('')}<td class="btot${q && tot !== q ? ' off' : ''}">${tot}${q ? `<small>/${q}</small>` : ''}</td><td><input type="number" min="0" max="30" data-q="${t.id}" value="${esc(t.quota ?? '')}" placeholder="تلقائي"></td></tr>`; }).join('');
+    }).join('')}</tbody></table></div>`;
+  if (sx) { const w = box.querySelector('.tablewrap'); w.scrollLeft = sx[0]; w.scrollTop = sx[1]; }
+}
+$('#bBoard').addEventListener('click', e => {
+  const td = e.target.closest('td.bc[data-t]'); if (!td) return;
+  const tid = td.dataset.t, x = sessions().find(s => s.key === td.dataset.k), p = S.plan[x.key] ||= { halls: hallsFor(x.date).map(h => Array(+h.per || 1).fill('')), floor: [] };
+  const t = teacherById(tid);
+  const hi = p.halls.findIndex(h => h.includes(tid));
+  if (hi >= 0) { const h = p.halls[hi]; h[h.indexOf(tid)] = ''; }
+  else if ((p.floor || []).includes(tid)) p.floor = p.floor.filter(i => i !== tid);
+  else {
+    const halls = hallsFor(x.date);
+    while (p.halls.length < halls.length) p.halls.push([]);
+    let slot = null; halls.forEach((h, i) => { for (let k = 0; k < (+h.per || 1); k++) if (!slot && !p.halls[i][k]) slot = [i, k]; });
+    if (!slot) return toast('هذا اليوم مكتمل ✋ اضغطي أولا\u064B على معلمة مظللة في نفس العمود لإزالتها، ثم اضغطي على البديلة.', 5000);
+    const c = buildConstraints()[tid]?.[x.date];
+    if (c === 'ex' && !confirm(`${t.name} عندها عذر في هذا اليوم. إضافتها رغم ذلك؟`)) return;
+    if (c === 'blk' && !confirm(`هذا يوم امتحان مادة ${t.name} أو اليوم التالي له. إضافتها رغم ذلك؟`)) return;
+    p.halls[slot[0]][slot[1]] = tid;
+  }
+  save(); renderBoard();
+});
+$('#bBoard').addEventListener('change', e => {
+  const t = e.target, v = t.value === '' ? '' : Math.max(0, +t.value || 0);
+  if (t.dataset.q) { teacherById(t.dataset.q).quota = v; }
+  else if (t.dataset.gq !== undefined) S.teachers.filter(x => !x.exempt && (x.subject.trim() || 'بدون مادة') === t.dataset.gq).forEach(x => x.quota = v);
+  else return;
+  save(); setTimeout(renderBoard, 0); toast('ح\u064Fفظ. اضغطي «🎲 وز\u0651عي تلقائيا\u064B» ليطب\u0651ق التوزيع الأيام المخصصة.', 4000);
+});
+$('#bDist').onclick = () => $('#distBtn').click();
+$('#bPrint').onclick = () => { if (!S.plan) return toast('وز\u0651عي أولا\u064B'); printTeachers(); };
+
 /* ============================ الطباعة ============================ */
 function printHead(sub) {
   const s = S.settings;
-  return `<div class="ph">${s.school ? `<div class="s">${esc(s.school)}</div>` : ''}${s.title ? `<div class="t">${esc(s.title)}</div>` : ''}<div class="d">${sub}</div></div>`;
+  return `<div class="ph">${s.banner ? `<img class="pbanner" src="${s.banner}" alt="">` : s.school ? `<div class="s">${esc(s.school)}</div>` : ''}${s.title ? `<div class="t">${esc(s.title)}</div>` : ''}<div class="d">${sub}</div></div>`;
 }
 function printFoot() {
   const s = S.settings;
-  return `<div class="pfoot"><span>${s.committee ? 'رئيسة اللجنة: ' + esc(s.committee) : 'رئيسة اللجنة: ................'}</span><span>${s.manager ? 'مديرة المدرسة: ' + esc(s.manager) : 'مديرة المدرسة: ................'}</span></div>`;
+  return `<div class="pfoot"><span></span><span>مديرة المدرسة: ${s.manager ? esc(s.manager) : '................................'}<br><br>التوقيع: ................................</span></div>`;
 }
 function doPrint(html, title) {
   $('#print').innerHTML = html;
@@ -995,9 +1219,9 @@ function printSessions(keys) {
     const small = halls.length > 18 ? ' small' : '';
     return `<div class="pg">${printHead('جدول المراقبة اليومي — ' + sessLabel(x))}
       <div class="pex">${examsLine(x)}</div>
-      <table class="pt${small}"><tr><th>م</th><th>القاعة</th>${Array.from({ length: maxPer }, (_, i) => `<th>${maxPer > 1 ? (i ? 'المراقبة الثانية' : 'المراقبة الأولى') : 'المراقبة'}</th><th>التوقيع</th>`).join('')}</tr>
+      <div class="pbody"><table class="pt${small}"><tr><th>م</th><th>القاعة</th>${Array.from({ length: maxPer }, (_, i) => `<th>${maxPer > 1 ? (i ? 'المراقبة الثانية' : 'المراقبة الأولى') : 'المراقبة'}</th><th>التوقيع</th>`).join('')}</tr>
       ${halls.map((h, hi) => `<tr><td>${hi + 1}</td><td>${esc(h.name)}</td>${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td>${esc(teacherById(p.halls[hi]?.[k])?.name || '')}</td><td class="sig"></td>` : '<td>—</td><td></td>').join('')}</tr>`).join('')}
-      </table>
+      </table></div>
       <div class="pfloor"><b>مراقبات الدور:</b> ${floor.length ? floor.map(esc).join(' ، ') : '................................'}</div>
       ${printFoot()}</div>`;
   }).join('');
@@ -1006,12 +1230,12 @@ function printSessions(keys) {
 function printTeachers() {
   const L = computeLoads(), dates = examDates();
   const rows = S.teachers.filter(t => !t.exempt).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  const html = `<div class="pg">${printHead('كشف مراقبة المعلمات')}
-    <table class="pt small"><tr><th>م</th><th>المعلمة</th>${dates.map(d => `<th>${dayName(d)}<br>${fmtDate(d)}</th>`).join('')}<th>العدد</th><th>التوقيع</th></tr>
+  const html = `<div class="pg land">${printHead('كشف مراقبة المعلمات')}
+    <div class="pbody"><table class="pt small"><tr><th>م</th><th>المعلمة</th>${dates.map(d => `<th>${dayName(d)}<br>${fmtDate(d)}</th>`).join('')}<th>العدد</th><th>التوقيع</th></tr>
     ${rows.map((t, i) => `<tr><td>${i + 1}</td><td style="text-align:right">${esc(t.name)}</td>${dates.map(d => {
       const h = L[t.id].halls.filter(x => x.date === d).map(x => x.hall), f = L[t.id].floor.some(x => x.date === d);
       return `<td>${h.map(esc).join('<br>')}${f ? 'دور' : ''}</td>`;
-    }).join('')}<td>${L[t.id].total}</td><td></td></tr>`).join('')}</table>${printFoot()}</div>`;
+    }).join('')}<td>${L[t.id].total}</td><td></td></tr>`).join('')}</table></div>${printFoot()}</div>`;
   doPrint(html, 'كشف مراقبة المعلمات');
 }
 $('#xlsxBtn').onclick = () => {
@@ -1138,5 +1362,5 @@ $('#demoBtn').onclick = () => {
 /* ============================ البدء ============================ */
 renderSettings();
 if (GAS) cloudLoad();
-if (!GAS) { try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { toast('هذا المتصفح لا يحفظ البيانات (نافذة خاصة؟). نزّلي نسخة احتياطية قبل الإغلاق.', 6000); } }
+if (!GAS) { try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { toast('هذا المتصفح لا يحفظ البيانات (نافذة خاصة؟). نز\u0651لي نسخة احتياطية قبل الإغلاق.', 6000); } }
 window.APP_READY = true;

@@ -80,6 +80,11 @@ label.chk { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 .halls .hall { display: flex; gap: 4px; align-items: center; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 .halls .hall input { flex: 1; min-width: 0; padding: 4px 6px; }
 .halls .hall select { padding: 4px; }
+.halls .hall .hcls { background: var(--pri-soft); color: var(--pri); border-radius: 6px; padding: 2px 6px; font-size: 12px; white-space: nowrap; font-weight: 700; }
+.clsbox { background: #f0fdfa; border: 1px dashed #5eead4; border-radius: 10px; padding: 10px; margin: 8px 0; }
+.clsrow { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+.clsrow > input { width: 150px; }
+.clsrow label.chk { margin: 0; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips label { margin: 0; background: #f1f5f9; padding: 5px 10px; border-radius: 20px; display: flex; gap: 4px; align-items: center; font-weight: 400; cursor: pointer; }
 .tablewrap { overflow: auto; max-height: 70vh; border-radius: 10px; border: 1px solid var(--line); margin-top: 8px; }

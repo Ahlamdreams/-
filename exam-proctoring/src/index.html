@@ -37,7 +37,7 @@
         <h1>توزيع المراقب الذكي</h1>
         <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small>
       </div>
-      <small class="ver">الإصدار 11 — 7 ديسمبر 2026</small>
+      <small class="ver">الإصدار 12 — 7 ديسمبر 2026</small>
     </div>
     <nav id="tabs">
       <button data-tab="settings" class="active">⚙️ الإعدادات</button>
@@ -83,6 +83,11 @@
             <label>عدد المراقبات في كل قاعة
               <select id="s_perHall"><option value="1">مراقبة واحدة</option><option value="2">مراقبتان</option></select>
             </label>
+          </div>
+          <div class="clsbox">
+            <b>🏫 الصفوف وعدد الفصول</b> <small class="hint">(اختياري) — تُرتَّب القاعات تلقائياً: قاعة 1 خامس 1، قاعة 2 خامس 2 … ثم السادس، وهكذا. وفي كل يوم تُستخدم قاعات الصفوف التي عندها امتحان فقط.</small>
+            <div id="clsList"></div>
+            <div class="row wrap"><button class="btn sm" id="clsAdd">➕ إضافة صف</button> <b id="clsTotal" class="hint"></b></div>
           </div>
           <p class="hint">يمكنك تغيير اسم كل قاعة، وجعل بعض القاعات بمراقبتين وأخرى بمراقبة واحدة:</p>
           <div id="hallsList" class="halls"></div>

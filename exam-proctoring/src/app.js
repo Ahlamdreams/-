@@ -46,7 +46,7 @@ const defaults = () => ({
     halls: Array.from({ length: 10 }, (_, i) => ({ name: 'قاعة ' + (i + 1), per: 2 })), perHall: 2,
     blockSame: true, blockNext: true, avoidExtra: 1, maxPer: 0, onePerDay: true, floorCounts: true, floorAuto: 0,
     weekend: [5, 6],
-    skillOn: true, skillExtra: 1, subjQuota: {}, skillSubj: {},
+    skillOn: true, skillExtra: 1, subjQuota: {}, skillSubj: {}, classes: [],
   },
   teachers: [], exams: [], days: {}, excuses: {}, plan: null, correction: {},
 });
@@ -103,7 +103,8 @@ function renderSettings() {
   $('#s_hallsCount').value = s.halls.length; $('#s_perHall').value = s.perHall;
   $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_avoidExtra').value = s.avoidExtra;
   $('#s_maxPer').value = s.maxPer; $('#s_onePerDay').checked = s.onePerDay; $('#s_floorCounts').checked = s.floorCounts; $('#s_floorAuto').value = s.floorAuto;
-  $('#hallsList').innerHTML = s.halls.map((h, i) => `<div class="hall"><input data-hn="${i}" value="${esc(h.name)}"><select data-hp="${i}"><option value="1"${h.per == 1 ? ' selected' : ''}>1</option><option value="2"${h.per == 2 ? ' selected' : ''}>2</option></select></div>`).join('');
+  renderClasses();
+  $('#hallsList').innerHTML = s.halls.map((h, i) => `<div class="hall"><input data-hn="${i}" value="${esc(h.name)}">${h.cls ? `<span class="hcls">${esc(h.cls)}</span>` : ''}<select data-hp="${i}"><option value="1"${h.per == 1 ? ' selected' : ''}>1</option><option value="2"${h.per == 2 ? ' selected' : ''}>2</option></select></div>`).join('');
   renderSubjQuota();
   $('#weekendBox').innerHTML = DAYS.map((d, i) => `<label><input type="checkbox" data-wk="${i}"${s.weekend.includes(i) ? ' checked' : ''}> ${d}</label>`).join('');
   renderHeader();
@@ -130,6 +131,29 @@ $('#s_hallsCount').addEventListener('change', e => {
   while (h.length < n) h.push({ name: 'قاعة ' + (h.length + 1), per: S.settings.perHall });
   h.length = n; save(); renderSettings();
 });
+/* الصفوف والفصول ← قاعات مرتبة: قاعة 1 خامس 1، قاعة 2 خامس 2 … ثم السادس */
+function renderClasses() {
+  const c = S.settings.classes || [];
+  $('#clsList').innerHTML = c.map((r, i) => `<div class="clsrow"><input data-cg="${i}" value="${esc(r.g)}" list="gradeList" placeholder="الصف (مثل: خامس)"><label class="chk">عدد الفصول <input type="number" data-cc="${i}" min="1" max="30" value="${esc(r.n)}" style="width:70px"></label><button class="x" data-cdel="${i}" title="حذف">✖</button></div>`).join('')
+    || '<p class="hint">لم ت\u064Fض\u064Eف صفوف بعد — القاعات بأسماء عامة.</p>';
+  $('#clsTotal').textContent = c.length ? `المجموع: ${c.reduce((a, r) => a + (+r.n || 0), 0)} فصلا\u064B = ${c.reduce((a, r) => a + (+r.n || 0), 0)} قاعة` : '';
+}
+function buildHallsFromClasses() {
+  const s = S.settings, old = s.halls, out = [];
+  (s.classes || []).forEach(r => { for (let i = 1; i <= (+r.n || 0); i++) { const k = out.length; out.push({ name: 'قاعة ' + (k + 1), per: old[k]?.per || s.perHall, cls: `${r.g.trim()} ${i}`, g: r.g.trim() }); } });
+  if (out.length) { s.halls = out; S.plan = null; }
+  save(); renderSettings();
+}
+$('#clsAdd').onclick = () => { const c = S.settings.classes ||= []; const nx = { 0: 'خامس', 1: 'سادس', 2: 'سابع', 3: 'ثامن', 4: 'تاسع', 5: 'عاشر' }[c.length] || ''; c.push({ g: nx, n: 6 }); buildHallsFromClasses(); };
+$('#clsList').addEventListener('change', e => {
+  const t = e.target, c = S.settings.classes;
+  if (t.dataset.cg !== undefined) c[+t.dataset.cg].g = t.value.trim();
+  else if (t.dataset.cc !== undefined) c[+t.dataset.cc].n = Math.max(1, Math.min(30, +t.value || 1));
+  else return;
+  buildHallsFromClasses();
+});
+$('#clsList').addEventListener('click', e => { const b = e.target.closest('[data-cdel]'); if (!b) return; S.settings.classes.splice(+b.dataset.cdel, 1); buildHallsFromClasses(); });
+const hallLabel = h => h ? (h.cls ? `${h.name} — ${h.cls}` : h.name) : '';
 $('#s_perHall').addEventListener('change', e => { S.settings.perHall = +e.target.value; S.settings.halls.forEach(h => h.per = S.settings.perHall); save(); renderSettings(); });
 $('#hallsList').addEventListener('input', e => {
   const t = e.target;
@@ -1004,8 +1028,14 @@ $('#sqBox').addEventListener('change', e => {
 
 /* ============================ خوارزمية التوزيع ============================ */
 function hallsFor(date) {
-  const n = dayCfg(date).halls === '' || dayCfg(date).halls == null ? S.settings.halls.length : Math.min(+dayCfg(date).halls, S.settings.halls.length);
-  return S.settings.halls.slice(0, n);
+  const all = S.settings.halls, cfg = dayCfg(date).halls;
+  if (cfg !== '' && cfg != null) return all.slice(0, Math.min(+cfg, all.length));
+  // قاعات مرتبطة بالصفوف: نأخذ فقط قاعات الصفوف التي عندها امتحان في هذا اليوم
+  if (all.some(h => h.g)) {
+    const gs = new Set(S.exams.filter(e => e.date === date).map(e => gradeNum(e.grade)).filter(x => x != null));
+    if (gs.size) { const f = all.filter(h => !h.g || gs.has(gradeNum(h.g))); if (f.length) return f; }
+  }
+  return all;
 }
 function distribute() {
   const s = S.settings, sess = sessions(), C = buildConstraints();
@@ -1122,7 +1152,7 @@ function computeLoads() {
   const L = Object.fromEntries(S.teachers.map(t => [t.id, { halls: [], floor: [] }]));
   for (const x of sessions()) {
     const p = S.plan?.[x.key]; if (!p) continue;
-    p.halls.forEach((h, hi) => h.forEach(id => id && L[id] && L[id].halls.push({ date: x.date, period: x.period, hall: hallsFor(x.date)[hi]?.name || '' })));
+    p.halls.forEach((h, hi) => h.forEach(id => id && L[id] && L[id].halls.push({ date: x.date, period: x.period, hall: hallLabel(hallsFor(x.date)[hi]) })));
     (p.floor || []).forEach(id => L[id] && L[id].floor.push({ date: x.date, period: x.period }));
   }
   for (const d of examDates()) floorTeacherIds(d).forEach(id => L[id] && L[id].floor.push({ date: d, period: '', manual: true }));
@@ -1167,8 +1197,8 @@ function renderPlan() {
     return `<div class="card day" data-k="${x.key}">
       <div class="head"><h2>📅 ${sessLabel(x)}</h2><button class="btn sm ghost" data-print="${x.key}">🖨\uFE0F طباعة هذا اليوم / PDF</button></div>
       <div class="exams">${examsLine(x)}</div>
-      <div class="tablewrap" style="max-height:none"><table class="tbl"><tr><th class="num">#</th><th>القاعة</th>${Array.from({ length: maxPer }, (_, i) => `<th>المراقبة ${maxPer > 1 ? (i ? 'الثانية' : 'الأولى') : ''}</th>`).join('')}</tr>
-      ${halls.map((h, hi) => `<tr><td class="num">${hi + 1}</td><td>${esc(h.name)}</td>${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td class="${bad.has(x.key + hi + k) ? 'bad' : ''}"><select data-h="${hi}" data-p="${k}">${teacherOptions(p.halls[hi]?.[k] || '', L)}</select></td>` : '<td>—</td>').join('')}</tr>`).join('')}
+      <div class="tablewrap" style="max-height:none"><table class="tbl"><tr><th class="num">#</th><th>القاعة</th>${halls.some(h => h.cls) ? '<th>الصف</th>' : ''}${Array.from({ length: maxPer }, (_, i) => `<th>المراقبة ${maxPer > 1 ? (i ? 'الثانية' : 'الأولى') : ''}</th>`).join('')}</tr>
+      ${halls.map((h, hi) => `<tr><td class="num">${hi + 1}</td><td>${esc(h.name)}</td>${halls.some(h => h.cls) ? `<td>${esc(h.cls || '')}</td>` : ''}${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td class="${bad.has(x.key + hi + k) ? 'bad' : ''}"><select data-h="${hi}" data-p="${k}">${teacherOptions(p.halls[hi]?.[k] || '', L)}</select></td>` : '<td>—</td>').join('')}</tr>`).join('')}
       </table></div>
       <p><b>مراقبات الدور:</b> ${floorTxt.length ? floorTxt.map(n => `<span class="tag on">${esc(n)}</span>`).join(' ') : '<span class="hint">لا يوجد (ت\u064Fكتب في تبويب جدول الامتحانات)</span>'}</p>
     </div>`;
@@ -1209,7 +1239,7 @@ function renderBoard() {
   const cell = (t, x) => {
     const p = S.plan[x.key] || { halls: [], floor: [] }, hi = p.halls.findIndex(h => h.includes(t.id)), c = C[t.id]?.[x.date] || '';
     const manualFloor = floorTeacherIds(x.date).includes(t.id);
-    if (hi >= 0) return `<td class="bc on" data-t="${t.id}" data-k="${x.key}" title="${esc(hallsFor(x.date)[hi]?.name || '')} — اضغطي للإزالة">${esc(hallShort(hallsFor(x.date)[hi]?.name))}</td>`;
+    if (hi >= 0) return `<td class="bc on" data-t="${t.id}" data-k="${x.key}" title="${esc(hallLabel(hallsFor(x.date)[hi]))} — اضغطي للإزالة">${esc(hallShort(hallsFor(x.date)[hi]?.name))}</td>`;
     if ((p.floor || []).includes(t.id)) return `<td class="bc fl" data-t="${t.id}" data-k="${x.key}" title="مراقبة دور — اضغطي للإزالة">دور</td>`;
     if (manualFloor) return `<td class="bc fl fixed" title="مراقبة دور (من تبويب الامتحانات)">دور</td>`;
     return `<td class="bc ${c}" data-t="${t.id}" data-k="${x.key}" title="${c === 'ex' ? 'عذر' : c === 'blk' ? 'يوم مادتها / اليوم التالي' : c === 'soft' ? 'ي\u064Fفض\u0651ل إبعادها' : 'اضغطي للإضافة'}">${{ ex: '🚫', blk: '📘', soft: '·' }[c] || ''}</td>`;
@@ -1275,8 +1305,8 @@ function printSessions(keys) {
     const small = halls.length > 18 ? ' small' : '';
     return `<div class="pg">${printHead('جدول المراقبة اليومي — ' + sessLabel(x))}
       <div class="pex">${examsLine(x)}</div>
-      <div class="pbody"><table class="pt${small}"><tr><th>م</th><th>القاعة</th>${Array.from({ length: maxPer }, (_, i) => `<th>${maxPer > 1 ? (i ? 'المراقبة الثانية' : 'المراقبة الأولى') : 'المراقبة'}</th><th>التوقيع</th>`).join('')}</tr>
-      ${halls.map((h, hi) => `<tr><td>${hi + 1}</td><td>${esc(h.name)}</td>${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td>${esc(teacherById(p.halls[hi]?.[k])?.name || '')}</td><td class="sig"></td>` : '<td>—</td><td></td>').join('')}</tr>`).join('')}
+      <div class="pbody"><table class="pt${small}"><tr><th>م</th><th>القاعة</th>${halls.some(h => h.cls) ? '<th>الصف</th>' : ''}${Array.from({ length: maxPer }, (_, i) => `<th>${maxPer > 1 ? (i ? 'المراقبة الثانية' : 'المراقبة الأولى') : 'المراقبة'}</th><th>التوقيع</th>`).join('')}</tr>
+      ${halls.map((h, hi) => `<tr><td>${hi + 1}</td><td>${esc(h.name)}</td>${halls.some(h => h.cls) ? `<td>${esc(h.cls || '')}</td>` : ''}${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td>${esc(teacherById(p.halls[hi]?.[k])?.name || '')}</td><td class="sig"></td>` : '<td>—</td><td></td>').join('')}</tr>`).join('')}
       </table></div>
       <div class="pfloor"><b>مراقبات الدور:</b> ${floor.length ? floor.map(esc).join(' ، ') : '................................'}</div>
       ${printFoot()}</div>`;
@@ -1300,7 +1330,7 @@ $('#xlsxBtn').onclick = () => {
   for (const x of sessions()) {
     const p = S.plan[x.key]; if (!p) continue;
     const floor = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean).join('، ');
-    hallsFor(x.date).forEach((h, hi) => rows.push([fmtDate(x.date), dayName(x.date), x.period, h.name, teacherById(p.halls[hi]?.[0])?.name || '', teacherById(p.halls[hi]?.[1])?.name || '', hi ? '' : floor]));
+    hallsFor(x.date).forEach((h, hi) => rows.push([fmtDate(x.date), dayName(x.date), x.period, hallLabel(h), teacherById(p.halls[hi]?.[0])?.name || '', teacherById(p.halls[hi]?.[1])?.name || '', hi ? '' : floor]));
   }
   const L = computeLoads();
   const r2 = [['المعلمة', 'المادة', 'عدد المراقبات', 'الأيام']].concat(S.teachers.filter(t => !t.exempt).map(t => [t.name, t.subject, L[t.id].total, L[t.id].halls.map(h => `${dayName(h.date)} ${fmtDate(h.date)} (${h.hall})`).concat(L[t.id].floor.map(f => `${dayName(f.date)} ${fmtDate(f.date)} (دور)`)).join(' | ')]));

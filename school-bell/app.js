@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.12.06';
+const APP_VERSION = '2026.12.08';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -297,6 +297,8 @@ function loadConfig() {
   if (!CFG.display.castTicker) CFG.display.castTicker = 'scroll';
   if (CFG.display.showBrand == null) CFG.display.showBrand = true;
   // شريط أبطأ وتبديل أهدأ لشريط المناوبة (أريح للعين وللمشاركة اللاسلكية) — لمرة واحدة
+  // مخرج الصوت تلقائي (مخرج النظام: التلفاز عند المشاركة) — إلغاء أي اختيار يدوي سابق، لمرة واحدة
+  if (!CFG.display.v9) { CFG.display.v9 = 1; CFG.voice.outs = []; }
   if (!CFG.display.v8) { CFG.display.v8 = 1; CFG.ticker.speed = Math.min(+CFG.ticker.speed || 90, 45); CFG.display.dutyStripSec = Math.max(+CFG.display.dutyStripSec || 7, 15); }
   // كل مشهد يبقى دقيقتين قبل أن يتغير (بطلب المدرسة) — لمرة واحدة
   if (!CFG.display.v7) { CFG.display.v7 = 1; const A = CFG.autoSlides; A.duration = 120; A.nowDuration = 120; A.durs = A.durs || {}; for (const k of ['now', 'classday', 'welcome', 'schedule', 'duty', 'subs', 'absent', 'phrase']) A.durs[k] = 120; }
@@ -329,6 +331,8 @@ function save(rerender = true) {
 }
 
 /* ------------------------------ الصوت ------------------------------ */
+// الآيباد/الآيفون فقط: لا يدعم مستوى صوت عنصر الصوت فنمرّره عبر Web Audio. في الكمبيوتر يُشغَّل مباشرة فيتبع مخرج النظام دائماً
+const IOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const Audio_ = {
   ctx: null, master: null, current: null, stopFlag: false,
   ensure() {
@@ -341,8 +345,17 @@ const Audio_ = {
       this.applySinks();
     }
     this.master.gain.value = CFG.general.volume;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') this.ctx.resume().catch(() => { });
     return this.ctx;
+  },
+  /* تغيّر مخرج الصوت (توصيل التلفاز/الميراكاست أو سماعة): نعيد بناء محرك الصوت ليرتبط بالمخرج الجديد تلقائياً */
+  rebuild() {
+    if (!this.ctx || Queue.busy || IOS) return;
+    try { this.ctx.close(); } catch { }
+    this.ctx = null; this.master = null; this.bus = null; this.streamDest = null;
+    this.sinkEls.forEach(a => { a.pause(); a.srcObject = null; }); this.sinkEls = [];
+    if (this.el) { try { this.el.pause(); } catch { } this.el = null; }
+    this.ensure();
   },
   tone(freq, t, dur, vol = 0.5, partials = [[1, 1], [2, 0.45], [2.76, 0.3], [5.4, 0.12]]) {
     const c = this.ctx;
@@ -406,7 +419,7 @@ const Audio_ = {
   el: null, elGain: null,
   media() {
     if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); }
-    if (!this.elGain && /^https?:/.test(location.protocol) && this.ctx) {
+    if (!this.elGain && IOS && /^https?:/.test(location.protocol) && this.ctx) {
       try { const src = this.ctx.createMediaElementSource(this.el); this.elGain = this.ctx.createGain(); src.connect(this.elGain); this.elGain.connect(this.bus); } catch (e) { console.warn(e); }
     }
     return this.el;
@@ -2612,7 +2625,7 @@ function outputsPanel() {
   } else if (v.outs.length) v.outs.forEach(o => list.append(h('div', { class: 'item' }, '🔈 ' + o.label)));
   return panel('🔊 أين يخرج الصوت؟',
     h('p', { class: 'hint' }, Audio_.canSink()
-      ? 'يمكن إخراج الجرس والإعلانات إلى أكثر من جهاز في نفس الوقت، مثلاً: التلفاز (عبر المشاركة اللاسلكية/ميراكاست أو HDMI) + سماعة أو إنتركم موصول بالجهاز. اضغط "البحث عن أجهزة الصوت" ثم اختر الأجهزة. (إن طُلب إذن الميكروفون فوافق — يُستخدم فقط لمعرفة أسماء أجهزة الصوت، ولا يُسجَّل شيء.)'
+      ? '✅ الوضع الموصى به: لا تختر شيئاً — مِجْداف يُخرج الصوت تلقائياً إلى مخرج النظام (التلفاز عند المشاركة اللاسلكية)، والتلفاز يوزعه على سماعته الداخلية والسماعة السلكية حسب إعداده، ويتبع البرنامج أي تغيير في المخرج تلقائياً. (متقدم:) يمكن إخراج الجرس والإعلانات إلى أكثر من جهاز في نفس الوقت، مثلاً: التلفاز (عبر المشاركة اللاسلكية/ميراكاست أو HDMI) + سماعة أو إنتركم موصول بالجهاز. اضغط "البحث عن أجهزة الصوت" ثم اختر الأجهزة. (إن طُلب إذن الميكروفون فوافق — يُستخدم فقط لمعرفة أسماء أجهزة الصوت، ولا يُسجَّل شيء.)'
       : 'هذا المتصفح لا يسمح باختيار مخرج الصوت (مثل سفاري على الآيباد): يخرج الصوت حيث يرسله الجهاز. على الآيباد: عند المشاركة عبر AirPlay يذهب الصوت للتلفاز تلقائياً.'),
     h('p', { class: 'hint', style: 'margin:4px 0' }, st + (Audio_.sinkStatus ? ' — ' + Audio_.sinkStatus : '')),
     h('div', { class: 'row' },
@@ -3465,7 +3478,10 @@ let wakeLock = null;
 async function keepAwake() {
   try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch { }
 }
-try { navigator.mediaDevices?.addEventListener('devicechange', () => setTimeout(() => Audio_.applySinks(), 1500)); } catch { }
+let devT = null;
+try { navigator.mediaDevices?.addEventListener('devicechange', () => { clearTimeout(devT); devT = setTimeout(() => { if (started) Audio_.rebuild(); }, 2000); }); } catch { }
+// حارس: إن توقف محرك الصوت لأي سبب نعيد تشغيله
+setInterval(() => { if (started && Audio_.ctx && Audio_.ctx.state !== 'running') Audio_.ensure(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && started) { keepAwake(); Audio_.ensure(); } });
 function toggleFull() {
   const d = document, el = d.documentElement;

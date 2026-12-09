@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>جدول امتحانات الصفين الخامس والسادس — الفترة المسائية</title>
+<style>
+/* ===== الخطوط (محلية، تعمل بدون إنترنت) ===== */
+@font-face{font-family:Cairo;font-weight:400;src:url(assets/fonts/cairo-arabic-400-normal.woff2) format('woff2'),url(assets/fonts/cairo-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:600;src:url(assets/fonts/cairo-arabic-600-normal.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:700;src:url(assets/fonts/cairo-arabic-700-normal.woff2) format('woff2'),url(assets/fonts/cairo-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:800;src:url(assets/fonts/cairo-arabic-800-normal.woff2) format('woff2'),url(assets/fonts/cairo-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:900;src:url(assets/fonts/cairo-arabic-900-normal.woff2) format('woff2')}
+@font-face{font-family:Kufi;font-weight:500;src:url(assets/fonts/reem-kufi-arabic-500-normal.woff2) format('woff2')}
+@font-face{font-family:Kufi;font-weight:700;src:url(assets/fonts/reem-kufi-arabic-700-normal.woff2) format('woff2')}
+@font-face{font-family:Amiri;font-weight:700;src:url(assets/fonts/amiri-arabic-700-normal.woff2) format('woff2')}
+
+:root{
+  --navy:#0c3b4c; --navy2:#0f5165; --teal:#138a8a;
+  --red:#b3202a; --green:#13804f; --gold:#c49a2c; --gold2:#e8c96a;
+  --cream:#fbf8f1; --ink:#1d2a33; --muted:#5d6b74; --line:#e7dfcd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#d9d4c8}
+body{font-family:Cairo,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:24px 0}
+
+.page{
+  width:1240px;height:1754px;position:relative;overflow:hidden;
+  background:var(--cream);
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;
+}
+/* زخرفة خلفية خفيفة */
+.page::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+    radial-gradient(circle at 12% 88%,rgba(19,138,138,.10) 0 220px,transparent 221px),
+    radial-gradient(circle at 92% 70%,rgba(196,154,44,.10) 0 160px,transparent 161px),
+    repeating-linear-gradient(45deg,rgba(12,59,76,.025) 0 2px,transparent 2px 22px);
+}
+/* إطار ذهبي داخلي */
+.frame{position:absolute;inset:22px;border:2px solid var(--gold);border-radius:28px;pointer-events:none}
+.frame::after{content:"";position:absolute;inset:8px;border:1px solid rgba(196,154,44,.45);border-radius:22px}
+
+/* شريط علم عُمان */
+.flag{height:14px;display:flex;flex:none}
+.flag span{flex:1}
+.flag .w{background:#fff}.flag .r{background:var(--red)}.flag .g{background:var(--green)}
+
+/* ===== الترويسة ===== */
+.head{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;padding:44px 78px 4px;gap:20px}
+.head .moe{justify-self:start;text-align:center}
+.head .moe img{height:150px;display:block;margin:auto}
+.head .vision{justify-self:end}
+.head .vision img{height:132px;display:block}
+.school{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.logo-ring{
+  width:150px;height:150px;border-radius:50%;padding:6px;
+  background:conic-gradient(from 200deg,var(--gold),var(--gold2),var(--gold),#9b7516,var(--gold));
+  box-shadow:0 10px 26px rgba(12,59,76,.22);
+}
+.logo-ring .inner{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-ring img{width:88%;height:88%;object-fit:contain}
+.logo-ring .ph{display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--navy);font-family:Kufi;font-weight:700;line-height:1.15;font-size:22px;text-align:center}
+.logo-ring .ph small{font-size:14px;color:var(--muted);font-family:Cairo;font-weight:600}
+.logo-ring.missing img{display:none}.logo-ring.missing .ph{display:flex}
+.school .name{font-family:Kufi;font-weight:700;font-size:34px;color:var(--navy);white-space:nowrap}
+
+/* ===== العنوان ===== */
+.title{position:relative;z-index:1;text-align:center;margin:14px 0 0}
+.title h1{font-family:Cairo;font-weight:900;font-size:54px;color:var(--navy);line-height:1.25}
+.title h1 em{font-style:normal;color:var(--red)}
+.title .sub{margin-top:6px;font-size:25px;font-weight:700;color:var(--muted)}
+.title .sub b{color:var(--teal)}
+.orn{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 0;width:520px}
+.orn i{flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn i:last-child{background:linear-gradient(-90deg,transparent,var(--gold))}
+.orn s{width:14px;height:14px;background:var(--gold);transform:rotate(45deg);text-decoration:none}
+.badges{display:flex;justify-content:center;gap:16px;margin-top:18px}
+.badge{display:flex;align-items:center;gap:10px;padding:10px 26px;border-radius:40px;font-weight:800;font-size:24px}
+.badge.shift{background:var(--navy);color:#fff;box-shadow:0 8px 18px rgba(12,59,76,.25)}
+.badge.shift .moon{width:22px;height:22px;border-radius:50%;box-shadow:-7px 0 0 0 var(--gold2);transform:translateX(7px)}
+.badge.time{background:#fff;color:var(--navy);border:2px solid var(--gold)}
+.badge.time b{color:var(--red)}
+
+/* ===== الجدول ===== */
+.table{position:relative;z-index:1;margin:28px 78px 0;flex:none;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(12,59,76,.13);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:130px 185px minmax(0,1fr) 170px 235px;align-items:center;min-height:110px;border-top:1px solid var(--line)}
+.row.th{min-height:74px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;border:0;font-weight:800;font-size:25px;text-align:center}
+.row.th div{padding:0 10px}
+.row:nth-child(even):not(.th):not(.off){background:#fdfbf6}
+.cell{padding:0 14px;text-align:center}
+.day{font-weight:900;font-size:30px;color:var(--navy)}
+.date{font-weight:800;font-size:27px;color:var(--ink);line-height:1.1;white-space:nowrap}
+.date small{display:block;font-size:17px;font-weight:600;color:var(--muted);margin-top:4px}
+.subj{display:flex;align-items:center;gap:18px;justify-content:flex-start;padding-right:28px}
+.subj .bar{width:10px;height:54px;border-radius:6px;background:var(--c)}
+.subj .nm{font-weight:900;font-size:33px;color:var(--c);white-space:nowrap}
+.dur{display:inline-block;white-space:nowrap;padding:8px 18px;border-radius:30px;font-weight:800;font-size:22px;background:#eef6f6;color:var(--teal);border:1.5px solid rgba(19,138,138,.35)}
+.dur.long{background:#fff4e0;color:#a26c00;border-color:rgba(196,154,44,.6)}
+.time{display:flex;align-items:center;justify-content:center;gap:12px;direction:rtl}
+.time .t{display:flex;flex-direction:column;align-items:center;line-height:1}
+.time .t b{font-size:34px;font-weight:900;color:var(--navy)}
+.time .t span{font-size:15px;font-weight:700;color:var(--muted);margin-top:6px}
+.time .arrow{color:var(--gold);font-size:28px;font-weight:900}
+.time .t.end b{color:var(--red)}
+
+.row.off{min-height:70px;grid-template-columns:1fr;background:repeating-linear-gradient(135deg,#f3eee1 0 14px,#efe8d6 14px 28px)}
+.row.off .cell{font-weight:800;font-size:24px;color:var(--muted)}
+.row.off .cell b{color:var(--navy)}
+
+/* ===== ملاحظة ===== */
+.note{position:relative;z-index:1;flex:none;margin:22px 78px 0;padding:14px 26px;border-radius:18px;background:#fff;border-right:8px solid var(--teal);box-shadow:0 6px 18px rgba(12,59,76,.08);font-size:21px;font-weight:600;color:var(--ink);line-height:1.7}
+.note b{color:var(--teal)}
+
+/* ===== التواقيع ===== */
+.sign{position:relative;z-index:1;margin:auto 110px 0;display:grid;grid-template-columns:1fr 1fr;gap:120px;padding-bottom:22px}
+.sig{text-align:center}
+.sig .role{font-family:Kufi;font-weight:700;font-size:30px;color:var(--navy)}
+.sig .who{margin-top:10px;font-family:Amiri;font-weight:700;font-size:34px;color:var(--ink);min-height:48px}
+.sig .who.empty{color:transparent;border-bottom:2.5px dotted #b9ae94;width:70%;margin-inline:auto}
+.foot{position:relative;z-index:1;margin:0 78px 48px;text-align:center;font-size:17px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.foot b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <div class="flag"><span class="w"></span><span class="r"></span><span class="g"></span></div>
+  <div class="frame"></div>
+
+  <header class="head">
+    <div class="moe"><img src="assets/moe.png" alt="وزارة التعليم"></div>
+    <div class="school">
+      <div class="logo-ring" id="ring">
+        <div class="inner">
+          <img src="assets/school-logo.png" alt="شعار المدرسة" onerror="document.getElementById('ring').classList.add('missing')">
+          <div class="ph">المالك<br>الأنصارية<small>شعار المدرسة</small></div>
+        </div>
+      </div>
+      <div class="name" id="schoolName"></div>
+    </div>
+    <div class="vision"><img src="assets/vision.png" alt="رؤية عُمان 2040"></div>
+  </header>
+
+  <section class="title">
+    <h1>جدول امتحانات <em>الصفين الخامس والسادس</em></h1>
+    <div class="sub">الفصل الدراسي الأول — الدور الأول &nbsp;|&nbsp; العام الدراسي <b>١٤٤٨ / ١٤٤٩هـ</b> — <b>٢٠٢٦ / ٢٠٢٧م</b></div>
+    <div class="orn"><i></i><s></s><i></i></div>
+    <div class="badges">
+      <div class="badge shift"><span class="moon"></span> الفترة المسائية</div>
+      <div class="badge time">بداية الامتحان: <b>١١:٣٠</b></div>
+    </div>
+  </section>
+
+  <section class="table" id="table">
+    <div class="row th"><div>اليوم</div><div>التاريخ</div><div>المادة</div><div>زمن الامتحان</div><div>وقت الإجابة</div></div>
+  </section>
+
+  <div class="note">
+    • امتحانات <b>الساعة والنصف</b> من ١١:٣٠ إلى ١:٠٠ — وامتحانا <b>الساعتين</b> (التربية الإسلامية واللغة العربية) من ١١:٣٠ إلى ١:٣٠.<br>
+    • يُطبَّق هذا الجدول أيضاً على الصفين الخامس والسادس بمدارس التربية الخاصة وصفوف برنامج الدمج السمعي.
+  </div>
+
+  <section class="sign">
+    <div class="sig"><div class="role">مديرة المدرسة</div><div class="who" id="principal"></div></div>
+    <div class="sig"><div class="role">مساعدة المديرة</div><div class="who" id="assistant"></div></div>
+  </section>
+  <div class="foot">بالتوفيق والنجاح لطالباتنا <b>✦</b> المصدر: وزارة التعليم — المديرية العامة للتقويم التربوي</div>
+</div>
+
+<script>
+/* ======== عدّل هنا ======== */
+const CONFIG = {
+  school: "مدرسة المالك الأنصارية للبنات",
+  principal: "",   // اسم مديرة المدرسة
+  assistant: "",   // اسم مساعدة المديرة
+};
+const EXAMS = [
+  {day:"الأحد",    date:"٢٠ / ١٢ / ٢٠٢٦", subj:"الرياضيات",            c:"#1f5fbf", dur:"ساعة ونصف", end:"١:٠٠"},
+  {day:"الاثنين",  date:"٢١ / ١٢ / ٢٠٢٦", subj:"الدراسات الاجتماعية",  c:"#8a5a12", dur:"ساعة ونصف", end:"١:٠٠"},
+  {day:"الثلاثاء", date:"٢٢ / ١٢ / ٢٠٢٦", subj:"التربية الإسلامية",    c:"#13804f", dur:"ساعتان",    end:"١:٣٠"},
+  {day:"الأربعاء", date:"٢٣ / ١٢ / ٢٠٢٦", subj:"اللغة الإنجليزية",     c:"#7a2e8e", dur:"ساعة ونصف", end:"١:٠٠"},
+  {day:"الخميس",   date:"٢٤ / ١٢ / ٢٠٢٦", subj:"اللغة العربية",        c:"#b3202a", dur:"ساعتان",    end:"١:٣٠"},
+  {off:"الجمعة والسبت <b>٢٥ – ٢٦ / ١٢ / ٢٠٢٦م</b> &nbsp;— إجازة نهاية الأسبوع"},
+  {day:"الأحد",    date:"٢٧ / ١٢ / ٢٠٢٦", subj:"العلوم",               c:"#138a8a", dur:"ساعة ونصف", end:"١:٠٠"},
+];
+/* ========================== */
+
+document.getElementById('schoolName').textContent = CONFIG.school;
+for (const k of ['principal','assistant']) {
+  const el = document.getElementById(k);
+  if (CONFIG[k]) el.textContent = CONFIG[k]; else { el.textContent = '.'; el.classList.add('empty'); }
+}
+const t = document.getElementById('table');
+for (const e of EXAMS) {
+  const r = document.createElement('div');
+  if (e.off) { r.className = 'row off'; r.innerHTML = `<div class="cell">${e.off}</div>`; }
+  else {
+    r.className = 'row';
+    r.innerHTML = `
+      <div class="cell day">${e.day}</div>
+      <div class="cell date">${e.date}<small>ميلادي</small></div>
+      <div class="cell subj" style="--c:${e.c}"><span class="bar"></span><span class="nm">${e.subj}</span></div>
+      <div class="cell"><span class="dur ${e.dur==='ساعتان'?'long':''}">${e.dur}</span></div>
+      <div class="cell time">
+        <div class="t"><b>١١:٣٠</b><span>من</span></div>
+        <div class="arrow">←</div>
+        <div class="t end"><b>${e.end}</b><span>إلى</span></div>
+      </div>`;
+  }
+  t.appendChild(r);
+}
+</script>
+</body>
+</html>

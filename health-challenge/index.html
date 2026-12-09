@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدّي الوعي الصحي</title>
+<meta name="claude:search" content="مسابقة ثقافية صحية إلكترونية تفاعلية بين فريقين بثلاثة مستويات (مبتدئ ومتوسط ومتقدم) وثلاثين سؤالاً عن التغذية والصحة العامة. فيها مؤقت تنازلي، واحتساب تلقائي للنقاط، وفرصة إنقاذ لكل فريق، ولوحة نتائج مباشرة وإحصائيات ختامية برسم بياني. تشبه برامج المسابقات التلفزيونية، بألوان خضراء وفيروزية، مع لوحة تحكم للمنظم لتعديل الأسئلة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lively school quiz show — warm, encouraging, clear from the back of a hall.
+   IDEA: a game-show stage console: teal broadcast band, two team podiums, a big countdown dial.
+   PICTURE: the live question itself — huge text, four answer plates, the timer dial beside it.
+   COLOUR and TYPE: logo teal + leaf green, trophy gold accent, team blue vs carrot orange; Tajawal throughout.
+   LAYOUT: fixed broadcast header, podium scoreboard strip, one stage per screen; stacks under 640px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1c21);--panel:light-dark(#eef6f1,#10303a);--panel2:light-dark(#f8fbf9,#0d2730);
+--ink:light-dark(#0f3238,#e7f3f1);--mut:light-dark(#4f6d71,#9dbcbc);--line:light-dark(#d5e6e0,#24505a);
+--teal:#0d6774;--teal2:#0a525d;--green:#58a832;--gold:#f2ae1c;--A:#1877b8;--B:#e2661c;--ok:#2a9441;--bad:#cf3535;
+--okbg:light-dark(#e4f5e7,#143a22);--badbg:light-dark(#fbe7e7,#3d1919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;display:flex;align-items:center;gap:12px;padding:8px max(3vw,12px);box-shadow:0 2px 0 var(--green)}
+.top img{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:contain;padding:3px}
+.top b{font-size:21px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center;color:#fff}
+.ib:hover{background:rgba(255,255,255,.25)}.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;padding:12px max(3vw,12px);background:var(--panel);border-bottom:1px solid var(--line)}
+.pod{border-radius:16px;padding:10px 14px;background:var(--bg);border:2px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;transition:transform .2s,border-color .2s}
+.pod.A{--c:var(--A)}.pod.B{--c:var(--B)}
+.pod.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent);transform:translateY(-2px)}
+.pod .nm{font-weight:800;font-size:18px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pt{grid-row:span 2;font-size:clamp(30px,4vw,44px);font-weight:900;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.pod .st{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px}
+.pod .st i{font-style:normal;font-weight:700;color:var(--ink)}
+.vs{display:grid;place-items:center;font-weight:900;color:var(--mut);font-size:15px;width:min(18vw,160px)}
+.share{width:100%;height:10px;border-radius:9px;overflow:hidden;display:flex;background:var(--line);margin-top:6px}
+.share span{height:100%;transition:width .5s}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(4vw,14px)}
+h1{font-size:clamp(34px,5.5vw,56px);line-height:1.1;margin:0 0 12px;font-weight:900;color:var(--teal);text-wrap:balance}
+:root[data-theme=dark] h1{color:#6fd0cf}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:#6fd0cf}}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:20px;margin:0 0 6px}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--mut);max-width:62ch}
+.btn{min-height:48px;padding:10px 24px;border-radius:14px;border:2px solid transparent;font-weight:800;font-size:17px;background:var(--teal);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.gold{background:var(--gold);color:#3a2500}.btn.big{font-size:21px;min-height:60px;padding:12px 40px;border-radius:18px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.ghost:hover{background:var(--panel)}
+.btn.red{background:var(--bad)}.btn.sm{min-height:44px;padding:6px 14px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:calc(100vh - 150px)}
+.hero .art{background:radial-gradient(circle at 50% 45%,#fff 55%,#e9f5ea 56%,#e9f5ea 70%,transparent 71%);border-radius:50%;aspect-ratio:1;display:grid;place-items:center;padding:8%}
+.hero .art img{width:100%;height:auto;animation:pop .8s ease-out both}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.chip{padding:6px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:15px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:20px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+.teams label{display:block;font-weight:800;margin-bottom:8px;font-size:18px}
+.inp{width:100%;min-height:52px;font-size:19px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.inp:focus{border-color:var(--teal);outline:none}
+.tA{border-top:8px solid var(--A)}.tB{border-top:8px solid var(--B)}
+.prog{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .5s}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
+.lv{display:flex;flex-direction:column;gap:10px;border-radius:22px;padding:22px;background:var(--panel2);border:2px solid var(--line);position:relative}
+.lv.cur{border-color:var(--teal);box-shadow:0 10px 30px -14px var(--teal)}
+.lv .num{font-size:56px;font-weight:900;line-height:1;color:var(--lc)}
+.lv .tag{align-self:flex-start;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--lc) 15%,transparent);color:var(--lc);font-weight:800;font-size:14px}
+:root .l1{--lc:#3f9a25}:root .l2{--lc:#0f7f8c}:root .l3{--lc:#c4790a}
+.lv p{margin:0;color:var(--mut);font-size:15px}
+.lv .btn{margin-top:auto}
+.map{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dot{width:44px;height:44px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);font-weight:800;font-size:15px;display:grid;place-items:center;color:var(--mut);padding:0}
+.dot.dA,.dot.dB{border-style:solid;color:#fff;cursor:default}.dot.dA{background:var(--A);border-color:var(--A)}.dot.dB{background:var(--B);border-color:var(--B)}
+.dot.x{opacity:.55;text-decoration:line-through}
+.dot.lvb{margin-inline-start:14px}
+.qtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.qnum{font-weight:900;font-size:18px}.qlv{padding:4px 12px;border-radius:99px;font-weight:800;font-size:15px;background:color-mix(in srgb,var(--lc) 15%,transparent);color:var(--lc)}
+.turn{padding:6px 16px;border-radius:12px;color:#fff;font-weight:800;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:26px;align-items:start}
+.qtext{font-size:clamp(24px,3.3vw,38px);line-height:1.35;font-weight:800;margin:4px 0 24px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{display:flex;align-items:center;gap:14px;text-align:start;min-height:76px;padding:12px 16px;border-radius:18px;border:3px solid var(--line);background:var(--panel2);font-size:clamp(17px,1.8vw,21px);font-weight:700;transition:border-color .15s,background .15s,transform .1s}
+.opt:not(:disabled):hover{border-color:var(--teal);transform:translateY(-1px)}
+.opt .lt{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--teal);color:#fff;font-weight:900;font-size:20px}
+.opt.sel{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel2))}.opt.sel .lt{background:var(--gold);color:#3a2500}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.good .lt{background:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .lt{background:var(--bad)}
+.opt:disabled{cursor:default}
+.dial{position:relative;width:170px;aspect-ratio:1}.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .n{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:900;font-variant-numeric:tabular-nums}
+.dial .s{position:absolute;bottom:26%;left:0;right:0;text-align:center;font-size:14px;color:var(--mut);font-weight:700}
+.dial.warn .n{color:var(--bad)}.dial.pz .n{opacity:.4}
+.side{display:flex;flex-direction:column;gap:12px;align-items:center}
+.res{border-radius:16px;padding:12px 14px;width:100%;text-align:center;font-weight:800;background:var(--panel);font-size:15px}
+.res.used{color:var(--mut);text-decoration:line-through}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.org{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;padding-top:14px;border-top:1px dashed var(--line);color:var(--mut);font-size:14px;align-items:center}
+.ban{border-radius:20px;padding:18px 22px;margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.ban h3{font-size:26px;margin:0}.ban p{margin:2px 0 0}
+.ban.ok{background:var(--okbg);border:2px solid var(--ok)}.ban.ok h3{color:var(--ok)}
+.ban.bad{background:var(--badbg);border:2px solid var(--bad)}.ban.bad h3{color:var(--bad)}
+.ban.gold{background:color-mix(in srgb,var(--gold) 16%,var(--bg));border:2px solid var(--gold)}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--gold);color:#3a2500;font-weight:800;font-size:14px}
+.win{text-align:center;padding:10px 0 6px}
+.win img{width:min(240px,55vw);height:auto;border-radius:28px;background:#fff;padding:10px;animation:pop .8s ease-out both}
+.win .wn{font-size:clamp(36px,6vw,64px);font-weight:900;line-height:1.1;margin:6px 0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+.big{font-size:clamp(40px,6vw,60px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:16px;margin-top:8px}
+.brow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;align-items:center}
+.brow b{grid-row:span 2;font-size:15px}
+.bar{height:26px;border-radius:8px;display:flex;align-items:center;padding-inline:8px;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;min-width:fit-content;transition:width .8s}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;font-size:15px;margin-bottom:6px}.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start}
+th{background:var(--panel);font-weight:800}td.n{font-variant-numeric:tabular-nums;font-weight:700}
+.quote{font-size:clamp(20px,2.6vw,26px);font-weight:800;text-align:center;color:var(--teal);margin:28px auto;max-width:40ch;text-wrap:balance}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,25,30,.6);display:grid;place-items:center;padding:14px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:22px;width:min(820px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.mbox.sm{width:min(460px,100%)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px;border-bottom:2px solid var(--line)}
+.tab{border:0;background:none;padding:10px 14px;font-weight:800;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
+.tab.on{color:var(--teal);border-color:var(--teal)}
+.ql{display:grid;gap:8px}
+.qi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.qi small{color:var(--ok);font-weight:700;display:block}
+.fld{display:grid;gap:6px;margin-bottom:12px}.fld>span{font-weight:700;font-size:15px}
+.oprow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.oprow input[type=radio]{width:22px;height:22px;accent-color:var(--ok)}
+textarea.inp{min-height:90px;font-size:16px}
+.hint{color:var(--mut);font-size:14px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+.scroll{overflow-x:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:12px;font-weight:700;z-index:70}
+@media(max-width:860px){.lvls{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;flex-wrap:wrap;justify-content:center;order:-1}.dial{width:120px}.dial .n{font-size:40px}.dial .s{bottom:22%;font-size:12px}.res{width:auto;flex:1}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero .art{width:min(320px,80vw);margin:0 auto;order:-1}.teams,.duo{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:60px}
+.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{grid-column:1/-1;order:3;width:100%}.pod{padding:8px 10px}.pod .nm{font-size:15px}.pod .st{font-size:12.5px}.top b{font-size:17px}
+table{font-size:14px}th,td{padding:8px 6px}.brow{grid-template-columns:minmax(0,1fr)}.brow b{grid-row:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo.jpeg" alt="شعار تحدّي الوعي الصحي">
+  <b>تحدّي الوعي الصحي</b>
+  <button class="ib" data-act="sound" id="sndBtn" title="المؤثرات الصوتية" aria-label="المؤثرات الصوتية"></button>
+  <button class="ib" data-act="full" title="ملء الشاشة للعرض" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="ib" data-act="admin" title="لوحة تحكم المنظم" aria-label="لوحة تحكم المنظم"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+</header>
+<div id="board"></div>
+<main id="app"><div class="wrap"><h1>تحدّي الوعي الصحي</h1><p class="lead">جارٍ تحميل المسابقة…</p></div></main>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<canvas id="fx"></canvas>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LET=['أ','ب','ج','د'];
+const LV={
+ 1:{n:'المستوى الأول',s:'مبتدئ',d:'سهلة',p:1,pw:'نقطة واحدة',t:'الغذاء المتوازن، الماء، الفيتامينات، الألياف، النوم، النشاط البدني والعادات الصحية الأساسية.'},
+ 2:{n:'المستوى الثاني',s:'متوسط',d:'متوسطة',p:2,pw:'نقطتان',t:'قراءة البطاقة الغذائية، امتصاص العناصر الغذائية، الدهون، السكريات، ضغط الدم، سلامة الغذاء ومؤشرات الصحة.'},
+ 3:{n:'المستوى الثالث',s:'متقدم',d:'مرتفعة',p:3,pw:'ثلاث نقاط',t:'مقاومة الإنسولين، المؤشر الجلايسيمي، الدهون الحشوية، الكوليسترول، امتصاص المعادن والفيتامينات والمؤشرات الصحية المتقدمة.'},
+ 4:{n:'السؤال الفاصل',s:'فاصل',d:'مرتفعة',p:0,pw:'يحسم التعادل',t:''}};
+const DEF=[
+[1,'أي العناصر الغذائية التالية يُعد المصدر الرئيسي للطاقة في الجسم؟',['الفيتامينات','الكربوهيدرات','المعادن','الماء'],1],
+[1,'أي الفيتامينات التالية يساعد الجسم على امتصاص الكالسيوم؟',['فيتامين A','فيتامين C','فيتامين D','فيتامين B12'],2],
+[1,'أي من الأطعمة التالية يُعد مصدراً غنياً بالألياف الغذائية؟',['الأرز الأبيض','الخبز الأبيض','العدس','الزبدة'],2],
+[1,'أي نوع من الدهون يُنصح بالتقليل منه للمحافظة على صحة القلب؟',['الدهون الأحادية غير المشبعة','الدهون المتعددة غير المشبعة','الدهون المتحولة','أوميغا 3'],2],
+[1,'ما العضو المسؤول عن إنتاج الإنسولين في الجسم؟',['الكبد','البنكرياس','الكلى','المعدة'],1],
+[1,'أي من الخيارات التالية يُعد مصدراً جيداً للكالسيوم؟',['الحليب','الأرز','التفاح','زيت الزيتون'],0],
+[1,'ما المدة الموصى بها للنشاط البدني المعتدل أسبوعياً للبالغين وفق التوصيات الصحية؟',['60 دقيقة','90 دقيقة','150–300 دقيقة','500 دقيقة'],2],
+[1,'أي من المشروبات التالية يُعد الخيار الأفضل للترطيب اليومي؟',['المشروبات الغازية','مشروبات الطاقة','الماء','العصائر المحلاة'],2],
+[1,'أي من العادات التالية يساعد على تحسين جودة النوم؟',['تناول الكافيين قبل النوم','الالتزام بوقت منتظم للنوم والاستيقاظ','استخدام الهاتف في السرير لفترات طويلة','تناول وجبة دسمة قبل النوم مباشرة'],1],
+[1,'ما المقصود بالغذاء المتوازن؟',['تناول نوع واحد من الطعام يومياً','الامتناع عن الدهون تماماً','تناول أطعمة متنوعة توفر احتياجات الجسم من العناصر الغذائية','الاعتماد على المكملات الغذائية بدلاً من الطعام'],2],
+[2,'أي من العوامل التالية يعزز امتصاص الحديد غير الهيمي الموجود في الأغذية النباتية؟',['الكافيين','فيتامين C','الكالسيوم','الصوديوم'],1],
+[2,'ما المقصود بمؤشر كتلة الجسم (BMI)؟',['نسبة الدهون الحشوية','العلاقة بين وزن الجسم ومربع الطول','نسبة العضلات إلى الدهون','معدل استهلاك الطاقة اليومي'],1],
+[2,'أي من الأغذية التالية يُعد مصدراً غنياً بأحماض أوميغا 3؟',['السردين','اللحوم المصنعة','الزبدة','الخبز الأبيض'],0],
+[2,'ما التأثير المتوقع للإفراط في تناول الصوديوم على صحة الجسم؟',['انخفاض ضغط الدم','ارتفاع ضغط الدم لدى كثير من الأشخاص','زيادة امتصاص الحديد','انخفاض مستوى الكوليسترول'],1],
+[2,'أي من المؤشرات التالية يُعد مهماً لتقييم الدهون المتراكمة في منطقة البطن؟',['محيط الخصر','محيط المعصم','طول الساق','معدل التنفس'],0],
+[2,'ما المقصود بالسكر المضاف؟',['السكر الموجود طبيعياً في الفاكهة الكاملة','السكر الذي يُضاف إلى الأغذية والمشروبات أثناء التصنيع أو التحضير','النشويات الموجودة في الحبوب','الألياف الذائبة في الطعام'],1],
+[2,'أي من الممارسات التالية تقلل خطر التسمم الغذائي؟',['ترك الطعام المطبوخ في درجة حرارة الغرفة لساعات طويلة','إعادة استخدام أدوات اللحوم النيئة للخضراوات دون غسلها','حفظ الأغذية القابلة للتلف في التبريد المناسب','تذويب اللحوم المجمدة على طاولة المطبخ طوال الليل'],2],
+[2,'أي من المؤشرات التالية قد يرتفع عند الإفراط في تناول السكريات المضافة والكربوهيدرات المكررة؟',['الكوليسترول الجيد HDL بالضرورة','الدهون الثلاثية','فيتامين D','الهيموغلوبين'],1],
+[2,'ما التأثير المحتمل لقلة النوم المزمنة على الشهية؟',['تنظيم الشهية دائماً','زيادة الميل لتناول الطعام نتيجة اضطراب إشارات الجوع والشبع','إيقاف إفراز الإنسولين','زيادة حرق الدهون بالضرورة'],1],
+[2,'أي من الخيارات التالية يُعد أفضل مثال على استبدال غذائي صحي؟',['استبدال الحبوب الكاملة بالخبز الأبيض','استبدال المشروبات المحلاة بالماء','استبدال الفاكهة بالحلويات','استبدال السمك باللحوم المصنعة'],1],
+[3,'ما التفسير العلمي لمقاومة الإنسولين؟',['توقف البنكرياس نهائياً عن إنتاج الإنسولين','انخفاض استجابة خلايا الجسم لتأثير الإنسولين','زيادة حساسية الخلايا للإنسولين','انخفاض مستوى الجلوكوز في الدم بصورة دائمة'],1],
+[3,'أي من أنواع الألياف التالية يرتبط بشكل أكبر بالمساعدة على خفض كوليسترول LDL؟',['الألياف الذائبة','الألياف غير الذائبة فقط','النشا المكرر','السكريات البسيطة'],0],
+[3,'ما السبب الرئيسي لارتفاع المؤشر الجلايسيمي لبعض الأغذية؟',['ارتفاع محتواها من البروتين','سرعة هضم وامتصاص الكربوهيدرات الموجودة فيها','ارتفاع محتواها من الدهون غير المشبعة','ارتفاع محتواها من الألياف'],1],
+[3,'أي من الفيتامينات التالية يُعد من الفيتامينات الذائبة في الدهون، ويُخزن جزء منه في الكبد والأنسجة الدهنية؟',['فيتامين C','فيتامين B6','فيتامين A','فيتامين B1'],2],
+[3,'ما التأثير الأكثر ارتباطاً بالدهون المتحولة على دهون الدم؟',['خفض LDL ورفع HDL','رفع LDL وخفض HDL','خفض الدهون الثلاثية فقط','رفع HDL دون التأثير في LDL'],1],
+[3,'أي من العوامل التالية يفسر أهمية البوتاسيوم في تنظيم ضغط الدم؟',['دوره في توازن السوائل وتأثيره في وظائف الأوعية الدموية','دوره في زيادة امتصاص الصوديوم','دوره في رفع معدل ضربات القلب باستمرار','دوره في منع امتصاص الكالسيوم'],0],
+[3,'ما المقصود بالدهون الحشوية (Visceral Fat)؟',['الدهون الموجودة مباشرة تحت الجلد','الدهون المتراكمة حول الأعضاء الداخلية في تجويف البطن','الدهون الموجودة في نخاع العظام','الدهون الموجودة في الأنسجة العضلية فقط'],1],
+[3,'أي من المؤشرات التالية يُستخدم لتقدير مقاومة الإنسولين اعتماداً على قياسات الدم الصائم؟',['مؤشر HOMA-IR','مؤشر كتلة الجسم BMI','معدل الترشيح الكبيبي eGFR','مؤشر كتلة العضلات'],0],
+[3,'ما السبب العلمي الذي يجعل تناول الحديد مع الشاي مباشرة قد يقلل امتصاصه؟',['احتواء الشاي على مركبات البوليفينول التي ترتبط بالحديد وتقلل امتصاصه','احتواء الشاي على فيتامين C بتركيز مرتفع','زيادة حموضة المعدة بصورة تمنع امتصاص جميع المعادن','زيادة إفراز الإنسولين'],0],
+[3,'أي من التغيرات التالية يُعد الأكثر فاعلية ضمن نمط حياة متكامل للحد من خطر الإصابة بأمراض القلب والأوعية الدموية؟',['تناول المكملات الغذائية فقط','تقليل الدهون الغذائية بشكل كامل','اتباع نمط غذائي صحي مع النشاط البدني المنتظم وضبط عوامل الخطورة','الاعتماد على تقليل السعرات الحرارية لفترة قصيرة فقط'],2],
+[4,'أي هرمون يفرزه البنكرياس ويعمل على رفع مستوى الجلوكوز في الدم؟',['الإنسولين','الجلوكاجون','الثيروكسين','الأدرينالين'],1],
+[4,'أي التحاليل التالية يعكس متوسط مستوى سكر الدم خلال الشهرين أو الأشهر الثلاثة الماضية؟',['LDL','HbA1c','eGFR','BMI'],1],
+[4,'ما الفيتامين الذي يحتاج امتصاصه إلى «العامل الداخلي» الذي تفرزه المعدة؟',['فيتامين C','فيتامين D','فيتامين B12','فيتامين K'],2],
+[4,'ما الحد الأعلى الذي توصي به منظمة الصحة العالمية للملح يومياً للبالغين؟',['أقل من 5 غرامات','10 غرامات','15 غراماً','20 غراماً'],0],
+[4,'إلى أي عائلة من الأحماض الدهنية ينتمي حمض اللينوليك؟',['أوميغا 3','أوميغا 6','الدهون المشبعة','الدهون المتحولة'],1],
+[4,'أي الفيتامينات التالية مضاد أكسدة ذائب في الدهون يحمي أغشية الخلايا؟',['فيتامين E','فيتامين C','فيتامين B1','حمض الفوليك'],0]];
+const QUOTES=['صحتك أغلى ما تملك… والمعرفة أول خطوة للحفاظ عليها.','كل معلومة صحية تتعلمها اليوم هي استثمار في غدٍ أقوى.','الفوز الحقيقي أن نخرج جميعاً بعادات صحية أفضل.'];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const mkDef=()=>DEF.map((r,i)=>({id:(r[0]===4?'t':'q')+(i+1),lv:r[0],q:r[1],o:r[2].slice(),a:r[3]}));
+let bank=store.get('hc-bank-v1',null);if(!Array.isArray(bank)||!bank.length)bank=mkDef();
+let cfg=Object.assign({time:30,rtime:30,sound:true,shuffle:true},store.get('hc-cfg-v1',{}));
+let S=store.get('hc-state-v1',null);
+let tick=null,adminTab='q',adminLv=1,editId=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const Q=id=>bank.find(q=>q.id===id);
+function buildOrder(shuf){const o={};for(const l of [1,2,3,4]){const ids=bank.filter(q=>q.lv==l).map(q=>q.id);o[l]=shuf&&l<4?shuffle(ids):ids}return o}
+function ids(l){const o=(S.order[l]||[]).filter(i=>{const q=Q(i);return q&&q.lv==l});for(const q of bank)if(q.lv==l&&!o.includes(q.id))o.push(q.id);S.order[l]=o;return o}
+const allIds=()=>[1,2,3].flatMap(ids);
+function fresh(teams,shuf){return{screen:'teams',teams:teams||['الفريق الأول','الفريق الثاني'],order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
+function save(){if(S&&S.cur&&!S.cur.paused&&S.cur.end)S.cur.left=Math.max(0,(S.cur.end-Date.now())/1000);store.set('hc-state-v1',S)}
+const done=()=>allIds().filter(i=>S.res[i]).length;
+const lvDone=l=>ids(l).every(i=>S.res[i]);
+function stats(t){const r={pts:0,ok:0,bad:0,to:0,n:0,lv:{1:{p:0,ok:0,n:0},2:{p:0,ok:0,n:0},3:{p:0,ok:0,n:0}}};
+ for(const i of allIds()){const x=S.res[i],q=Q(i);if(!x||x.t!==t)continue;r.n++;r.lv[q.lv].n++;if(x.ok){r.ok++;r.pts+=x.pts;r.lv[q.lv].p+=x.pts;r.lv[q.lv].ok++}else{r.bad++;if(x.to)r.to++}}return r}
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+function winner(){const a=stats(0).pts,b=stats(1).pts;if(a!==b)return a>b?0:1;return S.tb&&S.tb.win!=null?S.tb.win:-1}
+
+/* ---------- sound & effects ---------- */
+let ac=null;
+function snd(k){if(!cfg.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const seq={ok:[[523,0,.13],[659,.12,.13],[784,.24,.3]],bad:[[230,0,.25,'sawtooth'],[170,.22,.4,'sawtooth']],tick:[[980,0,.06,'square']],win:[[523,0,.16],[659,.16,.16],[784,.32,.16],[1047,.48,.7],[784,.7,.16],[1047,.86,.9]],up:[[440,0,.12],[440,.2,.12],[330,.4,.35]]}[k];
+ const t=ac.currentTime;for(const[f,s,d,w]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=w||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+s);g.gain.linearRampToValueAtTime(k==='tick'?.08:.22,t+s+.015);g.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(g).connect(ac.destination);o.start(t+s);o.stop(t+s+d+.05)}}catch(e){}}
+function confetti(ms){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=['#58a832','#0d6774','#f2ae1c','#1877b8','#e2661c','#ffffff'];const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,s:4+Math.random()*6,c:cols[Math.random()*cols.length|0]}));
+ const end=performance.now()+ms;(function f(now){x.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(now<end)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(performance.now())}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+function sndIcon(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/>${cfg.sound?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
+
+/* ---------- timer ---------- */
+function startTimer(sec){const c=S.cur;c.left=sec;c.total=sec;c.paused=false;run()}
+function run(){clearInterval(tick);const c=S.cur;c.end=Date.now()+c.left*1000;c.last=Math.ceil(c.left);
+ tick=setInterval(()=>{const c=S.cur;if(!c||c.paused||!['ask','rescue'].includes(c.phase)){clearInterval(tick);return}
+  c.left=Math.max(0,(c.end-Date.now())/1000);drawDial();const s=Math.ceil(c.left);if(s!==c.last){c.last=s;if(s<=5&&s>0)snd('tick')}
+  if(c.left<=0){clearInterval(tick);timeUp()}},200)}
+function drawDial(){const c=S.cur,d=$('#dial');if(!c||!d)return;const f=c.total?c.left/c.total:0,s=Math.ceil(c.left);
+ d.querySelector('.n').textContent=s;d.querySelector('circle.f').style.strokeDashoffset=(1-f)*301.6;d.classList.toggle('warn',s<=5);d.classList.toggle('pz',!!c.paused)}
+function pauseT(){const c=S.cur;if(!c||!['ask','rescue'].includes(c.phase))return;if(c.paused){c.paused=false;run()}else{c.left=Math.max(0,(c.end-Date.now())/1000);c.paused=true;clearInterval(tick)}save();render()}
+
+/* ---------- game flow ---------- */
+function openQ(id,tb){clearInterval(tick);const team=tb?S.tb.res.length%2:done()%2;S.cur={id,team,phase:'ask',sel:null,rescue:false,tb:!!tb};S.screen='q';startTimer(cfg.time);save();render();scrollTo(0,0)}
+function timeUp(){const c=S.cur;snd('up');if(c.phase==='ask'&&!c.tb&&!S.rescue[c.team]){c.phase='offer';save();render()}else finish(null)}
+function useRescue(){const c=S.cur;S.rescue[c.team]=1;c.rescue=true;c.phase='rescue';c.sel=null;startTimer(cfg.rtime);save();render()}
+function finish(sel){clearInterval(tick);const c=S.cur,q=Q(c.id);const ok=sel!=null&&sel===q.a;c.sel=sel;c.phase='fb';
+ if(c.tb){S.tb.res.push({t:c.team,ok,id:c.id})}else S.res[c.id]={t:c.team,ok,pts:ok?LV[q.lv].p:0,r:c.rescue,to:sel==null,sel};
+ snd(ok?'ok':'bad');if(ok)confetti(1400);save();render()}
+function nextQ(){const c=S.cur;if(!c)return;if(c.tb)return tbNext();const q=Q(c.id),list=ids(q.lv);S.cur=null;
+ const nx=list.find(i=>!S.res[i]);if(nx)return openQ(nx);
+ if(allIds().every(i=>S.res[i]))return endGame();S.screen='levels';S.flash=q.lv;save();render()}
+function skipQ(){const c=S.cur;if(!c||c.tb)return;clearInterval(tick);const q=Q(c.id),list=ids(q.lv),k=list.indexOf(c.id);S.cur=null;
+ const nx=list.slice(k+1).find(i=>!S.res[i]);if(nx)return openQ(nx);S.screen='levels';save();render()}
+function endGame(){clearInterval(tick);S.cur=null;const a=stats(0).pts,b=stats(1).pts;
+ if(a===b&&(!S.tb||S.tb.win==null)){const tbs=ids(4);if(tbs.length>=2){S.tb={res:[],win:null};S.screen='tbintro';save();return render()}S.tb={res:[],win:-1}}
+ S.screen='final';save();render()}
+function tbNext(){const r=S.tb.res;S.cur=null;if(r.length%2===0){const a=r[r.length-2],b=r[r.length-1];if(a.ok!==b.ok){S.tb.win=a.ok?a.t:b.t;S.screen='final';save();return render()}}
+ const tbs=ids(4);if(r.length>=tbs.length-(tbs.length%2)){S.tb.win=-1;S.screen='final';save();return render()}openQ(tbs[r.length],true)}
+
+/* ---------- rendering ---------- */
+const lvCls=l=>'l'+Math.min(l,3);
+function board(){const show=S&&['levels','q','tbintro'].includes(S.screen);if(!show)return $('#board').innerHTML='';
+ const A=stats(0),B=stats(1),on=S.cur?S.cur.team:-1,tot=A.pts+B.pts;
+ const pod=(t,s,k)=>`<div class="pod ${k} ${on===t?'on':''}"><div class="nm">${esc(S.teams[t])}</div><div class="pt">${s.pts}</div><div class="st"><span>صحيحة <i>${s.ok}</i></span><span>خاطئة <i>${s.bad}</i></span><span>الإنقاذ <i>${S.rescue[t]?'مستخدمة':'متبقية'}</i></span></div></div>`;
+ $('#board').innerHTML=`<div class="board">${pod(0,A,'A')}<div class="vs"><span>${tot?'مقارنة الأداء':'لوحة النتائج'}</span><div class="share"><span style="width:${tot?A.pts*100/tot:50}%;background:var(--A)"></span><span style="width:${tot?B.pts*100/tot:50}%;background:var(--B)"></span></div><span style="font-size:13px">${done()} / ${allIds().length} سؤالاً</span></div>${pod(1,B,'B')}</div>`}
+function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
+ return `<div class="wrap"><section class="hero"><div><h1>تحدّي الوعي الصحي</h1><p class="lead">مسابقة ثقافية صحية إلكترونية تفاعلية تهدف إلى تعزيز الوعي الصحي، وتنمية الحصيلة المعرفية في مجالات الصحة العامة والتغذية السليمة ونمط الحياة الصحي، وتتدرج فيها الأسئلة من المستوى المبتدئ إلى المتوسط ثم المتقدم.</p>
+ <div class="chips"><span class="chip">فريقان متنافسان</span><span class="chip">3 مستويات</span><span class="chip">${bank.filter(q=>q.lv<4).length} سؤالاً</span><span class="chip">${cfg.time} ثانية لكل سؤال</span><span class="chip">فرصة إنقاذ لكل فريق</span></div>
+ <div class="row"><button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}</div></div>
+ <div class="art"><img src="logo.jpeg" alt="شعار المسابقة: كأس وحاسوب وقلب نابض وأغذية صحية"></div></section></div>`}
+function vTeams(){return `<div class="wrap"><h2>أسماء الفريقين</h2><p class="lead">أدخلوا اسمَي الفريقين المشاركين، ويمكن تعديلهما قبل بدء التحدي. تُوجَّه الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>
+ <form id="tf"><div class="teams"><div class="card tA"><label for="t0">الفريق الأول</label><input class="inp" id="t0" maxlength="40" value="${esc(S.teams[0])}" required></div>
+ <div class="card tB"><label for="t1">الفريق الثاني</label><input class="inp" id="t1" maxlength="40" value="${esc(S.teams[1])}" required></div></div>
+ <div class="row"><button class="btn gold big" type="submit">انتقل إلى المستويات</button><button class="btn ghost" type="button" data-act="home">رجوع</button></div></form></div>`}
+function vLevels(){const n=done(),N=allIds().length;let firstOpen=[1,2,3].find(l=>!lvDone(l));const all=!firstOpen;
+ const cards=[1,2,3].map(l=>{const L=LV[l],li=ids(l),d=li.filter(i=>S.res[i]).length,lock=l>1&&!lvDone(l-1),cmp=d===li.length&&li.length;
+  return `<div class="lv ${lvCls(l)} ${l===firstOpen?'cur':''}"><div class="row" style="justify-content:space-between"><span class="num">${l}</span><span class="tag">${L.s} · ${L.d}</span></div>
+  <h3>${L.n}</h3><p><b style="color:var(--ink)">${L.pw}</b> لكل إجابة صحيحة · ${li.length} أسئلة</p><p>${L.t}</p>
+  <div class="prog"><span style="width:${pct(d,li.length)}%"></span></div><p>${d} من ${li.length} مُجاب</p>
+  <button class="btn ${l===firstOpen?'gold':'ghost'}" data-act="lv" data-l="${l}" ${cmp||lock?'disabled':''}>${cmp?'المستوى مكتمل':lock?'يُفتح بعد إكمال المستوى السابق':d?'متابعة المستوى':'ابدأ المستوى'}</button></div>`}).join('');
+ let k=0;const map=[1,2,3].map(l=>ids(l).map((i,j)=>{k++;const r=S.res[i];return `<button class="dot ${r?'d'+'AB'[r.t]+(r.ok?'':' x'):''} ${j===0&&l>1?'lvb':''}" ${r?'disabled':''} data-act="open" data-id="${i}" title="${r?(r.ok?'صحيحة':'خاطئة')+' — '+esc(S.teams[r.t]):'فتح هذا السؤال يدوياً'}">${k}</button>`}).join('')).join('');
+ const fl=S.flash;S.flash=null;
+ return `<div class="wrap">${fl&&!all?`<div class="ban gold" style="margin:0 0 18px"><div><h3>أُنجز ${LV[fl].n}!</h3><p>استعدّوا للمستوى التالي: أسئلة أصعب ونقاط أكثر.</p></div></div>`:''}
+ <div class="row" style="justify-content:space-between"><h2 style="margin:0">المستويات</h2><span class="hint">تقدّم المسابقة: ${n} من ${N}</span></div>
+ <div class="prog" style="margin-top:10px"><span style="width:${pct(n,N)}%"></span></div><div class="lvls">${cards}</div>
+ ${all?'<div class="row"><button class="btn gold big" data-act="end">عرض النتائج النهائية</button></div>':''}
+ <div class="card" style="margin-top:18px"><h3>خريطة الأسئلة</h3><p class="hint" style="margin:0">لون المربع يدل على الفريق الذي أجاب، والمشطوب إجابة خاطئة. للمنظم: اضغط رقماً غير مُجاب لفتحه يدوياً.</p><div class="map">${map}</div>
+ <div class="org" style="border:0;margin-top:12px;padding:0"><button class="btn ghost sm" data-act="teams">تعديل أسماء الفرق</button>${n&&!all?'<button class="btn ghost sm" data-act="endask">إنهاء المسابقة الآن وعرض النتائج</button>':''}</div></div></div>`}
+function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return vLevels()}
+ const L=LV[q.lv],col=c.team?'var(--B)':'var(--A)',fb=c.phase==='fb',run=['ask','rescue'].includes(c.phase);
+ const num=c.tb?`سؤال فاصل ${S.tb.res.length+(fb?0:1)}`:`السؤال ${allIds().indexOf(c.id)+1} من ${allIds().length}`;
+ const opts=q.o.map((o,i)=>{let k='';if(fb){if(i===q.a)k='good';else if(i===c.sel)k='wrong'}else if(i===c.sel)k='sel';
+  return `<button class="opt ${k}" data-act="pick" data-i="${i}" ${run&&!c.paused?'':'disabled'}><span class="lt">${LET[i]}</span><span>${esc(o)}</span></button>`}).join('');
+ let low='';
+ if(run)low=`<div class="act"><button class="btn gold big" data-act="confirm" ${c.sel==null||c.paused?'disabled':''}>تأكيد الإجابة</button>${c.paused?'<span class="pill">المؤقت متوقف مؤقتاً</span>':''}</div>`;
+ if(c.phase==='offer')low=`<div class="ban gold"><div><h3>انتهى الوقت!</h3><p>هل يرغب <b>${esc(S.teams[c.team])}</b> في استخدام <b>فرصة الإنقاذ</b>؟ تُمنح مرة واحدة فقط طوال المسابقة: ${cfg.rtime} ثانية إضافية للإجابة عن السؤال نفسه من أي مصدر، وتُحتسب بنفس نقاط السؤال.</p></div><div class="row"><button class="btn gold" data-act="rescue">نعم، استخدم فرصة الإنقاذ</button><button class="btn ghost" data-act="decline">لا، أكمل</button></div></div>`;
+ if(fb){const ok=c.sel!=null&&c.sel===q.a;low=`<div class="ban ${ok?'ok':'bad'}"><div><h3>${ok?'إجابة صحيحة!':c.sel==null?'انتهى الوقت دون إجابة':'إجابة خاطئة'}</h3>
+  <p>${ok?(c.tb?`أحسنتم يا ${esc(S.teams[c.team])}.`:`+${L.p} ${L.p===1?'نقطة':L.p===2?'نقطتان':'نقاط'} لـ ${esc(S.teams[c.team])}${c.rescue?' (عبر فرصة الإنقاذ)':''}.`):'لا تُضاف نقاط ولا تُخصم.'} الإجابة الصحيحة: <b>${LET[q.a]}. ${esc(q.o[q.a])}</b></p></div>
+  <button class="btn big" data-act="next">${c.tb?'متابعة':'السؤال التالي'}</button></div>`}
+ const side=`<div class="side"><div class="dial ${c.paused?'pz':''}" id="dial"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="f" cx="55" cy="55" r="48" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" style="stroke-dashoffset:${c.total?(1-c.left/c.total)*301.6:301.6}"/></svg><span class="n">${run?Math.ceil(c.left):0}</span><span class="s">ثانية</span></div>
+  ${c.tb?'':`<div class="res ${S.rescue[c.team]&&!c.rescue?'used':''}">فرصة الإنقاذ: ${c.rescue?'قيد الاستخدام':S.rescue[c.team]?'مُستنفدة':'متاحة'}</div>`}</div>`;
+ return `<div class="wrap"><div class="qtop ${lvCls(q.lv)}"><span class="qnum">${num}</span><span class="qlv">${c.tb?'سؤال فاصل · المستوى المتقدم':L.n+' · '+L.s+' · '+L.pw}</span><span class="turn" style="background:${col}">دور: ${esc(S.teams[c.team])}</span>${c.phase==='rescue'?'<span class="pill">فرصة الإنقاذ مفعّلة — يُسمح بالاستعانة بأي مصدر</span>':''}</div>
+ <div class="stage"><div><div class="qtext">${esc(q.q)}</div><div class="opts">${opts}</div>${low}</div>${side}</div>
+ <div class="org"><span>أدوات المنظم:</span>${run?`<button class="btn ghost sm" data-act="pause">${c.paused?'استئناف المؤقت':'إيقاف المؤقت مؤقتاً'}</button>`:''}${c.tb||fb?'':'<button class="btn ghost sm" data-act="skip">تخطي إلى السؤال التالي</button>'}${c.tb?'':'<button class="btn ghost sm" data-act="levels">شاشة المستويات</button>'}<span class="hint">اختصارات: 1–4 للاختيار، Enter للتأكيد، المسافة لإيقاف المؤقت</span></div></div>`}
+function vTbIntro(){return `<div class="wrap" style="text-align:center"><h1>تعادل!</h1><p class="lead" style="margin:0 auto 22px">تساوى الفريقان في النقاط، لذا يُطرح سؤال فاصل من المستوى المتقدم على كل فريق بالتناوب. يفوز الفريق الذي يجيب إجابة صحيحة بينما يخطئ منافسه في الجولة نفسها.</p><button class="btn gold big" data-act="tbgo">ابدأ السؤال الفاصل</button></div>`}
+function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
+ if(!S.cel){S.cel=true;save();setTimeout(()=>{snd('win');confetti(4500)},300)}
+ const tbw=S.tb&&S.tb.win!=null&&S.tb.win>=0;
+ const team=t=>{const s=SS[t];return `<div class="card t${'AB'[t]}"><h3 style="color:var(--${'AB'[t]})">${esc(S.teams[t])}${w===t?' <span class="pill">الفائز</span>':''}</h3><div class="big" style="color:var(--${'AB'[t]})">${s.pts} <span style="font-size:18px">نقطة</span></div>
+  <p style="margin:8px 0 6px">صحيحة ${s.ok} (<bdi>${pct(s.ok,s.n)}%</bdi>) · خاطئة ${s.bad} (<bdi>${pct(s.bad,s.n)}%</bdi>)</p><div class="share"><span style="width:${pct(s.ok,s.n)}%;background:var(--ok)"></span><span style="width:${s.n?pct(s.bad,s.n):0}%;background:var(--bad)"></span></div></div>`};
+ const mx=Math.max(1,...[1,2,3].flatMap(l=>[A.lv[l].p,B.lv[l].p]));
+ const bars=[1,2,3].map(l=>`<div class="brow"><b>${LV[l].n}<br><span class="hint">${LV[l].s}</span></b>${[0,1].map(t=>`<div class="bar" style="width:${SS[t].lv[l].p*100/mx}%;background:var(--${'AB'[t]})">${SS[t].lv[l].p}</div>`).join('')}</div>`).join('');
+ const rows=[['إجمالي الأسئلة المنفذة',done(),'',true],['الأسئلة الموجهة للفريق',A.n,B.n],['الإجابات الصحيحة',A.ok,B.ok],['الإجابات الخاطئة (ومنها انتهاء الوقت)',`${A.bad} (منها ${A.to})`,`${B.bad} (منها ${B.to})`],['مجموع النقاط',A.pts,B.pts],['نسبة الإجابات الصحيحة',pct(A.ok,A.n)+'%',pct(B.ok,B.n)+'%'],['نسبة الإجابات الخاطئة',pct(A.bad,A.n)+'%',pct(B.bad,B.n)+'%'],
+  ...[1,2,3].map(l=>['الأداء في '+LV[l].n+' ('+LV[l].s+')',`${A.lv[l].ok} صحيحة من ${A.lv[l].n} · ${A.lv[l].p} نقطة`,`${B.lv[l].ok} صحيحة من ${B.lv[l].n} · ${B.lv[l].p} نقطة`]),['المحاولات الإضافية المستخدمة',S.rescue[0]+' من 1',S.rescue[1]+' من 1'],['الفريق الفائز وإجمالي نقاطه',w<0?'تعادل':esc(S.teams[w])+' — '+SS[w].pts+' نقطة'+(tbw?' (بالسؤال الفاصل)':''),'',true]];
+ return `<div class="wrap"><div class="win"><img src="logo.jpeg" alt="كأس المسابقة"><div class="hint" style="font-size:18px;font-weight:800">${w<0?'النتيجة النهائية':'الفريق الفائز'}</div>
+ <div class="wn" style="color:${w<0?'var(--teal)':'var(--'+'AB'[w]+')'}">${w<0?'تعادل الفريقان':esc(S.teams[w])}</div><p class="lead" style="margin:0 auto">${w<0?'تقاسم الفريقان المجد بنتيجة متساوية.':`بمجموع ${SS[w].pts} نقطة${tbw?'، وحُسم الفوز بالسؤال الفاصل':''}. مبارك للفائزين، وشكراً للفريقين على المنافسة الرائعة!`}</p></div>
+ <div class="duo">${team(0)}${team(1)}</div>
+ <div class="card"><h3>مقارنة أداء الفريقين حسب المستوى (النقاط)</h3><div class="legend"><span><i style="background:var(--A)"></i>${esc(S.teams[0])}</span><span><i style="background:var(--B)"></i>${esc(S.teams[1])}</span></div><div class="bars">${bars}</div></div>
+ <div class="card" style="margin-top:18px"><h3>لوحة المؤشرات والإحصائيات</h3><div class="scroll"><table><thead><tr><th>المؤشر</th><th>${esc(S.teams[0])}</th><th>${esc(S.teams[1])}</th></tr></thead><tbody>${rows.map(r=>r[3]?`<tr><td>${r[0]}</td><td class="n" colspan="2">${r[1]}</td></tr>`:`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+ <p class="quote">${QUOTES[(A.pts+B.pts)%QUOTES.length]}</p>
+ <div class="row" style="justify-content:center"><button class="btn gold big" data-act="again">إعادة المسابقة بالفريقين نفسيهما</button><button class="btn ghost big" data-act="newask">مسابقة جديدة</button></div></div>`}
+function render(){if(!S){$('#app').innerHTML=vStart();board();return}
+ const v={start:vStart,teams:vTeams,levels:vLevels,q:vQ,tbintro:vTbIntro,final:vFinal}[S.screen]||vStart;$('#app').innerHTML=v();board();
+ const tf=$('#tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();S.teams=[$('#t0').value.trim()||'الفريق الأول',$('#t1').value.trim()||'الفريق الثاني'];S.screen='levels';save();render();scrollTo(0,0)})}
+
+/* ---------- dialogs & admin ---------- */
+function modal(html,sm){$('#mbox').className='mbox'+(sm?' sm':'');$('#mbox').innerHTML=html;$('#modal').hidden=false}
+function closeM(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
+let pending=null;
+function ask(msg,ok,fn){pending=fn;modal(`<h3>${msg}</h3><div class="row" style="margin-top:18px"><button class="btn red" data-act="yes">${ok}</button><button class="btn ghost" data-act="close">إلغاء</button></div>`,true)}
+function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعدادات'],['b','النسخ الاحتياطي']].map(([k,n])=>`<button class="tab ${adminTab===k?'on':''}" data-act="tab" data-t="${k}">${n}</button>`).join('');
+ let body='';
+ if(adminTab==='q'){if(editId){const q=editId==='new'?{id:'new',lv:adminLv,q:'',o:['','','',''],a:0}:Q(editId);
+   body=`<form id="ef"><div class="fld"><span>المستوى</span><select class="inp" id="elv">${[1,2,3,4].map(l=>`<option value="${l}" ${q.lv==l?'selected':''}>${LV[l].n} (${LV[l].s})</option>`).join('')}</select></div>
+   <div class="fld"><span>نص السؤال</span><textarea class="inp" id="eq" required>${esc(q.q)}</textarea></div><div class="fld"><span>الخيارات (حدّد الإجابة الصحيحة)</span>
+   ${q.o.map((o,i)=>`<div class="oprow"><input type="radio" name="ea" value="${i}" ${q.a===i?'checked':''} aria-label="الإجابة الصحيحة ${LET[i]}"><input class="inp" id="eo${i}" value="${esc(o)}" placeholder="الخيار ${LET[i]}" required></div>`).join('')}</div>
+   <div class="row"><button class="btn" type="submit">حفظ السؤال</button><button class="btn ghost" type="button" data-act="ecancel">إلغاء</button></div></form>`}
+  else{const list=bank.filter(q=>q.lv==adminLv);
+   body=`<div class="row" style="margin-bottom:12px">${[1,2,3,4].map(l=>`<button class="btn sm ${adminLv===l?'':'ghost'}" data-act="alv" data-l="${l}">${LV[l].s} (${bank.filter(q=>q.lv==l).length})</button>`).join('')}<button class="btn gold sm" data-act="eadd">+ إضافة سؤال</button></div>
+   ${adminLv===4?'<p class="hint">أسئلة فاصلة مقترحة من المستوى المتقدم تُطرح عند التعادل النهائي فقط. راجعوها أو استبدلوها بما ترونه مناسباً.</p>':''}
+   <div class="ql">${list.map((q,i)=>`<div class="qi"><b>${i+1}</b><div>${esc(q.q)}<small>✓ ${LET[q.a]}. ${esc(q.o[q.a])}</small></div><div class="row"><button class="btn ghost sm" data-act="eedit" data-id="${q.id}">تعديل</button><button class="btn ghost sm" data-act="edel" data-id="${q.id}">حذف</button></div></div>`).join('')||'<p class="hint">لا توجد أسئلة في هذا المستوى.</p>'}</div>`}}
+ if(adminTab==='s')body=`<form id="sf"><div class="teams" style="margin:0 0 12px"><div class="fld"><span>مدة السؤال (ثانية)</span><input class="inp" type="number" min="5" max="300" id="st" value="${cfg.time}"></div><div class="fld"><span>الوقت الإضافي لفرصة الإنقاذ (ثانية)</span><input class="inp" type="number" min="5" max="600" id="sr" value="${cfg.rtime}"></div></div>
+  <label class="oprow"><input type="checkbox" id="ss" ${cfg.sound?'checked':''}><span>المؤثرات الصوتية</span></label><label class="oprow"><input type="checkbox" id="sh" ${cfg.shuffle?'checked':''}><span>خلط ترتيب الأسئلة داخل كل مستوى عند إعادة المسابقة</span></label>
+  <div class="row" style="margin-top:10px"><button class="btn" type="submit">حفظ الإعدادات</button><button class="btn red" type="button" data-act="restartask">إعادة تشغيل المسابقة من البداية</button></div></form>`;
+ if(adminTab==='b')body=`<p class="hint">تُحفظ الأسئلة والتقدّم في هذا المتصفح فقط. لنقل بنك الأسئلة إلى جهاز آخر انسخه من هنا، ثم الصقه في الجهاز الآخر واضغط «استيراد».</p>
+  <textarea class="inp" id="bj" style="min-height:220px;direction:ltr;font-family:monospace;font-size:13px">${esc(JSON.stringify(bank,null,1))}</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="copy">نسخ</button><button class="btn ghost" data-act="import">استيراد من النص أعلاه</button><button class="btn red" data-act="resetbank">استعادة الأسئلة الأصلية</button></div>`;
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">لوحة تحكم المنظم</h2><button class="btn ghost sm" data-act="close">إغلاق</button></div><div class="tabs">${tabs}</div>${body}`);
+ const ef=$('#ef');if(ef)ef.addEventListener('submit',e=>{e.preventDefault();const a=+((document.querySelector('input[name=ea]:checked')||{}).value||0);
+  const d={lv:+$('#elv').value,q:$('#eq').value.trim(),o:[0,1,2,3].map(i=>$('#eo'+i).value.trim()),a};
+  if(editId==='new'){d.id='u'+Date.now().toString(36);bank.push(d)}else Object.assign(Q(editId),d);
+  adminLv=d.lv;editId=null;store.set('hc-bank-v1',bank);if(S)save();toast('تم حفظ السؤال');adminView();render()});
+ const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
+ switch(a){
+ case 'sound':cfg.sound=!cfg.sound;store.set('hc-cfg-v1',cfg);sndIcon();if(cfg.sound)snd('ok');break;
+ case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))}catch(err){toast('ملء الشاشة غير متاح هنا')}break;
+ case 'admin':editId=null;adminView();break;
+ case 'close':closeM();break;
+ case 'yes':{const f=pending;pending=null;closeM();f&&f();break}
+ case 'new':if(S&&done()>0)ask('بدء مسابقة جديدة سيحذف نتائج المسابقة الحالية. هل تريد المتابعة؟','نعم، ابدأ من جديد',()=>{S=fresh(null,false);save();render()});else{S=fresh(S?S.teams:null,false);save();render()}break;
+ case 'resume':S.screen=S.cur?'q':['levels','final','tbintro'].includes(S.last)?S.last:'levels';save();render();break;
+ case 'home':S.screen='start';save();render();break;
+ case 'teams':S.screen='teams';save();render();break;
+ case 'lv':{const nx=ids(+d.l).find(i=>!S.res[i]);if(nx)openQ(nx);break}
+ case 'open':openQ(d.id);break;
+ case 'levels':clearInterval(tick);S.cur=null;S.screen='levels';save();render();break;
+ case 'pick':S.cur.sel=+d.i;save();render();break;
+ case 'confirm':if(S.cur.sel!=null)finish(S.cur.sel);break;
+ case 'rescue':useRescue();break;
+ case 'decline':finish(null);break;
+ case 'next':nextQ();break;
+ case 'skip':skipQ();break;
+ case 'pause':pauseT();break;
+ case 'end':endGame();break;
+ case 'endask':ask('إنهاء المسابقة الآن؟ ستُحتسب النتائج بناءً على الأسئلة المُجابة فقط.','نعم، اعرض النتائج',endGame);break;
+ case 'tbgo':openQ(ids(4)[0],true);break;
+ case 'again':ask('إعادة المسابقة بالفريقين نفسيهما؟ ستُمسح النتائج الحالية.','نعم، أعد المسابقة',()=>{S=fresh(S.teams,cfg.shuffle);S.screen='levels';save();render();scrollTo(0,0)});break;
+ case 'newask':ask('بدء مسابقة جديدة بفرق جديدة؟ ستُمسح النتائج الحالية.','نعم',()=>{S=fresh(null,cfg.shuffle);save();render();scrollTo(0,0)});break;
+ case 'restartask':ask('إعادة تشغيل المسابقة من البداية؟ ستُمسح جميع النتائج.','نعم، أعد التشغيل',()=>{clearInterval(tick);S=fresh(S?S.teams:null,cfg.shuffle);save();render()});break;
+ case 'tab':adminTab=d.t;editId=null;adminView();break;
+ case 'alv':adminLv=+d.l;adminView();break;
+ case 'eadd':editId='new';adminView();break;
+ case 'eedit':editId=d.id;adminView();break;
+ case 'ecancel':editId=null;adminView();break;
+ case 'edel':ask('حذف هذا السؤال من البنك؟','حذف',()=>{bank=bank.filter(q=>q.id!==d.id);store.set('hc-bank-v1',bank);if(S){if(S.cur&&S.cur.id===d.id){clearInterval(tick);S.cur=null;if(S.screen==='q')S.screen='levels'}save()}render();adminView()});break;
+ case 'copy':{const t=$('#bj').value;navigator.clipboard.writeText(t).then(()=>toast('تم النسخ'),()=>{$('#bj').select();toast('حدّد النص وانسخه يدوياً')});break}
+ case 'import':try{const v=JSON.parse($('#bj').value);if(!Array.isArray(v)||!v.every(q=>q&&q.id&&[1,2,3,4].includes(+q.lv)&&typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length===4&&q.a>=0&&q.a<4))throw 0;
+  bank=v.map(q=>({id:String(q.id),lv:+q.lv,q:String(q.q),o:q.o.map(String),a:+q.a}));store.set('hc-bank-v1',bank);if(S)save();toast('تم استيراد الأسئلة');render();adminView()}catch(err){toast('النص غير صالح: تأكد أنه نسخة من بنك الأسئلة')}break;
+ case 'resetbank':ask('استعادة الأسئلة الأصلية وحذف كل التعديلات؟','استعادة',()=>{bank=mkDef();store.set('hc-bank-v1',bank);if(S)save();render();adminView()});break;
+ }});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)return closeM();
+ if(!S||S.screen!=='q'||!S.cur||!$('#modal').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const c=S.cur;
+ if(['ask','rescue'].includes(c.phase)){const m='1234١٢٣٤'.indexOf(e.key);if(m>=0&&!c.paused){c.sel=m%4;save();render()}else if(e.key==='Enter'&&c.sel!=null&&!c.paused){e.preventDefault();finish(c.sel)}else if(e.key===' '){e.preventDefault();pauseT()}}
+ else if(c.phase==='fb'&&e.key==='Enter'){e.preventDefault();nextQ()}});
+addEventListener('pagehide',save);
+sndIcon();
+if(S&&S.cur&&['ask','rescue'].includes(S.cur.phase)){S.cur.paused=true;S.cur.total=S.cur.total||cfg.time}
+if(S){S.last=S.screen;S.screen='start'}
+render();
+}
+</script>
+</body>
+</html>

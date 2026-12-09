@@ -84,7 +84,7 @@ body{font-family:Cairo,sans-serif;color:var(--ink);display:flex;justify-content:
 
 /* ===== الجدول ===== */
 .table{position:relative;z-index:1;margin:28px 78px 0;flex:none;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(12,59,76,.13);border:1px solid var(--line)}
-.row{display:grid;grid-template-columns:130px 185px minmax(0,1fr) 170px 235px;align-items:center;min-height:102px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:140px 185px minmax(0,1fr) 185px 220px;align-items:center;min-height:102px;border-top:1px solid var(--line)}
 .row.th{min-height:74px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;border:0;font-weight:800;font-size:25px;text-align:center}
 .row.th div{padding:0 10px}
 .row:nth-child(even):not(.th):not(.off){background:#fdfbf6}
@@ -92,9 +92,9 @@ body{font-family:Cairo,sans-serif;color:var(--ink);display:flex;justify-content:
 .day{font-weight:900;font-size:30px;color:var(--navy)}
 .date{font-weight:800;font-size:27px;color:var(--ink);line-height:1.1;white-space:nowrap}
 .date small{display:block;font-size:17px;font-weight:600;color:var(--muted);margin-top:4px}
-.subj{display:flex;align-items:center;gap:18px;justify-content:flex-start;padding-right:28px}
+.subj{display:flex;align-items:center;gap:16px;justify-content:flex-start;padding-right:24px}
 .subj .bar{width:10px;height:54px;border-radius:6px;background:var(--c)}
-.subj .nm{font-weight:900;font-size:33px;color:var(--c);white-space:nowrap}
+.subj .nm{font-weight:900;font-size:31px;color:var(--c);white-space:nowrap}
 .dur{display:inline-block;white-space:nowrap;padding:8px 18px;border-radius:30px;font-weight:800;font-size:22px;background:#eef6f6;color:var(--teal);border:1.5px solid rgba(19,138,138,.35)}
 .dur.long{background:#fff4e0;color:#a26c00;border-color:rgba(196,154,44,.6)}
 .time{display:flex;align-items:center;justify-content:center;gap:12px;direction:rtl}
@@ -107,6 +107,15 @@ body{font-family:Cairo,sans-serif;color:var(--ink);display:flex;justify-content:
 .row.off{min-height:70px;grid-template-columns:1fr;background:repeating-linear-gradient(135deg,#f3eee1 0 14px,#efe8d6 14px 28px)}
 .row.off .cell{font-weight:800;font-size:24px;color:var(--muted)}
 .row.off .cell b{color:var(--navy)}
+/* فواصل الجدول */
+.row:not(.th){border-top:2px solid #d8caa6}
+.row:not(.th):not(.off)>.cell{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.row:not(.th):not(.off)>.cell.subj{flex-direction:row;justify-content:flex-start}
+.row:not(.th):not(.off)>.cell.time{flex-direction:row;justify-content:center}
+.row:not(.th):not(.off)>.cell:not(:last-child){border-left:2px solid #e2d6b8}
+.row:not(.th):not(.off)>.cell.day{background:rgba(12,59,76,.05)}
+.row.th>div{align-self:stretch;display:flex;align-items:center;justify-content:center}
+.row.th>div:not(:last-child){border-left:1.5px solid rgba(255,255,255,.28)}
 
 /* ===== ملاحظة ===== */
 .cheer{position:relative;z-index:1;flex:none;margin:24px 78px 0;padding:20px 40px 22px;border-radius:22px;text-align:center;overflow:hidden;
@@ -166,8 +175,8 @@ body{font-family:Cairo,sans-serif;color:var(--ink);display:flex;justify-content:
   </div>
 
   <section class="sign">
-    <div class="sig"><div class="role">مديرة المدرسة</div><div class="who" id="principal"></div></div>
     <div class="sig"><div class="role">مساعدة المديرة</div><div class="who" id="assistant"></div></div>
+    <div class="sig"><div class="role">مديرة المدرسة</div><div class="who" id="principal"></div></div>
   </section>
   <div class="foot">بالتوفيق والنجاح لطالباتنا <b>✦</b> المصدر: وزارة التعليم — المديرية العامة للتقويم التربوي</div>
 </div>

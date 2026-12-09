@@ -3,7 +3,7 @@
    الإعدادات تُحفظ في localStorage والملفات (PDF/صوت/فيديو/صور) في IndexedDB.
    ===================================================================== */
 'use strict';
-const APP_VERSION = '2026.12.08';
+const APP_VERSION = '2026.12.09';
 
 /* ------------------------------ أدوات ------------------------------ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -326,6 +326,7 @@ function save(rerender = true) {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify(CFG)); } catch (e) { toast('تعذر الحفظ: ' + e.message, true); }
+    Cloud.schedule();
   }, 150);
   if (rerender) onConfigChanged();
 }
@@ -2602,6 +2603,45 @@ const playPeriod = (p, end) => { const k = end ? KE : KS, t = end ? endText(p) :
 function audioOptions() {
   return [['', '🗣️ نطق آلي للنص'], ...CFG.files.filter(f => f.kind === 'audio').map(f => [f.id, '🎵 ' + f.name])];
 }
+/* لوحة الحفظ السحابي */
+function cloudPanel() {
+  const st = Cloud.st;
+  const url = h('input', { type: 'url', value: st.url || '', placeholder: 'https://script.google.com/macros/s/.../exec', style: 'width:100%;direction:ltr' });
+  const tok = h('input', { type: 'text', value: st.token || '', placeholder: 'الرمز السري نفسه المكتوب في السكريبت', style: 'width:260px' });
+  const status = h('p', { id: 'cloudStatus', class: 'hint', style: 'font-weight:700' }, Cloud.status || st.err || (Cloud.on() ? (st.last ? '✅ آخر مزامنة: ' + st.last : 'جاهز') : 'غير مفعّل'));
+  const connect = async () => {
+    const u = url.value.trim(), t = tok.value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(u) || !t) return toast('أدخل رابط السكريبت (ينتهي بـ /exec) والرمز السري', true);
+    Cloud.st = { url: u, token: t }; Cloud.saveSt(); status.textContent = '⏳ جارٍ الاتصال...';
+    try {
+      const m = await Cloud.jsonp({ meta: 1 });
+      if (m.at && confirm('توجد إعدادات محفوظة في السحابة من قبل. هل تريد جلبها إلى هذا الجهاز؟\n(موافق = جلب من السحابة، إلغاء = رفع إعدادات هذا الجهاز بدلاً منها)')) {
+        if (await Cloud.pull(true)) { toast('تم جلب الإعدادات من السحابة'); setTimeout(() => location.reload(), 800); }
+      } else if (await Cloud.push(true)) toast('✅ تم الاتصال وحُفظت الإعدادات في السحابة');
+    } catch (e) { Cloud.setStatus('⚠️ ' + e.message, true); }
+    rerender();
+  };
+  const linkBox = Cloud.on() ? h('div', { class: 'row', style: 'margin-top:10px' },
+    h('input', { type: 'text', readonly: true, value: Cloud.link(), style: 'flex:1;direction:ltr;font-size:12px' }),
+    h('button', { class: 'btn pri', onclick: () => { navigator.clipboard?.writeText(Cloud.link()).then(() => toast('تم نسخ رابطك الخاص')).catch(() => prompt('انسخ الرابط:', Cloud.link())); } }, '📋 نسخ رابطي الخاص')) : null;
+  const codeBox = h('details', { style: 'margin-top:10px' }, h('summary', { style: 'cursor:pointer;font-weight:700' }, '📜 طريقة الإعداد (مرة واحدة) وكود السكريبت'),
+    h('ol', { class: 'hint', style: 'line-height:2' },
+      h('li', {}, 'افتحي script.google.com بحساب المدرسة ← مشروع جديد ← سمّيه «مِجْداف سحابي».'),
+      h('li', {}, 'امسحي الموجود والصقي الكود بالأسفل، وغيّري الرمز السري في سطر SECRET إلى كلمة تختارينها، ثم احفظي 💾.'),
+      h('li', {}, 'نشر ← نشر جديد ← ⚙️ النوع: تطبيق ويب ← التنفيذ باسم: أنا ← من يمكنه الوصول: أي شخص ← نشر ← وافقي على الأذونات.'),
+      h('li', {}, 'انسخي «رابط تطبيق الويب» (ينتهي بـ /exec) والصقيه هنا مع نفس الرمز السري، ثم اضغطي «اتصال وحفظ».'),
+      h('li', {}, 'اضغطي «نسخ رابطي الخاص» واحفظيه في المفضلة ⭐ على كل جهاز — افتحي مِجْداف دائماً منه.')),
+    (() => { const ta = h('textarea', { readonly: true, style: 'width:100%;height:220px;direction:ltr;font-family:monospace;font-size:12px' }, '⏳'); fetch('cloud/Code.gs').then(r => r.text()).then(t => ta.value = t).catch(() => ta.value = 'افتحي الكود من: https://github.com/Ahlamdreams/-/blob/main/school-bell/cloud/Code.gs'); return h('div', {}, ta, h('button', { class: 'btn sm', onclick: () => navigator.clipboard?.writeText(ta.value).then(() => toast('تم نسخ الكود')) }, '📋 نسخ الكود')); })());
+  return panel('☁️ الحفظ السحابي التلقائي (Google Drive)',
+    h('p', { class: 'hint' }, 'تُحفظ الإعدادات والملفات تلقائياً بعد كل تعديل في ملف داخل Google Drive الخاص بالمدرسة. إن مُسحت بيانات المتصفح أو فُتح مِجْداف على جهاز آخر من «رابطك الخاص»، تُسترجع الإعدادات وحدها، وتنتقل التعديلات بين الأجهزة كل 5 دقائق.'),
+    field('رابط سكريبت جوجل (تطبيق الويب)', url),
+    h('div', { class: 'row' }, field('الرمز السري', tok),
+      h('button', { class: 'btn pri', onclick: connect }, Cloud.on() ? '🔄 حفظ الإعدادات' : '🔗 اتصال وحفظ'),
+      Cloud.on() ? h('button', { class: 'btn', onclick: async () => { status.textContent = '⏳'; await Cloud.push(true); } }, '⬆ رفع الآن') : null,
+      Cloud.on() ? h('button', { class: 'btn', onclick: async () => { status.textContent = '⏳'; if (await Cloud.pull(true)) { toast('تم الجلب'); setTimeout(() => location.reload(), 800); } } }, '⬇ جلب من السحابة الآن') : null,
+      Cloud.on() ? h('button', { class: 'btn dan sm', onclick: () => { if (confirm('إيقاف الحفظ السحابي على هذا الجهاز؟ (البيانات في السحابة تبقى)')) { Cloud.st = {}; Cloud.saveSt(); rerender(); } } }, 'إيقاف') : null),
+    status, linkBox, codeBox);
+}
 /* لوحة "أين يخرج الصوت؟" */
 let outDevs = null;
 function outputsPanel() {
@@ -3142,6 +3182,7 @@ const TABS = {
       h('div', { class: 'row' },
         h('button', { class: 'btn pri', onclick: exportBackup }, '⬇ حفظ نسخة احتياطية'),
         h('button', { class: 'btn', onclick: importBackup }, '⬆ استرجاع نسخة احتياطية'))));
+    sec.append(cloudPanel());
     sec.append(panel('💾 هل تبقى البيانات محفوظة في هذا الجهاز؟', storageNote()));
     sec.append(panel('إعادة الضبط',
       h('button', { class: 'btn dan', onclick: async () => {
@@ -3416,6 +3457,87 @@ async function applyBackup(data) {
   CFG = mergeDefaults(defaultConfig(), data.config);
   localStorage.setItem(LS_KEY, JSON.stringify(CFG));
 }
+/* ============ الحفظ السحابي (Google Apps Script ← ملف في Google Drive صاحبة المدرسة) ============
+   - بعد كل تعديل: يُرسل للسحابة (بعد 15 ثانية)، والملفات المرفوعة الجديدة فقط
+   - عند الفتح بلا بيانات: يسترجع وحده. وكل 5 دقائق: يجلب تعديلات الأجهزة الأخرى بدون إعادة تحميل
+   - الرابط الشخصي (#cloud=...) يحمل رابط السكريبت والرمز، فيعمل على أي جهاز حتى لو مُسحت بيانات المتصفح */
+const CLOUD_KEY = 'mj.cloud';
+const Cloud = {
+  st: (() => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}; } catch { return {}; } })(),
+  t: null, busy: false, status: '',
+  saveSt() { try { localStorage.setItem(CLOUD_KEY, JSON.stringify(this.st)); } catch { } },
+  on() { return !!(this.st.url && this.st.token); },
+  link() {
+    const b = btoa(unescape(encodeURIComponent(JSON.stringify({ u: this.st.url, t: this.st.token })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '#cloud=' + b;
+  },
+  fromHash() {
+    const m = location.hash.match(/cloud=([\w-]+)/); if (!m) return false;
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+      if (o.u && o.t && (o.u !== this.st.url || o.t !== this.st.token)) { this.st = { url: o.u, token: o.t }; this.saveSt(); }
+      return true;
+    } catch { return false; }
+  },
+  hash(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = (h * 33 ^ str.charCodeAt(i)) >>> 0; return str.length + ':' + h; },
+  cfgText() { const c = JSON.parse(JSON.stringify(CFG)); if (c.voice) delete c.voice.outs; return JSON.stringify(c); },
+  dirty() { return this.on() && this.cfgText() !== null && this.hash(this.cfgText()) !== this.st.hash; },
+  jsonp(params) {
+    return new Promise((res, rej) => {
+      const cb = '__mjc' + Date.now() + Math.floor(Math.random() * 1e6), sc = document.createElement('script');
+      const done = (fn, v) => { clearTimeout(tm); delete window[cb]; sc.remove(); fn(v); };
+      const tm = setTimeout(() => done(rej, new Error('لا يوجد رد من السكريبت — تحقق من الرابط والإنترنت')), 60000);
+      window[cb] = d => d && d.ok ? done(res, d) : done(rej, new Error(d?.error || 'رد غير صالح'));
+      sc.onerror = () => done(rej, new Error('تعذر الاتصال بالسكريبت — تحقق من الرابط ومن نشره لـ"أي شخص"'));
+      sc.src = this.st.url + (this.st.url.includes('?') ? '&' : '?') + new URLSearchParams({ ...params, token: this.st.token, callback: cb, _: Date.now() });
+      document.head.append(sc);
+    });
+  },
+  schedule() { if (!this.on()) return; clearTimeout(this.t); this.t = setTimeout(() => this.push(), 15000); },
+  setStatus(m, err) { this.status = m; this.st.err = err ? m : ''; this.saveSt(); if (curTab === 'backup' && !$('#settings').hidden) { const e = $('#cloudStatus'); if (e) e.textContent = m; } },
+  async push(force) {
+    if (!this.on() || this.busy) return false;
+    const txt = this.cfgText(), hs = this.hash(txt);
+    if (!force && hs === this.st.hash) return true;
+    this.busy = true;
+    try {
+      const sent = new Set(this.st.sent || []), files = {};
+      for (const f of CFG.files) if (force || !sent.has(f.id)) { const b = await DB.get(f.id); if (b) files[f.id] = await blobToDataURL(b); }
+      const at = Date.now();
+      await fetch(this.st.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: this.st.token, at, config: JSON.parse(txt), files }) });
+      const m = await this.jsonp({ meta: 1 });
+      if (m.at !== at) throw new Error('لم يُحفظ في السحابة — تحقق من الرمز السري');
+      Object.assign(this.st, { at, hash: hs, sent: CFG.files.map(f => f.id), last: new Date().toLocaleString('ar') });
+      this.setStatus('✅ محفوظ في السحابة — ' + this.st.last);
+      return true;
+    } catch (e) { this.setStatus('⚠️ ' + e.message, true); return false; }
+    finally { this.busy = false; }
+  },
+  /* جلب الأحدث من السحابة. يعيد true إن طُبّقت بيانات جديدة */
+  async pull(force) {
+    if (!this.on() || this.busy) return false;
+    this.busy = true;
+    try {
+      const m = await this.jsonp({ meta: 1 });
+      if (!m.at || (!force && m.at <= (this.st.at || 0))) { this.setStatus('✅ متزامن مع السحابة' + (this.st.last ? ' — ' + this.st.last : '')); return false; }
+      const r = await this.jsonp({}); const data = r.data;
+      if (!data || !data.config) return false;
+      if (data.config.voice) data.config.voice.outs = (CFG.voice && CFG.voice.outs) || [];
+      await applyBackup(data);
+      Object.assign(this.st, { at: data.at, sent: (data.config.files || []).map(f => f.id), last: new Date().toLocaleString('ar') });
+      loadConfig(); this.st.hash = this.hash(this.cfgText());
+      this.setStatus('✅ تم جلب آخر الإعدادات من السحابة — ' + this.st.last);
+      return true;
+    } catch (e) { this.setStatus('⚠️ ' + e.message, true); return false; }
+    finally { this.busy = false; }
+  },
+  /* كل 5 دقائق: إن عُدّل هنا نرسل، وإلا نجلب تعديلات الأجهزة الأخرى ونطبقها بدون إعادة تحميل */
+  async tick() {
+    if (!this.on() || Queue.busy || !$('#settings').hidden) return;
+    if (this.dirty()) return this.push();
+    if (await this.pull()) { applyTheme(); onConfigChanged(); renderSide(true); updateTicker(true); Slides.rebuild(); }
+  },
+};
 /* عند النشر على رابط: إن وُضع ملف config.json بجانب البرنامج يُحمَّل تلقائياً في أول فتح لجهاز جديد */
 async function autoConfig() {
   if (!/^https?:/.test(location.protocol)) return false;
@@ -3494,7 +3616,11 @@ async function init() {
   const fresh = !localStorage.getItem(LS_KEY);
   loadConfig();
   try { await DB.open(); } catch (e) { toast('تعذر فتح قاعدة البيانات المحلية: ' + e.message, true); }
-  if (fresh && await autoConfig()) { location.reload(); return; }
+  Cloud.fromHash();
+  if (fresh && Cloud.on()) { if (await Cloud.pull(true)) { location.reload(); return; } }
+  else if (fresh && await autoConfig()) { location.reload(); return; }
+  if (Cloud.on() && !fresh) setTimeout(() => Cloud.tick(), 5000);
+  setInterval(() => Cloud.tick(), 5 * 60 * 1000);
   storageCheck();
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (curTab === 'sounds' && !$('#settings').hidden) rerender(); };

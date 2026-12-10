@@ -178,6 +178,13 @@ textarea.inp{min-height:90px;font-size:16px}
 .cnt.go{animation:cnt .95s ease-out}@keyframes cnt{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.6);opacity:0}}
 .rvbtn{opacity:0;pointer-events:none;transition:opacity .6s}.rvbtn.show{opacity:1;pointer-events:auto}
 .rvskip{position:absolute;top:14px;inset-inline-end:14px;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+.net{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:14px;border:0;min-height:36px;white-space:nowrap}
+.net[hidden]{display:none}.net i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f2ae1c;margin-inline-end:6px}.net.on i{background:#7ee07e}
+body.mir .org{display:none}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.steps{margin:8px 0 0;padding-inline-start:22px}.steps li{margin-bottom:6px}
+.wait{background:var(--panel)!important;border:2px solid var(--line)}
+.credit{margin:18px 0 0;font-weight:700;color:var(--mut);font-size:15px}
 .auto{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:16px}.auto span{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left;animation:shrink linear forwards}@keyframes shrink{to{transform:scaleX(0)}}
 .fbo{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px;background:rgba(5,25,30,.45);animation:fade .25s}
 .fbc{background:var(--bg);border-radius:28px;padding:24px 26px;width:min(580px,100%);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);border:5px solid var(--ok);animation:zoom .5s cubic-bezier(.2,1.5,.4,1)}
@@ -202,6 +209,7 @@ table{font-size:14px}th,td{padding:8px 6px}.brow{grid-template-columns:minmax(0,
 <header class="top">
   <img src="logo.jpeg" alt="شعار تحدّي الوعي الصحي">
   <b>تحدّي الوعي الصحي</b>
+  <button class="net" id="net" data-act="devices" hidden></button>
   <button class="ib" data-act="sound" id="sndBtn" title="المؤثرات الصوتية" aria-label="المؤثرات الصوتية"></button>
   <button class="ib" data-act="full" title="ملء الشاشة للعرض" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="ib" data-act="admin" title="لوحة تحكم المنظم" aria-label="لوحة تحكم المنظم"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
@@ -264,13 +272,15 @@ let bank=store.get('hc-bank-v1',null);if(!Array.isArray(bank)||!bank.length)bank
 let cfg=Object.assign({time:30,rtime:30,sound:true,voice:true,shuffle:true},store.get('hc-cfg-v1',{}));
 let S=store.get('hc-state-v1',null);
 let tick=null,adminTab='q',adminLv=1,editId=null;
+let ROLE=store.get('hc-role','solo'),room=null,roomOK=false,peersList=[],mirKey='',myName=store.get('hc-myname','');const pend=['',''],seenReq={};
+const mirror=()=>ROLE==='A'||ROLE==='B'||ROLE==='display',myTeam=()=>ROLE==='A'?0:ROLE==='B'?1:-1,canAct=t=>!mirror()||myTeam()===t;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const Q=id=>bank.find(q=>q.id===id);
 function buildOrder(shuf){const o={};for(const l of [1,2,3,4]){const ids=bank.filter(q=>q.lv==l).map(q=>q.id);o[l]=shuf&&l<4?shuffle(ids):ids}return o}
 function ids(l){const o=(S.order[l]||[]).filter(i=>{const q=Q(i);return q&&q.lv==l});for(const q of bank)if(q.lv==l&&!o.includes(q.id))o.push(q.id);S.order[l]=o;return o}
 const allIds=()=>[1,2,3].flatMap(ids);
-function fresh(teams,shuf){return{screen:'teams',teams:teams||['الفريق الأول','الفريق الثاني'],order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
-function save(){if(S&&S.cur&&!S.cur.paused&&S.cur.end)S.cur.left=Math.max(0,(S.cur.end-Date.now())/1000);store.set('hc-state-v1',S)}
+function fresh(teams,shuf){return{screen:'teams',teams:teams||[pend[0]||'الفريق الأول',pend[1]||'الفريق الثاني'],order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
+function save(){if(mirror())return;if(S&&S.cur&&!S.cur.paused&&S.cur.end)S.cur.left=Math.max(0,(S.cur.end-Date.now())/1000);store.set('hc-state-v1',S);broadcast()}
 const done=()=>allIds().filter(i=>S.res[i]).length;
 const lvDone=l=>ids(l).every(i=>S.res[i]);
 function stats(t){const r={pts:0,ok:0,bad:0,to:0,n:0,lv:{1:{p:0,ok:0,n:0},2:{p:0,ok:0,n:0},3:{p:0,ok:0,n:0}}};
@@ -344,13 +354,15 @@ function celebrate(ok,c,q){const T=S.teams[c.team],Rv=S.teams[1-c.team],p=LV[q.l
   riv=fill(R1(['فرصة ذهبية لفريق {R} ليتقدّم!','يا {R}، الطريق إلى الكأس أصبح أقرب!','{R} يراقب… ويستعد للانقضاض!']),{R:Rv});
   mode='rain';sfx=R1(['trombone','buzz','fall'])}
  const ans=`الإجابة الصحيحة: ${LET[q.a]}. ${q.o[q.a]}`;
+ const D={ok:!!ok,title,msg,riv,ans:ok?'':ans,mode,sfx};showFb(D);if(ROLE==='host')remit('fx',D)}
+function showFb(D){const ok=!!D.ok,{title,msg,riv,ans}=D,sfx=SNDK.includes(D.sfx)?D.sfx:'chime',mode=['confetti','bubbles','balloons','stars','rain','fireworks'].includes(D.mode)?D.mode:'confetti';
  document.querySelectorAll('.fbo').forEach(e=>e.remove());const o=document.createElement('div');o.className='fbo '+(ok?'ok':'bad');o.setAttribute('role','alert');
- o.innerHTML=`<div class="fbc">${ART[ok?'ok':'bad']}<div class="fbt">${esc(title)}</div><div class="fbm">${esc(msg)}</div>${ok?'':`<div class="fba">${esc(ans)}</div>`}<div class="fbr">${esc(riv)}</div><button class="btn ${ok?'gold':''}" data-act="fbclose">انتقل الآن إلى لوحة الأسئلة</button></div>`;
+ o.innerHTML=`<div class="fbc">${ART[ok?'ok':'bad']}<div class="fbt">${esc(title)}</div><div class="fbm">${esc(msg)}</div>${ans?`<div class="fba">${esc(ans)}</div>`:''}<div class="fbr">${esc(riv)}</div><button class="btn ${ok?'gold':''}" data-act="fbclose">انتقل الآن إلى لوحة الأسئلة</button></div>`;
  document.body.append(o);snd(sfx);if(ok&&sfx!=='clap')setTimeout(()=>snd('clap'),sfx==='fireworks'?700:250);fx(mode,ok?3500:2600);
  if(!ok){document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600)}
- say(`${title} ${msg} ${ok?'':ans+'.'} ${riv}`);const dur=ok?5000:6500;o.querySelector('.fbc').insertAdjacentHTML('beforeend',`<div class="auto"><span style="animation-duration:${dur}ms"></span></div><div class="hint" style="margin-top:6px">الانتقال تلقائياً إلى لوحة الأسئلة…</div>`);
+ const dur=ok?5000:6500;o.querySelector('.fbc').insertAdjacentHTML('beforeend',`<div class="auto"><span style="animation-duration:${dur}ms"></span></div><div class="hint" style="margin-top:6px">الانتقال تلقائياً إلى لوحة الأسئلة…</div>`);
  clearTimeout(celebrate.t);celebrate.t=setTimeout(autoNext,dur)}
-function autoNext(){clearTimeout(celebrate.t);document.querySelectorAll('.fbo').forEach(e=>e.remove());if(S&&S.cur&&S.cur.phase==='fb'&&S.screen==='q')nextQ()}
+function autoNext(){clearTimeout(celebrate.t);document.querySelectorAll('.fbo').forEach(e=>e.remove());if(!mirror()&&S&&S.cur&&S.cur.phase==='fb'&&S.screen==='q')nextQ()}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 function sndIcon(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/>${cfg.sound?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
 
@@ -359,7 +371,7 @@ function startTimer(sec){const c=S.cur;c.left=sec;c.total=sec;c.paused=false;run
 function run(){clearInterval(tick);const c=S.cur;c.end=Date.now()+c.left*1000;c.last=Math.ceil(c.left);
  tick=setInterval(()=>{const c=S.cur;if(!c||c.paused||!['ask','rescue'].includes(c.phase)){clearInterval(tick);return}
   c.left=Math.max(0,(c.end-Date.now())/1000);drawDial();const s=Math.ceil(c.left);if(s!==c.last){c.last=s;if(s<=5&&s>0)snd('tick')}
-  if(c.left<=0){clearInterval(tick);timeUp()}},200)}
+  if(c.left<=0){clearInterval(tick);if(!mirror())timeUp()}},200)}
 function drawDial(){const c=S.cur,d=$('#dial');if(!c||!d)return;const f=c.total?c.left/c.total:0,s=Math.ceil(c.left);
  d.querySelector('.n').textContent=s;d.querySelector('circle.f').style.strokeDashoffset=(1-f)*301.6;d.classList.toggle('warn',s<=5);d.classList.toggle('pz',!!c.paused)}
 function pauseT(){const c=S.cur;if(!c||!['ask','rescue'].includes(c.phase))return;if(c.paused){c.paused=false;run()}else{c.left=Math.max(0,(c.end-Date.now())/1000);c.paused=true;clearInterval(tick)}save();render()}
@@ -393,7 +405,7 @@ function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  <p class="lead">تهدف إلى تعزيز الوعي الصحي، وتنمية الحصيلة المعرفية في مجالات الصحة العامة والتغذية السليمة ونمط الحياة الصحي، وتتدرج فيها الأسئلة من المستوى المبتدئ إلى المتوسط ثم المتقدم.</p>
  <div class="chips"><span class="chip">فريقان متنافسان</span><span class="chip">3 مستويات</span><span class="chip">${bank.filter(q=>q.lv<4).length} سؤالاً</span><span class="chip">${cfg.time} ثانية لكل سؤال</span><span class="chip">فرصة إنقاذ لكل فريق</span></div>
  <div class="row"><button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}</div>
- <button class="btn ghost sm" style="margin-top:14px" data-act="stest">اختبار الصوت</button></section>`}
+ <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">التشغيل على عدة أجهزة</button></div><p class="credit">إعداد: قسم الإرشاد والتوعية الطلابية</p></section>`}
 function vTeams(){return `<div class="wrap"><h2>تسجيل دخول الفريقين</h2><p class="lead">يكتب كل فريق اسمه، ويمكن تعديل الاسمين قبل بدء التحدي. يختار الفريقان أرقام الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>
  <form id="tf"><div class="teams"><div class="card tA"><label for="t0">الفريق الأول</label><input class="inp" id="t0" maxlength="40" value="${esc(S.teams[0])}" required></div>
  <div class="card tB"><label for="t1">الفريق الثاني</label><input class="inp" id="t1" maxlength="40" value="${esc(S.teams[1])}" required></div></div>
@@ -411,21 +423,22 @@ function vLevels(){const n=done(),N=allIds().length;let firstOpen=[1,2,3].find(l
  ${all?'<div class="row"><button class="btn gold big" data-act="end">عرض النتائج النهائية</button></div>':''}
  <div class="org"><button class="btn ghost sm" data-act="teams">تعديل أسماء الفرق</button>${n&&!all?'<button class="btn ghost sm" data-act="endask">إنهاء المسابقة الآن وعرض النتائج</button>':''}</div></div>`}
 function vPick(){const l=S.level||1,L=LV[l],li=ids(l),t=done()%2,col=t?'var(--B)':'var(--A)',off=allIds().indexOf(li[0]),left=li.filter(i=>!S.res[i]).length;
- const tiles=li.map((i,j)=>{const r=S.res[i];return `<button class="tile ${r?'used u'+'AB'[r.t]:''}" data-act="open" data-id="${i}" ${r?'disabled':''} aria-label="السؤال رقم ${off+j+1}${r?' — مُجاب':''}">${off+j+1}${r?`<small>${r.ok?'✓':'✗'}</small>`:''}</button>`}).join('');
+ const tiles=li.map((i,j)=>{const r=S.res[i];return `<button class="tile ${r?'used u'+'AB'[r.t]:''}" data-act="open" data-id="${i}" ${r||!canAct(t)?'disabled':''} aria-label="السؤال رقم ${off+j+1}${r?' — مُجاب':''}">${off+j+1}${r?`<small>${r.ok?'✓':'✗'}</small>`:''}</button>`}).join('');
  return `<div class="wrap ${lvCls(l)}"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="qlv">${L.n} · ${L.s} · ${L.pw} لكل إجابة صحيحة</span><h2 style="margin:10px 0 0">اختاروا رقم السؤال</h2></div><span class="turn bigturn" style="background:${col}">دور: ${esc(S.teams[t])}</span></div>
- <div class="tiles">${tiles}</div><p class="hint">كل رقم يُفتح مرة واحدة فقط ولا يُعاد لأي فريق. المتبقي في هذا المستوى: ${left} من ${li.length}. الرقم الملوّن بالأزرق أجاب عنه ${esc(S.teams[0])}، وبالبرتقالي ${esc(S.teams[1])}.</p>
+ ${myTeam()>=0?`<div class="ban ${canAct(t)?'gold':'wait'}" style="margin-top:14px"><h3>${canAct(t)?'دوركم الآن! اختاروا رقم السؤال':'دور الفريق المنافس… انتظروا'}</h3></div>`:''}<div class="tiles">${tiles}</div><p class="hint">كل رقم يُفتح مرة واحدة فقط ولا يُعاد لأي فريق. المتبقي في هذا المستوى: ${left} من ${li.length}. الرقم الملوّن بالأزرق أجاب عنه ${esc(S.teams[0])}، وبالبرتقالي ${esc(S.teams[1])}.</p>
  <div class="org"><button class="btn ghost sm" data-act="levels">شاشة المستويات</button></div></div>`}
 function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return vLevels()}
  const L=LV[q.lv],col=c.team?'var(--B)':'var(--A)',fb=c.phase==='fb',run=['ask','rescue'].includes(c.phase);
  const num=c.tb?`سؤال فاصل ${S.tb.res.length+(fb?0:1)}`:`السؤال ${allIds().indexOf(c.id)+1} من ${allIds().length}`;
  const opts=q.o.map((o,i)=>{let k='';if(fb){if(i===q.a)k='good';else if(i===c.sel)k='wrong'}else if(i===c.sel)k='sel';
-  return `<button class="opt ${k}" data-act="pick" data-i="${i}" ${run&&!c.paused?'':'disabled'}><span class="lt">${LET[i]}</span><span>${esc(o)}</span></button>`}).join('');
+  return `<button class="opt ${k}" data-act="pick" data-i="${i}" ${run&&!c.paused&&canAct(c.team)?'':'disabled'}><span class="lt">${LET[i]}</span><span>${esc(o)}</span></button>`}).join('');
  let low='';
  if(run)low=`<div class="act"><button class="btn gold big" data-act="confirm" ${c.sel==null||c.paused?'disabled':''}>تأكيد الإجابة</button>${c.paused?'<span class="pill">المؤقت متوقف مؤقتاً</span>':''}</div>`;
  if(c.phase==='offer')low=`<div class="ban gold"><div><h3>انتهى الوقت!</h3><p>هل يرغب <b>${esc(S.teams[c.team])}</b> في استخدام <b>فرصة الإنقاذ</b>؟ تُمنح مرة واحدة فقط طوال المسابقة: ${cfg.rtime} ثانية إضافية للإجابة عن السؤال نفسه من أي مصدر، وتُحتسب بنفس نقاط السؤال.</p></div><div class="row"><button class="btn gold" data-act="rescue">نعم، استخدم فرصة الإنقاذ</button><button class="btn ghost" data-act="decline">لا، أكمل</button></div></div>`;
  if(fb){const ok=c.sel!=null&&c.sel===q.a;low=`<div class="ban ${ok?'ok':'bad'}"><div><h3>${ok?'إجابة صحيحة!':c.sel==null?'انتهى الوقت دون إجابة':'إجابة خاطئة'}</h3>
   <p>${ok?(c.tb?`أحسنتم يا ${esc(S.teams[c.team])}.`:`+${L.p} ${L.p===1?'نقطة':L.p===2?'نقطتان':'نقاط'} لـ ${esc(S.teams[c.team])}${c.rescue?' (عبر فرصة الإنقاذ)':''}.`):'لا تُضاف نقاط ولا تُخصم.'} الإجابة الصحيحة: <b>${LET[q.a]}. ${esc(q.o[q.a])}</b></p></div>
   <button class="btn big" data-act="next">${c.tb?'متابعة':'السؤال التالي'}</button></div>`}
+ if(!canAct(c.team)&&c.phase!=='fb')low=`<div class="ban wait"><div><h3>${c.phase==='offer'?'انتهى الوقت… بانتظار قرار '+esc(S.teams[c.team])+' بشأن فرصة الإنقاذ':'يجيب الآن: '+esc(S.teams[c.team])}</h3>${c.paused?'<span class="pill">المؤقت متوقف مؤقتاً</span>':''}</div></div>`;
  const side=`<div class="side"><div class="dial ${c.paused?'pz':''}" id="dial"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="f" cx="55" cy="55" r="48" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" style="stroke-dashoffset:${c.total?(1-c.left/c.total)*301.6:301.6}"/></svg><span class="n">${run?Math.ceil(c.left):0}</span><span class="s">ثانية</span></div>
   ${c.tb?'':`<div class="res ${S.rescue[c.team]&&!c.rescue?'used':''}">فرصة الإنقاذ: ${c.rescue?'قيد الاستخدام':S.rescue[c.team]?'مُستنفدة':'متاحة'}</div>`}</div>`;
  return `<div class="wrap"><div class="qtop ${lvCls(q.lv)}"><span class="qnum">${num}</span><span class="qlv">${c.tb?'سؤال فاصل · المستوى المتقدم':L.n+' · '+L.s+' · '+L.pw}</span><span class="turn" style="background:${col}">دور: ${esc(S.teams[c.team])}</span>${c.phase==='rescue'?'<span class="pill">فرصة الإنقاذ مفعّلة — يُسمح بالاستعانة بأي مصدر</span>':''}</div>
@@ -446,6 +459,7 @@ function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
  <div class="duo">${team(0)}${team(1)}</div>
  <div class="card"><h3>مقارنة أداء الفريقين حسب المستوى (النقاط)</h3><div class="legend"><span><i style="background:var(--A)"></i>${esc(S.teams[0])}</span><span><i style="background:var(--B)"></i>${esc(S.teams[1])}</span></div><div class="bars">${bars}</div></div>
  <div class="card" style="margin-top:18px"><h3>لوحة المؤشرات والإحصائيات</h3><div class="scroll"><table><thead><tr><th>المؤشر</th><th>${esc(S.teams[0])}</th><th>${esc(S.teams[1])}</th></tr></thead><tbody>${rows.map(r=>r[3]?`<tr><td>${r[0]}</td><td class="n" colspan="2">${r[1]}</td></tr>`:`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+ <p class="credit" style="text-align:center">إعداد: قسم الإرشاد والتوعية الطلابية</p>
  <p class="quote">${QUOTES[(A.pts+B.pts)%QUOTES.length]}</p>
  <div class="row" style="justify-content:center"><button class="btn ghost big" data-act="replay">إعادة عرض لحظة الفوز</button><button class="btn gold big" data-act="again">إعادة المسابقة بالفريقين نفسيهما</button><button class="btn ghost big" data-act="newask">مسابقة جديدة</button></div></div>`}
 const RV={t:[],raf:0,target:null,ang:null};
@@ -471,7 +485,9 @@ function finishReveal(){RV.t.forEach(clearTimeout);RV.t=[];const rv=$('#rv');if(
  const q=$('#rvq');q.innerHTML=w<0?'<b>تعادل!</b><small>تقاسم الفريقان المجد بنتيجة متساوية</small>':`<small>الفريق الفائز هو</small><b>${esc(S.teams[w])}</b>`;q.style.opacity=1;
  snd('crash');snd('cheer');fx('fireworks',5000);RV.t.push(setTimeout(()=>{snd('fireworks');confetti(3500)},2500));
  S.cel=true;save();RV.t.push(setTimeout(()=>{const b=$('#rvbtn');if(b)b.classList.add('show')},1600))}
-function render(){if(S&&S.screen==='final'&&!S.revealed){if($('#rv'))return;$('#app').innerHTML=vReveal();board();return startReveal()}
+function render(){document.body.classList.toggle('mir',mirror());netChip();
+ if(mirror()&&(!S||['start','teams'].includes(S.screen))){const v=$('#jn'),val=v&&v.value,foc=v&&document.activeElement===v;stopReveal();$('#app').innerHTML=vWait();board();const n=$('#jn');if(n&&val!=null){n.value=val;if(foc)n.focus()}const jf=$('#jf');if(jf)jf.addEventListener('submit',e=>{e.preventDefault();const nm=$('#jn').value.trim();if(!nm)return;myName=nm;store.set('hc-myname',nm);sendReq({a:'name',name:nm});toast('أُرسل اسم الفريق إلى جهاز المنظم');setTimeout(render,600)});return}
+ if(S&&S.screen==='final'&&!S.revealed){if($('#rv'))return;$('#app').innerHTML=vReveal();board();return startReveal()}
  stopReveal();if(!S){$('#app').innerHTML=vStart();board();return}
  const v={start:vStart,teams:vTeams,levels:vLevels,pick:vPick,q:vQ,tbintro:vTbIntro,final:vFinal}[S.screen]||vStart;$('#app').innerHTML=v();board();
  const tf=$('#tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();S.teams=[$('#t0').value.trim()||'الفريق الأول',$('#t1').value.trim()||'الفريق الثاني'];S.screen='levels';save();render();scrollTo(0,0);say(`مرحباً بفريق ${S.teams[0]} وفريق ${S.teams[1]}! لتبدأ المنافسة.`)})}
@@ -507,6 +523,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){autoNext();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
+ if(mirror()&&!['sound','full','close','yes','fbclose','devices','setrole','stest'].includes(a))return mirrorAct(a,d,b);
  switch(a){
  case 'sound':cfg.sound=!cfg.sound;store.set('hc-cfg-v1',cfg);sndIcon();if(cfg.sound)snd('chime');break;
  case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))}catch(err){toast('ملء الشاشة غير متاح هنا')}break;
@@ -520,6 +537,8 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'lv':S.level=+d.l;S.screen='pick';save();render();scrollTo(0,0);announce();break;
  case 'open':document.querySelectorAll('.tile').forEach(t=>t.disabled=true);b.classList.add('flip');snd('open');setTimeout(()=>openQ(d.id),450);break;
  case 'fbclose':autoNext();break;
+ case 'devices':devicesView();break;
+ case 'setrole':setRole(d.r);break;
  case 'stest':unlock();snd('cheer');break;
  case 'levels':clearInterval(tick);if(S.cur&&!S.res[S.cur.id])return;S.cur=null;S.screen='levels';save();render();break;
  case 'pick':S.cur.sel=+d.i;save();render();break;
@@ -549,13 +568,88 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'resetbank':ask('استعادة الأسئلة الأصلية وحذف كل التعديلات؟','استعادة',()=>{bank=mkDef();store.set('hc-bank-v1',bank);if(S)save();render();adminView()});break;
  }});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)return closeM();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)return closeM();if(mirror())return;
  if(!S||S.screen!=='q'||!S.cur||!$('#modal').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const c=S.cur;
  if(['ask','rescue'].includes(c.phase)){const m='1234١٢٣٤'.indexOf(e.key);if(m>=0&&!c.paused){c.sel=m%4;save();render()}else if(e.key==='Enter'&&c.sel!=null&&!c.paused){e.preventDefault();finish(c.sel)}else if(e.key===' '){e.preventDefault();pauseT()}}
  else if(c.phase==='fb'&&e.key==='Enter'){e.preventDefault();nextQ()}});
 addEventListener('pagehide',save);
+/* ---------- multi-device: one organizer, team devices, display screens ---------- */
+const ROLE_N={solo:'جهاز واحد',host:'جهاز المنظم',A:'جهاز الفريق الأول',B:'جهاز الفريق الثاني',display:'شاشة عرض'};
+function remit(topic,data){try{if(room&&roomOK)room.emit(topic,data).catch(()=>{})}catch(e){}}
+const hostHere=()=>peersList.some(p=>!p.sameTab&&p.presence&&p.presence.role==='host');
+function snap(){if(!S)return{v:1,sc:'start',tm:null,pend:pend.slice()};const c=S.cur;let left=0;
+ if(c&&['ask','rescue'].includes(c.phase))left=c.paused||!c.end?c.left||0:Math.max(0,(c.end-Date.now())/1000);
+ const res={};for(const k in S.res){const r=S.res[k];res[k]=[r.t,r.ok?1:0,r.pts,r.r?1:0,r.to?1:0,r.sel==null?-1:r.sel]}
+ const q=c?Q(c.id):null;
+ return{v:1,sc:S.screen,tm:S.teams,o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,
+  cur:c?{id:c.id,team:c.team,ph:c.phase,sel:c.sel,r:!!c.rescue,tb:!!c.tb,p:!!c.paused,left,total:c.total||cfg.time}:null,
+  q:q?{id:q.id,lv:q.lv,q:q.q,o:q.o,a:c.phase==='fb'?q.a:-1}:null}}
+function broadcast(){if(ROLE==='host')remit('state',snap())}
+function applySnap(d){if(!d||d.v!==1||typeof d!=='object')return;
+ if(!d.tm){if(S!==null){S=null;mirKey='';render()}return}
+ const nb=[];for(const l of [1,2,3,4])for(const id of ((d.o||{})[l]||[]))nb.push({id:String(id),lv:l,q:'',o:['','','',''],a:-1});
+ if(d.q){const qq={id:String(d.q.id),lv:+d.q.lv,q:String(d.q.q),o:(d.q.o||[]).map(String).slice(0,4),a:+d.q.a};const i=nb.findIndex(x=>x.id===qq.id);if(i>=0)nb[i]=qq;else nb.push(qq)}
+ bank=nb;cfg.rtime=+d.rt||cfg.rtime;
+ const res={};for(const k in (d.res||{})){const r=d.res[k];res[k]={t:+r[0],ok:!!r[1],pts:+r[2],r:!!r[3],to:!!r[4],sel:r[5]<0?null:+r[5]}}
+ const c=d.cur;
+ S={screen:String(d.sc),teams:(d.tm||[]).map(String),order:d.o,res,rescue:d.rs||[0,0],level:+d.lv||1,tb:d.tb,revealed:!!d.rev,cel:!!d.cel,
+  cur:c?{id:String(c.id),team:+c.team,phase:String(c.ph),sel:c.sel==null?null:+c.sel,rescue:!!c.r,tb:!!c.tb,paused:!!c.p,left:+c.left||0,total:+c.total||cfg.time}:null};
+ const key=JSON.stringify([d.sc,d.res,c&&[c.id,c.ph,c.sel,c.p,c.r],d.tm,d.lv,d.rev,d.tb,d.rs]);
+ if(key!==mirKey){mirKey=key;if(!(S.screen==='q'&&S.cur&&S.cur.phase==='fb'))document.querySelectorAll('.fbo').forEach(e=>e.remove());render()}
+ clearInterval(tick);if(S.cur&&['ask','rescue'].includes(S.cur.phase)){if(S.cur.paused)drawDial();else run()}}
+function sendReq(r){r.n=Date.now()+Math.random();try{if(room)room.presence({role:ROLE,req:r}).catch(()=>{})}catch(e){}}
+function mirrorAct(a,d,b){const t=myTeam(),c=S&&S.cur;
+ if(t<0)return toast('هذه شاشة عرض فقط، والتحكم من جهاز المنظم');
+ if(!room||!hostHere())return toast('جهاز المنظم غير متصل الآن');
+ if(a==='open'&&S&&S.screen==='pick'&&done()%2===t){document.querySelectorAll('.tile').forEach(x=>x.disabled=true);b.classList.add('flip');snd('open');return sendReq({a:'open',id:d.id})}
+ if(c&&c.team===t){
+  if(a==='pick'&&['ask','rescue'].includes(c.phase)&&!c.paused){c.sel=+d.i;mirKey='';render();return sendReq({a:'pick',id:c.id,i:+d.i})}
+  if(a==='confirm'&&c.sel!=null&&!c.paused){b.disabled=true;return sendReq({a:'confirm',id:c.id,i:c.sel})}
+  if((a==='rescue'||a==='decline')&&c.phase==='offer'){b.disabled=true;return sendReq({a,id:c.id})}}
+ toast(S&&S.cur&&S.cur.team!==t?'ليس دوركم الآن':'هذا الإجراء من جهاز المنظم')}
+function handleReq(p){if(ROLE!=='host'||p.sameTab||p.kind!=='viewer')return;const pr=p.presence||{},r=pr.req;if(!r||typeof r!=='object')return;
+ const t=pr.role==='A'?0:pr.role==='B'?1:-1;if(t<0||seenReq[p.peer]===r.n)return;seenReq[p.peer]=r.n;
+ if(r.a==='name'){const nm=String(r.name||'').replace(/\s+/g,' ').trim().slice(0,40);if(!nm)return;pend[t]=nm;
+  if(S&&!done()&&!S.cur){S.teams[t]=nm;const inp=$('#t'+t);if(inp&&document.activeElement!==inp)inp.value=nm;save();if(S.screen!=='teams')render();else board()}else broadcast();
+  return toast(`سجّل ${t?'الفريق الثاني':'الفريق الأول'} باسم «${nm}»`)}
+ if(!S||Math.abs(Date.now()-r.n)>60000)return;const c=S.cur;
+ if(r.a==='open'){const q=Q(String(r.id));if(S.screen==='pick'&&!c&&done()%2===t&&q&&q.lv===(S.level||1)&&!S.res[q.id]){snd('open');openQ(q.id)}return}
+ if(!c||c.id!==r.id||c.team!==t)return;const run=['ask','rescue'].includes(c.phase)&&!c.paused,i=+r.i;
+ if(r.a==='pick'&&run&&i>=0&&i<4){c.sel=i;save();render()}
+ else if(r.a==='confirm'&&run&&i>=0&&i<4)finish(i);
+ else if(r.a==='rescue'&&c.phase==='offer')useRescue();
+ else if(r.a==='decline'&&c.phase==='offer')finish(null)}
+function netChip(){const n=$('#net');if(!n)return;if(ROLE==='solo'){n.hidden=true;return}n.hidden=false;n.className='net'+(room&&roomOK?' on':'');
+ n.innerHTML=`<i></i>${esc(ROLE_N[ROLE])} · ${!room?'غير متصل':roomOK?(ROLE==='host'?'متصل ('+peersList.filter(p=>!p.sameTab&&p.kind==='viewer').length+' أجهزة)':hostHere()?'متصل بالمنظم':'بانتظار المنظم'):'جارٍ الاتصال'}`}
+function vWait(){const t=myTeam(),st=!room?'<p class="hint">لا يمكن لهذا الجهاز الاتصال بالأجهزة الأخرى. تأكدوا من تسجيل الدخول إلى Claude بحساب يملك صلاحية فتح هذه الصفحة.</p>':!hostHere()?'<p class="hint">بانتظار فتح جهاز المنظم…</p>':'';
+ const names=S?`${esc(S.teams[0])} ضد ${esc(S.teams[1])}`:'';
+ if(t<0)return `<section class="splash"><div class="medal"><div class="disc"><img src="logo.jpeg" alt="شعار تحدّي الوعي الصحي"></div></div><p class="tagline">${names||'شاشة العرض'}</p><p class="lead">تبدأ المسابقة عندما يبدأها المنظم من جهازه.</p>${st}<p class="credit">إعداد: قسم الإرشاد والتوعية الطلابية</p></section>`;
+ const reg=S&&myName&&S.teams[t]===myName;
+ return `<div class="wrap" style="max-width:680px"><div class="card t${'AB'[t]}"><h2>تسجيل دخول ${t?'الفريق الثاني':'الفريق الأول'}</h2><p class="hint">اكتبوا اسم فريقكم ثم اضغطوا «تسجيل الدخول». سيظهر الاسم على كل الأجهزة.</p>
+ <form id="jf"><div class="fld"><span>اسم الفريق</span><input class="inp" id="jn" maxlength="40" value="${esc(myName)}" required></div><button class="btn gold big" type="submit">تسجيل الدخول</button></form>
+ ${reg?`<div class="ban ok"><div><h3>تم تسجيلكم باسم «${esc(myName)}»</h3><p>انتظروا بدء المسابقة من جهاز المنظم.</p></div></div>`:''}${st}</div></div>`}
+function devicesView(){const pl=peersList.filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>esc(ROLE_N[p.presence&&p.presence.role]||'جهاز لم يختر دوره'));
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">التشغيل على عدة أجهزة</h2><button class="btn ghost sm" data-act="close">إغلاق</button></div>
+ <p>حالة الاتصال: <b>${!room?'غير متاح على هذا الجهاز':roomOK?'متصل':'جارٍ الاتصال…'}</b></p>
+ <ol class="steps"><li>افتحوا رابط هذه الصفحة على كل جهاز، مع تسجيل الدخول إلى Claude بحساب يملك صلاحية فتحها (مثل حساب المنظم نفسه). لا تتصل الأجهزة التي تفتح الصفحة دون تسجيل الدخول.</li>
+ <li>اختاروا دور كل جهاز: جهاز للمنظم، وجهاز لكل فريق، وشاشة العرض إن وُجدت.</li><li>يسجّل كل فريق اسمه من جهازه، ثم يبدأ المنظم المسابقة. يرى الجميع الأسئلة والنتائج نفسها، ويختار كل فريق رقمه ويجيب من جهازه في دوره.</li></ol>
+ <h3 style="margin-top:16px">دور هذا الجهاز</h3><div class="roles">${Object.keys(ROLE_N).map(k=>`<button class="btn ${ROLE===k?'':'ghost'}" data-act="setrole" data-r="${k}">${ROLE_N[k]}</button>`).join('')}</div>
+ <h3>الأجهزة الأخرى المتصلة الآن</h3><p>${pl.join('، ')||'لا يوجد'}</p>`)}
+function setRole(r){if(!ROLE_N[r])return;const was=mirror();ROLE=r;store.set('hc-role',r);clearInterval(tick);mirKey='';
+ try{if(room)room.presence({role:r,req:null}).catch(()=>{})}catch(e){}
+ if(mirror()){S=null;bank=bank}else if(was){S=store.get('hc-state-v1',null);bank=store.get('hc-bank-v1',null)||mkDef();if(S){if(S.cur&&['ask','rescue'].includes(S.cur.phase))S.cur.paused=true;S.last=S.screen;S.screen='start'}}
+ render();devicesView();broadcast()}
+(async()=>{try{room=window.claude&&typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){room=null}
+ if(!room){netChip();if(mirror())render();return}
+ const dead=()=>{roomOK=false;room=null;netChip();if(mirror())render()};
+ room.onConnection(c=>{roomOK=c;netChip();if(c){room.presence({role:ROLE}).catch(()=>{});broadcast()}},dead);
+ room.on('state',m=>{if(mirror()&&!m.sameTab)applySnap(m.data)},dead);
+ room.on('fx',m=>{if(mirror()&&!m.sameTab&&m.data&&typeof m.data==='object')showFb({ok:!!m.data.ok,title:String(m.data.title||''),msg:String(m.data.msg||''),riv:String(m.data.riv||''),ans:String(m.data.ans||''),mode:m.data.mode,sfx:m.data.sfx})},dead);
+ room.onPeers(ch=>{peersList=ch.peers;if(ROLE==='host'){if(ch.joined.length)broadcast();for(const p of ch.joined.concat(ch.updated))handleReq(p)}netChip();if(mirror()&&!S)render();if(!$('#modal').hidden&&$('#mbox .roles'))devicesView()},dead);
+ setInterval(broadcast,3000)})();
 sndIcon();
 if(S&&S.cur&&['ask','rescue'].includes(S.cur.phase)){S.cur.paused=true;S.cur.total=S.cur.total||cfg.time}
+if(mirror())S=null;
 if(S){S.last=S.screen;S.screen='start'}
 render();
 }

@@ -139,9 +139,29 @@ textarea.inp{min-height:90px;font-size:16px}
 .hint{color:var(--mut);font-size:14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
 .scroll{overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,18px);margin:18px 0 26px;perspective:900px}
+.tile{aspect-ratio:1/.8;border:0;border-radius:22px;background:linear-gradient(150deg,var(--lc),color-mix(in srgb,var(--lc) 55%,#06323a));color:#fff;font-size:clamp(34px,5vw,60px);font-weight:900;position:relative;box-shadow:0 8px 0 color-mix(in srgb,var(--lc) 55%,#000),0 14px 24px -10px rgba(0,0,0,.35);transition:transform .15s}
+.tile:not(:disabled):hover{transform:translateY(-4px) scale(1.03)}
+.tile.used{background:var(--panel);color:var(--mut);box-shadow:none;border:3px solid var(--line);cursor:default;font-size:clamp(24px,3.4vw,40px)}
+.tile.uA{border-color:var(--A)}.tile.uB{border-color:var(--B)}
+.tile small{position:absolute;top:8px;inset-inline-start:10px;font-size:15px;font-weight:800;padding:2px 10px;border-radius:99px;color:#fff}
+.tile.uA small{background:var(--A)}.tile.uB small{background:var(--B)}
+.tile.flip{animation:flip .45s ease-in forwards}@keyframes flip{to{transform:rotateY(90deg) scale(1.15);opacity:.3}}
+.bigturn{font-size:clamp(18px,2.4vw,24px);padding:10px 22px;border-radius:16px;animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.05)}}
+.fbo{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px;background:rgba(5,25,30,.45);animation:fade .25s}
+.fbc{background:var(--bg);border-radius:28px;padding:24px 26px;width:min(580px,100%);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);border:5px solid var(--ok);animation:zoom .5s cubic-bezier(.2,1.5,.4,1)}
+.fbo.bad .fbc{border-color:var(--bad)}
+.fbc svg{width:clamp(96px,18vw,140px);height:auto}
+.fbt{font-size:clamp(32px,5vw,50px);font-weight:900;line-height:1.1;margin:6px 0 8px;color:var(--ok)}.fbo.bad .fbt{color:var(--bad)}
+.fbm{font-size:clamp(18px,2.2vw,22px);font-weight:700}.fba{margin-top:8px;font-weight:800;color:var(--ok);font-size:18px}
+.fbr{margin:14px 0 18px;padding:10px 14px;border-radius:14px;background:var(--panel);font-weight:800;color:var(--teal);font-size:18px}
+@keyframes zoom{from{transform:scale(.4);opacity:0}}@keyframes fade{from{opacity:0}}
+.fbo.ok svg{animation:bounce .9s ease-in-out infinite alternate}@keyframes bounce{to{transform:translateY(-8px) rotate(-5deg)}}
+.fbo.bad svg{animation:droop 1.2s ease-in-out infinite alternate}@keyframes droop{to{transform:rotate(7deg) translateY(5px)}}
+body.shake .wrap{animation:shake .5s}@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:12px;font-weight:700;z-index:70}
 @media(max-width:860px){.lvls{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;flex-wrap:wrap;justify-content:center;order:-1}.dial{width:120px}.dial .n{font-size:40px}.dial .s{bottom:22%;font-size:12px}.res{width:auto;flex:1}}
-@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero .art{width:min(320px,80vw);margin:0 auto;order:-1}.teams,.duo{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:60px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero .art{width:min(320px,80vw);margin:0 auto;order:-1}.teams,.duo{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:60px}
 .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{grid-column:1/-1;order:3;width:100%}.pod{padding:8px 10px}.pod .nm{font-size:15px}.pod .st{font-size:12.5px}.top b{font-size:17px}
 table{font-size:14px}th,td{padding:8px 6px}.brow{grid-template-columns:minmax(0,1fr)}.brow b{grid-row:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -210,7 +230,7 @@ const QUOTES=['صحتك أغلى ما تملك… والمعرفة أول خطو
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const mkDef=()=>DEF.map((r,i)=>({id:(r[0]===4?'t':'q')+(i+1),lv:r[0],q:r[1],o:r[2].slice(),a:r[3]}));
 let bank=store.get('hc-bank-v1',null);if(!Array.isArray(bank)||!bank.length)bank=mkDef();
-let cfg=Object.assign({time:30,rtime:30,sound:true,shuffle:true},store.get('hc-cfg-v1',{}));
+let cfg=Object.assign({time:30,rtime:30,sound:true,voice:true,shuffle:true},store.get('hc-cfg-v1',{}));
 let S=store.get('hc-state-v1',null);
 let tick=null,adminTab='q',adminLv=1,editId=null;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -228,13 +248,65 @@ const pct=(a,b)=>b?Math.round(a*100/b):0;
 function winner(){const a=stats(0).pts,b=stats(1).pts;if(a!==b)return a>b?0:1;return S.tb&&S.tb.win!=null?S.tb.win:-1}
 
 /* ---------- sound & effects ---------- */
-let ac=null;
-function snd(k){if(!cfg.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
- const seq={ok:[[523,0,.13],[659,.12,.13],[784,.24,.3]],bad:[[230,0,.25,'sawtooth'],[170,.22,.4,'sawtooth']],tick:[[980,0,.06,'square']],win:[[523,0,.16],[659,.16,.16],[784,.32,.16],[1047,.48,.7],[784,.7,.16],[1047,.86,.9]],up:[[440,0,.12],[440,.2,.12],[330,.4,.35]]}[k];
- const t=ac.currentTime;for(const[f,s,d,w]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=w||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+s);g.gain.linearRampToValueAtTime(k==='tick'?.08:.22,t+s+.015);g.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(g).connect(ac.destination);o.start(t+s);o.stop(t+s+d+.05)}}catch(e){}}
-function confetti(ms){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
- const cols=['#58a832','#0d6774','#f2ae1c','#1877b8','#e2661c','#ffffff'];const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,s:4+Math.random()*6,c:cols[Math.random()*cols.length|0]}));
- const end=performance.now()+ms;(function f(now){x.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(now<end)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(performance.now())}
+let ac=null,nbuf=null;
+function tone(f,s,d,w,v,f2){const t=ac.currentTime+s,o=ac.createOscillator(),g=ac.createGain();o.type=w||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v||.22,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);return o}
+function noise(s,d,v,type,f1,f2,q){if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const a=nbuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const t=ac.currentTime+s,n=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nbuf;fl.type=type||'bandpass';fl.frequency.setValueAtTime(f1,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q||1;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.01,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(fl).connect(g).connect(ac.destination);n.start(t,Math.random());n.stop(t+d+.05)}
+const SFX={
+ tick:()=>tone(980,0,.06,'square',.08),
+ up:()=>{tone(440,0,.12);tone(440,.2,.12);tone(330,.4,.35)},
+ open:()=>{noise(0,.45,.35,'bandpass',400,2500,2);tone(500,0,.3,'sine',.12,900)},
+ chime:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.5,'sine',.15)),
+ clap:()=>{SFX.chime();for(let i=0;i<150;i++){const s=2.6*Math.random()**1.6;noise(s,.04+Math.random()*.05,.5*(1-s/2.8),'bandpass',900+Math.random()*1800,0,1.2)}},
+ bubbles:()=>{for(let i=0;i<18;i++){const f=250+Math.random()*500;tone(f,i*.1+Math.random()*.05,.12,'sine',.28,f*3)}},
+ fly:()=>{noise(0,1.3,.45,'bandpass',300,3500,3);tone(300,0,1.2,'sine',.08,1400);[1319,1568,2093].forEach((f,i)=>tone(f,.9+i*.12,.45,'triangle',.14))},
+ fanfare:()=>{[[392,0,.18],[392,.2,.1],[392,.32,.1],[523,.45,.6],[659,1.05,.2],[784,1.25,.8]].forEach(([f,s,d])=>{tone(f,s,d,'sawtooth',.09);tone(f*2,s,d,'triangle',.06)})},
+ win:()=>{SFX.fanfare();SFX.clap()},
+ trombone:()=>{[[392,0,.45],[370,.5,.45],[349,1,.45]].forEach(([f,s,d])=>tone(f,s,d,'sawtooth',.12));const o=tone(330,1.5,1.3,'sawtooth',.13),l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6;lg.gain.value=10;l.connect(lg).connect(o.frequency);l.start(ac.currentTime+1.5);l.stop(ac.currentTime+2.9)},
+ buzz:()=>{tone(140,0,.35,'square',.13);tone(110,.4,.8,'square',.13)},
+ fall:()=>{tone(1600,0,1.1,'sine',.16,180);noise(1.1,.5,.7,'lowpass',300,80,1)}};
+function snd(k){if(!cfg.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();SFX[k]&&SFX[k]()}catch(e){}}
+let arV=null;function loadV(){try{arV=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=loadV;loadV()}catch(e){}
+function say(t){if(!cfg.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=arV?arV.lang:'ar-SA';if(arV)u.voice=arV;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+const announce=()=>say(`دور ${S.teams[done()%2]}. اختاروا رقم السؤال.`);
+function fx(mode,ms){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
+ const cols=['#58a832','#0d6774','#f2ae1c','#1877b8','#e2661c','#e84a8a'],R=Math.random,pk=a=>a[R()*a.length|0];let P=[];
+ if(mode==='confetti')P=Array.from({length:170},()=>({x:R()*W,y:-20-R()*H*.5,vx:(R()-.5)*3,vy:2+R()*4,r:R()*6,s:5+R()*7,c:pk(cols)}));
+ if(mode==='bubbles')P=Array.from({length:60},()=>({x:R()*W,y:H+20+R()*H*.6,vy:-(1.5+R()*3),r:8+R()*30,ph:R()*6}));
+ if(mode==='balloons')P=Array.from({length:26},()=>({x:R()*W,y:H+60+R()*H*.5,vy:-(2+R()*2.5),r:22+R()*16,ph:R()*6,c:pk(cols)}));
+ if(mode==='stars')P=Array.from({length:40},()=>({x:-40-R()*W*.6,y:H*(.3+R()*.8),vx:6+R()*8,vy:-(2+R()*5),s:8+R()*14,c:pk(['#f2ae1c','#ffd75e','#ffffff','#58a832'])}));
+ if(mode==='rain')P=Array.from({length:130},()=>({x:R()*W,y:-R()*H,vy:7+R()*7,l:10+R()*14}));
+ const star=(cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()};
+ const end=performance.now()+ms;cancelAnimationFrame(fx.raf);
+ const f=now=>{x.clearRect(0,0,W,H);for(const p of P){
+  if(mode==='confetti'){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+  else if(mode==='bubbles'){p.y+=p.vy;p.ph+=.05;const bx=p.x+Math.sin(p.ph)*12;x.strokeStyle='rgba(60,170,215,.8)';x.lineWidth=2;x.fillStyle='rgba(160,220,255,.2)';x.beginPath();x.arc(bx,p.y,p.r,0,7);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(bx-p.r*.35,p.y-p.r*.35,p.r*.18,0,7);x.fill()}
+  else if(mode==='balloons'){p.y+=p.vy;p.ph+=.03;const bx=p.x+Math.sin(p.ph)*16;x.strokeStyle='rgba(120,120,120,.6)';x.lineWidth=1.5;x.beginPath();x.moveTo(bx,p.y+p.r*1.1);x.quadraticCurveTo(bx+8,p.y+p.r*2,bx,p.y+p.r*2.8);x.stroke();x.fillStyle=p.c;x.beginPath();x.ellipse(bx,p.y,p.r*.85,p.r*1.1,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(bx-p.r*.3,p.y-p.r*.4,p.r*.18,p.r*.3,-.5,0,7);x.fill()}
+  else if(mode==='stars'){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;x.strokeStyle='rgba(242,174,28,.35)';x.lineWidth=p.s/3;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*6,p.y-p.vy*6);x.stroke();x.fillStyle=p.c;star(p.x,p.y,p.s)}
+  else{p.y+=p.vy;if(p.y>H)p.y=-20;x.strokeStyle='rgba(90,110,130,.55)';x.lineWidth=2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-2,p.y+p.l);x.stroke()}}
+  if(now<end)fx.raf=requestAnimationFrame(f);else x.clearRect(0,0,W,H)};fx.raf=requestAnimationFrame(f)}
+const confetti=ms=>fx('confetti',ms);
+const R1=a=>a[Math.random()*a.length|0],fill=(t,o)=>t.replace(/\{(\w)\}/g,(_,k)=>o[k]);
+const ART={ok:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#e4f5e7"/><path d="M38 28h44v18a22 22 0 0 1-44 0z" fill="#f2ae1c"/><path d="M38 34H27a12 12 0 0 0 13 16M82 34h11a12 12 0 0 1-13 16" fill="none" stroke="#f2ae1c" stroke-width="5"/><rect x="54" y="66" width="12" height="14" fill="#d99a12"/><rect x="42" y="80" width="36" height="10" rx="3" fill="#0d6774"/><path d="M60 31l3.5 7 7.5 1-5.5 5 1.5 7.5L60 48l-7 3.5 1.5-7.5-5.5-5 7.5-1z" fill="#fff"/><path d="M20 30l4 4M100 30l-4 4M60 8v6" stroke="#f2ae1c" stroke-width="4" stroke-linecap="round"/></svg>',
+ bad:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fbe7e7"/><circle cx="60" cy="62" r="36" fill="#ffd55e"/><circle cx="47" cy="56" r="4.5" fill="#3a2a10"/><circle cx="73" cy="56" r="4.5" fill="#3a2a10"/><path d="M40 47l12-5M80 47l-12-5" stroke="#3a2a10" stroke-width="3.5" stroke-linecap="round"/><path d="M45 83q15-14 30 0" fill="none" stroke="#3a2a10" stroke-width="4" stroke-linecap="round"/><path d="M77 62c-3 6-4 9-4 11a4 4 0 0 0 8 0c0-2-1-5-4-11z" fill="#4aa8e0"/></svg>'};
+function celebrate(ok,c,q){const T=S.teams[c.team],Rv=S.teams[1-c.team],p=LV[q.lv].p,P=c.tb?'خطوة كبيرة نحو الكأس':p===1?'نقطة واحدة':p===2?'نقطتان':'ثلاث نقاط';
+ const a=stats(c.team).pts,b=stats(1-c.team).pts,to=c.sel==null;let title,msg,riv,mode,sfx;
+ if(ok){title=R1(['إجابة صحيحة!','أحسنتم!','رائع جداً!','إجابة عبقرية!','ممتاز!']);
+  msg=fill(c.tb?'أحسنتم يا {T}! {P}.':R1(['أحسنتم يا {T}! {P} تُضاف إلى رصيدكم.','{T} يتألق! إجابة في الصميم، و{P} جديدة.','هكذا يكون الوعي الصحي يا {T}! {P} لكم.','معلومة في مكانها الصحيح يا {T}، {P} إلى الرصيد.']),{T,P});
+  riv=fill(c.tb?'الضغط الآن على {R}!':a>b?R1(['انتبهوا يا {R}، {T} يبتعد في الصدارة!','يا {R}، {T} يقترب من الكأس… ماذا ستفعلون؟']):a===b?'تعادل في النقاط! المنافسة تشتعل يا {R}.':R1(['يا {R}، {T} يلاحقكم… احذروا!','{T} يقلّص الفارق، استعدوا يا {R}!']),{T,R:Rv});
+  [mode,sfx]=R1([['confetti','clap'],['bubbles','bubbles'],['stars','fly'],['balloons','fanfare']])}
+ else{title=to?'انتهى الوقت!':R1(['إجابة غير صحيحة','لم تُوفَّقوا هذه المرة','أوه… ليست هذه!']);
+  msg=fill(to?'لم يُجب {T} في الوقت المحدد.':R1(['للأسف يا {T}، ربما تحتاجون إلى التأكد من معلوماتكم.','لم تُوفَّقوا يا {T}، لكن المنافسة لم تنتهِ بعد!','لا بأس يا {T}، راجعوا معلوماتكم وعودوا أقوى.']),{T});
+  riv=fill(R1(['فرصة ذهبية لفريق {R} ليتقدّم!','يا {R}، الطريق إلى الكأس أصبح أقرب!','{R} يراقب… ويستعد للانقضاض!']),{R:Rv});
+  mode='rain';sfx=R1(['trombone','buzz','fall'])}
+ const ans=`الإجابة الصحيحة: ${LET[q.a]}. ${q.o[q.a]}`;
+ document.querySelectorAll('.fbo').forEach(e=>e.remove());const o=document.createElement('div');o.className='fbo '+(ok?'ok':'bad');o.setAttribute('role','alert');
+ o.innerHTML=`<div class="fbc">${ART[ok?'ok':'bad']}<div class="fbt">${esc(title)}</div><div class="fbm">${esc(msg)}</div>${ok?'':`<div class="fba">${esc(ans)}</div>`}<div class="fbr">${esc(riv)}</div><button class="btn ${ok?'gold':''}" data-act="fbclose">متابعة</button></div>`;
+ document.body.append(o);snd(sfx);fx(mode,ok?3500:2600);
+ if(!ok){document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600)}
+ say(`${title} ${msg} ${ok?'':ans+'.'} ${riv}`);clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>o.remove(),ok?6500:8000)}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 function sndIcon(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/>${cfg.sound?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
 
@@ -250,16 +322,15 @@ function pauseT(){const c=S.cur;if(!c||!['ask','rescue'].includes(c.phase))retur
 
 /* ---------- game flow ---------- */
 function openQ(id,tb){clearInterval(tick);const team=tb?S.tb.res.length%2:done()%2;S.cur={id,team,phase:'ask',sel:null,rescue:false,tb:!!tb};S.screen='q';startTimer(cfg.time);save();render();scrollTo(0,0)}
-function timeUp(){const c=S.cur;snd('up');if(c.phase==='ask'&&!c.tb&&!S.rescue[c.team]){c.phase='offer';save();render()}else finish(null)}
+function timeUp(){const c=S.cur;snd('up');if(c.phase==='ask'&&!c.tb&&!S.rescue[c.team]){c.phase='offer';save();render();say(`انتهى الوقت! هل تستخدمون فرصة الإنقاذ يا ${S.teams[c.team]}؟`)}else finish(null)}
 function useRescue(){const c=S.cur;S.rescue[c.team]=1;c.rescue=true;c.phase='rescue';c.sel=null;startTimer(cfg.rtime);save();render()}
 function finish(sel){clearInterval(tick);const c=S.cur,q=Q(c.id);const ok=sel!=null&&sel===q.a;c.sel=sel;c.phase='fb';
  if(c.tb){S.tb.res.push({t:c.team,ok,id:c.id})}else S.res[c.id]={t:c.team,ok,pts:ok?LV[q.lv].p:0,r:c.rescue,to:sel==null,sel};
- snd(ok?'ok':'bad');if(ok)confetti(1400);save();render()}
-function nextQ(){const c=S.cur;if(!c)return;if(c.tb)return tbNext();const q=Q(c.id),list=ids(q.lv);S.cur=null;
- const nx=list.find(i=>!S.res[i]);if(nx)return openQ(nx);
- if(allIds().every(i=>S.res[i]))return endGame();S.screen='levels';S.flash=q.lv;save();render()}
-function skipQ(){const c=S.cur;if(!c||c.tb)return;clearInterval(tick);const q=Q(c.id),list=ids(q.lv),k=list.indexOf(c.id);S.cur=null;
- const nx=list.slice(k+1).find(i=>!S.res[i]);if(nx)return openQ(nx);S.screen='levels';save();render()}
+ save();render();celebrate(ok,c,q)}
+function nextQ(){const c=S.cur;if(!c)return;document.querySelectorAll('.fbo').forEach(e=>e.remove());if(c.tb)return tbNext();const q=Q(c.id);S.cur=null;
+ if(allIds().every(i=>S.res[i]))return endGame();
+ if(lvDone(q.lv)){S.screen='levels';S.flash=q.lv;save();render();scrollTo(0,0);return say(`أحسنتم جميعاً! انتهى ${LV[q.lv].n}.`)}
+ S.level=q.lv;S.screen='pick';save();render();scrollTo(0,0);announce()}
 function endGame(){clearInterval(tick);S.cur=null;const a=stats(0).pts,b=stats(1).pts;
  if(a===b&&(!S.tb||S.tb.win==null)){const tbs=ids(4);if(tbs.length>=2){S.tb={res:[],win:null};S.screen='tbintro';save();return render()}S.tb={res:[],win:-1}}
  S.screen='final';save();render()}
@@ -268,7 +339,7 @@ function tbNext(){const r=S.tb.res;S.cur=null;if(r.length%2===0){const a=r[r.len
 
 /* ---------- rendering ---------- */
 const lvCls=l=>'l'+Math.min(l,3);
-function board(){const show=S&&['levels','q','tbintro'].includes(S.screen);if(!show)return $('#board').innerHTML='';
+function board(){const show=S&&['levels','pick','q','tbintro'].includes(S.screen);if(!show)return $('#board').innerHTML='';
  const A=stats(0),B=stats(1),on=S.cur?S.cur.team:-1,tot=A.pts+B.pts;
  const pod=(t,s,k)=>`<div class="pod ${k} ${on===t?'on':''}"><div class="nm">${esc(S.teams[t])}</div><div class="pt">${s.pts}</div><div class="st"><span>صحيحة <i>${s.ok}</i></span><span>خاطئة <i>${s.bad}</i></span><span>الإنقاذ <i>${S.rescue[t]?'مستخدمة':'متبقية'}</i></span></div></div>`;
  $('#board').innerHTML=`<div class="board">${pod(0,A,'A')}<div class="vs"><span>${tot?'مقارنة الأداء':'لوحة النتائج'}</span><div class="share"><span style="width:${tot?A.pts*100/tot:50}%;background:var(--A)"></span><span style="width:${tot?B.pts*100/tot:50}%;background:var(--B)"></span></div><span style="font-size:13px">${done()} / ${allIds().length} سؤالاً</span></div>${pod(1,B,'B')}</div>`}
@@ -277,24 +348,27 @@ function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  <div class="chips"><span class="chip">فريقان متنافسان</span><span class="chip">3 مستويات</span><span class="chip">${bank.filter(q=>q.lv<4).length} سؤالاً</span><span class="chip">${cfg.time} ثانية لكل سؤال</span><span class="chip">فرصة إنقاذ لكل فريق</span></div>
  <div class="row"><button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}</div></div>
  <div class="art"><img src="logo.jpeg" alt="شعار المسابقة: كأس وحاسوب وقلب نابض وأغذية صحية"></div></section></div>`}
-function vTeams(){return `<div class="wrap"><h2>أسماء الفريقين</h2><p class="lead">أدخلوا اسمَي الفريقين المشاركين، ويمكن تعديلهما قبل بدء التحدي. تُوجَّه الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>
+function vTeams(){return `<div class="wrap"><h2>تسجيل دخول الفريقين</h2><p class="lead">يكتب كل فريق اسمه، ويمكن تعديل الاسمين قبل بدء التحدي. يختار الفريقان أرقام الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>
  <form id="tf"><div class="teams"><div class="card tA"><label for="t0">الفريق الأول</label><input class="inp" id="t0" maxlength="40" value="${esc(S.teams[0])}" required></div>
  <div class="card tB"><label for="t1">الفريق الثاني</label><input class="inp" id="t1" maxlength="40" value="${esc(S.teams[1])}" required></div></div>
- <div class="row"><button class="btn gold big" type="submit">انتقل إلى المستويات</button><button class="btn ghost" type="button" data-act="home">رجوع</button></div></form></div>`}
+ <div class="row"><button class="btn gold big" type="submit">تسجيل الدخول وبدء التحدي</button><button class="btn ghost" type="button" data-act="home">رجوع</button></div></form></div>`}
 function vLevels(){const n=done(),N=allIds().length;let firstOpen=[1,2,3].find(l=>!lvDone(l));const all=!firstOpen;
  const cards=[1,2,3].map(l=>{const L=LV[l],li=ids(l),d=li.filter(i=>S.res[i]).length,lock=l>1&&!lvDone(l-1),cmp=d===li.length&&li.length;
   return `<div class="lv ${lvCls(l)} ${l===firstOpen?'cur':''}"><div class="row" style="justify-content:space-between"><span class="num">${l}</span><span class="tag">${L.s} · ${L.d}</span></div>
   <h3>${L.n}</h3><p><b style="color:var(--ink)">${L.pw}</b> لكل إجابة صحيحة · ${li.length} أسئلة</p><p>${L.t}</p>
   <div class="prog"><span style="width:${pct(d,li.length)}%"></span></div><p>${d} من ${li.length} مُجاب</p>
   <button class="btn ${l===firstOpen?'gold':'ghost'}" data-act="lv" data-l="${l}" ${cmp||lock?'disabled':''}>${cmp?'المستوى مكتمل':lock?'يُفتح بعد إكمال المستوى السابق':d?'متابعة المستوى':'ابدأ المستوى'}</button></div>`}).join('');
- let k=0;const map=[1,2,3].map(l=>ids(l).map((i,j)=>{k++;const r=S.res[i];return `<button class="dot ${r?'d'+'AB'[r.t]+(r.ok?'':' x'):''} ${j===0&&l>1?'lvb':''}" ${r?'disabled':''} data-act="open" data-id="${i}" title="${r?(r.ok?'صحيحة':'خاطئة')+' — '+esc(S.teams[r.t]):'فتح هذا السؤال يدوياً'}">${k}</button>`}).join('')).join('');
  const fl=S.flash;S.flash=null;
  return `<div class="wrap">${fl&&!all?`<div class="ban gold" style="margin:0 0 18px"><div><h3>أُنجز ${LV[fl].n}!</h3><p>استعدّوا للمستوى التالي: أسئلة أصعب ونقاط أكثر.</p></div></div>`:''}
  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المستويات</h2><span class="hint">تقدّم المسابقة: ${n} من ${N}</span></div>
  <div class="prog" style="margin-top:10px"><span style="width:${pct(n,N)}%"></span></div><div class="lvls">${cards}</div>
  ${all?'<div class="row"><button class="btn gold big" data-act="end">عرض النتائج النهائية</button></div>':''}
- <div class="card" style="margin-top:18px"><h3>خريطة الأسئلة</h3><p class="hint" style="margin:0">لون المربع يدل على الفريق الذي أجاب، والمشطوب إجابة خاطئة. للمنظم: اضغط رقماً غير مُجاب لفتحه يدوياً.</p><div class="map">${map}</div>
- <div class="org" style="border:0;margin-top:12px;padding:0"><button class="btn ghost sm" data-act="teams">تعديل أسماء الفرق</button>${n&&!all?'<button class="btn ghost sm" data-act="endask">إنهاء المسابقة الآن وعرض النتائج</button>':''}</div></div></div>`}
+ <div class="org"><button class="btn ghost sm" data-act="teams">تعديل أسماء الفرق</button>${n&&!all?'<button class="btn ghost sm" data-act="endask">إنهاء المسابقة الآن وعرض النتائج</button>':''}</div></div>`}
+function vPick(){const l=S.level||1,L=LV[l],li=ids(l),t=done()%2,col=t?'var(--B)':'var(--A)',off=allIds().indexOf(li[0]),left=li.filter(i=>!S.res[i]).length;
+ const tiles=li.map((i,j)=>{const r=S.res[i];return `<button class="tile ${r?'used u'+'AB'[r.t]:''}" data-act="open" data-id="${i}" ${r?'disabled':''} aria-label="السؤال رقم ${off+j+1}${r?' — مُجاب':''}">${off+j+1}${r?`<small>${r.ok?'✓':'✗'}</small>`:''}</button>`}).join('');
+ return `<div class="wrap ${lvCls(l)}"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="qlv">${L.n} · ${L.s} · ${L.pw} لكل إجابة صحيحة</span><h2 style="margin:10px 0 0">اختاروا رقم السؤال</h2></div><span class="turn bigturn" style="background:${col}">دور: ${esc(S.teams[t])}</span></div>
+ <div class="tiles">${tiles}</div><p class="hint">كل رقم يُفتح مرة واحدة فقط ولا يُعاد لأي فريق. المتبقي في هذا المستوى: ${left} من ${li.length}. الرقم الملوّن بالأزرق أجاب عنه ${esc(S.teams[0])}، وبالبرتقالي ${esc(S.teams[1])}.</p>
+ <div class="org"><button class="btn ghost sm" data-act="levels">شاشة المستويات</button></div></div>`}
 function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return vLevels()}
  const L=LV[q.lv],col=c.team?'var(--B)':'var(--A)',fb=c.phase==='fb',run=['ask','rescue'].includes(c.phase);
  const num=c.tb?`سؤال فاصل ${S.tb.res.length+(fb?0:1)}`:`السؤال ${allIds().indexOf(c.id)+1} من ${allIds().length}`;
@@ -310,7 +384,7 @@ function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return
   ${c.tb?'':`<div class="res ${S.rescue[c.team]&&!c.rescue?'used':''}">فرصة الإنقاذ: ${c.rescue?'قيد الاستخدام':S.rescue[c.team]?'مُستنفدة':'متاحة'}</div>`}</div>`;
  return `<div class="wrap"><div class="qtop ${lvCls(q.lv)}"><span class="qnum">${num}</span><span class="qlv">${c.tb?'سؤال فاصل · المستوى المتقدم':L.n+' · '+L.s+' · '+L.pw}</span><span class="turn" style="background:${col}">دور: ${esc(S.teams[c.team])}</span>${c.phase==='rescue'?'<span class="pill">فرصة الإنقاذ مفعّلة — يُسمح بالاستعانة بأي مصدر</span>':''}</div>
  <div class="stage"><div><div class="qtext">${esc(q.q)}</div><div class="opts">${opts}</div>${low}</div>${side}</div>
- <div class="org"><span>أدوات المنظم:</span>${run?`<button class="btn ghost sm" data-act="pause">${c.paused?'استئناف المؤقت':'إيقاف المؤقت مؤقتاً'}</button>`:''}${c.tb||fb?'':'<button class="btn ghost sm" data-act="skip">تخطي إلى السؤال التالي</button>'}${c.tb?'':'<button class="btn ghost sm" data-act="levels">شاشة المستويات</button>'}<span class="hint">اختصارات: 1–4 للاختيار، Enter للتأكيد، المسافة لإيقاف المؤقت</span></div></div>`}
+ <div class="org"><span>أدوات المنظم:</span>${run?`<button class="btn ghost sm" data-act="pause">${c.paused?'استئناف المؤقت':'إيقاف المؤقت مؤقتاً'}</button>`:''}<button class="btn ghost sm" data-act="readq">اقرأ السؤال بصوت</button><span class="hint">اختصارات: 1–4 للاختيار، Enter للتأكيد، المسافة لإيقاف المؤقت</span></div></div>`}
 function vTbIntro(){return `<div class="wrap" style="text-align:center"><h1>تعادل!</h1><p class="lead" style="margin:0 auto 22px">تساوى الفريقان في النقاط، لذا يُطرح سؤال فاصل من المستوى المتقدم على كل فريق بالتناوب. يفوز الفريق الذي يجيب إجابة صحيحة بينما يخطئ منافسه في الجولة نفسها.</p><button class="btn gold big" data-act="tbgo">ابدأ السؤال الفاصل</button></div>`}
 function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
  if(!S.cel){S.cel=true;save();setTimeout(()=>{snd('win');confetti(4500)},300)}
@@ -329,8 +403,8 @@ function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
  <p class="quote">${QUOTES[(A.pts+B.pts)%QUOTES.length]}</p>
  <div class="row" style="justify-content:center"><button class="btn gold big" data-act="again">إعادة المسابقة بالفريقين نفسيهما</button><button class="btn ghost big" data-act="newask">مسابقة جديدة</button></div></div>`}
 function render(){if(!S){$('#app').innerHTML=vStart();board();return}
- const v={start:vStart,teams:vTeams,levels:vLevels,q:vQ,tbintro:vTbIntro,final:vFinal}[S.screen]||vStart;$('#app').innerHTML=v();board();
- const tf=$('#tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();S.teams=[$('#t0').value.trim()||'الفريق الأول',$('#t1').value.trim()||'الفريق الثاني'];S.screen='levels';save();render();scrollTo(0,0)})}
+ const v={start:vStart,teams:vTeams,levels:vLevels,pick:vPick,q:vQ,tbintro:vTbIntro,final:vFinal}[S.screen]||vStart;$('#app').innerHTML=v();board();
+ const tf=$('#tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();S.teams=[$('#t0').value.trim()||'الفريق الأول',$('#t1').value.trim()||'الفريق الثاني'];S.screen='levels';save();render();scrollTo(0,0);say(`مرحباً بفريق ${S.teams[0]} وفريق ${S.teams[1]}! لتبدأ المنافسة.`)})}
 
 /* ---------- dialogs & admin ---------- */
 function modal(html,sm){$('#mbox').className='mbox'+(sm?' sm':'');$('#mbox').innerHTML=html;$('#modal').hidden=false}
@@ -349,7 +423,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
    ${adminLv===4?'<p class="hint">أسئلة فاصلة مقترحة من المستوى المتقدم تُطرح عند التعادل النهائي فقط. راجعوها أو استبدلوها بما ترونه مناسباً.</p>':''}
    <div class="ql">${list.map((q,i)=>`<div class="qi"><b>${i+1}</b><div>${esc(q.q)}<small>✓ ${LET[q.a]}. ${esc(q.o[q.a])}</small></div><div class="row"><button class="btn ghost sm" data-act="eedit" data-id="${q.id}">تعديل</button><button class="btn ghost sm" data-act="edel" data-id="${q.id}">حذف</button></div></div>`).join('')||'<p class="hint">لا توجد أسئلة في هذا المستوى.</p>'}</div>`}}
  if(adminTab==='s')body=`<form id="sf"><div class="teams" style="margin:0 0 12px"><div class="fld"><span>مدة السؤال (ثانية)</span><input class="inp" type="number" min="5" max="300" id="st" value="${cfg.time}"></div><div class="fld"><span>الوقت الإضافي لفرصة الإنقاذ (ثانية)</span><input class="inp" type="number" min="5" max="600" id="sr" value="${cfg.rtime}"></div></div>
-  <label class="oprow"><input type="checkbox" id="ss" ${cfg.sound?'checked':''}><span>المؤثرات الصوتية</span></label><label class="oprow"><input type="checkbox" id="sh" ${cfg.shuffle?'checked':''}><span>خلط ترتيب الأسئلة داخل كل مستوى عند إعادة المسابقة</span></label>
+  <label class="oprow"><input type="checkbox" id="ss" ${cfg.sound?'checked':''}><span>المؤثرات الصوتية</span></label><label class="oprow"><input type="checkbox" id="sv" ${cfg.voice?'checked':''}><span>المعلّق الصوتي (ينطق اسم الفريق ويعلّق على الإجابة)</span></label><div class="row" style="margin:0 0 10px"><button class="btn ghost sm" type="button" data-act="testv">تجربة الصوت</button>${arV?'':'<span class="hint">لم يُعثر على صوت عربي في هذا الجهاز، فقد لا يُنطق النص بالعربية.</span>'}</div><label class="oprow"><input type="checkbox" id="sh" ${cfg.shuffle?'checked':''}><span>خلط ترتيب الأسئلة داخل كل مستوى عند إعادة المسابقة</span></label>
   <div class="row" style="margin-top:10px"><button class="btn" type="submit">حفظ الإعدادات</button><button class="btn red" type="button" data-act="restartask">إعادة تشغيل المسابقة من البداية</button></div></form>`;
  if(adminTab==='b')body=`<p class="hint">تُحفظ الأسئلة والتقدّم في هذا المتصفح فقط. لنقل بنك الأسئلة إلى جهاز آخر انسخه من هنا، ثم الصقه في الجهاز الآخر واضغط «استيراد».</p>
   <textarea class="inp" id="bj" style="min-height:220px;direction:ltr;font-family:monospace;font-size:13px">${esc(JSON.stringify(bank,null,1))}</textarea>
@@ -359,29 +433,31 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
   const d={lv:+$('#elv').value,q:$('#eq').value.trim(),o:[0,1,2,3].map(i=>$('#eo'+i).value.trim()),a};
   if(editId==='new'){d.id='u'+Date.now().toString(36);bank.push(d)}else Object.assign(Q(editId),d);
   adminLv=d.lv;editId=null;store.set('hc-bank-v1',bank);if(S)save();toast('تم حفظ السؤال');adminView();render()});
- const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
+ const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.sound=$('#ss').checked;cfg.voice=$('#sv').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
+document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){fo.remove();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
  switch(a){
- case 'sound':cfg.sound=!cfg.sound;store.set('hc-cfg-v1',cfg);sndIcon();if(cfg.sound)snd('ok');break;
+ case 'sound':cfg.sound=!cfg.sound;store.set('hc-cfg-v1',cfg);sndIcon();if(cfg.sound)snd('chime');break;
  case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))}catch(err){toast('ملء الشاشة غير متاح هنا')}break;
  case 'admin':editId=null;adminView();break;
  case 'close':closeM();break;
  case 'yes':{const f=pending;pending=null;closeM();f&&f();break}
  case 'new':if(S&&done()>0)ask('بدء مسابقة جديدة سيحذف نتائج المسابقة الحالية. هل تريد المتابعة؟','نعم، ابدأ من جديد',()=>{S=fresh(null,false);save();render()});else{S=fresh(S?S.teams:null,false);save();render()}break;
- case 'resume':S.screen=S.cur?'q':['levels','final','tbintro'].includes(S.last)?S.last:'levels';save();render();break;
+ case 'resume':S.screen=S.cur?'q':['levels','pick','final','tbintro'].includes(S.last)?S.last:'levels';save();render();break;
  case 'home':S.screen='start';save();render();break;
  case 'teams':S.screen='teams';save();render();break;
- case 'lv':{const nx=ids(+d.l).find(i=>!S.res[i]);if(nx)openQ(nx);break}
- case 'open':openQ(d.id);break;
- case 'levels':clearInterval(tick);S.cur=null;S.screen='levels';save();render();break;
+ case 'lv':S.level=+d.l;S.screen='pick';save();render();scrollTo(0,0);announce();break;
+ case 'open':document.querySelectorAll('.tile').forEach(t=>t.disabled=true);b.classList.add('flip');snd('open');setTimeout(()=>openQ(d.id),450);break;
+ case 'fbclose':document.querySelectorAll('.fbo').forEach(x=>x.remove());break;
+ case 'readq':{const q=Q(S.cur.id);say(`${q.q} ${q.o.map((o,i)=>LET[i]+'، '+o).join('. ')}`);break}
+ case 'testv':say('مرحباً بكم في تحدّي الوعي الصحي!');break;
+ case 'levels':clearInterval(tick);if(S.cur&&!S.res[S.cur.id])return;S.cur=null;S.screen='levels';save();render();break;
  case 'pick':S.cur.sel=+d.i;save();render();break;
  case 'confirm':if(S.cur.sel!=null)finish(S.cur.sel);break;
  case 'rescue':useRescue();break;
  case 'decline':finish(null);break;
  case 'next':nextQ();break;
- case 'skip':skipQ();break;
  case 'pause':pauseT();break;
  case 'end':endGame();break;
  case 'endask':ask('إنهاء المسابقة الآن؟ ستُحتسب النتائج بناءً على الأسئلة المُجابة فقط.','نعم، اعرض النتائج',endGame);break;

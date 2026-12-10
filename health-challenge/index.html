@@ -157,6 +157,7 @@ textarea.inp{min-height:90px;font-size:16px}
 .tile.uA small{background:var(--A)}.tile.uB small{background:var(--B)}
 .tile.flip{animation:flip .45s ease-in forwards}@keyframes flip{to{transform:rotateY(90deg) scale(1.15);opacity:.3}}
 .bigturn{font-size:clamp(18px,2.4vw,24px);padding:10px 22px;border-radius:16px;animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.05)}}
+.auto{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:16px}.auto span{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left;animation:shrink linear forwards}@keyframes shrink{to{transform:scaleX(0)}}
 .fbo{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px;background:rgba(5,25,30,.45);animation:fade .25s}
 .fbc{background:var(--bg);border-radius:28px;padding:24px 26px;width:min(580px,100%);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);border:5px solid var(--ok);animation:zoom .5s cubic-bezier(.2,1.5,.4,1)}
 .fbo.bad .fbc{border-color:var(--bad)}
@@ -323,10 +324,12 @@ function celebrate(ok,c,q){const T=S.teams[c.team],Rv=S.teams[1-c.team],p=LV[q.l
   mode='rain';sfx=R1(['trombone','buzz','fall'])}
  const ans=`الإجابة الصحيحة: ${LET[q.a]}. ${q.o[q.a]}`;
  document.querySelectorAll('.fbo').forEach(e=>e.remove());const o=document.createElement('div');o.className='fbo '+(ok?'ok':'bad');o.setAttribute('role','alert');
- o.innerHTML=`<div class="fbc">${ART[ok?'ok':'bad']}<div class="fbt">${esc(title)}</div><div class="fbm">${esc(msg)}</div>${ok?'':`<div class="fba">${esc(ans)}</div>`}<div class="fbr">${esc(riv)}</div><button class="btn ${ok?'gold':''}" data-act="fbclose">متابعة</button></div>`;
+ o.innerHTML=`<div class="fbc">${ART[ok?'ok':'bad']}<div class="fbt">${esc(title)}</div><div class="fbm">${esc(msg)}</div>${ok?'':`<div class="fba">${esc(ans)}</div>`}<div class="fbr">${esc(riv)}</div><button class="btn ${ok?'gold':''}" data-act="fbclose">انتقل الآن إلى لوحة الأسئلة</button></div>`;
  document.body.append(o);snd(sfx);if(ok&&sfx!=='clap')setTimeout(()=>snd('clap'),sfx==='fireworks'?700:250);fx(mode,ok?3500:2600);
  if(!ok){document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600)}
- say(`${title} ${msg} ${ok?'':ans+'.'} ${riv}`);clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>o.remove(),ok?6500:8000)}
+ say(`${title} ${msg} ${ok?'':ans+'.'} ${riv}`);const dur=ok?5000:6500;o.querySelector('.fbc').insertAdjacentHTML('beforeend',`<div class="auto"><span style="animation-duration:${dur}ms"></span></div><div class="hint" style="margin-top:6px">الانتقال تلقائياً إلى لوحة الأسئلة…</div>`);
+ clearTimeout(celebrate.t);celebrate.t=setTimeout(autoNext,dur)}
+function autoNext(){clearTimeout(celebrate.t);document.querySelectorAll('.fbo').forEach(e=>e.remove());if(S&&S.cur&&S.cur.phase==='fb'&&S.screen==='q')nextQ()}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 function sndIcon(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/>${cfg.sound?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
 
@@ -347,7 +350,7 @@ function useRescue(){const c=S.cur;S.rescue[c.team]=1;c.rescue=true;c.phase='res
 function finish(sel){clearInterval(tick);const c=S.cur,q=Q(c.id);const ok=sel!=null&&sel===q.a;c.sel=sel;c.phase='fb';
  if(c.tb){S.tb.res.push({t:c.team,ok,id:c.id})}else S.res[c.id]={t:c.team,ok,pts:ok?LV[q.lv].p:0,r:c.rescue,to:sel==null,sel};
  save();render();celebrate(ok,c,q)}
-function nextQ(){const c=S.cur;if(!c)return;document.querySelectorAll('.fbo').forEach(e=>e.remove());if(c.tb)return tbNext();const q=Q(c.id);S.cur=null;
+function nextQ(){clearTimeout(celebrate.t);const c=S.cur;if(!c)return;document.querySelectorAll('.fbo').forEach(e=>e.remove());if(c.tb)return tbNext();const q=Q(c.id);S.cur=null;
  if(allIds().every(i=>S.res[i]))return endGame();
  if(lvDone(q.lv)){S.screen='levels';S.flash=q.lv;save();render();scrollTo(0,0);return say(`أحسنتم جميعاً! انتهى ${LV[q.lv].n}.`)}
  S.level=q.lv;S.screen='pick';save();render();scrollTo(0,0);announce()}
@@ -458,7 +461,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
  const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){fo.remove();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
+document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){autoNext();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
  switch(a){
  case 'sound':cfg.sound=!cfg.sound;store.set('hc-cfg-v1',cfg);sndIcon();if(cfg.sound)snd('chime');break;
  case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))}catch(err){toast('ملء الشاشة غير متاح هنا')}break;
@@ -471,7 +474,7 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'teams':S.screen='teams';save();render();break;
  case 'lv':S.level=+d.l;S.screen='pick';save();render();scrollTo(0,0);announce();break;
  case 'open':document.querySelectorAll('.tile').forEach(t=>t.disabled=true);b.classList.add('flip');snd('open');setTimeout(()=>openQ(d.id),450);break;
- case 'fbclose':document.querySelectorAll('.fbo').forEach(x=>x.remove());break;
+ case 'fbclose':autoNext();break;
  case 'stest':unlock();snd('cheer');break;
  case 'levels':clearInterval(tick);if(S.cur&&!S.res[S.cur.id])return;S.cur=null;S.screen='levels';save();render();break;
  case 'pick':S.cur.sel=+d.i;save();render();break;

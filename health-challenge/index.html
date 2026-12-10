@@ -271,22 +271,21 @@ const SFX={
  bubbles:()=>{for(let i=0;i<18;i++){const f=250+Math.random()*500;tone(f,i*.1+Math.random()*.05,.12,'sine',.28,f*3)}},
  fly:()=>{noise(0,1.3,.45,'bandpass',300,3500,3);tone(300,0,1.2,'sine',.08,1400);[1319,1568,2093].forEach((f,i)=>tone(f,.9+i*.12,.45,'triangle',.14))},
  fanfare:()=>{[[392,0,.18],[392,.2,.1],[392,.32,.1],[523,.45,.6],[659,1.05,.2],[784,1.25,.8]].forEach(([f,s,d])=>{tone(f,s,d,'sawtooth',.09);tone(f*2,s,d,'triangle',.06)})},
+ fireworks:()=>{[0,.9,1.7].forEach((st,j)=>{tone(350,st,.55,'sine',.07,1700);noise(st+.55,.5,.9,'lowpass',1800,120,.7);for(let i=0;i<26;i++)noise(st+.62+Math.random()*.9,.02+Math.random()*.03,.35,'highpass',3000+Math.random()*3000,0,1)})},
  win:()=>{SFX.fanfare();SFX.clap()},
  trombone:()=>{[[392,0,.45],[370,.5,.45],[349,1,.45]].forEach(([f,s,d])=>tone(f,s,d,'sawtooth',.12));const o=tone(330,1.5,1.3,'sawtooth',.13),l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6;lg.gain.value=10;l.connect(lg).connect(o.frequency);l.start(ac.currentTime+1.5);l.stop(ac.currentTime+2.9)},
  buzz:()=>{tone(140,0,.35,'square',.13);tone(110,.4,.8,'square',.13)},
  fall:()=>{tone(1600,0,1.1,'sine',.16,180);noise(1.1,.5,.7,'lowpass',300,80,1)}};
-const SNDK=['open','tick','up','chime','clap','bubbles','fly','fanfare','win','trombone','buzz','fall'],AU={};
+const SNDK=['fireworks','open','tick','up','chime','clap','bubbles','fly','fanfare','win','trombone','buzz','fall'],AU={};
 function au(k){if(!AU[k]){const a=new Audio('sounds/'+k+'.mp3');a.preload='auto';if(k==='tick')a.volume=.45;AU[k]=a}return AU[k]}
 let unlocked=false;
 function unlock(){if(unlocked)return;unlocked=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  for(const k of SNDK){const a=au(k);a.muted=true;try{const p=a.play();if(p&&p.then)p.then(()=>{if(a.muted){a.pause();a.currentTime=0;a.muted=false}}).catch(()=>{a.muted=false});else a.muted=false}catch(e){a.muted=false}}
- try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+}
 document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
 function snd(k){if(!cfg.sound)return;try{const a=au(k);a.muted=false;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>webSnd(k))}catch(e){webSnd(k)}}
 function webSnd(k){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();SFX[k]&&SFX[k]()}catch(e){}}
-let arV=null;function loadV(){try{arV=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){}}
-try{speechSynthesis.onvoiceschanged=loadV;loadV()}catch(e){}
-function say(t){if(!cfg.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=arV?arV.lang:'ar-SA';if(arV)u.voice=arV;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function say(){}
 const announce=()=>say(`دور ${S.teams[done()%2]}. اختاروا رقم السؤال.`);
 function fx(mode,ms){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
  const cols=['#58a832','#0d6774','#f2ae1c','#1877b8','#e2661c','#e84a8a'],R=Math.random,pk=a=>a[R()*a.length|0];let P=[];
@@ -294,6 +293,7 @@ function fx(mode,ms){if(matchMedia('(prefers-reduced-motion: reduce)').matches)r
  if(mode==='bubbles')P=Array.from({length:60},()=>({x:R()*W,y:H+20+R()*H*.6,vy:-(1.5+R()*3),r:8+R()*30,ph:R()*6}));
  if(mode==='balloons')P=Array.from({length:26},()=>({x:R()*W,y:H+60+R()*H*.5,vy:-(2+R()*2.5),r:22+R()*16,ph:R()*6,c:pk(cols)}));
  if(mode==='stars')P=Array.from({length:40},()=>({x:-40-R()*W*.6,y:H*(.3+R()*.8),vx:6+R()*8,vy:-(2+R()*5),s:8+R()*14,c:pk(['#f2ae1c','#ffd75e','#ffffff','#58a832'])}));
+ if(mode==='fireworks'){P=[];fx.rk=Array.from({length:7},(_,i)=>({x:W*(.15+R()*.7),y:H+10,ty:H*(.15+R()*.35),vy:-(9+R()*4),d:i*22,c:pk(cols.concat(['#ffd75e','#ffffff'])),done:0}))}
  if(mode==='rain')P=Array.from({length:130},()=>({x:R()*W,y:-R()*H,vy:7+R()*7,l:10+R()*14}));
  const star=(cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()};
  const end=performance.now()+ms;cancelAnimationFrame(fx.raf);
@@ -302,7 +302,10 @@ function fx(mode,ms){if(matchMedia('(prefers-reduced-motion: reduce)').matches)r
   else if(mode==='bubbles'){p.y+=p.vy;p.ph+=.05;const bx=p.x+Math.sin(p.ph)*12;x.strokeStyle='rgba(60,170,215,.8)';x.lineWidth=2;x.fillStyle='rgba(160,220,255,.2)';x.beginPath();x.arc(bx,p.y,p.r,0,7);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(bx-p.r*.35,p.y-p.r*.35,p.r*.18,0,7);x.fill()}
   else if(mode==='balloons'){p.y+=p.vy;p.ph+=.03;const bx=p.x+Math.sin(p.ph)*16;x.strokeStyle='rgba(120,120,120,.6)';x.lineWidth=1.5;x.beginPath();x.moveTo(bx,p.y+p.r*1.1);x.quadraticCurveTo(bx+8,p.y+p.r*2,bx,p.y+p.r*2.8);x.stroke();x.fillStyle=p.c;x.beginPath();x.ellipse(bx,p.y,p.r*.85,p.r*1.1,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(bx-p.r*.3,p.y-p.r*.4,p.r*.18,p.r*.3,-.5,0,7);x.fill()}
   else if(mode==='stars'){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;x.strokeStyle='rgba(242,174,28,.35)';x.lineWidth=p.s/3;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*6,p.y-p.vy*6);x.stroke();x.fillStyle=p.c;star(p.x,p.y,p.s)}
+  else if(mode==='fireworks'){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.a-=.012;if(p.a>0){x.globalAlpha=p.a;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,3.4,0,7);x.fill();x.globalAlpha=1}}
   else{p.y+=p.vy;if(p.y>H)p.y=-20;x.strokeStyle='rgba(90,110,130,.55)';x.lineWidth=2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-2,p.y+p.l);x.stroke()}}
+  if(mode==='fireworks')for(const r of fx.rk){if(r.d>0){r.d--;continue}if(r.done)continue;r.y+=r.vy;x.fillStyle='#ffe9a8';x.beginPath();x.arc(r.x,r.y,3,0,7);x.fill();x.strokeStyle='rgba(255,220,140,.5)';x.lineWidth=2;x.beginPath();x.moveTo(r.x,r.y);x.lineTo(r.x,r.y+26);x.stroke();
+   if(r.y<=r.ty){r.done=1;for(let i=0;i<95;i++){const a=R()*7,v=1.5+R()*5.5;P.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:1,c:R()<.25?'#ffffff':r.c})}}}
   if(now<end)fx.raf=requestAnimationFrame(f);else x.clearRect(0,0,W,H)};fx.raf=requestAnimationFrame(f)}
 const confetti=ms=>fx('confetti',ms);
 const R1=a=>a[Math.random()*a.length|0],fill=(t,o)=>t.replace(/\{(\w)\}/g,(_,k)=>o[k]);
@@ -313,7 +316,7 @@ function celebrate(ok,c,q){const T=S.teams[c.team],Rv=S.teams[1-c.team],p=LV[q.l
  if(ok){title=R1(['إجابة صحيحة!','أحسنتم!','رائع جداً!','إجابة عبقرية!','ممتاز!']);
   msg=fill(c.tb?'أحسنتم يا {T}! {P}.':R1(['أحسنتم يا {T}! {P} تُضاف إلى رصيدكم.','{T} يتألق! إجابة في الصميم، و{P} جديدة.','هكذا يكون الوعي الصحي يا {T}! {P} لكم.','معلومة في مكانها الصحيح يا {T}، {P} إلى الرصيد.']),{T,P});
   riv=fill(c.tb?'الضغط الآن على {R}!':a>b?R1(['انتبهوا يا {R}، {T} يبتعد في الصدارة!','يا {R}، {T} يقترب من الكأس… ماذا ستفعلون؟']):a===b?'تعادل في النقاط! المنافسة تشتعل يا {R}.':R1(['يا {R}، {T} يلاحقكم… احذروا!','{T} يقلّص الفارق، استعدوا يا {R}!']),{T,R:Rv});
-  [mode,sfx]=R1([['confetti','clap'],['bubbles','bubbles'],['stars','fly'],['balloons','fanfare']])}
+  [mode,sfx]=R1([['confetti','clap'],['fireworks','fireworks'],['bubbles','bubbles'],['stars','fly'],['balloons','fanfare'],['fireworks','fireworks']])}
  else{title=to?'انتهى الوقت!':R1(['إجابة غير صحيحة','لم تُوفَّقوا هذه المرة','أوه… ليست هذه!']);
   msg=fill(to?'لم يُجب {T} في الوقت المحدد.':R1(['للأسف يا {T}، ربما تحتاجون إلى التأكد من معلوماتكم.','لم تُوفَّقوا يا {T}، لكن المنافسة لم تنتهِ بعد!','لا بأس يا {T}، راجعوا معلوماتكم وعودوا أقوى.']),{T});
   riv=fill(R1(['فرصة ذهبية لفريق {R} ليتقدّم!','يا {R}، الطريق إلى الكأس أصبح أقرب!','{R} يراقب… ويستعد للانقضاض!']),{R:Rv});
@@ -403,10 +406,10 @@ function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return
   ${c.tb?'':`<div class="res ${S.rescue[c.team]&&!c.rescue?'used':''}">فرصة الإنقاذ: ${c.rescue?'قيد الاستخدام':S.rescue[c.team]?'مُستنفدة':'متاحة'}</div>`}</div>`;
  return `<div class="wrap"><div class="qtop ${lvCls(q.lv)}"><span class="qnum">${num}</span><span class="qlv">${c.tb?'سؤال فاصل · المستوى المتقدم':L.n+' · '+L.s+' · '+L.pw}</span><span class="turn" style="background:${col}">دور: ${esc(S.teams[c.team])}</span>${c.phase==='rescue'?'<span class="pill">فرصة الإنقاذ مفعّلة — يُسمح بالاستعانة بأي مصدر</span>':''}</div>
  <div class="stage"><div><div class="qtext">${esc(q.q)}</div><div class="opts">${opts}</div>${low}</div>${side}</div>
- <div class="org"><span>أدوات المنظم:</span>${run?`<button class="btn ghost sm" data-act="pause">${c.paused?'استئناف المؤقت':'إيقاف المؤقت مؤقتاً'}</button>`:''}<button class="btn ghost sm" data-act="readq">اقرأ السؤال بصوت</button><span class="hint">اختصارات: 1–4 للاختيار، Enter للتأكيد، المسافة لإيقاف المؤقت</span></div></div>`}
+ <div class="org"><span>أدوات المنظم:</span>${run?`<button class="btn ghost sm" data-act="pause">${c.paused?'استئناف المؤقت':'إيقاف المؤقت مؤقتاً'}</button>`:''}<span class="hint">اختصارات: 1–4 للاختيار، Enter للتأكيد، المسافة لإيقاف المؤقت</span></div></div>`}
 function vTbIntro(){return `<div class="wrap" style="text-align:center"><h1>تعادل!</h1><p class="lead" style="margin:0 auto 22px">تساوى الفريقان في النقاط، لذا يُطرح سؤال فاصل من المستوى المتقدم على كل فريق بالتناوب. يفوز الفريق الذي يجيب إجابة صحيحة بينما يخطئ منافسه في الجولة نفسها.</p><button class="btn gold big" data-act="tbgo">ابدأ السؤال الفاصل</button></div>`}
 function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
- if(!S.cel){S.cel=true;save();setTimeout(()=>{snd('win');confetti(4500)},300)}
+ if(!S.cel){S.cel=true;save();setTimeout(()=>{snd('win');fx('fireworks',4500);setTimeout(()=>{snd('fireworks');confetti(3500)},2600)},300)}
  const tbw=S.tb&&S.tb.win!=null&&S.tb.win>=0;
  const team=t=>{const s=SS[t];return `<div class="card t${'AB'[t]}"><h3 style="color:var(--${'AB'[t]})">${esc(S.teams[t])}${w===t?' <span class="pill">الفائز</span>':''}</h3><div class="big" style="color:var(--${'AB'[t]})">${s.pts} <span style="font-size:18px">نقطة</span></div>
   <p style="margin:8px 0 6px">صحيحة ${s.ok} (<bdi>${pct(s.ok,s.n)}%</bdi>) · خاطئة ${s.bad} (<bdi>${pct(s.bad,s.n)}%</bdi>)</p><div class="share"><span style="width:${pct(s.ok,s.n)}%;background:var(--ok)"></span><span style="width:${s.n?pct(s.bad,s.n):0}%;background:var(--bad)"></span></div></div>`};
@@ -442,7 +445,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
    ${adminLv===4?'<p class="hint">أسئلة فاصلة مقترحة من المستوى المتقدم تُطرح عند التعادل النهائي فقط. راجعوها أو استبدلوها بما ترونه مناسباً.</p>':''}
    <div class="ql">${list.map((q,i)=>`<div class="qi"><b>${i+1}</b><div>${esc(q.q)}<small>✓ ${LET[q.a]}. ${esc(q.o[q.a])}</small></div><div class="row"><button class="btn ghost sm" data-act="eedit" data-id="${q.id}">تعديل</button><button class="btn ghost sm" data-act="edel" data-id="${q.id}">حذف</button></div></div>`).join('')||'<p class="hint">لا توجد أسئلة في هذا المستوى.</p>'}</div>`}}
  if(adminTab==='s')body=`<form id="sf"><div class="teams" style="margin:0 0 12px"><div class="fld"><span>مدة السؤال (ثانية)</span><input class="inp" type="number" min="5" max="300" id="st" value="${cfg.time}"></div><div class="fld"><span>الوقت الإضافي لفرصة الإنقاذ (ثانية)</span><input class="inp" type="number" min="5" max="600" id="sr" value="${cfg.rtime}"></div></div>
-  <label class="oprow"><input type="checkbox" id="ss" ${cfg.sound?'checked':''}><span>المؤثرات الصوتية</span></label><label class="oprow"><input type="checkbox" id="sv" ${cfg.voice?'checked':''}><span>المعلّق الصوتي (ينطق اسم الفريق ويعلّق على الإجابة)</span></label><div class="row" style="margin:0 0 10px"><button class="btn ghost sm" type="button" data-act="testv">تجربة الصوت</button>${arV?'':'<span class="hint">لم يُعثر على صوت عربي في هذا الجهاز، فقد لا يُنطق النص بالعربية.</span>'}</div><label class="oprow"><input type="checkbox" id="sh" ${cfg.shuffle?'checked':''}><span>خلط ترتيب الأسئلة داخل كل مستوى عند إعادة المسابقة</span></label>
+  <label class="oprow"><input type="checkbox" id="ss" ${cfg.sound?'checked':''}><span>المؤثرات الصوتية</span></label><label class="oprow"><input type="checkbox" id="sh" ${cfg.shuffle?'checked':''}><span>خلط ترتيب الأسئلة داخل كل مستوى عند إعادة المسابقة</span></label>
   <div class="row" style="margin-top:10px"><button class="btn" type="submit">حفظ الإعدادات</button><button class="btn red" type="button" data-act="restartask">إعادة تشغيل المسابقة من البداية</button></div></form>`;
  if(adminTab==='b')body=`<p class="hint">تُحفظ الأسئلة والتقدّم في هذا المتصفح فقط. لنقل بنك الأسئلة إلى جهاز آخر انسخه من هنا، ثم الصقه في الجهاز الآخر واضغط «استيراد».</p>
   <textarea class="inp" id="bj" style="min-height:220px;direction:ltr;font-family:monospace;font-size:13px">${esc(JSON.stringify(bank,null,1))}</textarea>
@@ -452,7 +455,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
   const d={lv:+$('#elv').value,q:$('#eq').value.trim(),o:[0,1,2,3].map(i=>$('#eo'+i).value.trim()),a};
   if(editId==='new'){d.id='u'+Date.now().toString(36);bank.push(d)}else Object.assign(Q(editId),d);
   adminLv=d.lv;editId=null;store.set('hc-bank-v1',bank);if(S)save();toast('تم حفظ السؤال');adminView();render()});
- const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.sound=$('#ss').checked;cfg.voice=$('#sv').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
+ const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){fo.remove();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
@@ -469,9 +472,7 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'lv':S.level=+d.l;S.screen='pick';save();render();scrollTo(0,0);announce();break;
  case 'open':document.querySelectorAll('.tile').forEach(t=>t.disabled=true);b.classList.add('flip');snd('open');setTimeout(()=>openQ(d.id),450);break;
  case 'fbclose':document.querySelectorAll('.fbo').forEach(x=>x.remove());break;
- case 'readq':{const q=Q(S.cur.id);say(`${q.q} ${q.o.map((o,i)=>LET[i]+'، '+o).join('. ')}`);break}
- case 'stest':unlock();snd('clap');say('مرحباً بكم في تحدّي الوعي الصحي!');if(!('speechSynthesis' in window))toast('المعلّق الصوتي غير مدعوم في هذا المتصفح، والمؤثرات تعمل.');break;
- case 'testv':say('مرحباً بكم في تحدّي الوعي الصحي!');break;
+ case 'stest':unlock();snd('clap');break;
  case 'levels':clearInterval(tick);if(S.cur&&!S.res[S.cur.id])return;S.cur=null;S.screen='levels';save();render();break;
  case 'pick':S.cur.sel=+d.i;save();render();break;
  case 'confirm':if(S.cur.sel!=null)finish(S.cur.sel);break;

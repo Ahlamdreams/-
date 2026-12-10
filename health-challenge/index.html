@@ -180,7 +180,7 @@ textarea.inp{min-height:90px;font-size:16px}
 .rvskip{position:absolute;top:14px;inset-inline-end:14px;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
 .net{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:14px;border:0;min-height:36px;white-space:nowrap}
 .net[hidden]{display:none}.net i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f2ae1c;margin-inline-end:6px}.net.on i{background:#7ee07e}
-body.mir .org{display:none}
+
 .joined{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(88,168,50,.1);border:1px solid rgba(88,168,50,.35);margin:6px 0 10px}.joined b{font-size:22px}.joined span{color:var(--ok);font-weight:700}
 .card .btn{margin-top:10px}.ban.info{background:color-mix(in srgb,#3b82f6 10%,var(--bg));border:2px solid color-mix(in srgb,#3b82f6 45%,var(--bg))}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
@@ -416,10 +416,10 @@ function vTeams(){const multi=linked()||S.seats.some(Boolean),me=myTeam(),foreig
   if(st&&st!==myId)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${esc(S.teams[t])}</b><span>✓ دخل من جهازه وهو جاهز</span></div></div>`;
   if(st===myId)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${esc(S.teams[t])}</b><span>هذا جهازكم ✓ بانتظار الفريق الآخر…</span></div><button class="btn ghost sm" type="button" data-act="unclaim" data-t="${t}">تعديل الاسم</button></div>`;
   return `<div class="card t${'AB'[t]}">${lab}<input class="inp" id="t${t}" maxlength="40" value="${esc(S.teams[t])}" required>${multi&&me<0?`<button class="btn gold" type="button" data-act="claim" data-t="${t}">تسجيل الدخول من هذا الجهاز</button>`:''}</div>`};
- const info=multi?`<div class="ban info"><div><h3>${others().length+1} أجهزة متصلة الآن</h3><p>إذا كان لكل فريق جهازه: يكتب الفريق اسمه في خانته ويضغط «تسجيل الدخول من هذا الجهاز». تبدأ المسابقة تلقائياً على كل الأجهزة عندما يدخل الفريقان.</p></div></div>`:'';
+ const info=multi?`<div class="ban info"><div><h3>${others().length+1} أجهزة متصلة الآن — كل ما يظهر هنا يظهر على جميع الأجهزة</h3><p>اكتبوا الاسمين واضغطوا زر البدء من أي جهاز، فتبدأ المسابقة على كل الأجهزة معاً ويمكن اللعب من أيٍّ منها. وإذا أراد كل فريق أن يجيب من جهازه فقط، يكتب اسمه ويضغط «تسجيل الدخول من هذا الجهاز»، وتبدأ المسابقة عند دخول الفريقين.</p></div></div>`:'';
  return `<div class="wrap"><h2>تسجيل دخول الفريقين</h2><p class="lead">يكتب كل فريق اسمه، ويمكن تعديل الاسمين قبل بدء التحدي. يختار الفريقان أرقام الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>${info}
  <form id="tf"><div class="teams">${card(0)}${card(1)}</div>
- <div class="row">${foreign?'':`<button class="btn gold big" type="submit">${multi?'البدء بالفريقين على هذا الجهاز':'تسجيل الدخول وبدء التحدي'}</button>`}<button class="btn ghost" type="button" data-act="home">رجوع</button></div></form></div>`}
+ <div class="row">${foreign?'':`<button class="btn gold big" type="submit">${multi?'ابدأ المسابقة على كل الأجهزة':'تسجيل الدخول وبدء التحدي'}</button>`}<button class="btn ghost" type="button" data-act="home">رجوع</button></div></form></div>`}
 function vLevels(){const n=done(),N=allIds().length;let firstOpen=[1,2,3].find(l=>!lvDone(l));const all=!firstOpen;
  const cards=[1,2,3].map(l=>{const L=LV[l],li=ids(l),d=li.filter(i=>S.res[i]).length,lock=l>1&&!lvDone(l-1),cmp=d===li.length&&li.length;
   return `<div class="lv ${lvCls(l)} ${l===firstOpen?'cur':''}"><div class="row" style="justify-content:space-between"><span class="num">${l}</span><span class="tag">${L.s} · ${L.d}</span></div>
@@ -563,7 +563,7 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'endask':ask('إنهاء المسابقة الآن؟ ستُحتسب النتائج بناءً على الأسئلة المُجابة فقط.','نعم، اعرض النتائج',()=>act('end'));break;
  case 'tbgo':act('tbgo',{l:+d.l,i:+d.i});break;
  case 'revealed':act('revealed',{l:+d.l,i:+d.i});break;
- case 'rvskip':finishReveal();break;
+ case 'rvskip':act('rvskip');break;
  case 'replay':act('replay',{l:+d.l,i:+d.i});break;
  case 'again':ask('إعادة المسابقة بالفريقين نفسيهما؟ ستُمسح النتائج الحالية.','نعم، أعد المسابقة',()=>act('again'));break;
  case 'newask':ask('بدء مسابقة جديدة بفرق جديدة؟ ستُمسح النتائج الحالية.','نعم',()=>act('newgame'));break;
@@ -613,7 +613,8 @@ function applyAct(a,p,who,local){const c=S&&S.cur,mt=S&&S.seats?S.seats.indexOf(
  case 'tbgo':if(S.screen==='tbintro')openQ(ids(4)[0],true);return;
  case 'levels':clearInterval(tick);if(S.cur&&!S.res[S.cur.id])return;S.cur=null;S.screen='levels';return go();
  case 'revealed':if(S.screen!=='final')return;stopReveal();S.revealed=true;return go();
- case 'replay':if(S.screen!=='final')return;S.revealed=false;return go();
+ case 'replay':if(S.screen!=='final')return;S.revealed=false;S.cel=false;return go();
+ case 'rvskip':if(S.screen==='final'&&!S.revealed)finishReveal();return;
  case 'again':S=fresh(S.teams,cfg.shuffle,S.seats);S.screen='levels';return go();
  case 'newgame':S=fresh(null,cfg.shuffle);return go();
  }}
@@ -644,6 +645,7 @@ function applySnap(d){if(!d||typeof d!=='object'||d.v!==2)return;
   cur:c?{id:String(c.id),team:+c.team,phase:String(c.ph),sel:c.sel==null?null:+c.sel,rescue:!!c.r,tb:!!c.tb,paused:!!c.p,left:+c.left||0,total:+c.total||cfg.time}:null};
  const key=JSON.stringify([d.sc,d.res,c&&[c.id,c.ph,c.sel,c.p,c.r],d.tm,sea,d.lv,d.rev,d.tb,d.rs,others().length]);
  if(key!==mirKey){mirKey=key;if(!(S.screen==='q'&&S.cur&&S.cur.phase==='fb'))document.querySelectorAll('.fbo').forEach(e=>e.remove());render()}
+ if(S.screen==='final'&&!S.revealed&&S.cel){const rv=$('#rv');if(rv&&!rv.classList.contains('done'))finishReveal()}
  clearInterval(tick);if(S.cur&&['ask','rescue'].includes(S.cur.phase)){if(S.cur.paused)drawDial();else run()}}
 function follow(h){const pr=h.presence||{};if(pr.st&&pr.st!==follow.st){follow.st=pr.st;applySnap(pr.st)}
  const f=pr.fx;if(f&&typeof f==='object'){const k=h.peer+':'+f.n;if(follow.fx!==undefined&&k!==follow.fx&&S&&S.screen==='q')showFb({ok:!!f.ok,title:String(f.title||''),msg:String(f.msg||''),riv:String(f.riv||''),ans:String(f.ans||''),mode:f.mode,sfx:f.sfx});follow.fx=k}else if(follow.fx===undefined)follow.fx=null}
@@ -663,7 +665,7 @@ function elect(){if(!room){setHost(true);return}if(!roomOK||!settled)return;
  setHost(false);follow(top.p)}
 let lastN=-1;
 function netChip(){const n=$('#net');if(!n)return;const k=others().length;if(!room||(!k&&isHost&&roomOK)){n.hidden=true;return}n.hidden=false;n.className='net'+(roomOK?' on':'');
- const t=myTeam();n.innerHTML=`<i></i>${!roomOK?'جارٍ إعادة الاتصال…':`${k+1} أجهزة متصلة · ${t>=0?'جهاز '+esc(S.teams[t]):mirror()?'نسخة من الشاشة الرئيسية':'الجهاز الرئيسي'}`}`}
+ const t=myTeam();n.innerHTML=`<i></i>${!roomOK?'جارٍ إعادة الاتصال…':`${k+1} أجهزة متصلة · ${t>=0?'جهاز '+esc(S.teams[t]):'الشاشة متزامنة مع كل الأجهزة'}`}`}
 function devicesView(){const k=others().length;
  modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">اللعب من جهاز واحد أو عدة أجهزة</h2><button class="btn ghost sm" data-act="close">إغلاق</button></div>
  <p>حالة الاتصال: <b>${!room?'هذا الجهاز يعمل وحده (لا يمكنه الاتصال بأجهزة أخرى)':!roomOK?'جارٍ الاتصال…':k?`متصل مع ${k} ${k===1?'جهاز آخر':'أجهزة أخرى'} — ${mirror()?'هذا الجهاز يعرض الشاشة الرئيسية':'هذا هو الجهاز الرئيسي'}`:'متصل، ولا توجد أجهزة أخرى الآن'}</b></p>

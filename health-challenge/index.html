@@ -276,7 +276,7 @@ const SFX={
  trombone:()=>{[[392,0,.45],[370,.5,.45],[349,1,.45]].forEach(([f,s,d])=>tone(f,s,d,'sawtooth',.12));const o=tone(330,1.5,1.3,'sawtooth',.13),l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6;lg.gain.value=10;l.connect(lg).connect(o.frequency);l.start(ac.currentTime+1.5);l.stop(ac.currentTime+2.9)},
  buzz:()=>{tone(140,0,.35,'square',.13);tone(110,.4,.8,'square',.13)},
  fall:()=>{tone(1600,0,1.1,'sine',.16,180);noise(1.1,.5,.7,'lowpass',300,80,1)}};
-const SNDK=['fireworks','open','tick','up','chime','clap','bubbles','fly','fanfare','win','trombone','buzz','fall'],AU={};
+const SNDK=['cheer','fireworks','open','tick','up','chime','clap','bubbles','fly','fanfare','win','trombone','buzz','fall'],AU={};
 function au(k){if(!AU[k]){const a=new Audio('sounds/'+k+'.mp3');a.preload='auto';if(k==='tick')a.volume=.45;AU[k]=a}return AU[k]}
 let unlocked=false;
 function unlock(){if(unlocked)return;unlocked=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -324,7 +324,7 @@ function celebrate(ok,c,q){const T=S.teams[c.team],Rv=S.teams[1-c.team],p=LV[q.l
  const ans=`الإجابة الصحيحة: ${LET[q.a]}. ${q.o[q.a]}`;
  document.querySelectorAll('.fbo').forEach(e=>e.remove());const o=document.createElement('div');o.className='fbo '+(ok?'ok':'bad');o.setAttribute('role','alert');
  o.innerHTML=`<div class="fbc">${ART[ok?'ok':'bad']}<div class="fbt">${esc(title)}</div><div class="fbm">${esc(msg)}</div>${ok?'':`<div class="fba">${esc(ans)}</div>`}<div class="fbr">${esc(riv)}</div><button class="btn ${ok?'gold':''}" data-act="fbclose">متابعة</button></div>`;
- document.body.append(o);snd(sfx);fx(mode,ok?3500:2600);
+ document.body.append(o);snd(sfx);if(ok&&sfx!=='clap')setTimeout(()=>snd('clap'),sfx==='fireworks'?700:250);fx(mode,ok?3500:2600);
  if(!ok){document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600)}
  say(`${title} ${msg} ${ok?'':ans+'.'} ${riv}`);clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>o.remove(),ok?6500:8000)}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)}
@@ -409,7 +409,7 @@ function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return
  <div class="org"><span>أدوات المنظم:</span>${run?`<button class="btn ghost sm" data-act="pause">${c.paused?'استئناف المؤقت':'إيقاف المؤقت مؤقتاً'}</button>`:''}<span class="hint">اختصارات: 1–4 للاختيار، Enter للتأكيد، المسافة لإيقاف المؤقت</span></div></div>`}
 function vTbIntro(){return `<div class="wrap" style="text-align:center"><h1>تعادل!</h1><p class="lead" style="margin:0 auto 22px">تساوى الفريقان في النقاط، لذا يُطرح سؤال فاصل من المستوى المتقدم على كل فريق بالتناوب. يفوز الفريق الذي يجيب إجابة صحيحة بينما يخطئ منافسه في الجولة نفسها.</p><button class="btn gold big" data-act="tbgo">ابدأ السؤال الفاصل</button></div>`}
 function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
- if(!S.cel){S.cel=true;save();setTimeout(()=>{snd('win');fx('fireworks',4500);setTimeout(()=>{snd('fireworks');confetti(3500)},2600)},300)}
+ if(!S.cel){S.cel=true;save();setTimeout(()=>{snd('cheer');snd('fanfare');fx('fireworks',4500);setTimeout(()=>{snd('fireworks');confetti(3500)},2600)},300)}
  const tbw=S.tb&&S.tb.win!=null&&S.tb.win>=0;
  const team=t=>{const s=SS[t];return `<div class="card t${'AB'[t]}"><h3 style="color:var(--${'AB'[t]})">${esc(S.teams[t])}${w===t?' <span class="pill">الفائز</span>':''}</h3><div class="big" style="color:var(--${'AB'[t]})">${s.pts} <span style="font-size:18px">نقطة</span></div>
   <p style="margin:8px 0 6px">صحيحة ${s.ok} (<bdi>${pct(s.ok,s.n)}%</bdi>) · خاطئة ${s.bad} (<bdi>${pct(s.bad,s.n)}%</bdi>)</p><div class="share"><span style="width:${pct(s.ok,s.n)}%;background:var(--ok)"></span><span style="width:${s.n?pct(s.bad,s.n):0}%;background:var(--bad)"></span></div></div>`};
@@ -472,7 +472,7 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'lv':S.level=+d.l;S.screen='pick';save();render();scrollTo(0,0);announce();break;
  case 'open':document.querySelectorAll('.tile').forEach(t=>t.disabled=true);b.classList.add('flip');snd('open');setTimeout(()=>openQ(d.id),450);break;
  case 'fbclose':document.querySelectorAll('.fbo').forEach(x=>x.remove());break;
- case 'stest':unlock();snd('clap');break;
+ case 'stest':unlock();snd('cheer');break;
  case 'levels':clearInterval(tick);if(S.cur&&!S.res[S.cur.id])return;S.cur=null;S.screen='levels';save();render();break;
  case 'pick':S.cur.sel=+d.i;save();render();break;
  case 'confirm':if(S.cur.sel!=null)finish(S.cur.sel);break;

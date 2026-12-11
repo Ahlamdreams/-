@@ -673,7 +673,7 @@ function devicesView(){const k=others().length;
  <li><b>عدة أجهزة:</b> افتحوا رابط هذه الصفحة على كل جهاز مع تسجيل الدخول إلى Claude بحساب يملك صلاحية فتحها. تتصل الأجهزة تلقائياً، ويصبح أول جهاز فُتح هو الجهاز الرئيسي.</li>
  <li>في شاشة تسجيل الدخول يكتب كل فريق اسمه من جهازه ويضغط «تسجيل الدخول من هذا الجهاز». تبدأ المسابقة تلقائياً عند دخول الفريقين، وتظهر الشاشة نفسها على كل الأجهزة، ويختار كل فريق ويجيب من جهازه في دوره.</li>
  <li>يبقى تعديل الأسئلة والإعدادات من الجهاز الرئيسي فقط.</li></ol>`)}
-(async()=>{try{room=window.claude&&typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){room=null}
+(async()=>{try{room=typeof window.HC_ROOM==='function'?await window.HC_ROOM():window.claude&&typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){room=null}
  if(!room)return;
  const dead=()=>{roomOK=false;room=null;claimT=0;setHost(true);netChip()};
  room.onConnection(c=>{roomOK=c;if(c){room.presence({d:myId}).catch(()=>{});if(!settled)setTimeout(()=>{settled=true;elect();render()},1600);else{elect();pub()}}netChip()},dead);

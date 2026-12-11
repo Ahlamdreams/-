@@ -1,0 +1,13 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نسخ أكواد تحدّي الوعي الصحي</title>
+<style>body{font:18px/1.7 Tahoma,"Segoe UI",sans-serif;background:#eef7f2;color:#123;margin:0;padding:24px}main{max-width:760px;margin:auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+h1{color:#0b5560;margin:0 0 6px;font-size:28px}.card{border:2px solid #d9e8e2;border-radius:16px;padding:18px;margin:18px 0}.card h2{margin:0 0 8px;font-size:21px;color:#0b5560}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 22px;cursor:pointer;margin:6px 0 6px 8px}.c{background:#f2b21c;color:#123}.d{background:#0b5560;color:#fff}
+.ok{color:#2f7a14;font-weight:700;min-height:1.7em}ol{padding-inline-start:22px}small{color:#567}</style></head><body><main>
+<h1>نسخ أكواد «تحدّي الوعي الصحي»</h1><p>اضغطي زر النسخ، ثم الصقي في الملف المناسب داخل مشروع Google Apps Script (Ctrl+V أو ⌘+V).</p>
+<div class="card"><h2>١) ملف Code.gs</h2><button class="c" data-k="gs">نسخ كود Code.gs</button><button class="d" data-dl="gs">تنزيل الملف</button><div class="ok" id="ok-gs"></div><small>كلمة مرور المنظم في أول سطر: ADMIN_PIN</small></div>
+<div class="card"><h2>٢) ملف Index</h2><button class="c" data-k="idx">نسخ كود Index</button><button class="d" data-dl="idx">تنزيل الملف</button><div class="ok" id="ok-idx"></div><small>الملف كبير (حوالي 600 كيلوبايت) لأن الشعار والأصوات داخله، فالنسخ قد يأخذ ثانية.</small></div>
+<div class="card"><h2>بعد اللصق</h2><ol><li>احفظي الملفين (Ctrl+S).</li><li>Deploy ← Manage deployments ← ✏️ ← Version: New version ← Deploy.</li><li>الرابط يبقى نفسه.</li></ol></div>
+</main><script>const CODE={gs:@@GS@@,idx:@@IDX@@};const NAME={gs:'Code.gs',idx:'Index.html'};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){const k=b.dataset.k,o=document.getElementById('ok-'+k);try{await navigator.clipboard.writeText(CODE[k]);o.textContent='✓ تم النسخ ('+CODE[k].length.toLocaleString('ar')+' حرف). الصقيه الآن.'}catch(_){const t=document.createElement('textarea');t.value=CODE[k];document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();o.textContent='✓ تم النسخ. الصقيه الآن.'}}
+ if(b.dataset.dl){const k=b.dataset.dl,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([CODE[k]],{type:'text/plain'}));a.download=NAME[k];a.click()}});</script></body></html>

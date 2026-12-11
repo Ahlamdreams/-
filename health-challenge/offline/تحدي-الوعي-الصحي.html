@@ -245,6 +245,12 @@ body{padding-bottom:58px}@media (max-width:700px){body{padding-bottom:50px}.foot
 @media (max-width:700px){.prep{flex-direction:column;gap:2px;padding:10px 22px;border-radius:22px}}
 @media (prefers-reduced-motion:reduce){.prep,.prep::after,.fx::after{animation:none}}
 @media (min-width:701px){.medal{width:clamp(150px,calc(26vh / var(--z,1)),340px);margin-bottom:clamp(8px,calc(1.8vh / var(--z,1)),20px)}.splash .chips{margin:10px 0 14px}.splash{padding-top:clamp(12px,calc(2.2vh / var(--z,1)),36px);padding-bottom:clamp(12px,calc(2.2vh / var(--z,1)),36px);min-height:calc(calc(100vh / var(--z,1)) - 120px)}.prep{margin-top:14px}}
+.short .top{padding-block:3px}.short .top img{width:34px;height:34px}.short .ib{width:34px;height:34px}
+.short .board{padding-block:4px}.short .pod{padding:3px 10px}.short .pod .st{display:none}.short .pod .pt{font-size:28px}
+.short .wrap{padding-block:10px}.short .qtext{font-size:23px;margin:2px 0 10px}.short .opt{min-height:50px;padding:6px 12px}.short .opts{gap:8px}
+.short .stage{grid-template-columns:minmax(0,1fr) 130px;gap:14px}.short .side{flex-direction:column;order:0}.short .lvls{grid-template-columns:repeat(3,minmax(0,1fr))}.short .lv{padding:12px;gap:4px}.short .lv h3+p+p{display:none}.short .tiles{grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0 10px}.short .tile{aspect-ratio:1/.5;font-size:30px}.short .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.short .dial{width:110px}
+.short .foot{height:38px;font-size:15px}.short .fx{font-size:16px}.short body{padding-bottom:42px}
+.short .medal{width:clamp(110px,calc(24vh / var(--z,1)),200px);margin-bottom:6px}.short .splash .lead{display:none}.short .prep{margin-top:8px;padding:6px 22px}
 </style>
 </head>
 <body>
@@ -286,7 +292,7 @@ window.HC_ROOM=function(){if(!(window.google&&google.script&&google.script.run))
 </script>
 <script>
 /* scale the whole page to the screen: bigger on large/interactive screens, smaller on short ones */
-(function(){const r=document.documentElement;function fit(){const W=innerWidth,H=innerHeight;let z=W<760?1:Math.min(W/1200,H/860);z=Math.round(Math.max(.68,Math.min(2.6,z))*100)/100;r.style.setProperty('--z',z);r.style.zoom=z}addEventListener('resize',fit);fit()})();
+(function(){const r=document.documentElement;function fit(){const W=innerWidth,H=innerHeight;let z;if(W<600&&H>=W)z=1;else if(H>W)z=Math.min(W/780,H/1050);else if(H<560)z=Math.min(W/1000,H/560);else z=Math.min(W/1200,H/860);z=Math.round(Math.max(.55,Math.min(2.6,z))*100)/100;r.style.setProperty('--z',z);r.style.zoom=z;r.classList.toggle('short',W>=600&&H/z<640)}addEventListener('resize',fit);fit()})();
 
 {
 const $=s=>document.querySelector(s);

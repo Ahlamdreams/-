@@ -40,3 +40,5 @@ for path in ['google-apps-script/Index.html', 'offline/تحدي-الوعي-ال�
     full = os.path.join(root, path); os.makedirs(os.path.dirname(full), exist_ok=True)
     open(full, 'w', encoding='utf-8').write(s)
     print(path, round(len(s.encode()) / 1024), 'KB')
+
+exec(open(os.path.join(root, 'tools/copy_page.py')).read())

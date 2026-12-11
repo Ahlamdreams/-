@@ -23,6 +23,16 @@ js = 'const SNDDATA=' + '{' + ','.join(f'{k}:"{v}"' for k, v in snd.items()) + '
 s = s.replace('function au(k){', js + 'function au(k){', 1)
 s = s.replace('مع تسجيل الدخول إلى Claude بحساب يملك صلاحية فتحها', '(لا يلزم أي تسجيل دخول، ويلزم اتصال بالإنترنت)')
 s = s.replace('حالة الاتصال: <b>${!room?\'هذا الجهاز يعمل وحده (لا يمكنه الاتصال بأجهزة أخرى)\'', 'حالة الاتصال: <b>${!room?\'هذا الجهاز يعمل وحده (ربط الأجهزة يعمل عند فتح الصفحة من رابط Google Apps Script)\'')
+# Apps Script's editor treats "//" inside <script> as a comment start and cuts the line, and base64 can contain "//":
+# inside scripts write every "/" of the embedded data as "\/" (same value in JS strings and template literals).
+def esc_script(html):
+    out, pos = [], 0
+    for m in re.finditer(r'<script>(.*?)</script>', html, re.S):
+        body = re.sub(r'data:[a-z]+/[a-z+.-]+;base64,[A-Za-z0-9+/=]+', lambda d: d.group(0).replace('/', '\\/'), m.group(1))
+        out.append(html[pos:m.start(1)]); out.append(body); pos = m.end(1)
+    out.append(html[pos:]); return ''.join(out)
+s = esc_script(s)
+assert '//' not in ''.join(re.findall(r'<script>(.*?)</script>', s, re.S)).replace('https://', '')
 adapter = open(os.path.join(root, 'tools', 'gas-room.js'), encoding='utf-8').read()
 i = s.index('<script>')
 s = s[:i] + '<script>\n' + adapter + '</script>\n' + s[i:]

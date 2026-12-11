@@ -193,7 +193,6 @@ textarea.inp{min-height:90px;font-size:16px}
 .slot b{font-size:22px}.slot span{color:var(--mut);font-weight:700}.slot.tA.on{border-color:var(--A);box-shadow:0 0 0 4px color-mix(in srgb,var(--A) 22%,transparent)}.slot.tB.on{border-color:var(--B);box-shadow:0 0 0 4px color-mix(in srgb,var(--B) 22%,transparent)}.slot:disabled{opacity:.5;cursor:not-allowed}
 .pick{margin-top:12px}.pl{display:block;font-size:14px;font-weight:800;color:var(--mut)}.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 .dot{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}.dot.on{box-shadow:0 0 0 3px var(--ink);transform:scale(1.12)}.dot:disabled{opacity:.2;cursor:not-allowed}
-.ms{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mas{min-width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:25px;line-height:1;cursor:pointer;font-family:inherit;color:var(--ink)}.mas:first-child{font-size:14px;font-weight:800;padding:0 10px}.mas.on{border-color:var(--ink);background:color-mix(in srgb,var(--gold) 28%,var(--bg))}
 .btn.teal{background:var(--teal);color:#fff;border-color:var(--teal)}
 body.guest :is(.org,[data-act=admin],[data-act=lv],[data-act=end],[data-act=tbgo],[data-act=revealed],[data-act=replay],[data-act=again],[data-act=newask],[data-act=next],.rvskip,[data-act=levels],[data-act=teams],[data-act=endask],[data-act=pause]){display:none!important}
 .joined{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(88,168,50,.1);border:1px solid rgba(88,168,50,.35);margin:6px 0 10px}.joined b{font-size:22px}.joined span{color:var(--ok);font-weight:700}
@@ -220,6 +219,14 @@ body.shake .wrap{animation:shake .5s}@keyframes shake{20%,60%{transform:translat
 .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{grid-column:1/-1;order:3;width:100%}.pod{padding:8px 10px}.pod .nm{font-size:15px}.pod .st{font-size:12.5px}.top b{font-size:17px}
 table{font-size:14px}th,td{padding:8px 6px}.brow{grid-template-columns:minmax(0,1fr)}.brow b{grid-row:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ann{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,30,40,.55);backdrop-filter:blur(3px);animation:annIn .3s ease-out;pointer-events:none}
+.ann.out{animation:annOut .45s ease-in forwards}
+.annc{background:var(--tc);color:#fff;border-radius:28px;padding:calc(4vh / var(--z,1)) calc(6vw / var(--z,1));min-width:min(560px,86vw);text-align:center;box-shadow:0 0 0 8px #fff,0 24px 70px rgba(0,0,0,.45);animation:annPop .55s cubic-bezier(.2,1.5,.4,1)}
+.annc .ank{display:block;font-size:clamp(18px,2.6vw,30px);font-weight:700;opacity:.92}
+.annc b{display:block;font-size:clamp(34px,6.5vw,84px);font-weight:900;line-height:1.25;margin:.15em 0;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+@keyframes annIn{from{opacity:0}}@keyframes annOut{to{opacity:0;transform:scale(1.06)}}@keyframes annPop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+.dial.hb{animation:hb .45s ease-out}@keyframes hb{0%{transform:scale(1)}18%{transform:scale(1.12)}36%{transform:scale(.98)}54%{transform:scale(1.07)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.ann,.annc,.dial.hb{animation:none}}
 </style>
 </head>
 <body>
@@ -296,29 +303,30 @@ let room=null,roomOK=false,settled=false,peersList=[],mirKey='',isHost=true,clai
 let myId='';try{myId=sessionStorage.getItem('hc-dev')||''}catch(e){}if(!myId){myId='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{sessionStorage.setItem('hc-dev',myId)}catch(e){}}
 const others=()=>peersList.filter(p=>!p.sameTab&&p.kind==='viewer'),linked=()=>!!(room&&roomOK&&others().length);
 const mirror=()=>!!(room&&!isHost);
-let amAdmin=!!store.get('hc-admin',false),joinMode=false,myClaim=null;try{myClaim=JSON.parse(sessionStorage.getItem('hc-claim')||'null');joinMode=!!myClaim}catch(e){}
+let amAdmin=false,orgOpen=false;try{amAdmin=sessionStorage.getItem('hc-admin')==='1';orgOpen=amAdmin}catch(e){}
+let joinMode=false,myClaim=null;try{myClaim=JSON.parse(sessionStorage.getItem('hc-claim')||'null');joinMode=!!myClaim}catch(e){}
 const NEEDPIN=()=>!!(window.google&&google.script&&google.script.run),adm=()=>amAdmin||(!room&&!NEEDPIN());
 const myTeam=()=>S&&S.seats?S.seats.indexOf(myId):-1,canAct=t=>adm()||myTeam()===t;
 /* optional team colour and health character */
 const PAL=[{n:'أزرق',c:'#1877b8'},{n:'برتقالي',c:'#e2661c'},{n:'أخضر',c:'#3f8a1f'},{n:'بنفسجي',c:'#7b4fc9'},{n:'أحمر',c:'#c83434'},{n:'فيروزي',c:'#0e8f8c'},{n:'وردي',c:'#c93a7f'},{n:'كحلي',c:'#2c3e91'}];
-const MAS=[{e:'🍎',n:'التفاحة'},{e:'🥕',n:'الجزرة'},{e:'🥦',n:'البروكلي'},{e:'🍌',n:'الموزة'},{e:'🍊',n:'البرتقالة'},{e:'💧',n:'قطرة الماء'},{e:'🥛',n:'الحليب'},{e:'❤️',n:'القلب السليم'},{e:'💪',n:'القوة'},{e:'🏃',n:'العدّاء'},{e:'🚴',n:'الدرّاج'},{e:'⚽',n:'الرياضة'},{e:'🦷',n:'الأسنان السليمة'},{e:'😴',n:'النوم الكافي'},{e:'🧠',n:'العقل السليم'},{e:'🩺',n:'الطبيب'}];
+const MAS=[];
 const DSTY=()=>[{c:0,m:-1},{c:1,m:-1}];
 function ci(t,st){st=st||(S&&S.sty)||DSTY();const g=x=>x&&PAL[x.c]?x.c:null;let c0=g(st[0]);if(c0==null)c0=0;if(!t)return c0;let c1=g(st[1]);if(c1==null)c1=1;if(c1===c0)c1=c0===1?0:1;return c1}
-const tc=t=>PAL[ci(t)].c,tm=t=>{const st=S&&S.sty;return st&&st[t]&&MAS[st[t].m]||null},TN=t=>{const m=tm(t);return (m?m.e+' ':'')+esc(S&&S.teams[t]||'')};
+const tc=t=>PAL[ci(t)].c,TN=t=>esc(S&&S.teams[t]||'');
 function teamColors(){const r=document.documentElement.style;r.setProperty('--A',tc(0));r.setProperty('--B',tc(1))}
-function picker(t,st,act,dis){st=st||{c:null,m:-1};return `<div class="pick"><span class="pl">لون الفريق (اختياري)</span><div class="sw">${PAL.map((p,i)=>`<button type="button" class="dot ${st.c===i?'on':''}" style="background:${p.c}" data-act="${act}" data-t="${t}" data-c="${i}" title="${p.n}" aria-label="اللون ${p.n}" ${i===dis?'disabled':''}></button>`).join('')}</div>
- <span class="pl">شخصية الفريق (اختياري)</span><div class="ms">${[-1].concat(MAS.map((x,i)=>i)).map(i=>`<button type="button" class="mas ${st.m===i?'on':''}" data-act="${act}" data-t="${t}" data-m="${i}" title="${i<0?'بدون شخصية':MAS[i].n}" aria-label="${i<0?'بدون شخصية':MAS[i].n}">${i<0?'بدون':MAS[i].e}</button>`).join('')}</div>${st.m>=0&&MAS[st.m]?`<p class="hint" style="margin:6px 0 0">الشخصية: ${MAS[st.m].e} ${MAS[st.m].n}</p>`:''}</div>`}
+function picker(t,st,act,dis){st=st||{c:null,m:-1};return `<div class="pick"><span class="pl">لون الفريق (اختياري)</span><div class="sw">${PAL.map((p,i)=>`<button type="button" class="dot ${st.c===i?'on':''}" style="background:${p.c}" data-act="${act}" data-t="${t}" data-c="${i}" title="${p.n}" aria-label="اللون ${p.n}" ${i===dis?'disabled':''}></button>`).join('')}</div></div>`}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const Q=id=>bank.find(q=>q.id===id);
 function buildOrder(shuf){const o={};for(const l of [1,2,3,4]){const ids=bank.filter(q=>q.lv==l).map(q=>q.id);o[l]=shuf&&l<4?shuffle(ids):ids}return o}
 function ids(l){const o=(S.order[l]||[]).filter(i=>{const q=Q(i);return q&&q.lv==l});for(const q of bank)if(q.lv==l&&!o.includes(q.id))o.push(q.id);S.order[l]=o;return o}
 const allIds=()=>[1,2,3].flatMap(ids);
 function fresh(teams,shuf,seats){return{screen:'teams',teams:teams||['الفريق الأول','الفريق الثاني'],seats:seats||[null,null],kick:[],sty:DSTY(),order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
-function save(){if(mirror())return;if(S&&S.cur&&!S.cur.paused&&S.cur.end)S.cur.left=Math.max(0,(S.cur.end-Date.now())/1000);store.set('hc-state-v1',S);broadcast()}
+function save(){if(mirror())return;if(S&&S.cur&&!S.cur.paused&&S.cur.end)S.cur.left=rem(S.cur);store.set('hc-state-v1',S);broadcast()}
 const done=()=>allIds().filter(i=>S.res[i]).length;
 const lvDone=l=>ids(l).every(i=>S.res[i]);
 function stats(t){const r={pts:0,ok:0,bad:0,to:0,n:0,lv:{1:{p:0,ok:0,n:0},2:{p:0,ok:0,n:0},3:{p:0,ok:0,n:0}}};
  for(const i of allIds()){const x=S.res[i],q=Q(i);if(!x||x.t!==t)continue;r.n++;r.lv[q.lv].n++;if(x.ok){r.ok++;r.pts+=x.pts;r.lv[q.lv].p+=x.pts;r.lv[q.lv].ok++}else{r.bad++;if(x.to)r.to++}}return r}
+const rem=c=>Math.min(c.total||1e9,Math.max(0,(c.end-Date.now())/1000));
 const pct=(a,b)=>b?Math.round(a*100/b):0;
 function winner(){const a=stats(0).pts,b=stats(1).pts;if(a!==b)return a>b?0:1;return S.tb&&S.tb.win!=null?S.tb.win:-1}
 
@@ -330,6 +338,7 @@ function noise(s,d,v,type,f1,f2,q){if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRat
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.01,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(fl).connect(g).connect(ac.destination);n.start(t,Math.random());n.stop(t+d+.05)}
 const SFX={
  tick:()=>tone(980,0,.06,'square',.08),
+ heart:f=>{const v=f?.5:.36;[[0,1],[.17,.7]].forEach(([d,k])=>{tone(120,d,.16,'sine',v*k,48);tone(240,d,.09,'sine',v*k*.35,90);noise(d,.08,v*k*.5,'lowpass',260)})},
  up:()=>{tone(440,0,.12);tone(440,.2,.12);tone(330,.4,.35)},
  open:()=>{noise(0,.45,.35,'bandpass',400,2500,2);tone(500,0,.3,'sine',.12,900)},
  chime:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.5,'sine',.15)),
@@ -350,6 +359,8 @@ function unlock(){if(unlocked)return;unlocked=true;try{if(navigator.audioSession
 }
 document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
 function snd(k){if(!cfg.sound)return;try{const a=au(k);a.muted=false;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>webSnd(k))}catch(e){webSnd(k)}}
+function beat(f){if(!cfg.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();SFX.heart(f);if(f)SFX.heart&&setTimeout(()=>SFX.heart(1),480)}catch(e){}
+ const d=$('#dial');if(d){d.classList.remove('hb');void d.offsetWidth;d.classList.add('hb')}}
 function webSnd(k){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();SFX[k]&&SFX[k]()}catch(e){}}
 function say(){}
 const announce=()=>say(`دور ${S.teams[done()%2]}. اختاروا رقم السؤال.`);
@@ -404,16 +415,16 @@ function sndIcon(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 
 function startTimer(sec){const c=S.cur;c.left=sec;c.total=sec;c.paused=false;run()}
 function run(){clearInterval(tick);const c=S.cur;c.end=Date.now()+c.left*1000;c.last=Math.ceil(c.left);
  tick=setInterval(()=>{const c=S.cur;if(!c||c.paused||!['ask','rescue'].includes(c.phase)){clearInterval(tick);return}
-  c.left=Math.max(0,(c.end-Date.now())/1000);drawDial();const s=Math.ceil(c.left);if(s!==c.last){c.last=s;if(s<=5&&s>0)snd('tick')}
+  c.left=rem(c);drawDial();const s=Math.ceil(c.left);if(s!==c.last){c.last=s;if(s<=10&&s>0&&c.left<c.total)beat(s<=5)}
   if(c.left<=0){clearInterval(tick);if(!mirror())timeUp()}},200)}
 function drawDial(){const c=S.cur,d=$('#dial');if(!c||!d)return;const f=c.total?c.left/c.total:0,s=Math.ceil(c.left);
  d.querySelector('.n').textContent=s;d.querySelector('circle.f').style.strokeDashoffset=(1-f)*301.6;d.classList.toggle('warn',s<=5);d.classList.toggle('pz',!!c.paused)}
-function pauseT(){const c=S.cur;if(!c||!['ask','rescue'].includes(c.phase))return;if(c.paused){c.paused=false;run()}else{c.left=Math.max(0,(c.end-Date.now())/1000);c.paused=true;clearInterval(tick)}save();render()}
+function pauseT(){const c=S.cur;if(!c||!['ask','rescue'].includes(c.phase))return;if(c.paused){c.paused=false;run()}else{c.left=rem(c);c.paused=true;clearInterval(tick)}save();render()}
 
 /* ---------- game flow ---------- */
-function openQ(id,tb){clearInterval(tick);const team=tb?S.tb.res.length%2:done()%2;S.cur={id,team,phase:'ask',sel:null,rescue:false,tb:!!tb};S.screen='q';startTimer(cfg.time);save();render();scrollTo(0,0)}
+function openQ(id,tb){clearInterval(tick);const team=tb?S.tb.res.length%2:done()%2;S.cur={id,team,phase:'ask',sel:null,rescue:false,tb:!!tb};S.screen='q';startTimer(cfg.time);S.cur.end+=2200;save();render();scrollTo(0,0)}
 function timeUp(){const c=S.cur;snd('up');if(c.phase==='ask'&&!c.tb&&!S.rescue[c.team]){c.phase='offer';save();render();say(`انتهى الوقت! هل تستخدمون فرصة الإنقاذ يا ${S.teams[c.team]}؟`)}else finish(null)}
-function useRescue(){const c=S.cur;if(!c||c.tb||S.rescue[c.team]||c.rescue)return;const left=c.phase==='ask'?(c.paused||!c.end?c.left||0:Math.max(0,(c.end-Date.now())/1000)):0;clearInterval(tick);S.rescue[c.team]=1;c.rescue=true;c.phase='rescue';startTimer(Math.ceil(left)+cfg.rtime);snd('chime');save();render();toast(`فرصة الإنقاذ مفعّلة: +${cfg.rtime} ثانية، ويمكن الاستعانة بأي مصدر`)}
+function useRescue(){const c=S.cur;if(!c||c.tb||S.rescue[c.team]||c.rescue)return;const left=c.phase==='ask'?(c.paused||!c.end?c.left||0:rem(c)):0;clearInterval(tick);S.rescue[c.team]=1;c.rescue=true;c.phase='rescue';startTimer(Math.ceil(left)+cfg.rtime);snd('chime');save();render();toast(`فرصة الإنقاذ مفعّلة: +${cfg.rtime} ثانية، ويمكن الاستعانة بأي مصدر`)}
 function finish(sel){clearInterval(tick);const c=S.cur,q=Q(c.id);const ok=sel!=null&&sel===q.a;c.sel=sel;c.phase='fb';
  if(c.tb){S.tb.res.push({t:c.team,ok,id:c.id})}else S.res[c.id]={t:c.team,ok,pts:ok?LV[q.lv].p:0,r:c.rescue,to:sel==null,sel};
  save();render();celebrate(ok,c,q)}
@@ -438,7 +449,7 @@ function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  <h1 class="vh">تحدّي الوعي الصحي</h1><p class="tagline">مسابقة ثقافية صحية إلكترونية تفاعلية</p>
  <p class="lead">تهدف إلى تعزيز الوعي الصحي، وتنمية الحصيلة المعرفية في مجالات الصحة العامة والتغذية السليمة ونمط الحياة الصحي، وتتدرج فيها الأسئلة من المستوى المبتدئ إلى المتوسط ثم المتقدم.</p>
  <div class="chips"><span class="chip">فريقان متنافسان</span><span class="chip">3 مستويات</span><span class="chip">${bank.filter(q=>q.lv<4).length} سؤالاً</span><span class="chip">${cfg.time} ثانية لكل سؤال</span><span class="chip">فرصة إنقاذ لكل فريق</span></div>
- <div class="row">${adm()?`<button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}`:`<button class="btn gold big" data-act="login">دخول المنظم</button><button class="btn teal big" data-act="join">دخول الفرق</button>`}</div>
+ <div class="row">${adm()&&orgOpen?`<button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}<button class="btn ghost big" data-act="orgback">رجوع</button>`:`<button class="btn gold big" data-act="login">دخول المنظم</button><button class="btn teal big" data-act="join">دخول الفرق</button>`}</div>
  ${!adm()&&room?`<p class="hint" style="margin:10px 0 0">${hostHere?(S&&S.screen==='teams'?'المنظم يسجّل الفرق الآن. إذا كنتم فريقاً فاضغطوا «دخول الفرق».':'المنظم متصل.'):'بانتظار دخول المنظم…'}</p>`:''}
  <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">طريقة التشغيل</button></div><p class="credit">إعداد: قسم الإرشاد والتوعية الطلابية</p></section>`}
 function vTeams(){const multi=!!(room&&roomOK);
@@ -478,7 +489,7 @@ function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return
   <p>${ok?(c.tb?`أحسنتم يا ${TN(c.team)}.`:`+${L.p} ${L.p===1?'نقطة':L.p===2?'نقطتان':'نقاط'} لـ ${TN(c.team)}${c.rescue?' (عبر فرصة الإنقاذ)':''}.`):'لا تُضاف نقاط ولا تُخصم.'} الإجابة الصحيحة: <b>${LET[q.a]}. ${esc(q.o[q.a])}</b></p></div>
   <button class="btn big" data-act="next">${c.tb?'متابعة':'السؤال التالي'}</button></div>`}
  if(!canAct(c.team)&&c.phase!=='fb')low=`<div class="ban wait"><div><h3>${c.phase==='offer'?'انتهى الوقت… بانتظار قرار '+TN(c.team)+' بشأن فرصة الإنقاذ':'يجيب الآن: '+TN(c.team)}</h3>${c.paused?'<span class="pill">المؤقت متوقف مؤقتاً</span>':''}</div></div>`;
- const side=`<div class="side"><div class="dial ${c.paused?'pz':''}" id="dial"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="f" cx="55" cy="55" r="48" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" style="stroke-dashoffset:${c.total?(1-c.left/c.total)*301.6:301.6}"/></svg><span class="n">${run?Math.ceil(c.left):0}</span><span class="s">ثانية</span></div>
+ const side=`<div class="side"><div class="dial ${c.paused?'pz':''}" id="dial"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="f" cx="55" cy="55" r="48" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" style="stroke-dashoffset:${c.total?(1-c.left/c.total)*301.6:301.6}"/></svg><span class="n">${run?Math.ceil(Math.min(c.left,c.total||c.left)):0}</span><span class="s">ثانية</span></div>
   ${c.tb?'':c.phase==='ask'&&!S.rescue[c.team]&&canAct(c.team)?`<button class="btn rescue" data-act="rescue" ${c.paused?'disabled':''}>🛟 استخدام فرصة الإنقاذ<small>+${cfg.rtime} ثانية · مرة واحدة فقط</small></button>`:`<div class="res ${S.rescue[c.team]&&!c.rescue?'used':''}">فرصة الإنقاذ: ${c.rescue?'قيد الاستخدام':S.rescue[c.team]?'مُستنفدة':'متاحة'}</div>`}</div>`;
  return `<div class="wrap"><div class="qtop ${lvCls(q.lv)}"><span class="qnum">${num}</span><span class="qlv">${c.tb?'سؤال فاصل · المستوى المتقدم':L.n+' · '+L.s+' · '+L.pw}</span><span class="turn" style="background:${col}">دور: ${TN(c.team)}</span>${c.phase==='rescue'?'<span class="pill">فرصة الإنقاذ مفعّلة — يُسمح بالاستعانة بأي مصدر</span>':''}</div>
  <div class="stage"><div><div class="qtext">${esc(q.q)}</div><div class="opts">${opts}</div>${low}</div>${side}</div>
@@ -512,7 +523,7 @@ function podium(w){const tie=w<0,first=tie?0:w,second=tie?1:1-w,COL=[tc(0),tc(1)
   <circle cx="${x}" cy="${b-128}" r="18" fill="${sk}"/><path d="M${x-18},${b-130} a18,18 0 0 1 36,0 q-18,-9 -36,0z" fill="#3a2a1e"/><circle cx="${x-6}" cy="${b-128}" r="2.2" fill="#222"/><circle cx="${x+6}" cy="${b-128}" r="2.2" fill="#222"/><path d="M${x-7},${b-120} q7,${win?7:3} 14,0" stroke="#7a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   ${win&&em?`<text x="${x}" y="${b-70}" font-size="22" text-anchor="middle">${em}</text>`:''}${win?crown(x,b-144)+(pose==='hold'?cup(x,b-230):''):`<circle cx="${x}" cy="${b-86}" r="9" fill="#d7dde2" stroke="#9aa5ad" stroke-width="2"/><text x="${x}" y="${b-82}" font-size="11" font-weight="900" text-anchor="middle" fill="#5d6b74">2</text>`}</g>`};
  const block=(t,x0,top,place,win)=>{const cx=x0+180,nm=S.teams[t]||'',fs=Math.max(18,Math.min(36,520/Math.max(8,nm.length)));
-  const ppl=[-95,0,95].map((dx,i)=>person(cx+dx,top,COL[t],win?(i===1?'hold':'up'):'clap',i,win,tm(t)&&tm(t).e)).join('');
+  const ppl=[-95,0,95].map((dx,i)=>person(cx+dx,top,COL[t],win?(i===1?'hold':'up'):'clap',i,win)).join('');
   return `${ppl}<rect x="${x0}" y="${top}" width="360" height="${560-top}" rx="14" fill="url(#${place===1?'gold':'silver'})"/><rect x="${x0}" y="${top}" width="360" height="14" rx="7" fill="${COL[t]}"/>
   <text x="${cx}" y="${top+(place===1?100:80)}" font-size="${place===1?92:72}" font-weight="900" text-anchor="middle" fill="${place===1?'#8a5a00':'#5d6b74'}">${place}</text>
   <text x="${cx}" y="${top+(place===1?160:128)}" font-size="${fs}" font-weight="900" text-anchor="middle" fill="#123">${TN(t)}</text>`};
@@ -544,6 +555,10 @@ function finishReveal(){RV.t.forEach(clearTimeout);RV.t=[];const rv=$('#rv');if(
  const q=$('#rvq');q.innerHTML=w<0?'<b>تعادل!</b><small>تقاسم الفريقان المجد بنتيجة متساوية</small>':`<small>الفريق الفائز هو</small><b>${TN(w)}</b>`;q.style.opacity=1;
  snd('crash');snd('cheer');fx('fireworks',5000);RV.t.push(setTimeout(()=>{snd('fireworks');confetti(3500)},2500));
  S.cel=true;save();RV.t.push(setTimeout(()=>{const b=$('#rvbtn');if(b)b.classList.add('show')},1600))}
+let annKey='';
+function turnBanner(){const c=S&&S.screen==='q'&&S.cur;if(!c||c.phase!=='ask'){if(!c)annKey='';return}const k=c.id+'|'+c.team+'|'+(c.tb?S.tb.res.length:'');if(k===annKey)return;annKey=k;
+ if(c.left<c.total-1.5)return;document.querySelectorAll('.ann').forEach(e=>e.remove());const el=document.createElement('div');el.className='ann';el.setAttribute('role','status');
+ el.innerHTML=`<div class="annc" style="--tc:${c.team?'var(--B)':'var(--A)'}"><span class="ank">${c.tb?'سؤال فاصل':'السؤال التالي'} موجّه إلى</span><b>${TN(c.team)}</b><span class="ank">${c.tb?'':(c.team?'الفريق الثاني':'الفريق الأول')}</span></div>`;document.body.appendChild(el);snd('up');setTimeout(()=>el.classList.add('out'),1750);setTimeout(()=>el.remove(),2250)}
 function render(){teamColors();const G=!adm();document.body.classList.toggle('mir',mirror());document.body.classList.toggle('guest',G);netChip();
  if(G&&(!S||['start','teams'].includes(S.screen))){stopReveal();const v=$('#jn'),val=v&&v.value,foc=v&&document.activeElement===v;$('#app').innerHTML=joinMode?vJoin():vStart();board();
   const n=$('#jn');if(n&&val!=null){n.value=val;if(foc)n.focus()}
@@ -551,7 +566,7 @@ function render(){teamColors();const G=!adm();document.body.classList.toggle('mi
  if(S&&S.screen==='final'&&!S.revealed){if($('#rv'))return;$('#app').innerHTML=vReveal();board();return startReveal()}
  stopReveal();if(!S){$('#app').innerHTML=vStart();board();return}
  const keep={},fo=document.activeElement&&document.activeElement.id;if(render.sc===S.screen)for(const k of ['t0','t1']){const e=$('#'+k);if(e)keep[k]=e.value}render.sc=S.screen;
- const v={start:vStart,teams:vTeams,levels:vLevels,pick:vPick,q:vQ,tbintro:vTbIntro,final:vFinal}[S.screen]||vStart;$('#app').innerHTML=v();board();
+ const v={start:vStart,teams:vTeams,levels:vLevels,pick:vPick,q:vQ,tbintro:vTbIntro,final:vFinal}[S.screen]||vStart;$('#app').innerHTML=v();board();turnBanner();
  for(const k in keep){const e=$('#'+k);if(e){e.value=keep[k];if(fo===k)e.focus()}}
  const tf=$('#tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();act('start',{names:[0,1].map(t=>{const i=$('#t'+t);return i?i.value.trim():''})})})}
 const tName=t=>t?'الفريق الثاني':'الفريق الأول';
@@ -599,9 +614,13 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'teams':act('teams',{l:+d.l,i:+d.i});break;
  case 'lv':act('lv',{l:+d.l,i:+d.i});break;
  case 'open':if(!S||!canAct(done()%2))break;document.querySelectorAll('.tile').forEach(t=>t.disabled=true);b.classList.add('flip');snd('open');setTimeout(()=>act('open',{id:d.id}),450);break;
- case 'login':loginView();break;
+ case 'login':if(adm()){orgOpen=true;render()}else loginView();break;
+ case 'orgback':orgOpen=false;render();break;
+ case 'asteam':closeM();setAdmin(false);joinMode=true;render();scrollTo(0,0);break;
  case 'logout':closeM();setAdmin(false);break;
- case 'join':joinMode=true;render();scrollTo(0,0);break;
+ case 'join':if(!room&&!NEEDPIN()){modal(`<h3>دخول الفرق</h3><p class="hint">دخول الفرق من أجهزتهم يعمل من رابط Google Apps Script. على هذا الجهاز وحده: اضغط «دخول المنظم» واكتب أسماء الفريقين.</p><div class="row"><button class="btn gold" data-act="close">حسناً</button></div>`,true);break}
+  if(amAdmin){modal(`<h3>دخول الفرق</h3><p class="hint">هذا الجهاز مسجّل كمنظم. هل تريد الخروج من وضع المنظم والدخول كفريق؟</p><div class="row"><button class="btn gold" data-act="asteam">نعم، الدخول كفريق</button><button class="btn ghost" data-act="close">إلغاء</button></div>`,true);break}
+  joinMode=true;render();scrollTo(0,0);break;
  case 'joinback':joinMode=false;setClaim(null);render();break;
  case 'jslot':jSlot=+d.t;render();break;
  case 'unjoin':setClaim(null);render();break;
@@ -694,7 +713,7 @@ function sendReq(a,p){const c=S&&S.cur;
 function handleReq(p){if(!isHost||p.sameTab||p.kind!=='viewer')return;const pr=p.presence||{},r=pr.req;if(!r||typeof r!=='object'||seenReq[p.peer]===r.n)return;seenReq[p.peer]=r.n;
  applyAct(String(r.a),r,String(pr.d||p.peer).slice(0,40),false,typeof pr.h==='number')}
 function snap(){if(!S||S.screen==='start')return{v:3,tm:null};const c=S.cur;let left=0;
- if(c&&['ask','rescue'].includes(c.phase))left=c.paused||!c.end?c.left||0:Math.max(0,(c.end-Date.now())/1000);
+ if(c&&['ask','rescue'].includes(c.phase))left=c.paused||!c.end?c.left||0:rem(c);
  const res={};for(const k in S.res){const r=S.res[k];res[k]=[r.t,r.ok?1:0,r.pts,r.r?1:0,r.to?1:0,r.sel==null?-1:r.sel]}
  const q=c?Q(c.id):null;
  return{v:3,sc:S.screen,tm:S.teams,sty:S.sty||DSTY(),sea:S.seats,kk:S.kick||[],o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,
@@ -733,7 +752,7 @@ function elect(){if(!room){setHost(true);return}if(!roomOK||!settled)return;
  const top=hs[0];if(top.me){const was=isHost;setHost(true);if(!was)pub();seatSync();return}
  setHost(false);follow(top.p)}
 /* roles */
-function setAdmin(v){amAdmin=v;store.set('hc-admin',v);joinMode=false;setClaim(null);
+function setAdmin(v){amAdmin=v;orgOpen=v;try{v?sessionStorage.setItem('hc-admin','1'):sessionStorage.removeItem('hc-admin')}catch(e){}joinMode=false;setClaim(null);
  if(v){claimT=Date.now();const st=store.get('hc-state-v1',null);if(!mirror()||!S)S=st;if(S&&S.screen!=='start'){S.last=S.screen;S.screen='start'}}
  else{claimT=0;if(room)S=null}
  try{if(room)room.presence({h:v?claimT:null,st:null,fx:null}).catch(()=>{})}catch(e){}

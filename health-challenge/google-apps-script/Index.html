@@ -227,6 +227,13 @@ table{font-size:14px}th,td{padding:8px 6px}.brow{grid-template-columns:minmax(0,
 @keyframes annIn{from{opacity:0}}@keyframes annOut{to{opacity:0;transform:scale(1.06)}}@keyframes annPop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
 .dial.hb{animation:hb .45s ease-out}@keyframes hb{0%{transform:scale(1)}18%{transform:scale(1.12)}36%{transform:scale(.98)}54%{transform:scale(1.07)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ann,.annc,.dial.hb{animation:none}}
+.foot{position:fixed;inset-inline:0;bottom:0;z-index:40;height:40px;overflow:hidden;background:linear-gradient(90deg,var(--teal),#13808a 50%,var(--teal));color:#fff;font-size:15.5px;box-shadow:0 -3px 0 var(--green);display:flex;align-items:center}
+.foot::before,.foot::after{content:"";position:absolute;top:0;bottom:0;width:60px;z-index:1;pointer-events:none}.foot::before{right:0;background:linear-gradient(270deg,var(--teal),transparent)}.foot::after{left:0;background:linear-gradient(90deg,var(--teal),transparent)}
+.tk{display:flex;width:max-content;animation:tick 38s linear infinite;will-change:transform}.foot:hover .tk{animation-play-state:paused}
+.tg{display:flex;align-items:center;flex:none}.ti{white-space:nowrap;padding:0 22px}.ti b{font-weight:800;color:#ffe08a}.ts{color:var(--gold);font-size:13px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.tk{animation-duration:120s}}
+body{padding-bottom:44px}@media (max-width:700px){.foot{height:36px;font-size:13.5px}.foot::before,.foot::after{width:30px}}
 </style>
 </head>
 <body>
@@ -242,6 +249,7 @@ table{font-size:14px}th,td{padding:8px 6px}.brow{grid-template-columns:minmax(0,
 <main id="app"><div class="wrap"><h1>تحدّي الوعي الصحي</h1><p class="lead">جارٍ تحميل المسابقة…</p></div></main>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <canvas id="fx"></canvas>
+<footer class="foot" role="contentinfo" aria-label="تصميم الأستاذة أحلام بنت علي الحمداني، مديرة مدرسة أم مالك الأنصارية للبنات. إعداد قسم الإرشاد والتوعية الطلابية"><div class="tk" aria-hidden="true"><div class="tg"><span class="ti">تصميم: <b>الأستاذة أحلام بنت علي الحمداني</b> – مديرة مدرسة أم مالك الأنصارية للبنات</span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">تصميم: <b>الأستاذة أحلام بنت علي الحمداني</b> – مديرة مدرسة أم مالك الأنصارية للبنات</span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span></div><div class="tg"><span class="ti">تصميم: <b>الأستاذة أحلام بنت علي الحمداني</b> – مديرة مدرسة أم مالك الأنصارية للبنات</span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">تصميم: <b>الأستاذة أحلام بنت علي الحمداني</b> – مديرة مدرسة أم مالك الأنصارية للبنات</span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span></div></div></footer>
 <script>
 /* Room adapter for Google Apps Script: same interface the game uses (presence / onPeers / onConnection), synced by polling sync(). */
 window.HC_ROOM=function(){if(!(window.google&&google.script&&google.script.run))return Promise.resolve(null);
@@ -475,7 +483,7 @@ function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  <div class="chips"><span class="chip">فريقان متنافسان</span><span class="chip">3 مستويات</span><span class="chip">${bank.filter(q=>q.lv<4).length} سؤالاً</span><span class="chip">${cfg.time} ثانية لكل سؤال</span><span class="chip">فرصة إنقاذ لكل فريق</span></div>
  <div class="row">${adm()&&orgOpen?`<button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}<button class="btn ghost big" data-act="orgback">رجوع</button>`:`<button class="btn gold big" data-act="login">دخول المنظم</button><button class="btn teal big" data-act="join">دخول الفرق</button>`}</div>
  ${!adm()&&room?`<p class="hint" style="margin:10px 0 0">${hostHere?(S&&S.screen==='teams'?'المنظم يسجّل الفرق الآن. إذا كنتم فريقاً فاضغطوا «دخول الفرق».':'المنظم متصل.'):'بانتظار دخول المنظم…'}</p>`:''}
- <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">طريقة التشغيل</button></div><p class="credit">إعداد: قسم الإرشاد والتوعية الطلابية</p></section>`}
+ <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">طريقة التشغيل</button></div></section>`}
 function vTeams(){const multi=!!(room&&roomOK);
  const card=t=>{const st=S.seats[t],lab=`<label for="t${t}">${tName(t)}</label>`;
   if(st)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${TN(t)}</b><span>✓ دخل من جهازه وهو جاهز</span></div><button class="btn ghost sm" type="button" data-act="kick" data-t="${t}">إزالة هذا التسجيل</button></div>`;
@@ -533,7 +541,7 @@ function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
  <div class="duo">${team(0)}${team(1)}</div>
  <div class="card"><h3>مقارنة أداء الفريقين حسب المستوى (النقاط)</h3><div class="legend"><span><i style="background:var(--A)"></i>${TN(0)}</span><span><i style="background:var(--B)"></i>${TN(1)}</span></div><div class="bars">${bars}</div></div>
  <div class="card" style="margin-top:18px"><h3>لوحة المؤشرات والإحصائيات</h3><div class="scroll"><table><thead><tr><th>المؤشر</th><th>${TN(0)}</th><th>${TN(1)}</th></tr></thead><tbody>${rows.map(r=>r[3]?`<tr><td>${r[0]}</td><td class="n" colspan="2">${r[1]}</td></tr>`:`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
- <p class="credit" style="text-align:center">إعداد: قسم الإرشاد والتوعية الطلابية</p>
+ 
  <p class="quote">${QUOTES[(A.pts+B.pts)%QUOTES.length]}</p>
  <div class="row" style="justify-content:center"><button class="btn ghost big" data-act="replay">إعادة عرض لحظة الفوز</button><button class="btn gold big" data-act="again">إعادة المسابقة بالفريقين نفسيهما</button><button class="btn ghost big" data-act="newask">مسابقة جديدة</button></div></div>`}
 /* podium: team figures; the winners wear crowns and lift the cup on place 1, the other team on place 2 */

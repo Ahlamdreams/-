@@ -165,7 +165,7 @@ textarea.inp{min-height:90px;font-size:16px}
 .rvq b{display:block;font-size:clamp(40px,calc(7vw / var(--z,1)),84px);line-height:1.1;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;text-shadow:0 0 40px rgba(255,210,90,.7)}
 .plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,calc(8vw / var(--z,1)),140px);width:100%;margin-top:clamp(50px,calc(12vh / var(--z,1)),130px)}
 .plate{position:relative;border-radius:24px;padding:clamp(16px,calc(3vw / var(--z,1)),30px) 14px;background:rgba(255,255,255,.06);border:3px solid rgba(255,255,255,.15);transition:transform .5s,opacity .4s,box-shadow .3s,background .3s,border-color .3s;opacity:.5}
-.plate.pA{--c:#5bb8f5}.plate.pB{--c:#ffa060}
+.plate.pA{--c:color-mix(in srgb,var(--A) 55%,#fff)}.plate.pB{--c:color-mix(in srgb,var(--B) 55%,#fff)}
 .plate .pn{font-size:clamp(24px,calc(4vw / var(--z,1)),46px);font-weight:900;color:var(--c);overflow-wrap:anywhere;line-height:1.2}
 .plate .pp{font-size:clamp(18px,calc(2.4vw / var(--z,1)),26px);font-weight:800;opacity:0;transition:opacity .6s .8s}
 .plate .crown{position:absolute;top:0;left:50%;width:clamp(80px,calc(12vw / var(--z,1)),140px);height:auto;transform:translate(-50%,-60%) scale(.3);opacity:0;border-radius:22px;background:#fff;padding:4px;transition:transform .7s cubic-bezier(.2,1.5,.4,1) .3s,opacity .4s .3s}
@@ -191,6 +191,9 @@ textarea.inp{min-height:90px;font-size:16px}
 
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}.slot{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:18px 20px;border-radius:18px;border:3px solid var(--line);background:var(--panel2);font:inherit;color:inherit;cursor:pointer;text-align:start}
 .slot b{font-size:22px}.slot span{color:var(--mut);font-weight:700}.slot.tA.on{border-color:var(--A);box-shadow:0 0 0 4px color-mix(in srgb,var(--A) 22%,transparent)}.slot.tB.on{border-color:var(--B);box-shadow:0 0 0 4px color-mix(in srgb,var(--B) 22%,transparent)}.slot:disabled{opacity:.5;cursor:not-allowed}
+.pick{margin-top:12px}.pl{display:block;font-size:14px;font-weight:800;color:var(--mut)}.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.dot{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}.dot.on{box-shadow:0 0 0 3px var(--ink);transform:scale(1.12)}.dot:disabled{opacity:.2;cursor:not-allowed}
+.ms{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mas{min-width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:25px;line-height:1;cursor:pointer;font-family:inherit;color:var(--ink)}.mas:first-child{font-size:14px;font-weight:800;padding:0 10px}.mas.on{border-color:var(--ink);background:color-mix(in srgb,var(--gold) 28%,var(--bg))}
 .btn.teal{background:var(--teal);color:#fff;border-color:var(--teal)}
 body.guest :is(.org,[data-act=admin],[data-act=lv],[data-act=end],[data-act=tbgo],[data-act=revealed],[data-act=replay],[data-act=again],[data-act=newask],[data-act=next],.rvskip,[data-act=levels],[data-act=teams],[data-act=endask],[data-act=pause]){display:none!important}
 .joined{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(88,168,50,.1);border:1px solid rgba(88,168,50,.35);margin:6px 0 10px}.joined b{font-size:22px}.joined span{color:var(--ok);font-weight:700}
@@ -296,12 +299,21 @@ const mirror=()=>!!(room&&!isHost);
 let amAdmin=!!store.get('hc-admin',false),joinMode=false,myClaim=null;try{myClaim=JSON.parse(sessionStorage.getItem('hc-claim')||'null');joinMode=!!myClaim}catch(e){}
 const NEEDPIN=()=>!!(window.google&&google.script&&google.script.run),adm=()=>amAdmin||(!room&&!NEEDPIN());
 const myTeam=()=>S&&S.seats?S.seats.indexOf(myId):-1,canAct=t=>adm()||myTeam()===t;
+/* optional team colour and health character */
+const PAL=[{n:'أزرق',c:'#1877b8'},{n:'برتقالي',c:'#e2661c'},{n:'أخضر',c:'#3f8a1f'},{n:'بنفسجي',c:'#7b4fc9'},{n:'أحمر',c:'#c83434'},{n:'فيروزي',c:'#0e8f8c'},{n:'وردي',c:'#c93a7f'},{n:'كحلي',c:'#2c3e91'}];
+const MAS=[{e:'🍎',n:'التفاحة'},{e:'🥕',n:'الجزرة'},{e:'🥦',n:'البروكلي'},{e:'🍌',n:'الموزة'},{e:'🍊',n:'البرتقالة'},{e:'💧',n:'قطرة الماء'},{e:'🥛',n:'الحليب'},{e:'❤️',n:'القلب السليم'},{e:'💪',n:'القوة'},{e:'🏃',n:'العدّاء'},{e:'🚴',n:'الدرّاج'},{e:'⚽',n:'الرياضة'},{e:'🦷',n:'الأسنان السليمة'},{e:'😴',n:'النوم الكافي'},{e:'🧠',n:'العقل السليم'},{e:'🩺',n:'الطبيب'}];
+const DSTY=()=>[{c:0,m:-1},{c:1,m:-1}];
+function ci(t,st){st=st||(S&&S.sty)||DSTY();const g=x=>x&&PAL[x.c]?x.c:null;let c0=g(st[0]);if(c0==null)c0=0;if(!t)return c0;let c1=g(st[1]);if(c1==null)c1=1;if(c1===c0)c1=c0===1?0:1;return c1}
+const tc=t=>PAL[ci(t)].c,tm=t=>{const st=S&&S.sty;return st&&st[t]&&MAS[st[t].m]||null},TN=t=>{const m=tm(t);return (m?m.e+' ':'')+esc(S&&S.teams[t]||'')};
+function teamColors(){const r=document.documentElement.style;r.setProperty('--A',tc(0));r.setProperty('--B',tc(1))}
+function picker(t,st,act,dis){st=st||{c:null,m:-1};return `<div class="pick"><span class="pl">لون الفريق (اختياري)</span><div class="sw">${PAL.map((p,i)=>`<button type="button" class="dot ${st.c===i?'on':''}" style="background:${p.c}" data-act="${act}" data-t="${t}" data-c="${i}" title="${p.n}" aria-label="اللون ${p.n}" ${i===dis?'disabled':''}></button>`).join('')}</div>
+ <span class="pl">شخصية الفريق (اختياري)</span><div class="ms">${[-1].concat(MAS.map((x,i)=>i)).map(i=>`<button type="button" class="mas ${st.m===i?'on':''}" data-act="${act}" data-t="${t}" data-m="${i}" title="${i<0?'بدون شخصية':MAS[i].n}" aria-label="${i<0?'بدون شخصية':MAS[i].n}">${i<0?'بدون':MAS[i].e}</button>`).join('')}</div>${st.m>=0&&MAS[st.m]?`<p class="hint" style="margin:6px 0 0">الشخصية: ${MAS[st.m].e} ${MAS[st.m].n}</p>`:''}</div>`}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const Q=id=>bank.find(q=>q.id===id);
 function buildOrder(shuf){const o={};for(const l of [1,2,3,4]){const ids=bank.filter(q=>q.lv==l).map(q=>q.id);o[l]=shuf&&l<4?shuffle(ids):ids}return o}
 function ids(l){const o=(S.order[l]||[]).filter(i=>{const q=Q(i);return q&&q.lv==l});for(const q of bank)if(q.lv==l&&!o.includes(q.id))o.push(q.id);S.order[l]=o;return o}
 const allIds=()=>[1,2,3].flatMap(ids);
-function fresh(teams,shuf,seats){return{screen:'teams',teams:teams||['الفريق الأول','الفريق الثاني'],seats:seats||[null,null],kick:[],order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
+function fresh(teams,shuf,seats){return{screen:'teams',teams:teams||['الفريق الأول','الفريق الثاني'],seats:seats||[null,null],kick:[],sty:DSTY(),order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
 function save(){if(mirror())return;if(S&&S.cur&&!S.cur.paused&&S.cur.end)S.cur.left=Math.max(0,(S.cur.end-Date.now())/1000);store.set('hc-state-v1',S);broadcast()}
 const done=()=>allIds().filter(i=>S.res[i]).length;
 const lvDone=l=>ids(l).every(i=>S.res[i]);
@@ -419,7 +431,7 @@ function tbNext(){const r=S.tb.res;S.cur=null;if(r.length%2===0){const a=r[r.len
 const lvCls=l=>'l'+Math.min(l,3);
 function board(){const show=S&&['levels','pick','q','tbintro'].includes(S.screen);if(!show)return $('#board').innerHTML='';
  const A=stats(0),B=stats(1),on=S.cur?S.cur.team:-1,tot=A.pts+B.pts;
- const pod=(t,s,k)=>`<div class="pod ${k} ${on===t?'on':''}"><div class="nm">${esc(S.teams[t])}</div><div class="pt">${s.pts}</div><div class="st"><span>صحيحة <i>${s.ok}</i></span><span>خاطئة <i>${s.bad}</i></span><span>الإنقاذ <i>${S.rescue[t]?'مستخدمة':'متبقية'}</i></span></div></div>`;
+ const pod=(t,s,k)=>`<div class="pod ${k} ${on===t?'on':''}"><div class="nm">${TN(t)}</div><div class="pt">${s.pts}</div><div class="st"><span>صحيحة <i>${s.ok}</i></span><span>خاطئة <i>${s.bad}</i></span><span>الإنقاذ <i>${S.rescue[t]?'مستخدمة':'متبقية'}</i></span></div></div>`;
  $('#board').innerHTML=`<div class="board">${pod(0,A,'A')}<div class="vs"><span>${tot?'مقارنة الأداء':'لوحة النتائج'}</span><div class="share"><span style="width:${tot?A.pts*100/tot:50}%;background:var(--A)"></span><span style="width:${tot?B.pts*100/tot:50}%;background:var(--B)"></span></div><span style="font-size:13px">${done()} / ${allIds().length} سؤالاً</span></div>${pod(1,B,'B')}</div>`}
 function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  return `<section class="splash"><svg class="leaf lf1" viewBox="0 0 200 200" aria-hidden="true"><path d="M14 186C14 84 84 14 190 14c0 104-72 172-176 172z" fill="#58a832" opacity=".16"/><path d="M14 186L156 48M70 130l-4-40M100 100l-4-44M70 130l40 2M100 100l42 0" stroke="#58a832" stroke-width="4" stroke-linecap="round" fill="none" opacity=".28"/></svg><svg class="leaf lf2" viewBox="0 0 200 200" aria-hidden="true"><path d="M14 186C14 84 84 14 190 14c0 104-72 172-176 172z" fill="#58a832" opacity=".16"/><path d="M14 186L156 48M70 130l-4-40M100 100l-4-44M70 130l40 2M100 100l42 0" stroke="#58a832" stroke-width="4" stroke-linecap="round" fill="none" opacity=".28"/></svg><div class="medal"><div class="disc"><img src="logo.jpeg" alt="شعار تحدّي الوعي الصحي: كأس وحاسوب وقلب نابض وأغذية صحية"></div></div>
@@ -431,8 +443,8 @@ function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">طريقة التشغيل</button></div><p class="credit">إعداد: قسم الإرشاد والتوعية الطلابية</p></section>`}
 function vTeams(){const multi=!!(room&&roomOK);
  const card=t=>{const st=S.seats[t],lab=`<label for="t${t}">${tName(t)}</label>`;
-  if(st)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${esc(S.teams[t])}</b><span>✓ دخل من جهازه وهو جاهز</span></div><button class="btn ghost sm" type="button" data-act="kick" data-t="${t}">إزالة هذا التسجيل</button></div>`;
-  return `<div class="card t${'AB'[t]}">${lab}<input class="inp" id="t${t}" maxlength="40" value="${esc(S.teams[t])}" required>${multi?'<p class="hint" style="margin:8px 0 0">اكتب الاسم، أو انتظر دخول الفريق من جهازه.</p>':''}</div>`};
+  if(st)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${TN(t)}</b><span>✓ دخل من جهازه وهو جاهز</span></div><button class="btn ghost sm" type="button" data-act="kick" data-t="${t}">إزالة هذا التسجيل</button></div>`;
+  return `<div class="card t${'AB'[t]}">${lab}<input class="inp" id="t${t}" maxlength="40" value="${esc(S.teams[t])}" required>${picker(t,S.sty[t],'sty',ci(1-t))}${multi?'<p class="hint" style="margin:8px 0 0">اكتب الاسم، أو انتظر دخول الفريق من جهازه.</p>':''}</div>`};
  const info=multi?`<div class="ban info"><div><h3>${others().length+1} ${others().length?'أجهزة متصلة الآن':'جهاز متصل الآن'}</h3><p>لتدخل الفرق من أجهزتها: أرسل لهم رابط المسابقة نفسه، فيضغط كل فريق «دخول الفرق» ويكتب اسمه، ويظهر هنا تلقائياً. وللعب على هذا الجهاز فقط: اكتب الاسمين بنفسك.</p></div></div>`:'';
  return `<div class="wrap"><h2>تسجيل دخول الفريقين</h2><p class="lead">أنت المنظم: بعد تسجيل الفريقين اضغط «ابدأ المسابقة». يختار الفريقان أرقام الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>${info}
  <form id="tf"><div class="teams">${card(0)}${card(1)}</div>
@@ -451,8 +463,8 @@ function vLevels(){const n=done(),N=allIds().length;let firstOpen=[1,2,3].find(l
  <div class="org"><button class="btn ghost sm" data-act="teams">تعديل أسماء الفرق</button>${n&&!all?'<button class="btn ghost sm" data-act="endask">إنهاء المسابقة الآن وعرض النتائج</button>':''}</div></div>`}
 function vPick(){const l=S.level||1,L=LV[l],li=ids(l),t=done()%2,col=t?'var(--B)':'var(--A)',off=allIds().indexOf(li[0]),left=li.filter(i=>!S.res[i]).length;
  const tiles=li.map((i,j)=>{const r=S.res[i];return `<button class="tile ${r?'used u'+'AB'[r.t]:''}" data-act="open" data-id="${i}" ${r||!canAct(t)?'disabled':''} aria-label="السؤال رقم ${off+j+1}${r?' — مُجاب':''}">${off+j+1}${r?`<small>${r.ok?'✓':'✗'}</small>`:''}</button>`}).join('');
- return `<div class="wrap ${lvCls(l)}"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="qlv">${L.n} · ${L.s} · ${L.pw} لكل إجابة صحيحة</span><h2 style="margin:10px 0 0">اختاروا رقم السؤال</h2></div><span class="turn bigturn" style="background:${col}">دور: ${esc(S.teams[t])}</span></div>
- ${myTeam()>=0?`<div class="ban ${canAct(t)?'gold':'wait'}" style="margin-top:14px"><h3>${canAct(t)?'دوركم الآن! اختاروا رقم السؤال':'دور الفريق المنافس… انتظروا'}</h3></div>`:''}<div class="tiles">${tiles}</div><p class="hint">كل رقم يُفتح مرة واحدة فقط ولا يُعاد لأي فريق. المتبقي في هذا المستوى: ${left} من ${li.length}. الرقم الملوّن بالأزرق أجاب عنه ${esc(S.teams[0])}، وبالبرتقالي ${esc(S.teams[1])}.</p>
+ return `<div class="wrap ${lvCls(l)}"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="qlv">${L.n} · ${L.s} · ${L.pw} لكل إجابة صحيحة</span><h2 style="margin:10px 0 0">اختاروا رقم السؤال</h2></div><span class="turn bigturn" style="background:${col}">دور: ${TN(t)}</span></div>
+ ${myTeam()>=0?`<div class="ban ${canAct(t)?'gold':'wait'}" style="margin-top:14px"><h3>${canAct(t)?'دوركم الآن! اختاروا رقم السؤال':'دور الفريق المنافس… انتظروا'}</h3></div>`:''}<div class="tiles">${tiles}</div><p class="hint">كل رقم يُفتح مرة واحدة فقط ولا يُعاد لأي فريق. المتبقي في هذا المستوى: ${left} من ${li.length}. الرقم الملوّن باللون ال${PAL[ci(0)].n} أجاب عنه ${TN(0)}، وباللون ال${PAL[ci(1)].n} أجاب عنه ${TN(1)}.</p>
  <div class="org"><button class="btn ghost sm" data-act="levels">شاشة المستويات</button></div></div>`}
 function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return vLevels()}
  const L=LV[q.lv],col=c.team?'var(--B)':'var(--A)',fb=c.phase==='fb',run=['ask','rescue'].includes(c.phase);
@@ -461,57 +473,57 @@ function vQ(){const c=S.cur,q=Q(c.id);if(!q){S.cur=null;S.screen='levels';return
   return `<button class="opt ${k}" data-act="pick" data-i="${i}" ${run&&!c.paused&&canAct(c.team)?'':'disabled'}><span class="lt">${LET[i]}</span><span>${esc(o)}</span></button>`}).join('');
  let low='';
  if(run)low=`<div class="act"><button class="btn gold big" data-act="confirm" ${c.sel==null||c.paused?'disabled':''}>تأكيد الإجابة</button>${c.paused?'<span class="pill">المؤقت متوقف مؤقتاً</span>':''}</div>`;
- if(c.phase==='offer')low=`<div class="ban gold"><div><h3>انتهى الوقت!</h3><p>هل يرغب <b>${esc(S.teams[c.team])}</b> في استخدام <b>فرصة الإنقاذ</b>؟ تُمنح مرة واحدة فقط طوال المسابقة: ${cfg.rtime} ثانية إضافية للإجابة عن السؤال نفسه من أي مصدر، وتُحتسب بنفس نقاط السؤال.</p></div><div class="row"><button class="btn gold" data-act="rescue">نعم، استخدم فرصة الإنقاذ</button><button class="btn ghost" data-act="decline">لا، أكمل</button></div></div>`;
+ if(c.phase==='offer')low=`<div class="ban gold"><div><h3>انتهى الوقت!</h3><p>هل يرغب <b>${TN(c.team)}</b> في استخدام <b>فرصة الإنقاذ</b>؟ تُمنح مرة واحدة فقط طوال المسابقة: ${cfg.rtime} ثانية إضافية للإجابة عن السؤال نفسه من أي مصدر، وتُحتسب بنفس نقاط السؤال.</p></div><div class="row"><button class="btn gold" data-act="rescue">نعم، استخدم فرصة الإنقاذ</button><button class="btn ghost" data-act="decline">لا، أكمل</button></div></div>`;
  if(fb){const ok=c.sel!=null&&c.sel===q.a;low=`<div class="ban ${ok?'ok':'bad'}"><div><h3>${ok?'إجابة صحيحة!':c.sel==null?'انتهى الوقت دون إجابة':'إجابة خاطئة'}</h3>
-  <p>${ok?(c.tb?`أحسنتم يا ${esc(S.teams[c.team])}.`:`+${L.p} ${L.p===1?'نقطة':L.p===2?'نقطتان':'نقاط'} لـ ${esc(S.teams[c.team])}${c.rescue?' (عبر فرصة الإنقاذ)':''}.`):'لا تُضاف نقاط ولا تُخصم.'} الإجابة الصحيحة: <b>${LET[q.a]}. ${esc(q.o[q.a])}</b></p></div>
+  <p>${ok?(c.tb?`أحسنتم يا ${TN(c.team)}.`:`+${L.p} ${L.p===1?'نقطة':L.p===2?'نقطتان':'نقاط'} لـ ${TN(c.team)}${c.rescue?' (عبر فرصة الإنقاذ)':''}.`):'لا تُضاف نقاط ولا تُخصم.'} الإجابة الصحيحة: <b>${LET[q.a]}. ${esc(q.o[q.a])}</b></p></div>
   <button class="btn big" data-act="next">${c.tb?'متابعة':'السؤال التالي'}</button></div>`}
- if(!canAct(c.team)&&c.phase!=='fb')low=`<div class="ban wait"><div><h3>${c.phase==='offer'?'انتهى الوقت… بانتظار قرار '+esc(S.teams[c.team])+' بشأن فرصة الإنقاذ':'يجيب الآن: '+esc(S.teams[c.team])}</h3>${c.paused?'<span class="pill">المؤقت متوقف مؤقتاً</span>':''}</div></div>`;
+ if(!canAct(c.team)&&c.phase!=='fb')low=`<div class="ban wait"><div><h3>${c.phase==='offer'?'انتهى الوقت… بانتظار قرار '+TN(c.team)+' بشأن فرصة الإنقاذ':'يجيب الآن: '+TN(c.team)}</h3>${c.paused?'<span class="pill">المؤقت متوقف مؤقتاً</span>':''}</div></div>`;
  const side=`<div class="side"><div class="dial ${c.paused?'pz':''}" id="dial"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="f" cx="55" cy="55" r="48" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" style="stroke-dashoffset:${c.total?(1-c.left/c.total)*301.6:301.6}"/></svg><span class="n">${run?Math.ceil(c.left):0}</span><span class="s">ثانية</span></div>
   ${c.tb?'':c.phase==='ask'&&!S.rescue[c.team]&&canAct(c.team)?`<button class="btn rescue" data-act="rescue" ${c.paused?'disabled':''}>🛟 استخدام فرصة الإنقاذ<small>+${cfg.rtime} ثانية · مرة واحدة فقط</small></button>`:`<div class="res ${S.rescue[c.team]&&!c.rescue?'used':''}">فرصة الإنقاذ: ${c.rescue?'قيد الاستخدام':S.rescue[c.team]?'مُستنفدة':'متاحة'}</div>`}</div>`;
- return `<div class="wrap"><div class="qtop ${lvCls(q.lv)}"><span class="qnum">${num}</span><span class="qlv">${c.tb?'سؤال فاصل · المستوى المتقدم':L.n+' · '+L.s+' · '+L.pw}</span><span class="turn" style="background:${col}">دور: ${esc(S.teams[c.team])}</span>${c.phase==='rescue'?'<span class="pill">فرصة الإنقاذ مفعّلة — يُسمح بالاستعانة بأي مصدر</span>':''}</div>
+ return `<div class="wrap"><div class="qtop ${lvCls(q.lv)}"><span class="qnum">${num}</span><span class="qlv">${c.tb?'سؤال فاصل · المستوى المتقدم':L.n+' · '+L.s+' · '+L.pw}</span><span class="turn" style="background:${col}">دور: ${TN(c.team)}</span>${c.phase==='rescue'?'<span class="pill">فرصة الإنقاذ مفعّلة — يُسمح بالاستعانة بأي مصدر</span>':''}</div>
  <div class="stage"><div><div class="qtext">${esc(q.q)}</div><div class="opts">${opts}</div>${low}</div>${side}</div>
  <div class="org"><span>أدوات المنظم:</span>${run?`<button class="btn ghost sm" data-act="pause">${c.paused?'استئناف المؤقت':'إيقاف المؤقت مؤقتاً'}</button>`:''}<span class="hint">اختصارات: 1–4 للاختيار، Enter للتأكيد، المسافة لإيقاف المؤقت</span></div></div>`}
 function vTbIntro(){return `<div class="wrap" style="text-align:center"><h1>تعادل!</h1><p class="lead" style="margin:0 auto 22px">تساوى الفريقان في النقاط، لذا يُطرح سؤال فاصل من المستوى المتقدم على كل فريق بالتناوب. يفوز الفريق الذي يجيب إجابة صحيحة بينما يخطئ منافسه في الجولة نفسها.</p><button class="btn gold big" data-act="tbgo">ابدأ السؤال الفاصل</button></div>`}
 function vFinal(){const A=stats(0),B=stats(1),w=winner(),SS=[A,B];
  if(!S.cel){S.cel=true;save();setTimeout(()=>{snd('cheer');snd('fanfare');fx('fireworks',4500);setTimeout(()=>{snd('fireworks');confetti(3500)},2600)},300)}
  const tbw=S.tb&&S.tb.win!=null&&S.tb.win>=0;
- const team=t=>{const s=SS[t];return `<div class="card t${'AB'[t]}"><h3 style="color:var(--${'AB'[t]})">${esc(S.teams[t])}${w===t?' <span class="pill">الفائز</span>':''}</h3><div class="big" style="color:var(--${'AB'[t]})">${s.pts} <span style="font-size:18px">نقطة</span></div>
+ const team=t=>{const s=SS[t];return `<div class="card t${'AB'[t]}"><h3 style="color:var(--${'AB'[t]})">${TN(t)}${w===t?' <span class="pill">الفائز</span>':''}</h3><div class="big" style="color:var(--${'AB'[t]})">${s.pts} <span style="font-size:18px">نقطة</span></div>
   <p style="margin:8px 0 6px">صحيحة ${s.ok} (<bdi>${pct(s.ok,s.n)}%</bdi>) · خاطئة ${s.bad} (<bdi>${pct(s.bad,s.n)}%</bdi>)</p><div class="share"><span style="width:${pct(s.ok,s.n)}%;background:var(--ok)"></span><span style="width:${s.n?pct(s.bad,s.n):0}%;background:var(--bad)"></span></div></div>`};
  const mx=Math.max(1,...[1,2,3].flatMap(l=>[A.lv[l].p,B.lv[l].p]));
  const bars=[1,2,3].map(l=>`<div class="brow"><b>${LV[l].n}<br><span class="hint">${LV[l].s}</span></b>${[0,1].map(t=>`<div class="bar" style="width:${SS[t].lv[l].p*100/mx}%;background:var(--${'AB'[t]})">${SS[t].lv[l].p}</div>`).join('')}</div>`).join('');
  const rows=[['إجمالي الأسئلة المنفذة',done(),'',true],['الأسئلة الموجهة للفريق',A.n,B.n],['الإجابات الصحيحة',A.ok,B.ok],['الإجابات الخاطئة (ومنها انتهاء الوقت)',`${A.bad} (منها ${A.to})`,`${B.bad} (منها ${B.to})`],['مجموع النقاط',A.pts,B.pts],['نسبة الإجابات الصحيحة',pct(A.ok,A.n)+'%',pct(B.ok,B.n)+'%'],['نسبة الإجابات الخاطئة',pct(A.bad,A.n)+'%',pct(B.bad,B.n)+'%'],
-  ...[1,2,3].map(l=>['الأداء في '+LV[l].n+' ('+LV[l].s+')',`${A.lv[l].ok} صحيحة من ${A.lv[l].n} · ${A.lv[l].p} نقطة`,`${B.lv[l].ok} صحيحة من ${B.lv[l].n} · ${B.lv[l].p} نقطة`]),['المحاولات الإضافية المستخدمة',S.rescue[0]+' من 1',S.rescue[1]+' من 1'],['الفريق الفائز وإجمالي نقاطه',w<0?'تعادل':esc(S.teams[w])+' — '+SS[w].pts+' نقطة'+(tbw?' (بالسؤال الفاصل)':''),'',true]];
+  ...[1,2,3].map(l=>['الأداء في '+LV[l].n+' ('+LV[l].s+')',`${A.lv[l].ok} صحيحة من ${A.lv[l].n} · ${A.lv[l].p} نقطة`,`${B.lv[l].ok} صحيحة من ${B.lv[l].n} · ${B.lv[l].p} نقطة`]),['المحاولات الإضافية المستخدمة',S.rescue[0]+' من 1',S.rescue[1]+' من 1'],['الفريق الفائز وإجمالي نقاطه',w<0?'تعادل':TN(w)+' — '+SS[w].pts+' نقطة'+(tbw?' (بالسؤال الفاصل)':''),'',true]];
  return `<div class="wrap"><div class="win">${podium(w)}<div class="hint" style="font-size:18px;font-weight:800">${w<0?'النتيجة النهائية':'الفريق الفائز'}</div>
- <div class="wn" style="color:${w<0?'var(--teal)':'var(--'+'AB'[w]+')'}">${w<0?'تعادل الفريقان':esc(S.teams[w])}</div><p class="lead" style="margin:0 auto">${w<0?'تقاسم الفريقان المجد بنتيجة متساوية.':`بمجموع ${SS[w].pts} نقطة${tbw?'، وحُسم الفوز بالسؤال الفاصل':''}. مبارك للفائزين، وشكراً للفريقين على المنافسة الرائعة!`}</p></div>
+ <div class="wn" style="color:${w<0?'var(--teal)':'var(--'+'AB'[w]+')'}">${w<0?'تعادل الفريقان':TN(w)}</div><p class="lead" style="margin:0 auto">${w<0?'تقاسم الفريقان المجد بنتيجة متساوية.':`بمجموع ${SS[w].pts} نقطة${tbw?'، وحُسم الفوز بالسؤال الفاصل':''}. مبارك للفائزين، وشكراً للفريقين على المنافسة الرائعة!`}</p></div>
  <div class="duo">${team(0)}${team(1)}</div>
- <div class="card"><h3>مقارنة أداء الفريقين حسب المستوى (النقاط)</h3><div class="legend"><span><i style="background:var(--A)"></i>${esc(S.teams[0])}</span><span><i style="background:var(--B)"></i>${esc(S.teams[1])}</span></div><div class="bars">${bars}</div></div>
- <div class="card" style="margin-top:18px"><h3>لوحة المؤشرات والإحصائيات</h3><div class="scroll"><table><thead><tr><th>المؤشر</th><th>${esc(S.teams[0])}</th><th>${esc(S.teams[1])}</th></tr></thead><tbody>${rows.map(r=>r[3]?`<tr><td>${r[0]}</td><td class="n" colspan="2">${r[1]}</td></tr>`:`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>مقارنة أداء الفريقين حسب المستوى (النقاط)</h3><div class="legend"><span><i style="background:var(--A)"></i>${TN(0)}</span><span><i style="background:var(--B)"></i>${TN(1)}</span></div><div class="bars">${bars}</div></div>
+ <div class="card" style="margin-top:18px"><h3>لوحة المؤشرات والإحصائيات</h3><div class="scroll"><table><thead><tr><th>المؤشر</th><th>${TN(0)}</th><th>${TN(1)}</th></tr></thead><tbody>${rows.map(r=>r[3]?`<tr><td>${r[0]}</td><td class="n" colspan="2">${r[1]}</td></tr>`:`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
  <p class="credit" style="text-align:center">إعداد: قسم الإرشاد والتوعية الطلابية</p>
  <p class="quote">${QUOTES[(A.pts+B.pts)%QUOTES.length]}</p>
  <div class="row" style="justify-content:center"><button class="btn ghost big" data-act="replay">إعادة عرض لحظة الفوز</button><button class="btn gold big" data-act="again">إعادة المسابقة بالفريقين نفسيهما</button><button class="btn ghost big" data-act="newask">مسابقة جديدة</button></div></div>`}
 /* podium: team figures; the winners wear crowns and lift the cup on place 1, the other team on place 2 */
-function podium(w){const tie=w<0,first=tie?0:w,second=tie?1:1-w,COL=['#1877b8','#e2661c'],SK=['#f1c27d','#e0ac69','#c68642'];
+function podium(w){const tie=w<0,first=tie?0:w,second=tie?1:1-w,COL=[tc(0),tc(1)],SK=['#f1c27d','#e0ac69','#c68642'];
  const crown=(x,y)=>`<g class="crn"><polygon points="${x-16},${y} ${x-16},${y-17} ${x-8},${y-8} ${x},${y-21} ${x+8},${y-8} ${x+16},${y-17} ${x+16},${y}" fill="#f6c22b" stroke="#b9830a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x}" cy="${y-6}" r="3" fill="#e2453c"/><circle cx="${x-10}" cy="${y-5}" r="2.3" fill="#2a9df4"/><circle cx="${x+10}" cy="${y-5}" r="2.3" fill="#2a9df4"/></g>`;
  const cup=(x,t)=>`<g class="cup"><path d="M${x-25},${t} h50 l-6,32 q-19,18 -38,0 z" fill="url(#gcup)" stroke="#a87405" stroke-width="2.5"/><path d="M${x-25},${t+6} q-18,2 -14,16 q4,10 16,8" fill="none" stroke="#d9a21a" stroke-width="5"/><path d="M${x+25},${t+6} q18,2 14,16 q-4,10 -16,8" fill="none" stroke="#d9a21a" stroke-width="5"/><rect x="${x-5}" y="${t+40}" width="10" height="12" fill="#d9a21a"/><rect x="${x-16}" y="${t+51}" width="32" height="8" rx="3" fill="#a87405"/><path d="M${x-6},${t+8} l4,10 l10,1 l-8,6 l3,10 l-9,-6 l-9,6 l3,-10 l-8,-6 l10,-1z" transform="translate(${6},0) scale(.9)" transform-origin="${x} ${t+18}" fill="#fff6c8"/></g>`;
- const person=(x,b,c,pose,i,win)=>{const sk=SK[i%3],arm=pose==='hold'?`M${x-16},${b-100} L${x-34},${b-140} L${x-13},${b-170} M${x+16},${b-100} L${x+34},${b-140} L${x+13},${b-170}`:pose==='up'?`M${x-16},${b-100} L${x-40},${b-152} M${x+16},${b-100} L${x+40},${b-152}`:`M${x-16},${b-100} L${x-5},${b-70} M${x+16},${b-100} L${x+5},${b-70}`;
+ const person=(x,b,c,pose,i,win,em)=>{const sk=SK[i%3],arm=pose==='hold'?`M${x-16},${b-100} L${x-34},${b-140} L${x-13},${b-170} M${x+16},${b-100} L${x+34},${b-140} L${x+13},${b-170}`:pose==='up'?`M${x-16},${b-100} L${x-40},${b-152} M${x+16},${b-100} L${x+40},${b-152}`:`M${x-16},${b-100} L${x-5},${b-70} M${x+16},${b-100} L${x+5},${b-70}`;
   const hands=pose==='hold'?[[x-12,b-171],[x+12,b-171]]:pose==='up'?[[x-41,b-154],[x+41,b-154]]:[[x-4,b-68],[x+4,b-68]];
   return `<g class="${win?'jump j'+i:'sway s'+i}"><rect x="${x-14}" y="${b-54}" width="12" height="54" rx="6" fill="#1d3b45"/><rect x="${x+2}" y="${b-54}" width="12" height="54" rx="6" fill="#1d3b45"/>
   <rect x="${x-20}" y="${b-110}" width="40" height="62" rx="15" fill="${c}"/><path d="${arm}" stroke="${c}" stroke-width="11" stroke-linecap="round" fill="none"/>${hands.map(h=>`<circle cx="${h[0]}" cy="${h[1]}" r="6.5" fill="${sk}"/>`).join('')}
   <circle cx="${x}" cy="${b-128}" r="18" fill="${sk}"/><path d="M${x-18},${b-130} a18,18 0 0 1 36,0 q-18,-9 -36,0z" fill="#3a2a1e"/><circle cx="${x-6}" cy="${b-128}" r="2.2" fill="#222"/><circle cx="${x+6}" cy="${b-128}" r="2.2" fill="#222"/><path d="M${x-7},${b-120} q7,${win?7:3} 14,0" stroke="#7a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  ${win?crown(x,b-144)+(pose==='hold'?cup(x,b-230):''):`<circle cx="${x}" cy="${b-86}" r="9" fill="#d7dde2" stroke="#9aa5ad" stroke-width="2"/><text x="${x}" y="${b-82}" font-size="11" font-weight="900" text-anchor="middle" fill="#5d6b74">2</text>`}</g>`};
+  ${win&&em?`<text x="${x}" y="${b-70}" font-size="22" text-anchor="middle">${em}</text>`:''}${win?crown(x,b-144)+(pose==='hold'?cup(x,b-230):''):`<circle cx="${x}" cy="${b-86}" r="9" fill="#d7dde2" stroke="#9aa5ad" stroke-width="2"/><text x="${x}" y="${b-82}" font-size="11" font-weight="900" text-anchor="middle" fill="#5d6b74">2</text>`}</g>`};
  const block=(t,x0,top,place,win)=>{const cx=x0+180,nm=S.teams[t]||'',fs=Math.max(18,Math.min(36,520/Math.max(8,nm.length)));
-  const ppl=[-95,0,95].map((dx,i)=>person(cx+dx,top,COL[t],win?(i===1?'hold':'up'):'clap',i,win)).join('');
+  const ppl=[-95,0,95].map((dx,i)=>person(cx+dx,top,COL[t],win?(i===1?'hold':'up'):'clap',i,win,tm(t)&&tm(t).e)).join('');
   return `${ppl}<rect x="${x0}" y="${top}" width="360" height="${560-top}" rx="14" fill="url(#${place===1?'gold':'silver'})"/><rect x="${x0}" y="${top}" width="360" height="14" rx="7" fill="${COL[t]}"/>
   <text x="${cx}" y="${top+(place===1?100:80)}" font-size="${place===1?92:72}" font-weight="900" text-anchor="middle" fill="${place===1?'#8a5a00':'#5d6b74'}">${place}</text>
-  <text x="${cx}" y="${top+(place===1?160:128)}" font-size="${fs}" font-weight="900" text-anchor="middle" fill="#123">${esc(nm)}</text>`};
+  <text x="${cx}" y="${top+(place===1?160:128)}" font-size="${fs}" font-weight="900" text-anchor="middle" fill="#123">${TN(t)}</text>`};
  const t1=tie?345:330,t2=tie?345:410;
- return `<svg class="podium" viewBox="0 0 900 560" role="img" aria-label="${tie?'تعادل الفريقان في المركز الأول':'المركز الأول: '+esc(S.teams[first])+'، المركز الثاني: '+esc(S.teams[second])}">
+ return `<svg class="podium" viewBox="0 0 900 560" role="img" aria-label="${tie?'تعادل الفريقان في المركز الأول':'المركز الأول: '+TN(first)+'، المركز الثاني: '+TN(second)}">
  <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#e3a514"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f6"/><stop offset="1" stop-color="#b9c3ca"/></linearGradient><linearGradient id="gcup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#f6c22b"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs>
  <g class="sparks">${[[120,60],[780,80],[450,30],[250,150],[650,170]].map(([x,y],i)=>`<path class="spk k${i}" d="M${x},${y-12} l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 l9,-3z" fill="#ffd54a"/>`).join('')}</g>
  ${block(second,40,t2,tie?1:2,tie)}${block(first,500,t1,1,true)}</svg>`}
 const RV={t:[],raf:0,target:null,ang:null};
 function vReveal(){return `<div class="reveal" id="rv"><div class="beam" id="beam"></div><div class="rvin"><p class="rvq" id="rvq">اللحظة الحاسمة…<br>من هو الفريق الفائز؟</p>
- <div class="podwrap" id="pod"></div><div class="plates">${[0,1].map(t=>`<div class="plate p${'AB'[t]}" id="pl${t}"><img src="logo.jpeg" alt="" class="crown"><div class="pn">${esc(S.teams[t])}</div><div class="pp">${stats(t).pts} نقطة</div></div>`).join('')}</div>
+ <div class="podwrap" id="pod"></div><div class="plates">${[0,1].map(t=>`<div class="plate p${'AB'[t]}" id="pl${t}"><img src="logo.jpeg" alt="" class="crown"><div class="pn">${TN(t)}</div><div class="pp">${stats(t).pts} نقطة</div></div>`).join('')}</div>
  <button class="btn gold big rvbtn" id="rvbtn" data-act="revealed">عرض النتائج التفصيلية</button></div><div class="cnt" id="cnt"></div><button class="btn ghost sm rvskip" data-act="rvskip">تخطي التشويق</button></div>`}
 function stopReveal(){RV.t.forEach(clearTimeout);RV.t=[];cancelAnimationFrame(RV.raf);RV.raf=0;RV.target=null}
 function startReveal(){stopReveal();const rv=$('#rv');if(!rv)return;const beam=$('#beam'),pl=[$('#pl0'),$('#pl1')];
@@ -529,13 +541,13 @@ function finishReveal(){RV.t.forEach(clearTimeout);RV.t=[];const rv=$('#rv');if(
  if(!RV.raf){const beam=$('#beam');let cur=0;const loop=()=>{cur+=((RV.target||0)-cur)*.09;beam.style.transform=`rotate(${cur}deg)`;RV.raf=requestAnimationFrame(loop)};RV.raf=requestAnimationFrame(loop)}
  $('#cnt').textContent='';rv.classList.add('done');RV.target=w<0?0:RV.ang(pl[w]);
  pl.forEach((p,i)=>{p.classList.remove('lit');p.classList.add(w<0||i===w?'pwin':'plose')});
- const q=$('#rvq');q.innerHTML=w<0?'<b>تعادل!</b><small>تقاسم الفريقان المجد بنتيجة متساوية</small>':`<small>الفريق الفائز هو</small><b>${esc(S.teams[w])}</b>`;q.style.opacity=1;
+ const q=$('#rvq');q.innerHTML=w<0?'<b>تعادل!</b><small>تقاسم الفريقان المجد بنتيجة متساوية</small>':`<small>الفريق الفائز هو</small><b>${TN(w)}</b>`;q.style.opacity=1;
  snd('crash');snd('cheer');fx('fireworks',5000);RV.t.push(setTimeout(()=>{snd('fireworks');confetti(3500)},2500));
  S.cel=true;save();RV.t.push(setTimeout(()=>{const b=$('#rvbtn');if(b)b.classList.add('show')},1600))}
-function render(){const G=!adm();document.body.classList.toggle('mir',mirror());document.body.classList.toggle('guest',G);netChip();
+function render(){teamColors();const G=!adm();document.body.classList.toggle('mir',mirror());document.body.classList.toggle('guest',G);netChip();
  if(G&&(!S||['start','teams'].includes(S.screen))){stopReveal();const v=$('#jn'),val=v&&v.value,foc=v&&document.activeElement===v;$('#app').innerHTML=joinMode?vJoin():vStart();board();
   const n=$('#jn');if(n&&val!=null){n.value=val;if(foc)n.focus()}
-  const jf=$('#jf');if(jf)jf.addEventListener('submit',e=>{e.preventDefault();const nm=$('#jn').value.replace(/\s+/g,' ').trim().slice(0,40);if(!nm)return;setClaim({t:jSlot,name:nm});render()});return}
+  const jf=$('#jf');if(jf)jf.addEventListener('submit',e=>{e.preventDefault();const nm=$('#jn').value.replace(/\s+/g,' ').trim().slice(0,40);if(!nm)return;setClaim({t:jSlot,name:nm,c:jSty.c,m:jSty.m});render()});return}
  if(S&&S.screen==='final'&&!S.revealed){if($('#rv'))return;$('#app').innerHTML=vReveal();board();return startReveal()}
  stopReveal();if(!S){$('#app').innerHTML=vStart();board();return}
  const keep={},fo=document.activeElement&&document.activeElement.id;if(render.sc===S.screen)for(const k of ['t0','t1']){const e=$('#'+k);if(e)keep[k]=e.value}render.sc=S.screen;
@@ -594,6 +606,8 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'jslot':jSlot=+d.t;render();break;
  case 'unjoin':setClaim(null);render();break;
  case 'kick':act('kick',{t:+d.t});break;
+ case 'sty':act('style',{t:+d.t,c:d.c!=null?+d.c:NaN,m:d.m!=null?+d.m:NaN});break;
+ case 'jsty':if(d.c!=null)jSty.c=+d.c;if(d.m!=null)jSty.m=+d.m;render();break;
  case 'fbclose':autoNext();break;
  case 'devices':devicesView();break;
  case 'stest':unlock();snd('cheer');break;
@@ -641,7 +655,9 @@ function applyAct(a,p,who,local,admin){const c=S&&S.cur,run=c&&['ask','rescue'].
  case 'resume':S.screen=S.cur?'q':['levels','pick','final','tbintro'].includes(S.last)?S.last:'levels';return go();
  case 'home':S.last=S.screen;S.screen='start';return go();
  case 'teams':S.screen='teams';go();return seatSync();
- case 'kick':{const t=+p.t,d=S.seats&&S.seats[t];if(S.screen!=='teams'||!d)return;S.kick=(S.kick||[]).concat(d);S.seats[t]=null;S.teams[t]=tName(t);return go()}
+ case 'kick':{const t=+p.t,d=S.seats&&S.seats[t];if(S.screen!=='teams'||!d)return;S.kick=(S.kick||[]).concat(d);S.seats[t]=null;S.teams[t]=tName(t);if(S.sty)S.sty[t]=DSTY()[t];return go()}
+ case 'style':{const t=+p.t;if(S.screen!=='teams'||!(t===0||t===1))return;if(!S.sty)S.sty=DSTY();const st=S.sty[t];
+  if(p.c>=0&&p.c<PAL.length&&+p.c!==ci(1-t))st.c=+p.c;if(p.m>=-1&&p.m<MAS.length)st.m=+p.m;save();return render()}
  case 'start':{if(S.screen!=='teams')return;const n=Array.isArray(p.names)?p.names:[];
   for(const t of [0,1])if(!S.seats[t]){const v=String(n[t]||'').replace(/\s+/g,' ').trim().slice(0,40);S.teams[t]=v||tName(t)}S.screen='levels';snd('fanfare');return go()}
  case 'lv':{const l=+p.l;if(!['levels','pick'].includes(S.screen)||![1,2,3].includes(l))return;S.level=l;S.screen='pick';go();return announce()}
@@ -658,22 +674,22 @@ function applyAct(a,p,who,local,admin){const c=S&&S.cur,run=c&&['ask','rescue'].
  case 'revealed':if(S.screen!=='final')return;stopReveal();S.revealed=true;return go();
  case 'replay':if(S.screen!=='final')return;S.revealed=false;S.cel=false;return go();
  case 'rvskip':if(S.screen==='final'&&!S.revealed)finishReveal();return;
- case 'again':S=fresh(S.teams,cfg.shuffle,S.seats);S.screen='levels';return go();
+ case 'again':{const sty=S.sty;S=fresh(S.teams,cfg.shuffle,S.seats);if(sty)S.sty=sty;S.screen='levels';return go()}
  case 'newgame':S=fresh(null,cfg.shuffle);go();return seatSync();
  }}
 /* teams register through their presence ({team:{t,name}}); the organizer's device seats them while on the teams screen */
 function seatSync(){if(!isHost||!room||!S||S.screen!=='teams')return;if(!S.seats)S.seats=[null,null];if(!S.kick)S.kick=[];let ch=false;const live={};
  for(const p of peersList){if(p.kind!=='viewer'||p.sameTab)continue;const pr=p.presence||{},d=String(pr.d||'').slice(0,40);if(!d||typeof pr.h==='number')continue;live[d]=pr.team&&typeof pr.team==='object'?pr.team:null}
- for(const t of [0,1]){const d=S.seats[t];if(d&&d in live&&(!live[d]||+live[d].t!==t)){S.seats[t]=null;S.teams[t]=tName(t);ch=true}}
+ if(!S.sty)S.sty=DSTY();for(const t of [0,1]){const d=S.seats[t];if(d&&d in live&&(!live[d]||+live[d].t!==t)){S.seats[t]=null;S.teams[t]=tName(t);S.sty[t]=DSTY()[t];ch=true}}
  const k0=S.kick.length;S.kick=S.kick.filter(d=>live[d]);if(S.kick.length!==k0)ch=true;
  for(const d in live){const tm=live[d];if(!tm||S.kick.includes(d))continue;const t=+tm.t,nm=String(tm.name||'').replace(/\s+/g,' ').trim().slice(0,40);
   if(!(t===0||t===1)||!nm||(S.seats.indexOf(d)>=0&&S.seats.indexOf(d)!==t))continue;
-  if(!S.seats[t]||S.seats[t]===d){if(S.seats[t]!==d||S.teams[t]!==nm){if(S.seats[t]!==d){toast(`دخل ${tName(t)} باسم «${nm}»`);snd('chime')}S.seats[t]=d;S.teams[t]=nm;ch=true}}}
+  if(!S.seats[t]||S.seats[t]===d){const c=+tm.c,m=+tm.m,st=S.sty[t],nc=c>=0&&c<PAL.length&&(!S.seats[1-t]||c!==ci(1-t))?c:st.c,nmz=m>=-1&&m<MAS.length?m:-1;if(st.c!==nc||st.m!==nmz){st.c=nc;st.m=nmz;ch=true}if(S.seats[t]!==d||S.teams[t]!==nm){if(S.seats[t]!==d){toast(`دخل ${tName(t)} باسم «${nm}»`);snd('chime')}S.seats[t]=d;S.teams[t]=nm;ch=true}}}
  if(ch){save();render()}}
 function sendReq(a,p){const c=S&&S.cur;
  if(!adm()){const t=a==='open'?(S?done()%2:-1):c?c.team:-1;if(t<0||myTeam()!==t)return toast('ليس دوركم الآن')}
  if(a==='pick'&&c&&['ask','rescue'].includes(c.phase)&&!c.paused){c.sel=+p.i;mirKey='';render()}
- const r={a};for(const k of ['t','id','l','i','names'])if(p[k]!=null&&!(typeof p[k]==='number'&&isNaN(p[k])))r[k]=p[k];if(a==='confirm'&&r.i==null&&c&&c.sel!=null)r.i=c.sel;r.n=Date.now()+Math.random();
+ const r={a};for(const k of ['t','id','l','i','names','c','m'])if(p[k]!=null&&!(typeof p[k]==='number'&&isNaN(p[k])))r[k]=p[k];if(a==='confirm'&&r.i==null&&c&&c.sel!=null)r.i=c.sel;r.n=Date.now()+Math.random();
  try{room.presence({req:r}).catch(()=>{})}catch(e){}}
 function handleReq(p){if(!isHost||p.sameTab||p.kind!=='viewer')return;const pr=p.presence||{},r=pr.req;if(!r||typeof r!=='object'||seenReq[p.peer]===r.n)return;seenReq[p.peer]=r.n;
  applyAct(String(r.a),r,String(pr.d||p.peer).slice(0,40),false,typeof pr.h==='number')}
@@ -681,7 +697,7 @@ function snap(){if(!S||S.screen==='start')return{v:3,tm:null};const c=S.cur;let 
  if(c&&['ask','rescue'].includes(c.phase))left=c.paused||!c.end?c.left||0:Math.max(0,(c.end-Date.now())/1000);
  const res={};for(const k in S.res){const r=S.res[k];res[k]=[r.t,r.ok?1:0,r.pts,r.r?1:0,r.to?1:0,r.sel==null?-1:r.sel]}
  const q=c?Q(c.id):null;
- return{v:3,sc:S.screen,tm:S.teams,sea:S.seats,kk:S.kick||[],o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,
+ return{v:3,sc:S.screen,tm:S.teams,sty:S.sty||DSTY(),sea:S.seats,kk:S.kick||[],o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,
   cur:c?{id:c.id,team:c.team,ph:c.phase,sel:c.sel,r:!!c.rescue,tb:!!c.tb,p:!!c.paused,left:Math.round(left*10)/10,total:c.total||cfg.time}:null,
   q:q?{id:q.id,lv:q.lv,q:q.q,o:q.o,a:c.phase==='fb'?q.a:-1}:null}}
 function pub(){if(!isHost||!room||!roomOK||!amAdmin)return;try{room.presence({h:claimT,d:myId,st:snap(),fx:fxD}).catch(()=>{})}catch(e){}}
@@ -693,10 +709,11 @@ function applySnap(d){if(!d||typeof d!=='object'||d.v!==3)return;
  bank=nb;cfg.rtime=+d.rt||cfg.rtime;
  const res={};for(const k in (d.res||{})){const r=d.res[k];res[k]={t:+r[0],ok:!!r[1],pts:+r[2],r:!!r[3],to:!!r[4],sel:r[5]<0?null:+r[5]}}
  const c=d.cur,sea=Array.isArray(d.sea)?[0,1].map(i=>d.sea[i]?String(d.sea[i]):null):[null,null],kk=Array.isArray(d.kk)?d.kk.map(String):[];
- S={screen:String(d.sc),teams:(d.tm||[]).map(String),seats:sea,kick:kk,order:d.o,res,rescue:d.rs||[0,0],level:+d.lv||1,tb:d.tb,revealed:!!d.rev,cel:!!d.cel,
+ const sty=Array.isArray(d.sty)?[0,1].map(i=>{const x=d.sty[i]||{};return{c:Number.isInteger(x.c)&&PAL[x.c]?x.c:i,m:Number.isInteger(x.m)&&MAS[x.m]?x.m:-1}}):DSTY();
+ S={screen:String(d.sc),teams:(d.tm||[]).map(String),sty,seats:sea,kick:kk,order:d.o,res,rescue:d.rs||[0,0],level:+d.lv||1,tb:d.tb,revealed:!!d.rev,cel:!!d.cel,
   cur:c?{id:String(c.id),team:+c.team,phase:String(c.ph),sel:c.sel==null?null:+c.sel,rescue:!!c.r,tb:!!c.tb,paused:!!c.p,left:+c.left||0,total:+c.total||cfg.time}:null};
  if(myClaim&&kk.includes(myId)){setClaim(null);toast('أزال المنظم تسجيلكم، يمكنكم التسجيل من جديد')}
- const key=JSON.stringify([d.sc,d.res,c&&[c.id,c.ph,c.sel,c.p,c.r],d.tm,sea,d.lv,d.rev,d.tb,d.rs]);
+ const key=JSON.stringify([d.sc,d.res,c&&[c.id,c.ph,c.sel,c.p,c.r],d.tm,sty,sea,d.lv,d.rev,d.tb,d.rs]);
  if(key!==mirKey){mirKey=key;if(!(S.screen==='q'&&S.cur&&S.cur.phase==='fb'))document.querySelectorAll('.fbo').forEach(e=>e.remove());render()}
  if(S.screen==='final'&&!S.revealed&&S.cel){const rv=$('#rv');if(rv&&!rv.classList.contains('done'))finishReveal()}
  clearInterval(tick);if(S.cur&&['ask','rescue'].includes(S.cur.phase)){if(S.cur.paused)drawDial();else run()}}
@@ -727,7 +744,7 @@ function loginView(){if(!NEEDPIN())return setAdmin(true);
  setTimeout(()=>{const i=$('#pin');i&&i.focus()},50);
  $('#pinf').addEventListener('submit',e=>{e.preventDefault();const v=$('#pin').value,bt=$('#pinf button[type=submit]');bt.disabled=true;
   google.script.run.withSuccessHandler(ok=>{bt.disabled=false;if(ok){closeM();setAdmin(true);toast('أهلاً بك، أنت المنظم الآن')}else{toast('كلمة المرور غير صحيحة');$('#pin').select()}}).withFailureHandler(()=>{bt.disabled=false;toast('تعذّر الاتصال، حاول مرة أخرى')}).checkPin(v)})}
-let jSlot=null;
+let jSlot=null,jSty={c:null,m:-1};
 function vJoin(){const seats=(S&&S.seats||[null,null]).slice(),cl=myClaim,nm=(S&&S.teams||[]).slice();
  for(const p of peersList){const pr=p.presence||{},tm=pr.team;if(p.sameTab||!tm||typeof tm!=='object'||![0,1].includes(+tm.t)||pr.d===myId)continue;if(!seats[+tm.t]){seats[+tm.t]=String(pr.d||p.peer);nm[+tm.t]=String(tm.name||'').slice(0,40)}}
  const head=`<div class="wrap" style="max-width:820px"><h2>دخول الفرق</h2>`;
@@ -740,9 +757,9 @@ function vJoin(){const seats=(S&&S.seats||[null,null]).slice(),cl=myClaim,nm=(S&
  if(jSlot==null||(seats[jSlot]&&seats[jSlot]!==myId))jSlot=[0,1].find(t=>!seats[t]);if(jSlot==null)jSlot=0;
  const slot=t=>{const tk=seats[t]&&seats[t]!==myId;return `<button class="slot t${'AB'[t]} ${jSlot===t?'on':''}" data-act="jslot" data-t="${t}" ${tk?'disabled':''}><b>${tName(t)}</b><span>${tk?'مسجّل: '+esc(nm[t]||''):'متاح'}</span></button>`};
  return head+`<p class="lead">اختاروا خانة فريقكم واكتبوا اسمه. تبدأ المسابقة عندما يضغط المنظم «ابدأ المسابقة».</p><div class="slots">${slot(0)}${slot(1)}</div>
- <form id="jf"><div class="fld"><span>اسم الفريق</span><input class="inp" id="jn" maxlength="40" required></div><div class="row"><button class="btn gold big" type="submit">دخول</button><button class="btn ghost" type="button" data-act="joinback">رجوع</button></div></form></div>`}
+ <form id="jf"><div class="fld"><span>اسم الفريق</span><input class="inp" id="jn" maxlength="40" required></div>${picker(jSlot,jSty,'jsty',(()=>{const o=1-jSlot,x=(S&&S.sty&&S.seats&&S.seats[o])?ci(o):null;return x})())}<div class="row"><button class="btn gold big" type="submit">دخول</button><button class="btn ghost" type="button" data-act="joinback">رجوع</button></div></form></div>`}
 function netChip(){const n=$('#net');if(!n)return;const k=others().length;if(!room||(!k&&isHost&&roomOK)){n.hidden=true;return}n.hidden=false;n.className='net'+(roomOK?' on':'');
- const t=myTeam();n.innerHTML=`<i></i>${!roomOK?'جارٍ إعادة الاتصال…':`${k+1} أجهزة متصلة · ${amAdmin?'جهاز المنظم':!hostHere?'بانتظار دخول المنظم':t>=0?'جهاز '+esc(S.teams[t]):myClaim?'جهاز فريق':'مشاهدة'}`}`}
+ const t=myTeam();n.innerHTML=`<i></i>${!roomOK?'جارٍ إعادة الاتصال…':`${k+1} أجهزة متصلة · ${amAdmin?'جهاز المنظم':!hostHere?'بانتظار دخول المنظم':t>=0?'جهاز '+TN(t):myClaim?'جهاز فريق':'مشاهدة'}`}`}
 function devicesView(){const k=others().length;
  modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">طريقة التشغيل</h2><button class="btn ghost sm" data-act="close">إغلاق</button></div>
  <p>حالة الاتصال: <b>${!room?'هذا الجهاز يعمل وحده':!roomOK?'جارٍ الاتصال…':k?`متصل مع ${k} ${k===1?'جهاز آخر':'أجهزة أخرى'}`:'متصل، ولا توجد أجهزة أخرى الآن'}</b></p>

@@ -3,11 +3,24 @@
  * يعرض صفحة المسابقة، ويربط الأجهزة المفتوحة على الرابط نفسه لتظهر الشاشة نفسها عليها.
  * لا يحفظ أي بيانات دائمة: الحالة المشتركة مؤقتة في ذاكرة Apps Script (CacheService).
  */
+// ===== كلمة مرور المنظم: غيّريها هنا قبل النشر =====
+var ADMIN_PIN = '1234';
+
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('تحدّي الوعي الصحي')
+  var names = ['Index', 'index', 'Index.html', 'index.html', 'page', 'Page'], out = null;
+  for (var i = 0; i < names.length && !out; i++) {
+    try { out = HtmlService.createHtmlOutputFromFile(names[i]); } catch (e) {}
+  }
+  if (!out) return HtmlService.createHtmlOutput('لم يتم العثور على ملف HTML. سمّي ملف المسابقة Index');
+  return out.setTitle('تحدّي الوعي الصحي')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** يتحقق من كلمة مرور المنظم على الخادم، فلا تظهر في الصفحة. */
+function checkPin(pin) {
+  Utilities.sleep(300);
+  return String(pin || '').trim() === String(ADMIN_PIN);
 }
 
 function clean_(v, n) { return String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, n) || 'main'; }

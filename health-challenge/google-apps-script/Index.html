@@ -181,6 +181,10 @@ textarea.inp{min-height:90px;font-size:16px}
 .net{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:14px;border:0;min-height:36px;white-space:nowrap}
 .net[hidden]{display:none}.net i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f2ae1c;margin-inline-end:6px}.net.on i{background:#7ee07e}
 
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}.slot{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:18px 20px;border-radius:18px;border:3px solid var(--line);background:var(--panel2);font:inherit;color:inherit;cursor:pointer;text-align:start}
+.slot b{font-size:22px}.slot span{color:var(--mut);font-weight:700}.slot.tA.on{border-color:var(--A);box-shadow:0 0 0 4px color-mix(in srgb,var(--A) 22%,transparent)}.slot.tB.on{border-color:var(--B);box-shadow:0 0 0 4px color-mix(in srgb,var(--B) 22%,transparent)}.slot:disabled{opacity:.5;cursor:not-allowed}
+.btn.teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+body.guest :is(.org,[data-act=admin],[data-act=lv],[data-act=end],[data-act=tbgo],[data-act=revealed],[data-act=replay],[data-act=again],[data-act=newask],[data-act=next],.rvskip,[data-act=levels],[data-act=teams],[data-act=endask],[data-act=pause]){display:none!important}
 .joined{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(88,168,50,.1);border:1px solid rgba(88,168,50,.35);margin:6px 0 10px}.joined b{font-size:22px}.joined span{color:var(--ok);font-weight:700}
 .card .btn{margin-top:10px}.ban.info{background:color-mix(in srgb,#3b82f6 10%,var(--bg));border:2px solid color-mix(in srgb,#3b82f6 45%,var(--bg))}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
@@ -304,13 +308,15 @@ let room=null,roomOK=false,settled=false,peersList=[],mirKey='',isHost=true,clai
 let myId='';try{myId=sessionStorage.getItem('hc-dev')||''}catch(e){}if(!myId){myId='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{sessionStorage.setItem('hc-dev',myId)}catch(e){}}
 const others=()=>peersList.filter(p=>!p.sameTab&&p.kind==='viewer'),linked=()=>!!(room&&roomOK&&others().length);
 const mirror=()=>!!(room&&!isHost);
-const myTeam=()=>S&&S.seats?S.seats.indexOf(myId):-1,seatOK=(t,who)=>!S||!S.seats||!S.seats[t]||S.seats[t]===who,canAct=t=>seatOK(t,myId);
+let amAdmin=!!store.get('hc-admin',false),joinMode=false,myClaim=null;try{myClaim=JSON.parse(sessionStorage.getItem('hc-claim')||'null');joinMode=!!myClaim}catch(e){}
+const NEEDPIN=()=>!!(window.google&&google.script&&google.script.run),adm=()=>amAdmin||(!room&&!NEEDPIN());
+const myTeam=()=>S&&S.seats?S.seats.indexOf(myId):-1,canAct=t=>adm()||myTeam()===t;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const Q=id=>bank.find(q=>q.id===id);
 function buildOrder(shuf){const o={};for(const l of [1,2,3,4]){const ids=bank.filter(q=>q.lv==l).map(q=>q.id);o[l]=shuf&&l<4?shuffle(ids):ids}return o}
 function ids(l){const o=(S.order[l]||[]).filter(i=>{const q=Q(i);return q&&q.lv==l});for(const q of bank)if(q.lv==l&&!o.includes(q.id))o.push(q.id);S.order[l]=o;return o}
 const allIds=()=>[1,2,3].flatMap(ids);
-function fresh(teams,shuf,seats){return{screen:'teams',teams:teams||['الفريق الأول','الفريق الثاني'],seats:seats||[null,null],order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
+function fresh(teams,shuf,seats){return{screen:'teams',teams:teams||['الفريق الأول','الفريق الثاني'],seats:seats||[null,null],kick:[],order:buildOrder(shuf),res:{},rescue:[0,0],cur:null,tb:null,cel:false}}
 function save(){if(mirror())return;if(S&&S.cur&&!S.cur.paused&&S.cur.end)S.cur.left=Math.max(0,(S.cur.end-Date.now())/1000);store.set('hc-state-v1',S);broadcast()}
 const done=()=>allIds().filter(i=>S.res[i]).length;
 const lvDone=l=>ids(l).every(i=>S.res[i]);
@@ -436,17 +442,17 @@ function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  <h1 class="vh">تحدّي الوعي الصحي</h1><p class="tagline">مسابقة ثقافية صحية إلكترونية تفاعلية</p>
  <p class="lead">تهدف إلى تعزيز الوعي الصحي، وتنمية الحصيلة المعرفية في مجالات الصحة العامة والتغذية السليمة ونمط الحياة الصحي، وتتدرج فيها الأسئلة من المستوى المبتدئ إلى المتوسط ثم المتقدم.</p>
  <div class="chips"><span class="chip">فريقان متنافسان</span><span class="chip">3 مستويات</span><span class="chip">${bank.filter(q=>q.lv<4).length} سؤالاً</span><span class="chip">${cfg.time} ثانية لكل سؤال</span><span class="chip">فرصة إنقاذ لكل فريق</span></div>
- <div class="row"><button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}</div>
- <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">التشغيل على عدة أجهزة</button></div><p class="credit">إعداد: قسم الإرشاد والتوعية الطلابية</p></section>`}
-function vTeams(){const multi=linked()||S.seats.some(Boolean),me=myTeam(),foreign=S.seats.some(x=>x&&x!==myId);
+ <div class="row">${adm()?`<button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}`:`<button class="btn gold big" data-act="login">دخول المنظم</button><button class="btn teal big" data-act="join">دخول الفرق</button>`}</div>
+ ${!adm()&&room?`<p class="hint" style="margin:10px 0 0">${hostHere?(S&&S.screen==='teams'?'المنظم يسجّل الفرق الآن. إذا كنتم فريقاً فاضغطوا «دخول الفرق».':'المنظم متصل.'):'بانتظار دخول المنظم…'}</p>`:''}
+ <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">طريقة التشغيل</button></div><p class="credit">إعداد: قسم الإرشاد والتوعية الطلابية</p></section>`}
+function vTeams(){const multi=!!(room&&roomOK);
  const card=t=>{const st=S.seats[t],lab=`<label for="t${t}">${tName(t)}</label>`;
-  if(st&&st!==myId)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${esc(S.teams[t])}</b><span>✓ دخل من جهازه وهو جاهز</span></div></div>`;
-  if(st===myId)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${esc(S.teams[t])}</b><span>هذا جهازكم ✓ بانتظار الفريق الآخر…</span></div><button class="btn ghost sm" type="button" data-act="unclaim" data-t="${t}">تعديل الاسم</button></div>`;
-  return `<div class="card t${'AB'[t]}">${lab}<input class="inp" id="t${t}" maxlength="40" value="${esc(S.teams[t])}" required>${multi&&me<0?`<button class="btn gold" type="button" data-act="claim" data-t="${t}">تسجيل الدخول من هذا الجهاز</button>`:''}</div>`};
- const info=multi?`<div class="ban info"><div><h3>${others().length+1} أجهزة متصلة الآن — كل ما يظهر هنا يظهر على جميع الأجهزة</h3><p>اكتبوا الاسمين واضغطوا زر البدء من أي جهاز، فتبدأ المسابقة على كل الأجهزة معاً ويمكن اللعب من أيٍّ منها. وإذا أراد كل فريق أن يجيب من جهازه فقط، يكتب اسمه ويضغط «تسجيل الدخول من هذا الجهاز»، وتبدأ المسابقة عند دخول الفريقين.</p></div></div>`:'';
- return `<div class="wrap"><h2>تسجيل دخول الفريقين</h2><p class="lead">يكتب كل فريق اسمه، ويمكن تعديل الاسمين قبل بدء التحدي. يختار الفريقان أرقام الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>${info}
+  if(st)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${esc(S.teams[t])}</b><span>✓ دخل من جهازه وهو جاهز</span></div><button class="btn ghost sm" type="button" data-act="kick" data-t="${t}">إزالة هذا التسجيل</button></div>`;
+  return `<div class="card t${'AB'[t]}">${lab}<input class="inp" id="t${t}" maxlength="40" value="${esc(S.teams[t])}" required>${multi?'<p class="hint" style="margin:8px 0 0">اكتب الاسم، أو انتظر دخول الفريق من جهازه.</p>':''}</div>`};
+ const info=multi?`<div class="ban info"><div><h3>${others().length+1} ${others().length?'أجهزة متصلة الآن':'جهاز متصل الآن'}</h3><p>لتدخل الفرق من أجهزتها: أرسل لهم رابط المسابقة نفسه، فيضغط كل فريق «دخول الفرق» ويكتب اسمه، ويظهر هنا تلقائياً. وللعب على هذا الجهاز فقط: اكتب الاسمين بنفسك.</p></div></div>`:'';
+ return `<div class="wrap"><h2>تسجيل دخول الفريقين</h2><p class="lead">أنت المنظم: بعد تسجيل الفريقين اضغط «ابدأ المسابقة». يختار الفريقان أرقام الأسئلة بالتناوب، ويبدأ الفريق الأول.</p>${info}
  <form id="tf"><div class="teams">${card(0)}${card(1)}</div>
- <div class="row">${foreign?'':`<button class="btn gold big" type="submit">${multi?'ابدأ المسابقة على كل الأجهزة':'تسجيل الدخول وبدء التحدي'}</button>`}<button class="btn ghost" type="button" data-act="home">رجوع</button></div></form></div>`}
+ <div class="row"><button class="btn gold big" type="submit">ابدأ المسابقة</button><button class="btn ghost" type="button" data-act="home">رجوع</button></div></form></div>`}
 function vLevels(){const n=done(),N=allIds().length;let firstOpen=[1,2,3].find(l=>!lvDone(l));const all=!firstOpen;
  const cards=[1,2,3].map(l=>{const L=LV[l],li=ids(l),d=li.filter(i=>S.res[i]).length,lock=l>1&&!lvDone(l-1),cmp=d===li.length&&li.length;
   return `<div class="lv ${lvCls(l)} ${l===firstOpen?'cur':''}"><div class="row" style="justify-content:space-between"><span class="num">${l}</span><span class="tag">${L.s} · ${L.d}</span></div>
@@ -522,7 +528,10 @@ function finishReveal(){RV.t.forEach(clearTimeout);RV.t=[];const rv=$('#rv');if(
  const q=$('#rvq');q.innerHTML=w<0?'<b>تعادل!</b><small>تقاسم الفريقان المجد بنتيجة متساوية</small>':`<small>الفريق الفائز هو</small><b>${esc(S.teams[w])}</b>`;q.style.opacity=1;
  snd('crash');snd('cheer');fx('fireworks',5000);RV.t.push(setTimeout(()=>{snd('fireworks');confetti(3500)},2500));
  S.cel=true;save();RV.t.push(setTimeout(()=>{const b=$('#rvbtn');if(b)b.classList.add('show')},1600))}
-function render(){document.body.classList.toggle('mir',mirror());netChip();
+function render(){const G=!adm();document.body.classList.toggle('mir',mirror());document.body.classList.toggle('guest',G);netChip();
+ if(G&&(!S||['start','teams'].includes(S.screen))){stopReveal();const v=$('#jn'),val=v&&v.value,foc=v&&document.activeElement===v;$('#app').innerHTML=joinMode?vJoin():vStart();board();
+  const n=$('#jn');if(n&&val!=null){n.value=val;if(foc)n.focus()}
+  const jf=$('#jf');if(jf)jf.addEventListener('submit',e=>{e.preventDefault();const nm=$('#jn').value.replace(/\s+/g,' ').trim().slice(0,40);if(!nm)return;setClaim({t:jSlot,name:nm});render()});return}
  if(S&&S.screen==='final'&&!S.revealed){if($('#rv'))return;$('#app').innerHTML=vReveal();board();return startReveal()}
  stopReveal();if(!S){$('#app').innerHTML=vStart();board();return}
  const keep={},fo=document.activeElement&&document.activeElement.id;if(render.sc===S.screen)for(const k of ['t0','t1']){const e=$('#'+k);if(e)keep[k]=e.value}render.sc=S.screen;
@@ -561,7 +570,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){autoNext();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
- if(mirror()&&['admin','tab','alv','eadd','eedit','ecancel','edel','copy','import','resetbank','restartask'].includes(a))return toast('هذا الإجراء من الجهاز الرئيسي');
+ if((mirror()||!adm())&&['admin','tab','alv','eadd','eedit','ecancel','edel','copy','import','resetbank','restartask'].includes(a))return toast('هذا الإجراء من الجهاز الرئيسي');
  switch(a){
  case 'sound':cfg.sound=!cfg.sound;store.set('hc-cfg-v1',cfg);sndIcon();if(cfg.sound)snd('chime');break;
  case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))}catch(err){toast('ملء الشاشة غير متاح هنا')}break;
@@ -574,8 +583,13 @@ document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!
  case 'teams':act('teams',{l:+d.l,i:+d.i});break;
  case 'lv':act('lv',{l:+d.l,i:+d.i});break;
  case 'open':if(!S||!canAct(done()%2))break;document.querySelectorAll('.tile').forEach(t=>t.disabled=true);b.classList.add('flip');snd('open');setTimeout(()=>act('open',{id:d.id}),450);break;
- case 'claim':{const t=+d.t,i=$('#t'+t),nm=i&&i.value.trim();if(!nm){toast('اكتبوا اسم الفريق أولاً');i&&i.focus();break}act('claim',{t,name:nm});break}
- case 'unclaim':act('unclaim',{t:+d.t});break;
+ case 'login':loginView();break;
+ case 'logout':closeM();setAdmin(false);break;
+ case 'join':joinMode=true;render();scrollTo(0,0);break;
+ case 'joinback':joinMode=false;setClaim(null);render();break;
+ case 'jslot':jSlot=+d.t;render();break;
+ case 'unjoin':setClaim(null);render();break;
+ case 'kick':act('kick',{t:+d.t});break;
  case 'fbclose':autoNext();break;
  case 'devices':devicesView();break;
  case 'stest':unlock();snd('cheer');break;
@@ -612,30 +626,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
  if(['ask','rescue'].includes(c.phase)){const m='1234١٢٣٤'.indexOf(e.key);if(!canAct(c.team)&&e.key!==' ')return;if(m>=0&&!c.paused)act('pick',{i:m%4});else if(e.key==='Enter'&&c.sel!=null&&!c.paused){e.preventDefault();act('confirm',{i:c.sel})}else if(e.key===' '&&!mirror()){e.preventDefault();act('pause')}}
  else if(c.phase==='fb'&&e.key==='Enter'&&!mirror()){e.preventDefault();nextQ()}});
 addEventListener('pagehide',save);
-/* ---------- multi-device: automatic. One device = normal play; more devices = one main device keeps the game, the others mirror it ---------- */
-function act(a,p){p=p||{};if(mirror())return sendReq(a,p);applyAct(a,p,myId,true)}
-function applyAct(a,p,who,local){const c=S&&S.cur,mt=S&&S.seats?S.seats.indexOf(who):-1,run=c&&['ask','rescue'].includes(c.phase)&&!c.paused,go=()=>{save();render();if(local)scrollTo(0,0)};
- if(!S&&a!=='new')return;
+/* ---------- devices: one organizer (admin) controls; teams join from their own devices; everyone else watches ---------- */
+const TEAM_ACTS=['open','pick','confirm','rescue','decline'];
+function act(a,p){p=p||{};if(!adm()&&!TEAM_ACTS.includes(a))return toast('التحكم في المسابقة من جهاز المنظم');if(mirror())return sendReq(a,p);applyAct(a,p,myId,true,true)}
+function applyAct(a,p,who,local,admin){const c=S&&S.cur,run=c&&['ask','rescue'].includes(c.phase)&&!c.paused,go=()=>{save();render();if(local)scrollTo(0,0)};
+ const may=t=>admin||!!(S&&S.seats&&S.seats[t]===who);
+ if(!admin&&!TEAM_ACTS.includes(a))return;if(!S&&a!=='new')return;
  switch(a){
- case 'new':if(S&&S.screen!=='start')return;if(S&&(done()>0||S.cur)&&S.last!=='final')return applyAct('resume',{},who,local);S=fresh(S?S.teams:null,false);return go();
+ case 'new':if(S&&S.screen!=='start')return;if(S&&(done()>0||S.cur)&&S.last!=='final')return applyAct('resume',{},who,local,admin);S=fresh(S?S.teams:null,false);return go();
  case 'resume':S.screen=S.cur?'q':['levels','pick','final','tbintro'].includes(S.last)?S.last:'levels';return go();
  case 'home':S.last=S.screen;S.screen='start';return go();
- case 'teams':S.screen='teams';return go();
- case 'claim':{const t=+p.t,nm=String(p.name||'').replace(/\s+/g,' ').trim().slice(0,40);if(S.screen!=='teams'||!(t===0||t===1)||!nm)return;
-  if(S.seats[t]&&S.seats[t]!==who)return local&&toast('سجّل فريق آخر في هذه الخانة');if(mt>=0&&mt!==t)return;
-  S.teams[t]=nm;S.seats[t]=who;if(!local)toast(`دخل ${tName(t)} باسم «${nm}»`);
-  if(S.seats[0]&&S.seats[1]){S.screen='levels';snd('fanfare')}return go()}
- case 'unclaim':{const t=+p.t;if(S.screen==='teams'&&S.seats[t]===who){S.seats[t]=null;save();render()}return}
- case 'start':{if(S.screen!=='teams'||S.seats.some(x=>x&&x!==who))return;const n=Array.isArray(p.names)?p.names:[];
-  for(const t of [0,1])if(!S.seats[t]){const v=String(n[t]||'').replace(/\s+/g,' ').trim().slice(0,40);S.teams[t]=v||tName(t)}S.screen='levels';return go()}
+ case 'teams':S.screen='teams';go();return seatSync();
+ case 'kick':{const t=+p.t,d=S.seats&&S.seats[t];if(S.screen!=='teams'||!d)return;S.kick=(S.kick||[]).concat(d);S.seats[t]=null;S.teams[t]=tName(t);return go()}
+ case 'start':{if(S.screen!=='teams')return;const n=Array.isArray(p.names)?p.names:[];
+  for(const t of [0,1])if(!S.seats[t]){const v=String(n[t]||'').replace(/\s+/g,' ').trim().slice(0,40);S.teams[t]=v||tName(t)}S.screen='levels';snd('fanfare');return go()}
  case 'lv':{const l=+p.l;if(!['levels','pick'].includes(S.screen)||![1,2,3].includes(l))return;S.level=l;S.screen='pick';go();return announce()}
- case 'open':{const q=Q(String(p.id));if(S.screen!=='pick'||!q||q.lv!==(S.level||1)||S.res[q.id]||!seatOK(done()%2,who))return;if(!local)snd('open');return openQ(q.id)}
- case 'pick':{const i=+p.i;if(run&&i>=0&&i<4&&seatOK(c.team,who)){c.sel=i;save();render()}return}
- case 'confirm':{const i=p.i>=0&&p.i<4?+p.i:c&&c.sel;if(run&&i!=null&&i>=0&&i<4&&seatOK(c.team,who))finish(i);return}
- case 'rescue':if(c&&c.phase==='offer'&&seatOK(c.team,who))useRescue();return;
- case 'decline':if(c&&c.phase==='offer'&&seatOK(c.team,who))finish(null);return;
+ case 'open':{const q=Q(String(p.id));if(S.screen!=='pick'||!q||q.lv!==(S.level||1)||S.res[q.id]||!may(done()%2))return;if(!local)snd('open');return openQ(q.id)}
+ case 'pick':{const i=+p.i;if(run&&i>=0&&i<4&&may(c.team)){c.sel=i;save();render()}return}
+ case 'confirm':{const i=p.i>=0&&p.i<4?+p.i:c&&c.sel;if(run&&i!=null&&i>=0&&i<4&&may(c.team))finish(i);return}
+ case 'rescue':if(c&&c.phase==='offer'&&may(c.team))useRescue();return;
+ case 'decline':if(c&&c.phase==='offer'&&may(c.team))finish(null);return;
  case 'next':if(c&&c.phase==='fb'&&S.screen==='q'){document.querySelectorAll('.fbo').forEach(e=>e.remove());nextQ()}return;
- case 'pause':if(c&&(mt<0||mt===c.team))pauseT();return;
+ case 'pause':if(c)pauseT();return;
  case 'end':if(S.screen!=='final')endGame();return;
  case 'tbgo':if(S.screen==='tbintro')openQ(ids(4)[0],true);return;
  case 'levels':clearInterval(tick);if(S.cur&&!S.res[S.cur.id])return;S.cur=null;S.screen='levels';return go();
@@ -643,34 +655,44 @@ function applyAct(a,p,who,local){const c=S&&S.cur,mt=S&&S.seats?S.seats.indexOf(
  case 'replay':if(S.screen!=='final')return;S.revealed=false;S.cel=false;return go();
  case 'rvskip':if(S.screen==='final'&&!S.revealed)finishReveal();return;
  case 'again':S=fresh(S.teams,cfg.shuffle,S.seats);S.screen='levels';return go();
- case 'newgame':S=fresh(null,cfg.shuffle);return go();
+ case 'newgame':S=fresh(null,cfg.shuffle);go();return seatSync();
  }}
+/* teams register through their presence ({team:{t,name}}); the organizer's device seats them while on the teams screen */
+function seatSync(){if(!isHost||!room||!S||S.screen!=='teams')return;if(!S.seats)S.seats=[null,null];if(!S.kick)S.kick=[];let ch=false;const live={};
+ for(const p of peersList){if(p.kind!=='viewer'||p.sameTab)continue;const pr=p.presence||{},d=String(pr.d||'').slice(0,40);if(!d||typeof pr.h==='number')continue;live[d]=pr.team&&typeof pr.team==='object'?pr.team:null}
+ for(const t of [0,1]){const d=S.seats[t];if(d&&d in live&&(!live[d]||+live[d].t!==t)){S.seats[t]=null;S.teams[t]=tName(t);ch=true}}
+ const k0=S.kick.length;S.kick=S.kick.filter(d=>live[d]);if(S.kick.length!==k0)ch=true;
+ for(const d in live){const tm=live[d];if(!tm||S.kick.includes(d))continue;const t=+tm.t,nm=String(tm.name||'').replace(/\s+/g,' ').trim().slice(0,40);
+  if(!(t===0||t===1)||!nm||(S.seats.indexOf(d)>=0&&S.seats.indexOf(d)!==t))continue;
+  if(!S.seats[t]||S.seats[t]===d){if(S.seats[t]!==d||S.teams[t]!==nm){if(S.seats[t]!==d){toast(`دخل ${tName(t)} باسم «${nm}»`);snd('chime')}S.seats[t]=d;S.teams[t]=nm;ch=true}}}
+ if(ch){save();render()}}
 function sendReq(a,p){const c=S&&S.cur;
- if(a==='pick'&&c&&canAct(c.team)&&['ask','rescue'].includes(c.phase)&&!c.paused){c.sel=+p.i;mirKey='';render()}
- if(['open','pick','confirm','rescue','decline'].includes(a)&&S){const t=a==='open'?done()%2:c?c.team:-1;if(t>=0&&!canAct(t))return toast('ليس دوركم الآن')}
- const r={a};for(const k of ['t','name','id','l','i','names'])if(p[k]!=null&&!(typeof p[k]==='number'&&isNaN(p[k])))r[k]=p[k];r.n=Date.now()+Math.random();
- try{room.presence({d:myId,req:r}).catch(()=>{})}catch(e){}}
+ if(!adm()){const t=a==='open'?(S?done()%2:-1):c?c.team:-1;if(t<0||myTeam()!==t)return toast('ليس دوركم الآن')}
+ if(a==='pick'&&c&&['ask','rescue'].includes(c.phase)&&!c.paused){c.sel=+p.i;mirKey='';render()}
+ const r={a};for(const k of ['t','id','l','i','names'])if(p[k]!=null&&!(typeof p[k]==='number'&&isNaN(p[k])))r[k]=p[k];if(a==='confirm'&&r.i==null&&c&&c.sel!=null)r.i=c.sel;r.n=Date.now()+Math.random();
+ try{room.presence({req:r}).catch(()=>{})}catch(e){}}
 function handleReq(p){if(!isHost||p.sameTab||p.kind!=='viewer')return;const pr=p.presence||{},r=pr.req;if(!r||typeof r!=='object'||seenReq[p.peer]===r.n)return;seenReq[p.peer]=r.n;
- applyAct(String(r.a),r,String(pr.d||p.peer).slice(0,40),false)}
-function snap(){if(!S||S.screen==='start')return{v:2,tm:null};const c=S.cur;let left=0;
+ applyAct(String(r.a),r,String(pr.d||p.peer).slice(0,40),false,typeof pr.h==='number')}
+function snap(){if(!S||S.screen==='start')return{v:3,tm:null};const c=S.cur;let left=0;
  if(c&&['ask','rescue'].includes(c.phase))left=c.paused||!c.end?c.left||0:Math.max(0,(c.end-Date.now())/1000);
  const res={};for(const k in S.res){const r=S.res[k];res[k]=[r.t,r.ok?1:0,r.pts,r.r?1:0,r.to?1:0,r.sel==null?-1:r.sel]}
  const q=c?Q(c.id):null;
- return{v:2,sc:S.screen,tm:S.teams,sea:S.seats,o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,
+ return{v:3,sc:S.screen,tm:S.teams,sea:S.seats,kk:S.kick||[],o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,
   cur:c?{id:c.id,team:c.team,ph:c.phase,sel:c.sel,r:!!c.rescue,tb:!!c.tb,p:!!c.paused,left:Math.round(left*10)/10,total:c.total||cfg.time}:null,
   q:q?{id:q.id,lv:q.lv,q:q.q,o:q.o,a:c.phase==='fb'?q.a:-1}:null}}
-function pub(){if(!isHost||!room||!roomOK||!claimT)return;try{room.presence({h:claimT,d:myId,st:snap(),fx:fxD}).catch(()=>{})}catch(e){}}
+function pub(){if(!isHost||!room||!roomOK||!amAdmin)return;try{room.presence({h:claimT,d:myId,st:snap(),fx:fxD}).catch(()=>{})}catch(e){}}
 function broadcast(){pub()}
-function applySnap(d){if(!d||typeof d!=='object'||d.v!==2)return;
+function applySnap(d){if(!d||typeof d!=='object'||d.v!==3)return;
  if(!d.tm){if(S!==null){S=null;mirKey='';clearInterval(tick);bank=store.get('hc-bank-v1',null)||mkDef();document.querySelectorAll('.fbo').forEach(e=>e.remove());render()}return}
  const nb=[];for(const l of [1,2,3,4])for(const id of ((d.o||{})[l]||[]))nb.push({id:String(id),lv:l,q:'',o:['','','',''],a:-1});
  if(d.q){const qq={id:String(d.q.id),lv:+d.q.lv,q:String(d.q.q),o:(d.q.o||[]).map(String).slice(0,4),a:+d.q.a};const i=nb.findIndex(x=>x.id===qq.id);if(i>=0)nb[i]=qq;else nb.push(qq)}
  bank=nb;cfg.rtime=+d.rt||cfg.rtime;
  const res={};for(const k in (d.res||{})){const r=d.res[k];res[k]={t:+r[0],ok:!!r[1],pts:+r[2],r:!!r[3],to:!!r[4],sel:r[5]<0?null:+r[5]}}
- const c=d.cur,sea=Array.isArray(d.sea)?[0,1].map(i=>d.sea[i]?String(d.sea[i]):null):[null,null];
- S={screen:String(d.sc),teams:(d.tm||[]).map(String),seats:sea,order:d.o,res,rescue:d.rs||[0,0],level:+d.lv||1,tb:d.tb,revealed:!!d.rev,cel:!!d.cel,
+ const c=d.cur,sea=Array.isArray(d.sea)?[0,1].map(i=>d.sea[i]?String(d.sea[i]):null):[null,null],kk=Array.isArray(d.kk)?d.kk.map(String):[];
+ S={screen:String(d.sc),teams:(d.tm||[]).map(String),seats:sea,kick:kk,order:d.o,res,rescue:d.rs||[0,0],level:+d.lv||1,tb:d.tb,revealed:!!d.rev,cel:!!d.cel,
   cur:c?{id:String(c.id),team:+c.team,phase:String(c.ph),sel:c.sel==null?null:+c.sel,rescue:!!c.r,tb:!!c.tb,paused:!!c.p,left:+c.left||0,total:+c.total||cfg.time}:null};
- const key=JSON.stringify([d.sc,d.res,c&&[c.id,c.ph,c.sel,c.p,c.r],d.tm,sea,d.lv,d.rev,d.tb,d.rs,others().length]);
+ if(myClaim&&kk.includes(myId)){setClaim(null);toast('أزال المنظم تسجيلكم، يمكنكم التسجيل من جديد')}
+ const key=JSON.stringify([d.sc,d.res,c&&[c.id,c.ph,c.sel,c.p,c.r],d.tm,sea,d.lv,d.rev,d.tb,d.rs]);
  if(key!==mirKey){mirKey=key;if(!(S.screen==='q'&&S.cur&&S.cur.phase==='fb'))document.querySelectorAll('.fbo').forEach(e=>e.remove());render()}
  if(S.screen==='final'&&!S.revealed&&S.cel){const rv=$('#rv');if(rv&&!rv.classList.contains('done'))finishReveal()}
  clearInterval(tick);if(S.cur&&['ask','rescue'].includes(S.cur.phase)){if(S.cur.paused)drawDial();else run()}}
@@ -679,33 +701,58 @@ function follow(h){const pr=h.presence||{};if(pr.st&&pr.st!==follow.st){follow.s
 function setHost(v){if(v===isHost)return;isHost=v;mirKey='';follow.st=null;follow.fx=undefined;
  if(v){bank=store.get('hc-bank-v1',null)||mkDef();for(const p of peersList){const r=p.presence&&p.presence.req;if(r)seenReq[p.peer]=r.n}
   if(S){if(!S.seats)S.seats=[null,null];if(S.cur&&['ask','rescue'].includes(S.cur.phase)&&!S.cur.paused)run();save()}else pub()}
- else{clearInterval(tick);if(claimT){claimT=0;try{room.presence({h:null,st:null,fx:null}).catch(()=>{})}catch(e){}}}
+ else clearInterval(tick);
  render()}
-let noHost=0;
+let hostHere=false;
 function elect(){if(!room){setHost(true);return}if(!roomOK||!settled)return;
  const hs=peersList.filter(p=>p.kind==='viewer'&&!p.sameTab&&typeof (p.presence||{}).h==='number').map(p=>({peer:p.peer,h:p.presence.h,p}));
- const me=peersList.find(p=>p.sameTab),mp=me?me.peer:'';if(claimT)hs.push({peer:mp,h:claimT,me:true});
- hs.sort((a,b)=>a.h-b.h||(a.peer<b.peer?-1:a.peer>b.peer?1:0));
- if(!hs.length){const vs=peersList.filter(p=>p.kind==='viewer').map(p=>p.peer).sort();
-  if(!vs.length||vs[0]===mp||(noHost&&Date.now()-noHost>4000)){noHost=0;claimT=Date.now();if(isHost){pub();render()}else setHost(true)}else{if(!noHost)noHost=Date.now()}return}
- noHost=0;const top=hs[0];if(top.me){setHost(true);return}
+ const me=peersList.find(p=>p.sameTab);if(amAdmin)hs.push({peer:me?me.peer:'',h:claimT,me:true});
+ hs.sort((a,b)=>a.h-b.h||(a.peer<b.peer?-1:a.peer>b.peer?1:0));hostHere=!!hs.length;
+ if(!hs.length){setHost(false);return}
+ const top=hs[0];if(top.me){const was=isHost;setHost(true);if(!was)pub();seatSync();return}
  setHost(false);follow(top.p)}
-let lastN=-1;
+/* roles */
+function setAdmin(v){amAdmin=v;store.set('hc-admin',v);joinMode=false;setClaim(null);
+ if(v){claimT=Date.now();const st=store.get('hc-state-v1',null);if(!mirror()||!S)S=st;if(S&&S.screen!=='start'){S.last=S.screen;S.screen='start'}}
+ else{claimT=0;if(room)S=null}
+ try{if(room)room.presence({h:v?claimT:null,st:null,fx:null}).catch(()=>{})}catch(e){}
+ if(room)elect();render();scrollTo(0,0)}
+function setClaim(c){myClaim=c;try{c?sessionStorage.setItem('hc-claim',JSON.stringify(c)):sessionStorage.removeItem('hc-claim')}catch(e){}try{if(room)room.presence({team:c}).catch(()=>{})}catch(e){}}
+function loginView(){if(!NEEDPIN())return setAdmin(true);
+ modal(`<h3>دخول المنظم</h3><p class="hint">اكتب كلمة مرور المنظم (موجودة في أول ملف Code.gs).</p><form id="pinf"><input class="inp" id="pin" type="password" autocomplete="current-password" required><div class="row" style="margin-top:14px"><button class="btn gold" type="submit">دخول</button><button class="btn ghost" type="button" data-act="close">إلغاء</button></div></form>`,true);
+ setTimeout(()=>{const i=$('#pin');i&&i.focus()},50);
+ $('#pinf').addEventListener('submit',e=>{e.preventDefault();const v=$('#pin').value,bt=$('#pinf button[type=submit]');bt.disabled=true;
+  google.script.run.withSuccessHandler(ok=>{bt.disabled=false;if(ok){closeM();setAdmin(true);toast('أهلاً بك، أنت المنظم الآن')}else{toast('كلمة المرور غير صحيحة');$('#pin').select()}}).withFailureHandler(()=>{bt.disabled=false;toast('تعذّر الاتصال، حاول مرة أخرى')}).checkPin(v)})}
+let jSlot=null;
+function vJoin(){const seats=(S&&S.seats||[null,null]).slice(),cl=myClaim,nm=(S&&S.teams||[]).slice();
+ for(const p of peersList){const pr=p.presence||{},tm=pr.team;if(p.sameTab||!tm||typeof tm!=='object'||![0,1].includes(+tm.t)||pr.d===myId)continue;if(!seats[+tm.t]){seats[+tm.t]=String(pr.d||p.peer);nm[+tm.t]=String(tm.name||'').slice(0,40)}}
+ const head=`<div class="wrap" style="max-width:820px"><h2>دخول الفرق</h2>`;
+ if(cl){const mine=seats[cl.t]===myId,taken=seats[cl.t]&&!mine;
+  const st=!hostHere?`<div class="ban wait"><div><h3>تم حفظ تسجيلكم</h3><p>سيظهر اسمكم عند المنظم فور دخوله.</p></div></div>`
+   :taken?`<div class="ban bad"><div><h3>سجّل فريق آخر في هذه الخانة</h3><p>اضغطوا «تغيير» واختاروا الخانة الأخرى.</p></div></div>`
+   :mine?`<div class="ban ok"><div><h3>✓ تم تسجيل دخولكم</h3><p>بانتظار المنظم ليبدأ المسابقة… ستبدأ على هذا الجهاز تلقائياً.</p></div></div>`
+   :`<div class="ban wait"><div><h3>جارٍ إرسال تسجيلكم إلى المنظم…</h3></div></div>`;
+  return head+`<div class="card t${'AB'[cl.t]}"><label>${tName(cl.t)}</label><div class="joined"><b>${esc(cl.name)}</b><span>هذا جهازكم</span></div></div>${st}<div class="row" style="margin-top:16px"><button class="btn ghost" data-act="unjoin">تغيير الاسم أو الخانة</button></div></div>`}
+ if(jSlot==null||(seats[jSlot]&&seats[jSlot]!==myId))jSlot=[0,1].find(t=>!seats[t]);if(jSlot==null)jSlot=0;
+ const slot=t=>{const tk=seats[t]&&seats[t]!==myId;return `<button class="slot t${'AB'[t]} ${jSlot===t?'on':''}" data-act="jslot" data-t="${t}" ${tk?'disabled':''}><b>${tName(t)}</b><span>${tk?'مسجّل: '+esc(nm[t]||''):'متاح'}</span></button>`};
+ return head+`<p class="lead">اختاروا خانة فريقكم واكتبوا اسمه. تبدأ المسابقة عندما يضغط المنظم «ابدأ المسابقة».</p><div class="slots">${slot(0)}${slot(1)}</div>
+ <form id="jf"><div class="fld"><span>اسم الفريق</span><input class="inp" id="jn" maxlength="40" required></div><div class="row"><button class="btn gold big" type="submit">دخول</button><button class="btn ghost" type="button" data-act="joinback">رجوع</button></div></form></div>`}
 function netChip(){const n=$('#net');if(!n)return;const k=others().length;if(!room||(!k&&isHost&&roomOK)){n.hidden=true;return}n.hidden=false;n.className='net'+(roomOK?' on':'');
- const t=myTeam();n.innerHTML=`<i></i>${!roomOK?'جارٍ إعادة الاتصال…':`${k+1} أجهزة متصلة · ${t>=0?'جهاز '+esc(S.teams[t]):'الشاشة متزامنة مع كل الأجهزة'}`}`}
+ const t=myTeam();n.innerHTML=`<i></i>${!roomOK?'جارٍ إعادة الاتصال…':`${k+1} أجهزة متصلة · ${amAdmin?'جهاز المنظم':!hostHere?'بانتظار دخول المنظم':t>=0?'جهاز '+esc(S.teams[t]):myClaim?'جهاز فريق':'مشاهدة'}`}`}
 function devicesView(){const k=others().length;
- modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">اللعب من جهاز واحد أو عدة أجهزة</h2><button class="btn ghost sm" data-act="close">إغلاق</button></div>
- <p>حالة الاتصال: <b>${!room?'هذا الجهاز يعمل وحده (ربط الأجهزة يعمل عند فتح الصفحة من رابط Google Apps Script)':!roomOK?'جارٍ الاتصال…':k?`متصل مع ${k} ${k===1?'جهاز آخر':'أجهزة أخرى'} — ${mirror()?'هذا الجهاز يعرض الشاشة الرئيسية':'هذا هو الجهاز الرئيسي'}`:'متصل، ولا توجد أجهزة أخرى الآن'}</b></p>
- <ol class="steps"><li><b>جهاز واحد</b> (شاشة تفاعلية أو حاسوب): اضغطوا «ابدأ المسابقة»، واكتبوا اسمَي الفريقين، ثم ابدأوا. لا حاجة لأي إعداد.</li>
- <li><b>عدة أجهزة:</b> افتحوا رابط هذه الصفحة على كل جهاز (لا يلزم أي تسجيل دخول، ويلزم اتصال بالإنترنت). تتصل الأجهزة تلقائياً، ويصبح أول جهاز فُتح هو الجهاز الرئيسي.</li>
- <li>في شاشة تسجيل الدخول يكتب كل فريق اسمه من جهازه ويضغط «تسجيل الدخول من هذا الجهاز». تبدأ المسابقة تلقائياً عند دخول الفريقين، وتظهر الشاشة نفسها على كل الأجهزة، ويختار كل فريق ويجيب من جهازه في دوره.</li>
- <li>يبقى تعديل الأسئلة والإعدادات من الجهاز الرئيسي فقط.</li></ol>`)}
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">طريقة التشغيل</h2><button class="btn ghost sm" data-act="close">إغلاق</button></div>
+ <p>حالة الاتصال: <b>${!room?'هذا الجهاز يعمل وحده':!roomOK?'جارٍ الاتصال…':k?`متصل مع ${k} ${k===1?'جهاز آخر':'أجهزة أخرى'}`:'متصل، ولا توجد أجهزة أخرى الآن'}</b></p>
+ <ol class="steps"><li><b>المنظم</b> يضغط «دخول المنظم». هو وحده من يبدأ المسابقة ويتحكم فيها.</li>
+ <li><b>على جهاز واحد</b> (شاشة تفاعلية): يكتب المنظم اسمَي الفريقين ويضغط «ابدأ المسابقة».</li>
+ <li><b>على عدة أجهزة:</b> يفتح كل فريق الرابط نفسه على جهازه ويضغط «دخول الفرق»، ويختار خانته ويكتب اسمه. يظهر الاسم عند المنظم، ثم يبدأ المنظم المسابقة فتظهر على كل الأجهزة، ويختار كل فريق ويجيب من جهازه في دوره.</li>
+ <li>من يفتح الرابط دون تسجيل يشاهد فقط.</li></ol>${amAdmin&&room?'<div class="row"><button class="btn ghost sm" data-act="logout">الخروج من وضع المنظم</button></div>':''}`)}
 (async()=>{try{room=typeof window.HC_ROOM==='function'?await window.HC_ROOM():window.claude&&typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){room=null}
- if(!room)return;
- const dead=()=>{roomOK=false;room=null;claimT=0;setHost(true);netChip()};
- room.onConnection(c=>{roomOK=c;if(c){room.presence({d:myId}).catch(()=>{});if(!settled)setTimeout(()=>{settled=true;elect();render()},1600);else{elect();pub()}}netChip()},dead);
+ if(!room){render();return}
+ if(!amAdmin){isHost=false;S=null}render();
+ const dead=()=>{roomOK=false;room=null;setHost(true);netChip();render()};
+ room.onConnection(c=>{roomOK=c;if(c){room.presence({d:myId,team:myClaim,h:amAdmin?claimT:null}).catch(()=>{});if(!settled)setTimeout(()=>{settled=true;elect();render()},1600);else{elect();pub()}}netChip()},dead);
  room.onPeers(ch=>{peersList=ch.peers;if(isHost){for(const p of ch.joined){const r=p.presence&&p.presence.req;if(r)seenReq[p.peer]=r.n}for(const p of ch.updated)handleReq(p)}
-  elect();netChip();const k=others().length;if(k!==lastN){lastN=k;if(S&&S.screen==='teams')render()}if(!$('#modal').hidden&&$('#mbox .steps'))devicesView()},dead);
+  const hh=hostHere;elect();if(isHost)seatSync();netChip();if((hh!==hostHere||(joinMode&&!myClaim&&ch.updated.some(p=>!p.sameTab)))&&!isHost)render();if(!$('#modal').hidden&&$('#mbox .steps'))devicesView()},dead);
  setInterval(()=>{if(roomOK&&settled)elect();if(isHost&&linked()&&S&&S.cur&&['ask','rescue'].includes(S.cur.phase)&&!S.cur.paused)pub()},2500)})();
 sndIcon();
 if(S&&S.cur&&['ask','rescue'].includes(S.cur.phase)){S.cur.paused=true;S.cur.total=S.cur.total||cfg.time}

@@ -244,13 +244,17 @@ body{padding-bottom:58px}@media (max-width:700px){body{padding-bottom:50px}.foot
 @keyframes glow{50%{box-shadow:0 0 0 4px #ffd24d,0 0 34px 6px rgba(242,178,28,.55)}}
 @media (max-width:700px){.prep{flex-direction:column;gap:2px;padding:10px 22px;border-radius:22px}}
 @media (prefers-reduced-motion:reduce){.prep,.prep::after,.fx::after{animation:none}}
-@media (min-width:701px){.medal{width:clamp(150px,calc(26vh / var(--z,1)),340px);margin-bottom:clamp(8px,calc(1.8vh / var(--z,1)),20px)}.splash .chips{margin:10px 0 14px}.splash{padding-top:clamp(12px,calc(2.2vh / var(--z,1)),36px);padding-bottom:clamp(12px,calc(2.2vh / var(--z,1)),36px);min-height:calc(calc(100vh / var(--z,1)) - 120px)}.prep{margin-top:14px}}
+@media (min-width:701px){.medal{width:clamp(140px,calc(22vh / var(--z,1)),320px);margin-bottom:clamp(6px,calc(1.4vh / var(--z,1)),18px)}.splash .chips{margin:10px 0 14px}.splash{padding-top:clamp(12px,calc(2.2vh / var(--z,1)),36px);padding-bottom:clamp(12px,calc(2.2vh / var(--z,1)),36px);min-height:calc(calc(100vh / var(--z,1)) - 120px)}.prep{margin-top:14px}}
 .short .top{padding-block:3px}.short .top img{width:34px;height:34px}.short .ib{width:34px;height:34px}
 .short .board{padding-block:4px}.short .pod{padding:3px 10px}.short .pod .st{display:none}.short .pod .pt{font-size:28px}
 .short .wrap{padding-block:10px}.short .qtext{font-size:23px;margin:2px 0 10px}.short .opt{min-height:50px;padding:6px 12px}.short .opts{gap:8px}
 .short .stage{grid-template-columns:minmax(0,1fr) 130px;gap:14px}.short .side{flex-direction:column;order:0}.short .lvls{grid-template-columns:repeat(3,minmax(0,1fr))}.short .lv{padding:12px;gap:4px}.short .lv h3+p+p{display:none}.short .tiles{grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0 10px}.short .tile{aspect-ratio:1/.5;font-size:30px}.short .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.short .dial{width:110px}
 .short .foot{height:38px;font-size:15px}.short .fx{font-size:16px}.short body{padding-bottom:42px}
 .short .medal{width:clamp(110px,calc(24vh / var(--z,1)),200px);margin-bottom:6px}.short .splash .lead{display:none}.short .prep{margin-top:8px;padding:6px 22px}
+.prep{flex-direction:column;gap:2px;border-radius:26px;padding:10px 34px}.prep .p1{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 10px}
+.prep .p1 b{font-size:clamp(19px,calc(2.2vw / var(--z,1)),27px);color:#fff}.prep .p1 em{font-style:normal;font-size:clamp(14px,calc(1.5vw / var(--z,1)),18px);color:#cfeee9;font-weight:700}
+.prep .p2{font-size:clamp(22px,calc(2.8vw / var(--z,1)),34px)}
+.short .prep .p1 b{font-size:17px}.short .prep .p2{font-size:20px}
 </style>
 </head>
 <body>
@@ -266,7 +270,7 @@ body{padding-bottom:58px}@media (max-width:700px){body{padding-bottom:50px}.foot
 <main id="app"><div class="wrap"><h1>تحدّي الوعي الصحي</h1><p class="lead">جارٍ تحميل المسابقة…</p></div></main>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <canvas id="fx"></canvas>
-<footer class="foot" role="contentinfo" aria-label="تصميم الأستاذة أحلام بنت علي الحمداني، مديرة مدرسة أم مالك الأنصارية للبنات. إعداد قسم الإرشاد والتوعية الطلابية"><div class="fx" aria-hidden="true"><span class="fl">تصميم:</span><span class="fn"><b>الأستاذة أحلام بنت علي الحمداني</b><small>مديرة مدرسة أم مالك الأنصارية للبنات</small></span></div><div class="tw" aria-hidden="true"><div class="tk"><div class="tg"><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span></div><div class="tg"><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">إعداد: <b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span></div></div></div></footer>
+<footer class="foot" role="contentinfo" aria-label="تصميم الأستاذة أحلام بنت علي الحمداني، مديرة مدرسة أم مالك الأنصارية للبنات. فكرة وإعداد الأستاذة سعادة المقبالي، أخصائية توعية صحية. قسم الإرشاد والتوعية الطلابية"><div class="fx" aria-hidden="true"><span class="fl">تصميم:</span><span class="fn"><b>الأستاذة أحلام بنت علي الحمداني</b><small>مديرة مدرسة أم مالك الأنصارية للبنات</small></span></div><div class="tw" aria-hidden="true"><div class="tk"><div class="tg"><span class="ti">فكرة وإعداد: <b>الأستاذة سعادة المقبالي</b> – أخصائية توعية صحية</span><span class="ts">✦</span><span class="ti"><b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">فكرة وإعداد: <b>الأستاذة سعادة المقبالي</b> – أخصائية توعية صحية</span><span class="ts">✦</span><span class="ti"><b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span></div><div class="tg"><span class="ti">فكرة وإعداد: <b>الأستاذة سعادة المقبالي</b> – أخصائية توعية صحية</span><span class="ts">✦</span><span class="ti"><b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span><span class="ti">فكرة وإعداد: <b>الأستاذة سعادة المقبالي</b> – أخصائية توعية صحية</span><span class="ts">✦</span><span class="ti"><b>قسم الإرشاد والتوعية الطلابية</b></span><span class="ts">✦</span></div></div></div></footer>
 <script>
 /* Room adapter for Google Apps Script: same interface the game uses (presence / onPeers / onConnection), synced by polling sync(). */
 window.HC_ROOM=function(){if(!(window.google&&google.script&&google.script.run))return Promise.resolve(null);
@@ -344,7 +348,7 @@ const QUOTES=['صحتك أغلى ما تملك… والمعرفة أول خطو
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const mkDef=()=>DEF.map((r,i)=>({id:(r[0]===4?'t':'q')+(i+1),lv:r[0],q:r[1],o:r[2].slice(),a:r[3]}));
 let bank=store.get('hc-bank-v1',null);if(!Array.isArray(bank)||!bank.length)bank=mkDef();
-let cfg=Object.assign({time:30,rtime:30,sound:true,voice:true,shuffle:true},store.get('hc-cfg-v1',{}));
+let cfg=Object.assign({time:40,rtime:30,fbt:12,sound:true,voice:true,shuffle:true},store.get('hc-cfg-v1',{}));if(!cfg.v2){if(cfg.time===30)cfg.time=40;cfg.v2=1;store.set('hc-cfg-v1',cfg)}
 let S=store.get('hc-state-v1',null);
 let tick=null,adminTab='q',adminLv=1,editId=null;
 let room=null,roomOK=false,settled=false,peersList=[],mirKey='',isHost=true,claimT=0,hostSt=null,lastFx=null,fxN=0,fxD=null;const seenReq={};
@@ -454,7 +458,7 @@ function showFb(D){const ok=!!D.ok,{title,msg,riv,ans}=D,sfx=SNDK.includes(D.sfx
  o.innerHTML=`<div class="fbc">${ART[ok?'ok':'bad']}<div class="fbt">${esc(title)}</div><div class="fbm">${esc(msg)}</div>${ans?`<div class="fba">${esc(ans)}</div>`:''}<div class="fbr">${esc(riv)}</div><button class="btn ${ok?'gold':''}" data-act="fbclose">انتقل الآن إلى لوحة الأسئلة</button></div>`;
  document.body.append(o);snd(sfx);if(ok&&sfx!=='clap')setTimeout(()=>snd('clap'),sfx==='fireworks'?700:250);fx(mode,ok?3500:2600);
  if(!ok){document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600)}
- const dur=ok?5000:6500;o.querySelector('.fbc').insertAdjacentHTML('beforeend',`<div class="auto"><span style="animation-duration:${dur}ms"></span></div><div class="hint" style="margin-top:6px">الانتقال تلقائياً إلى لوحة الأسئلة…</div>`);
+ const dur=Math.max(3,+cfg.fbt||12)*1000;o.querySelector('.fbc').insertAdjacentHTML('beforeend',`<div class="auto"><span style="animation-duration:${dur}ms"></span></div><div class="hint" style="margin-top:6px">الانتقال تلقائياً إلى لوحة الأسئلة…</div>`);
  clearTimeout(celebrate.t);celebrate.t=setTimeout(autoNext,dur)}
 function autoNext(){clearTimeout(celebrate.t);document.querySelectorAll('.fbo').forEach(e=>e.remove());if(!mirror()&&S&&S.cur&&S.cur.phase==='fb'&&S.screen==='q')nextQ()}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)}
@@ -500,7 +504,7 @@ function vStart(){const resume=S&&(done()>0||S.cur||S.screen==='final');
  <div class="chips"><span class="chip">فريقان متنافسان</span><span class="chip">3 مستويات</span><span class="chip">${bank.filter(q=>q.lv<4).length} سؤالاً</span><span class="chip">${cfg.time} ثانية لكل سؤال</span><span class="chip">فرصة إنقاذ لكل فريق</span></div>
  <div class="row">${adm()&&orgOpen?`<button class="btn gold big" data-act="new">ابدأ المسابقة</button>${resume?'<button class="btn ghost big" data-act="resume">متابعة المسابقة الحالية</button>':''}<button class="btn ghost big" data-act="orgback">رجوع</button>`:`<button class="btn gold big" data-act="login">دخول المنظم</button><button class="btn teal big" data-act="join">دخول الفرق</button>`}</div>
  ${!adm()&&room?`<p class="hint" style="margin:10px 0 0">${hostHere?(S&&S.screen==='teams'?'المنظم يسجّل الفرق الآن. إذا كنتم فريقاً فاضغطوا «دخول الفرق».':'المنظم متصل.'):'بانتظار دخول المنظم…'}</p>`:''}
- <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">طريقة التشغيل</button></div><div class="prep"><span>إعداد:</span><b>قسم الإرشاد والتوعية الطلابية</b></div></section>`}
+ <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="stest">اختبار الصوت</button><button class="btn ghost sm" data-act="devices">طريقة التشغيل</button></div><div class="prep"><div class="p1"><span>فكرة وإعداد:</span><b>الأستاذة سعادة المقبالي</b><em>أخصائية توعية صحية</em></div><b class="p2">قسم الإرشاد والتوعية الطلابية</b></div></section>`}
 function vTeams(){const multi=!!(room&&roomOK);
  const card=t=>{const st=S.seats[t],lab=`<label for="t${t}">${tName(t)}</label>`;
   if(st)return `<div class="card t${'AB'[t]}">${lab}<div class="joined"><b>${TN(t)}</b><span>✓ دخل من جهازه وهو جاهز</span></div><button class="btn ghost sm" type="button" data-act="kick" data-t="${t}">إزالة هذا التسجيل</button></div>`;
@@ -635,7 +639,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
    body=`<div class="row" style="margin-bottom:12px">${[1,2,3,4].map(l=>`<button class="btn sm ${adminLv===l?'':'ghost'}" data-act="alv" data-l="${l}">${LV[l].s} (${bank.filter(q=>q.lv==l).length})</button>`).join('')}<button class="btn gold sm" data-act="eadd">+ إضافة سؤال</button></div>
    ${adminLv===4?'<p class="hint">أسئلة فاصلة مقترحة من المستوى المتقدم تُطرح عند التعادل النهائي فقط. راجعوها أو استبدلوها بما ترونه مناسباً.</p>':''}
    <div class="ql">${list.map((q,i)=>`<div class="qi"><b>${i+1}</b><div>${esc(q.q)}<small>✓ ${LET[q.a]}. ${esc(q.o[q.a])}</small></div><div class="row"><button class="btn ghost sm" data-act="eedit" data-id="${q.id}">تعديل</button><button class="btn ghost sm" data-act="edel" data-id="${q.id}">حذف</button></div></div>`).join('')||'<p class="hint">لا توجد أسئلة في هذا المستوى.</p>'}</div>`}}
- if(adminTab==='s')body=`<form id="sf"><div class="teams" style="margin:0 0 12px"><div class="fld"><span>مدة السؤال (ثانية)</span><input class="inp" type="number" min="5" max="300" id="st" value="${cfg.time}"></div><div class="fld"><span>الوقت الإضافي لفرصة الإنقاذ (ثانية)</span><input class="inp" type="number" min="5" max="600" id="sr" value="${cfg.rtime}"></div></div>
+ if(adminTab==='s')body=`<form id="sf"><div class="teams" style="margin:0 0 12px"><div class="fld"><span>مدة السؤال (ثانية)</span><input class="inp" type="number" min="5" max="300" id="st" value="${cfg.time}"></div><div class="fld"><span>الوقت الإضافي لفرصة الإنقاذ (ثانية)</span><input class="inp" type="number" min="5" max="600" id="sr" value="${cfg.rtime}"></div><div class="fld"><span>مدة ظهور شاشة الإجابة (ثانية)</span><input class="inp" type="number" min="3" max="60" id="sfb" value="${cfg.fbt}"></div></div>
   <label class="oprow"><input type="checkbox" id="ss" ${cfg.sound?'checked':''}><span>المؤثرات الصوتية</span></label><label class="oprow"><input type="checkbox" id="sh" ${cfg.shuffle?'checked':''}><span>خلط ترتيب الأسئلة داخل كل مستوى عند إعادة المسابقة</span></label>
   <div class="row" style="margin-top:10px"><button class="btn" type="submit">حفظ الإعدادات</button><button class="btn red" type="button" data-act="restartask">إعادة تشغيل المسابقة من البداية</button></div></form>`;
  if(adminTab==='b')body=`<p class="hint">تُحفظ الأسئلة والتقدّم في هذا المتصفح فقط. لنقل بنك الأسئلة إلى جهاز آخر انسخه من هنا، ثم الصقه في الجهاز الآخر واضغط «استيراد».</p>
@@ -646,7 +650,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
   const d={lv:+$('#elv').value,q:$('#eq').value.trim(),o:[0,1,2,3].map(i=>$('#eo'+i).value.trim()),a};
   if(editId==='new'){d.id='u'+Date.now().toString(36);bank.push(d)}else Object.assign(Q(editId),d);
   adminLv=d.lv;editId=null;store.set('hc-bank-v1',bank);if(S)save();toast('تم حفظ السؤال');adminView();render()});
- const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
+ const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.fbt=Math.min(60,Math.max(3,+$('#sfb').value||12));cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){autoNext();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
@@ -765,7 +769,7 @@ function snap(){if(!S||S.screen==='start')return{v:3,tm:null};const c=S.cur;let 
  if(c&&['ask','rescue'].includes(c.phase))left=c.paused||!c.end?c.left||0:rem(c);
  const res={};for(const k in S.res){const r=S.res[k];res[k]=[r.t,r.ok?1:0,r.pts,r.r?1:0,r.to?1:0,r.sel==null?-1:r.sel]}
  const q=c?Q(c.id):null;
- return{v:3,sc:S.screen,tm:S.teams,sty:S.sty||DSTY(),sea:S.seats,kk:S.kick||[],o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,
+ return{v:3,sc:S.screen,tm:S.teams,sty:S.sty||DSTY(),sea:S.seats,kk:S.kick||[],o:S.order,res,rs:S.rescue,lv:S.level||1,tb:S.tb||null,rev:!!S.revealed,cel:!!S.cel,rt:cfg.rtime,ft:cfg.fbt,
   cur:c?{id:c.id,team:c.team,ph:c.phase,sel:c.sel,r:!!c.rescue,tb:!!c.tb,p:!!c.paused,left:Math.round(left*10)/10,total:c.total||cfg.time}:null,
   q:q?{id:q.id,lv:q.lv,q:q.q,o:q.o,a:c.phase==='fb'?q.a:-1}:null}}
 function pub(){if(!isHost||!room||!roomOK||!amAdmin)return;try{room.presence({h:claimT,d:myId,st:snap(),fx:fxD}).catch(()=>{})}catch(e){}}
@@ -774,7 +778,7 @@ function applySnap(d){if(!d||typeof d!=='object'||d.v!==3)return;
  if(!d.tm){if(S!==null){S=null;mirKey='';clearInterval(tick);bank=store.get('hc-bank-v1',null)||mkDef();document.querySelectorAll('.fbo').forEach(e=>e.remove());render()}return}
  const nb=[];for(const l of [1,2,3,4])for(const id of ((d.o||{})[l]||[]))nb.push({id:String(id),lv:l,q:'',o:['','','',''],a:-1});
  if(d.q){const qq={id:String(d.q.id),lv:+d.q.lv,q:String(d.q.q),o:(d.q.o||[]).map(String).slice(0,4),a:+d.q.a};const i=nb.findIndex(x=>x.id===qq.id);if(i>=0)nb[i]=qq;else nb.push(qq)}
- bank=nb;cfg.rtime=+d.rt||cfg.rtime;
+ bank=nb;cfg.rtime=+d.rt||cfg.rtime;cfg.fbt=Math.min(60,Math.max(3,+d.ft||cfg.fbt));
  const res={};for(const k in (d.res||{})){const r=d.res[k];res[k]={t:+r[0],ok:!!r[1],pts:+r[2],r:!!r[3],to:!!r[4],sel:r[5]<0?null:+r[5]}}
  const c=d.cur,sea=Array.isArray(d.sea)?[0,1].map(i=>d.sea[i]?String(d.sea[i]):null):[null,null],kk=Array.isArray(d.kk)?d.kk.map(String):[];
  const sty=Array.isArray(d.sty)?[0,1].map(i=>{const x=d.sty[i]||{};return{c:Number.isInteger(x.c)&&PAL[x.c]?x.c:i,m:Number.isInteger(x.m)&&MAS[x.m]?x.m:-1}}):DSTY();

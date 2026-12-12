@@ -325,7 +325,7 @@ const QUOTES=['صحتك أغلى ما تملك… والمعرفة أول خطو
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const mkDef=()=>DEF.map((r,i)=>({id:(r[0]===4?'t':'q')+(i+1),lv:r[0],q:r[1],o:r[2].slice(),a:r[3]}));
 let bank=store.get('hc-bank-v1',null);if(!Array.isArray(bank)||!bank.length)bank=mkDef();
-let cfg=Object.assign({time:40,rtime:30,fbt:12,sound:true,voice:true,shuffle:true},store.get('hc-cfg-v1',{}));if(!cfg.v2){if(cfg.time===30)cfg.time=40;cfg.v2=1;store.set('hc-cfg-v1',cfg)}
+let cfg=Object.assign({time:40,rtime:60,fbt:12,sound:true,voice:true,shuffle:true},store.get('hc-cfg-v1',{}));if(!cfg.v2){if(cfg.time===30)cfg.time=40;cfg.v2=1;store.set('hc-cfg-v1',cfg)}if(!cfg.v3){if(cfg.rtime===30)cfg.rtime=60;cfg.v3=1;store.set('hc-cfg-v1',cfg)}
 let S=store.get('hc-state-v1',null);
 let tick=null,adminTab='q',adminLv=1,editId=null;
 let room=null,roomOK=false,settled=false,peersList=[],mirKey='',isHost=true,claimT=0,hostSt=null,lastFx=null,fxN=0,fxD=null;const seenReq={};
@@ -626,7 +626,7 @@ function adminView(){const tabs=[['q','بنك الأسئلة'],['s','الإعد�
   const d={lv:+$('#elv').value,q:$('#eq').value.trim(),o:[0,1,2,3].map(i=>$('#eo'+i).value.trim()),a};
   if(editId==='new'){d.id='u'+Date.now().toString(36);bank.push(d)}else Object.assign(Q(editId),d);
   adminLv=d.lv;editId=null;store.set('hc-bank-v1',bank);if(S)save();toast('تم حفظ السؤال');adminView();render()});
- const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||30);cfg.fbt=Math.min(60,Math.max(3,+$('#sfb').value||12));cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
+ const sf=$('#sf');if(sf)sf.addEventListener('submit',e=>{e.preventDefault();cfg.time=Math.max(5,+$('#st').value||30);cfg.rtime=Math.max(5,+$('#sr').value||60);cfg.fbt=Math.min(60,Math.max(3,+$('#sfb').value||12));cfg.sound=$('#ss').checked;cfg.shuffle=$('#sh').checked;store.set('hc-cfg-v1',cfg);sndIcon();toast('تم حفظ الإعدادات');render()})}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const fo=e.target.closest('.fbo');if(fo&&!e.target.closest('[data-act]')){autoNext();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:'Cairo',sans-serif;color:#fff}
+.o{position:absolute;inset:0;display:none}.on{display:block}
+.sh{text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 30px rgba(0,0,0,.45)}
+.gold{color:#E9CF8E}
+/* caption: bottom-right, gradient only */
+.cap::before{content:"";position:absolute;left:0;right:0;bottom:0;height:420px;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0))}
+.cap .w{position:absolute;right:110px;bottom:90px;max-width:1350px}
+.cap .tag{font-size:32px;font-weight:700;display:flex;align-items:center;gap:18px}
+.cap .tag::before{content:"";width:64px;height:4px;background:#E9CF8E;border-radius:2px}
+.cap .txt{font-size:64px;font-weight:900;line-height:1.35;margin-top:4px}
+/* chapter: vignette, centered */
+.chap{background:radial-gradient(ellipse at center,rgba(0,0,0,.35) 0%,rgba(0,0,0,.72) 100%)}
+.chap .w{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);text-align:center}
+.chap .lbl{font-size:40px;font-weight:700;letter-spacing:2px}
+.chap .rule{width:120px;height:4px;background:#E9CF8E;margin:22px auto 18px;border-radius:2px}
+.chap .t{font-size:112px;font-weight:900;line-height:1.3}
+.chap .items{margin-top:26px;font-size:36px;font-weight:600;opacity:.95}
+.chap .items span+span::before{content:"  ◆  ";color:#E9CF8E;font-size:22px;vertical-align:middle}
+/* quote */
+.quote{background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,.15) 0%,rgba(0,0,0,.65) 100%)}
+.quote .w{position:absolute;left:220px;right:220px;bottom:140px;text-align:center}
+.quote .q{font-family:'Reem Kufi',sans-serif;font-size:62px;font-weight:700;line-height:1.55}
+.quote .q::before{content:"«";color:#E9CF8E;margin-left:12px}.quote .q::after{content:"»";color:#E9CF8E;margin-right:12px}
+.quote .by{margin-top:14px;font-size:30px;font-weight:600}
+/* title (opening & ending) */
+.title::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,0) 70%)}
+.title .w{position:absolute;left:0;right:0;bottom:90px;text-align:center}
+.title .k{font-size:34px;font-weight:700}
+.title .t{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:230px;line-height:1.2;
+  background:linear-gradient(180deg,#FFF6DC 10%,#E9CF8E 55%,#C29A45 100%);-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+.title .s{font-size:44px;font-weight:800;margin-top:-6px}
+.title .f{font-size:26px;font-weight:600;margin-top:18px;opacity:.85}
+/* stats */
+.stats{background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,.1) 60%,rgba(0,0,0,0))}
+.stats .w{position:absolute;left:110px;right:110px;bottom:80px}
+.stats .h{font-size:36px;font-weight:800;text-align:right;margin-bottom:18px}
+.stats .row{display:flex;gap:40px;justify-content:space-between}
+.stats .c{flex:1;text-align:center;border-top:3px solid #E9CF8E;padding-top:10px}
+.stats .n{font-family:"Reem Kufi";font-size:60px;font-weight:700}
+.stats .n small{font-size:52px;color:#E9CF8E;margin:0 10px}
+.stats .l{font-size:28px;font-weight:700}
+</style></head><body>
+<div class="o" id="o"></div>
+<script>
+window.show=(o)=>{const e=document.getElementById('o');e.className='o on '+o.k;let h='';
+ if(o.k==='cap')h=`<div class="w sh"><div class="tag gold">${o.tag}</div><div class="txt">${o.txt}</div></div>`;
+ if(o.k==='chap')h=`<div class="w sh"><div class="lbl gold">${o.lbl}</div><div class="rule"></div><div class="t">${o.t}</div><div class="items">${o.items.map(i=>`<span>${i}</span>`).join('')}</div></div>`;
+ if(o.k==='quote')h=`<div class="w sh"><div class="q">${o.q}</div>${o.by?`<div class="by gold">${o.by}</div>`:''}</div>`;
+ if(o.k==='title')h=`<div class="w"><div class="k gold sh">${o.kk}</div><div class="t">وارثات المجد</div><div class="s sh">${o.s}</div>${o.f?`<div class="f sh">${o.f}</div>`:''}</div>`;
+ if(o.k==='stats')h=`<div class="w sh"><div class="h gold">${o.h}</div><div class="row">${o.items.map(i=>`<div class="c"><div class="n"><span dir="ltr">${i[1]}</span> <small>←</small> <span dir="ltr">${i[2]}</span></div><div class="l">${i[0]}</div></div>`).join('')}</div></div>`;
+ e.innerHTML=h;};
+</script></body></html>

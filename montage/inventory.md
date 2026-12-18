@@ -46,3 +46,19 @@ Duplicates of earlier clips: 0ef5f904 (=55140775), 345d8076 (=fb5d1b22), 86eac48
 | 30 | 0e9312ac | 2.8s | yellow-vest student in corridor with a card | 1 | quiet |
 | 31 | 673ab5d5 | 2.2s, 720p | close: yellow-vest student holding a card in corridor | 1 | quiet |
 | 32 | f913de80 | 2.4s | yellow-vest student at the "ثلاجة شرب" water taps | 1 (water saving) | no audio track |
+
+## Batch 4 (2026-12-18)
+Duplicates of earlier clips: ade76575 (=7016778a), 6b382b06 (=3920cf16), 36704e27 (=51151acf), 0bbbc631 (=02328a92), 73ad2426 (=29b0227b).
+| # | id | length | what it shows | suggested axis | audio |
+|---|---|---|---|---|---|
+| 33 | 10b503aa | 5.7s | yellow-vest student walks along the "ثلاجة شرب" taps, checking | 1 water saving | no audio track |
+| 34 | 125b5b6b | 12.2s | red-curtain class: student in green vest presents a green slide to the class | 1 campaign «استخدم قدر حاجتك» (to confirm) | ambient |
+| 35 | 97d6e36b | 2.3s | green-vest presenter beside TV slide «استخدم بقدر حاجتك» | 1 same campaign | ambient |
+| 36 | 853b4a97 | 4.0s | same presenter, wider shot of the class | 1 same campaign | ambient |
+| 37 | 5f4660a4 | 3.9s, portrait | class watching a video on TV | ? | ambient |
+| 38 | cd85349d | 3.9s | class with colourful shelves: quiz slide on TV, many hands raised | 1 saving vs waste game? | lively |
+| 39 | c88139fd | 9.8s, portrait | class answering an on-screen quiz (green/blue options), hands up | same game? | ambient |
+| 40 | 165bec11 | 6.3s, 1024x576 | close-up: hands filling a worksheet together with highlighters | 2 (feasibility/cost cards?) | clear talk |
+| 41 | 3fa7e280 | 2.8s, 1024x576 30fps | class, TV shows a grid slide (portrait framing inside) | ? | talk |
+| 42 | a3a6f011 | 2.4s, 1024x576 30fps | poster «الاقتصاد بالفلوس» (girl with piggy bank) on a desk, camera moves in | 1 saving culture | talk |
+| img | 7c949bca-image.jpg | photo | notebook: English sentences with save / value / need / want / spend | 2 Smart Consumer Cards (English) | — |

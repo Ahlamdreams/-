@@ -62,15 +62,22 @@ let cloudTimer;
 function cloudStatus(t) { const el = $('#cloud'); if (el) el.textContent = t; }
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!GAS) toast('⚠\uFE0F تعذ\u0651ر الحفظ: ' + e.message); } }, 200);
+  saveTimer = setTimeout(() => { saveTimer = null; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!GAS) toast('⚠\uFE0F تعذ\u0651ر الحفظ: ' + e.message); } }, 200);
   if (GAS) {
     cloudStatus('⏳ جاري الحفظ…'); clearTimeout(cloudTimer);
-    cloudTimer = setTimeout(() => google.script.run
+    cloudTimer = setTimeout(() => (cloudTimer = null, google.script.run)
       .withSuccessHandler(() => cloudStatus('☁\uFE0F محفوظ في Google Drive'))
       .withFailureHandler(e => { cloudStatus('⚠\uFE0F لم ي\u064Fحفظ'); toast('⚠\uFE0F تعذ\u0651ر الحفظ في Google: ' + (e.message || e), 5000); })
       .saveData(JSON.stringify(S)), 1500);
   }
 }
+/* عند إغلاق الصفحة أو إخفائها: حفظ فوري لأي تعديل لم يُحفظ بعد */
+function flushSave() {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  if (GAS && cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; google.script.run.withSuccessHandler(() => cloudStatus('☁\uFE0F محفوظ في Google Drive')).saveData(JSON.stringify(S)); }
+}
+addEventListener('pagehide', flushSave);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 function cloudLoad() {
   cloudStatus('⏳ جاري تحميل البيانات…');
   google.script.run
@@ -134,13 +141,13 @@ $('#s_hallsCount').addEventListener('change', e => {
 /* الصفوف والفصول ← قاعات مرتبة: قاعة 1 خامس 1، قاعة 2 خامس 2 … ثم السادس */
 function renderClasses() {
   const c = S.settings.classes || [];
-  $('#clsList').innerHTML = c.map((r, i) => `<div class="clsrow"><input data-cg="${i}" value="${esc(r.g)}" list="gradeList" placeholder="الصف (مثل: خامس)"><label class="chk">عدد الفصول <input type="number" data-cc="${i}" min="1" max="30" value="${esc(r.n)}" style="width:70px"></label><button class="x" data-cdel="${i}" title="حذف">✖</button></div>`).join('')
+  $('#clsList').innerHTML = c.map((r, i) => `<div class="clsrow"><input data-cg="${i}" value="${esc(r.g)}" list="gradeList" placeholder="الصف (مثل: خامس)"><label class="chk">عدد الفصول <input type="number" data-cc="${i}" min="1" max="30" value="${esc(r.n)}" style="width:70px"></label><label class="chk">المراقبات في القاعة <select data-cp="${i}">${(rp => `<option value="1"${rp === 1 ? ' selected' : ''}>مراقبة واحدة</option><option value="2"${rp !== 1 ? ' selected' : ''}>مراقبتان</option>`)(+(r.per || S.settings.halls.find(h => h.g === (r.g || '').trim())?.per || 2))}</select></label><button class="x" data-cdel="${i}" title="حذف">✖</button></div>`).join('')
     || '<p class="hint">لم ت\u064Fض\u064Eف صفوف بعد — القاعات بأسماء عامة.</p>';
   $('#clsTotal').textContent = c.length ? `المجموع: ${c.reduce((a, r) => a + (+r.n || 0), 0)} فصلا\u064B = ${c.reduce((a, r) => a + (+r.n || 0), 0)} قاعة` : '';
 }
 function buildHallsFromClasses() {
   const s = S.settings, old = s.halls, out = [];
-  (s.classes || []).forEach(r => { for (let i = 1; i <= (+r.n || 0); i++) { const k = out.length; out.push({ name: 'قاعة ' + (k + 1), per: old[k]?.per || s.perHall, cls: `${r.g.trim()} ${i}`, g: r.g.trim() }); } });
+  (s.classes || []).forEach(r => { for (let i = 1; i <= (+r.n || 0); i++) { const k = out.length; out.push({ name: 'قاعة ' + (k + 1), per: +r.per || old[k]?.per || s.perHall, cls: `${r.g.trim()} ${i}`, g: r.g.trim() }); } });
   if (out.length) { s.halls = out; S.plan = null; }
   save(); renderSettings();
 }
@@ -149,6 +156,7 @@ $('#clsList').addEventListener('change', e => {
   const t = e.target, c = S.settings.classes;
   if (t.dataset.cg !== undefined) c[+t.dataset.cg].g = t.value.trim();
   else if (t.dataset.cc !== undefined) c[+t.dataset.cc].n = Math.max(1, Math.min(30, +t.value || 1));
+  else if (t.dataset.cp !== undefined) { const r = c[+t.dataset.cp]; r.per = +t.value; S.settings.halls.forEach(h => { if (h.g === r.g.trim()) h.per = r.per; }); save(); renderSettings(); return; }
   else return;
   buildHallsFromClasses();
 });
@@ -647,11 +655,12 @@ function renderExams() {
   if (lastAdded) { const tr = $(`#eTable tr[data-id="${lastAdded}"]`); if (tr) { tr.classList.add('new'); tr.scrollIntoView({ block: 'nearest' }); } lastAdded = null; }
   if (!$('#qDate').value) { const d = examDates(); $('#qDate').value = d.length ? d[d.length - 1] : ''; }
   const teacherNames = S.teachers.map(t => `<option value="${esc(t.name)}">`).join('');
-  $('#dTable').innerHTML = `<tr><th>التاريخ</th><th>اليوم</th><th>المواد</th><th style="width:110px">عدد القاعات</th><th>مراقبات الدور</th></tr>` +
+  $('#dTable').innerHTML = `<tr><th>التاريخ</th><th>اليوم</th><th>المواد</th><th style="width:110px">عدد القاعات</th><th style="width:170px">المراقبات في كل قاعة</th><th>مراقبات الدور</th></tr>` +
     examDates().map(d => {
       const c = dayCfg(d), ex = S.exams.filter(e => e.date === d);
       return `<tr data-d="${d}"><td>${fmtDate(d)}</td><td>${dayName(d)}</td><td>${ex.map(e => `<span class="tag">${esc(e.grade)} ${esc(e.subject)}</span>`).join('')}</td>
       <td><input type="number" min="0" max="${S.settings.halls.length}" data-df="halls" value="${esc(c.halls)}" placeholder="${S.settings.halls.length}"></td>
+      <td><select data-df="per"><option value="">حسب القاعة/الصف</option><option value="1"${+c.per === 1 ? ' selected' : ''}>مراقبة واحدة</option><option value="2"${+c.per === 2 ? ' selected' : ''}>مراقبتان</option></select></td>
       <td><input data-df="floor" list="tNames" value="${esc(c.floor)}" placeholder="اكتبي الأسماء وافصلي بفاصلة"></td></tr>`;
     }).join('') + `<datalist id="tNames">${teacherNames}</datalist>`;
 }
@@ -1028,6 +1037,12 @@ $('#sqBox').addEventListener('change', e => {
 
 /* ============================ خوارزمية التوزيع ============================ */
 function hallsFor(date) {
+  const dp = +dayCfg(date).per || 0;
+  return dp ? hallsFor0(date).map(h => ({ ...h, per: dp })) : hallsFor0(date);
+}
+/* المراقبات الظاهرة فعلا\u064B لكل قاعة (بعد تغيير العدد إلى مراقبة واحدة ت\u064Fهمل الخانة الثانية) */
+const visHalls = (x, p) => hallsFor(x.date).map((h, i) => ((p && p.halls[i]) || []).slice(0, +h.per || 1));
+function hallsFor0(date) {
   const all = S.settings.halls, cfg = dayCfg(date).halls;
   if (cfg !== '' && cfg != null) return all.slice(0, Math.min(+cfg, all.length));
   // قاعات مرتبطة بالصفوف: نأخذ فقط قاعات الصفوف التي عندها امتحان في هذا اليوم
@@ -1152,7 +1167,7 @@ function computeLoads() {
   const L = Object.fromEntries(S.teachers.map(t => [t.id, { halls: [], floor: [] }]));
   for (const x of sessions()) {
     const p = S.plan?.[x.key]; if (!p) continue;
-    p.halls.forEach((h, hi) => h.forEach(id => id && L[id] && L[id].halls.push({ date: x.date, period: x.period, hall: hallLabel(hallsFor(x.date)[hi]) })));
+    visHalls(x, p).forEach((h, hi) => h.forEach(id => id && L[id] && L[id].halls.push({ date: x.date, period: x.period, hall: hallLabel(hallsFor(x.date)[hi]) })));
     (p.floor || []).forEach(id => L[id] && L[id].floor.push({ date: x.date, period: x.period }));
   }
   for (const d of examDates()) floorTeacherIds(d).forEach(id => L[id] && L[id].floor.push({ date: d, period: '', manual: true }));
@@ -1164,7 +1179,7 @@ function planIssues() {
   for (const x of sessions()) {
     const p = S.plan?.[x.key]; if (!p) { out.push(`${dayName(x.date)} ${fmtDate(x.date)}: لم ي\u064Fوز\u064E\u0651ع بعد (اضغطي وز\u0651عي)`); continue; }
     const seen = {}, floors = floorTeacherIds(x.date);
-    p.halls.forEach((h, hi) => h.forEach((id, k) => {
+    visHalls(x, p).forEach((h, hi) => h.forEach((id, k) => {
       const where = `${dayName(x.date)} ${fmtDate(x.date)} — ${hallsFor(x.date)[hi]?.name || 'قاعة'}`;
       if (!id) { out.push(`${where}: خانة فارغة`); return; }
       const t = teacherById(id), c = C[id]?.[x.date];
@@ -1232,12 +1247,12 @@ function renderBoard() {
   const groups = {}; teachers.forEach(t => (groups[t.subject.trim() || 'بدون مادة'] ??= []).push(t));
   const gNames = Object.keys(groups).sort((a, b) => (a === 'بدون مادة') - (b === 'بدون مادة') || a.localeCompare(b, 'ar'));
   const head = sess.map(x => {
-    const p = S.plan[x.key] || { halls: [] }, need = hallsFor(x.date).reduce((a, h) => a + (+h.per || 1), 0), got = p.halls.flat().filter(Boolean).length;
+    const p = S.plan[x.key] || { halls: [] }, need = hallsFor(x.date).reduce((a, h) => a + (+h.per || 1), 0), got = visHalls(x, p).flat().filter(Boolean).length;
     return `<th class="bday"><div>${dayName(x.date)}</div><small>${fmtDate(x.date)}${periodsOn(x.date) > 1 ? ' · ف' + x.period : ''}</small>
       <div class="bex">${x.exams.map(e => esc(e.subject)).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}</div><span class="cnt ${got < need ? 'need' : 'full'}">${got}/${need}</span></th>`;
   }).join('');
   const cell = (t, x) => {
-    const p = S.plan[x.key] || { halls: [], floor: [] }, hi = p.halls.findIndex(h => h.includes(t.id)), c = C[t.id]?.[x.date] || '';
+    const p = S.plan[x.key] || { halls: [], floor: [] }, hi = visHalls(x, p).findIndex(h => h.includes(t.id)), c = C[t.id]?.[x.date] || '';
     const manualFloor = floorTeacherIds(x.date).includes(t.id);
     if (hi >= 0) return `<td class="bc on" data-t="${t.id}" data-k="${x.key}" title="${esc(hallLabel(hallsFor(x.date)[hi]))} — اضغطي للإزالة">${esc(hallShort(hallsFor(x.date)[hi]?.name))}</td>`;
     if ((p.floor || []).includes(t.id)) return `<td class="bc fl" data-t="${t.id}" data-k="${x.key}" title="مراقبة دور — اضغطي للإزالة">دور</td>`;
@@ -1258,7 +1273,7 @@ $('#bBoard').addEventListener('click', e => {
   const td = e.target.closest('td.bc[data-t]'); if (!td) return;
   const tid = td.dataset.t, x = sessions().find(s => s.key === td.dataset.k), p = S.plan[x.key] ||= { halls: hallsFor(x.date).map(h => Array(+h.per || 1).fill('')), floor: [] };
   const t = teacherById(tid);
-  const hi = p.halls.findIndex(h => h.includes(tid));
+  const hi = visHalls(x, p).findIndex(h => h.includes(tid));
   if (hi >= 0) { const h = p.halls[hi]; h[h.indexOf(tid)] = ''; }
   else if ((p.floor || []).includes(tid)) p.floor = p.floor.filter(i => i !== tid);
   else {
@@ -1330,7 +1345,7 @@ $('#xlsxBtn').onclick = () => {
   for (const x of sessions()) {
     const p = S.plan[x.key]; if (!p) continue;
     const floor = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean).join('، ');
-    hallsFor(x.date).forEach((h, hi) => rows.push([fmtDate(x.date), dayName(x.date), x.period, hallLabel(h), teacherById(p.halls[hi]?.[0])?.name || '', teacherById(p.halls[hi]?.[1])?.name || '', hi ? '' : floor]));
+    hallsFor(x.date).forEach((h, hi) => rows.push([fmtDate(x.date), dayName(x.date), x.period, hallLabel(h), teacherById(p.halls[hi]?.[0])?.name || '', ((+h.per || 1) > 1 && teacherById(p.halls[hi]?.[1])?.name) || '', hi ? '' : floor]));
   }
   const L = computeLoads();
   const r2 = [['المعلمة', 'المادة', 'عدد المراقبات', 'الأيام']].concat(S.teachers.filter(t => !t.exempt).map(t => [t.name, t.subject, L[t.id].total, L[t.id].halls.map(h => `${dayName(h.date)} ${fmtDate(h.date)} (${h.hall})`).concat(L[t.id].floor.map(f => `${dayName(f.date)} ${fmtDate(f.date)} (دور)`)).join(' | ')]));

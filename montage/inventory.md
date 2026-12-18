@@ -30,3 +30,19 @@ Rule: no editing until the user says «ابدأ الآن عمل الفيديو»
 | 19 | 55140775 | 1.9s | student in yellow vest presenting, pink slide on public money | 1 | ambient |
 | 20 | 10e57e13 | 2.7s | duplicate of earlier fb5d1b22 | 1 | — |
 | 21 | 6f25148b | 10.5s | duplicate of earlier 0aad7640 (children's parliament) | 1 | — |
+
+## Batch 3 (2026-12-18)
+Duplicates of earlier clips: 0ef5f904 (=55140775), 345d8076 (=fb5d1b22), 86eac486 (=mirror a9360df8), 3278f9ae (=dc36bd82).
+| # | id | length | what it shows | suggested axis | audio |
+|---|---|---|---|---|---|
+| 22 | 71ba9753 | 4.0s | class watching the animated story (same as #16-18) | 1 | cartoon narration |
+| 23 | 0dc0c5da | 34.5s, portrait 30fps | students in red berets drawing/colouring light bulbs; finished purple bulb poster | 1 (electricity saving art workshop?) | loud ambient |
+| 24 | 07b74d2e | 7.5s | interview: student in school arcade speaks to camera | testimony | clear speech |
+| 25 | b86def05 | 11.0s | interview: another student, same arcade | testimony | clear speech |
+| 26 | 550ab569 | 11.0s | interview: third student, same arcade | testimony | clear speech (loudest) |
+| 27 | 83b11127 | 5.5s, 720p | three students together speak to camera, same arcade | testimony | clear speech |
+| 28 | 8c8492a8 | 8.8s | student in corridor speaks to camera, gestures | testimony | speech |
+| 29 | 2ea28c25 | 13.8s | student in yellow vest in an empty classroom, writing/checking | 1 (waste monitoring) | ambient |
+| 30 | 0e9312ac | 2.8s | yellow-vest student in corridor with a card | 1 | quiet |
+| 31 | 673ab5d5 | 2.2s, 720p | close: yellow-vest student holding a card in corridor | 1 | quiet |
+| 32 | f913de80 | 2.4s | yellow-vest student at the "ثلاجة شرب" water taps | 1 (water saving) | no audio track |

@@ -37,7 +37,7 @@
         <h1>توزيع المراقب الذكي</h1>
         <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small>
       </div>
-      <small class="ver">الإصدار 13 — 18 ديسمبر 2026</small>
+      <small class="ver">الإصدار 14 — 18 ديسمبر 2026</small>
     </div>
     <nav id="tabs">
       <button data-tab="settings" class="active">⚙️ الإعدادات</button>
@@ -96,6 +96,7 @@
           <h2>قواعد التوزيع</h2>
           <label class="chk"><input type="checkbox" id="s_blockSame"> لا تراقب المعلمة في يوم امتحان مادتها</label>
           <label class="chk"><input type="checkbox" id="s_blockNext"> ولا في يوم الامتحان التالي (للتصحيح)</label>
+          <label class="chk"><input type="checkbox" id="s_freeAfter"> <span><b>تفريغ المعلمة بعد امتحان مادتها:</b> تكون مراقباتها قدر الإمكان في الأيام التي <b>قبل</b> امتحان مادتها (دون الإخلال بالعدالة)</span></label>
           <label>ومحاولة إبعادها أيضاً عن
             <select id="s_avoidExtra">
               <option value="0">لا شيء</option><option value="1">يوم امتحان إضافي بعده</option>
@@ -244,7 +245,7 @@
         </div>
         <p class="hint">المعلمات مرتبات حسب المادة، والأيام في الأعلى. <b>المظلّل = عليها مراقبة</b> (ق1 = القاعة 1). اضغطي على خانة مظللة لإزالتها، ثم اضغطي على خانة معلمة أخرى في نفس العمود لإعطائها المراقبة.
         و«أيام مخصصة» = عدد أيام المراقبة لمعلمة أو لكل معلمات المادة (مثلاً المواد المهارية 3 أو 4)، ثم اضغطي «وزّعي تلقائياً».</p>
-        <div class="legend"><span><i class="bc on">ق1</i> مراقبة</span><span><i class="bc fl">دور</i> مراقبة دور</span><span><i class="bc blk">📘</i> يوم مادتها/التالي</span><span><i class="bc ex">🚫</i> عذر</span><span><i class="bc soft">·</i> يُفضّل إبعادها</span><span><b class="cnt full">6/6</b> مكتمل</span><span><b class="cnt need">4/6</b> ناقص</span></div>
+        <div class="legend"><span><i class="bc on">ق1</i> مراقبة</span><span><i class="bc fl">دور</i> مراقبة دور</span><span><i class="bc blk">📘</i> يوم مادتها/التالي</span><span><i class="bc ex">🚫</i> عذر</span><span><i class="bc soft">⏳</i> أيام التصحيح</span><span><i class="bc late">·</i> بعد امتحان مادتها (يُفضّل تفريغها)</span><span><b class="cnt full">6/6</b> مكتمل</span><span><b class="cnt need">4/6</b> ناقص</span></div>
         <div id="bBoard"></div>
       </div>
     </section>

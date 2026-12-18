@@ -46,7 +46,7 @@ const defaults = () => ({
     halls: Array.from({ length: 10 }, (_, i) => ({ name: 'قاعة ' + (i + 1), per: 2 })), perHall: 2,
     blockSame: true, blockNext: true, avoidExtra: 1, maxPer: 0, onePerDay: true, floorCounts: true, floorAuto: 0,
     weekend: [5, 6],
-    skillOn: true, skillExtra: 1, subjQuota: {}, skillSubj: {}, classes: [],
+    freeAfter: true, skillOn: true, skillExtra: 1, subjQuota: {}, skillSubj: {}, classes: [],
   },
   teachers: [], exams: [], days: {}, excuses: {}, plan: null, correction: {},
 });
@@ -71,7 +71,7 @@ function save() {
       .saveData(JSON.stringify(S)), 1500);
   }
 }
-/* عند إغلاق الصفحة أو إخفائها: حفظ فوري لأي تعديل لم يُحفظ بعد */
+/* عند إغلاق الصفحة أو إخفائها: حفظ فوري لأي تعديل لم ي\u064Fحفظ بعد */
 function flushSave() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   if (GAS && cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; google.script.run.withSuccessHandler(() => cloudStatus('☁\uFE0F محفوظ في Google Drive')).saveData(JSON.stringify(S)); }
@@ -108,7 +108,7 @@ function renderSettings() {
   const s = S.settings;
   $('#s_school').value = s.school; $('#s_title').value = s.title; $('#s_manager').value = s.manager; renderBanner();
   $('#s_hallsCount').value = s.halls.length; $('#s_perHall').value = s.perHall;
-  $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_avoidExtra').value = s.avoidExtra;
+  $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_freeAfter').checked = s.freeAfter; $('#s_avoidExtra').value = s.avoidExtra;
   $('#s_maxPer').value = s.maxPer; $('#s_onePerDay').checked = s.onePerDay; $('#s_floorCounts').checked = s.floorCounts; $('#s_floorAuto').value = s.floorAuto;
   renderClasses();
   $('#hallsList').innerHTML = s.halls.map((h, i) => `<div class="hall"><input data-hn="${i}" value="${esc(h.name)}">${h.cls ? `<span class="hcls">${esc(h.cls)}</span>` : ''}<select data-hp="${i}"><option value="1"${h.per == 1 ? ' selected' : ''}>1</option><option value="2"${h.per == 2 ? ' selected' : ''}>2</option></select></div>`).join('');
@@ -131,7 +131,7 @@ $('#s_banner').addEventListener('change', async e => {
   img.onerror = () => toast('⚠\uFE0F لم أستطع فتح الصورة'); img.src = url;
 });
 $('#bannerDel').onclick = () => { delete S.settings.banner; save(); renderBanner(); };
-['blockSame', 'blockNext', 'onePerDay', 'floorCounts'].forEach(k => bindVal('#s_' + k, k));
+['blockSame', 'blockNext', 'onePerDay', 'floorCounts', 'freeAfter'].forEach(k => bindVal('#s_' + k, k));
 bindVal('#s_avoidExtra', 'avoidExtra', Number); bindVal('#s_maxPer', 'maxPer', Number); bindVal('#s_floorAuto', 'floorAuto', v => Math.max(0, +v || 0));
 $('#s_hallsCount').addEventListener('change', e => {
   const n = Math.max(1, Math.min(80, +e.target.value || 1)), h = S.settings.halls;
@@ -956,6 +956,11 @@ function buildConstraints() {
       if (s.blockNext) mark(i + 1, 'blk'); else mark(i + 1, 'soft');
       for (let k = 2; k <= 1 + (+s.avoidExtra || 0); k++) mark(i + k, 'soft');
     }
+    // تفريغها بعد امتحان مادتها: ت\u064Fفض\u0651ل مراقباتها في الأيام التي قبل امتحانها
+    if (s.freeAfter && own.length) {
+      const last = Math.max(...own.map(d => dates.indexOf(d)));
+      for (let j = last + 1; j < dates.length; j++) if (!m[dates[j]]) m[dates[j]] = 'late';
+    }
   }
   return C;
 }
@@ -971,7 +976,7 @@ function renderExcuses() {
   if (!dates.length || !S.teachers.length) { $('#xTable').innerHTML = '<tr><td>أضيفي المعلمات وجدول الامتحانات أولا\u064B.</td></tr>'; return; }
   $('#xTable').innerHTML = `<tr><th>المعلمة</th>${dates.map(d => `<th>${dayName(d)}<br><small>${fmtDate(d)}</small></th>`).join('')}</tr>` +
     S.teachers.filter(t => !q || norm(t.name).includes(q)).map(t => `<tr data-id="${t.id}"><td>${esc(t.name)} <small class="hint">${esc(t.subject)}</small>${t.exempt ? ' <span class="tag">مستثناة</span>' : ''}</td>` +
-      dates.map(d => { const v = C[t.id][d] || ''; return `<td class="c ${v}" data-d="${d}" title="${v === 'ex' ? 'عذر' : v === 'blk' ? 'يوم مادتها/تصحيح' : v === 'soft' ? 'ي\u064Fفض\u0651ل الإبعاد' : 'متاحة'}">${{ ex: '🚫', blk: '📘', soft: '⏳' }[v] || ''}</td>`; }).join('') + '</tr>').join('');
+      dates.map(d => { const v = C[t.id][d] || ''; return `<td class="c ${v}" data-d="${d}" title="${v === 'ex' ? 'عذر' : v === 'blk' ? 'يوم مادتها/تصحيح' : v === 'soft' ? 'ي\u064Fفض\u0651ل الإبعاد' : v === 'late' ? 'بعد امتحان مادتها — ي\u064Fفض\u0651ل تفريغها' : 'متاحة'}">${{ ex: '🚫', blk: '📘', soft: '⏳', late: '·' }[v] || ''}</td>`; }).join('') + '</tr>').join('');
 }
 $('#xSearch').addEventListener('input', renderExcuses);
 $('#xTable').addEventListener('click', e => {
@@ -1052,6 +1057,15 @@ function hallsFor0(date) {
   }
   return all;
 }
+const PEN = { soft: 2, late: 1 };
+/* بصمة كل ما يؤثر في التوزيع: إذا تغي\u0651رت بعد التوزيع ننب\u0651ه لإعادة التوزيع */
+function planSig() {
+  const { school, title, manager, banner, ...st } = S.settings;
+  return JSON.stringify([st, S.days, S.exams.map(e => [e.date, e.period, e.grade, e.subject]), S.teachers.map(t => [t.id, t.subject, t.grades, t.exempt, t.quota]), S.excuses]);
+}
+function staleNote() {
+  return S.plan && S.planSig && S.planSig !== planSig() ? `<div class="warn">🔄 غي\u0651رت\u0650 الإعدادات أو الأعذار أو الامتحانات بعد آخر توزيع. اضغطي <b>«🎲 وز\u0651عي»</b> ليرجع التوزيع حسب اختياراتك الجديدة.</div>` : '';
+}
 function distribute() {
   const s = S.settings, sess = sessions(), C = buildConstraints();
   const pool = S.teachers.filter(t => !t.exempt && t.name.trim());
@@ -1102,7 +1116,7 @@ function distribute() {
         if (!opts.length) continue;
         // الأقل عقوبة، ثم الأكثر حاجة نسبة\u064B إلى عدد المتاحات له
         const supply = x => pool.filter(o => load[o.id] < capOf(o.id) && eligible(o.id, x)).length || 1;
-        const pen = x => C[t.id]?.[x.date] === 'soft' ? 1 : 0;
+        const pen = x => PEN[C[t.id]?.[x.date]] || 0;
         const best = shuffle(opts).map(x => ({ x, p: pen(x), q: need[x.key] / supply(x) })).sort((a, b) => a.p - b.p || b.q - a.q)[0].x;
         assigned[best.key].push(t.id); need[best.key]--; load[t.id]++; byDate[t.id].add(best.date); progress = true;
         if (!totalNeed()) break;
@@ -1116,7 +1130,7 @@ function distribute() {
     for (const lo of sorted) {
       for (const hi of [...sorted].reverse()) {
         if (load[hi.id] - load[lo.id] < 2) break;
-        const x = sess.find(x => assigned[x.key].includes(hi.id) && eligible(lo.id, x) && C[lo.id]?.[x.date] !== 'soft')
+        const x = sess.find(x => assigned[x.key].includes(hi.id) && eligible(lo.id, x) && !PEN[C[lo.id]?.[x.date]])
           || sess.find(x => assigned[x.key].includes(hi.id) && eligible(lo.id, x));
         if (!x) continue;
         const a = assigned[x.key]; a[a.indexOf(hi.id)] = lo.id;
@@ -1148,6 +1162,26 @@ function distribute() {
     }
     if (!moved) break;
   }
+  // تبديل بين معلمتين (دون تغيير العدد) إذا جعل كل واحدة أقرب إلى أيام ما قبل امتحانها
+  const pn = (id, d) => PEN[C[id]?.[d]] || 0, onDate = (id, d) => sess.some(z => z.date === d && assigned[z.key].includes(id));
+  const okAt = (id, y) => { const c = C[id]?.[y.date]; return c !== 'ex' && c !== 'blk' && !floorOf[y.date].includes(id) && !onDate(id, y.date); };
+  for (let pass = 0; pass < 40; pass++) {
+    let improved = false;
+    for (const x of sess) for (const y of sess) {
+      if (x.date === y.date) continue;
+      for (const a of [...assigned[x.key]]) {
+        if (!pn(a, x.date)) continue;
+        for (const b of [...assigned[y.key]]) {
+          if (a === b || !assigned[x.key].includes(a)) continue;
+          const gain = pn(a, x.date) + pn(b, y.date) - pn(a, y.date) - pn(b, x.date);
+          if (gain <= 0 || !okAt(a, y) || !okAt(b, x)) continue;
+          const ax = assigned[x.key], ay = assigned[y.key];
+          ax[ax.indexOf(a)] = b; ay[ay.indexOf(b)] = a; improved = true; break;
+        }
+      }
+    }
+    if (!improved) break;
+  }
   // توزيع المعي\u0651نات على القاعات
   for (const x of sess) {
     const ids = shuffle(assigned[x.key]);
@@ -1155,7 +1189,7 @@ function distribute() {
     const halls = hallsFor(x.date).map(h => { const arr = []; for (let i = 0; i < (+h.per || 1); i++) arr.push(ids.shift() || ''); return arr; });
     plan[x.key] = { halls, floor };
   }
-  S.plan = plan; save();
+  S.plan = plan; S.planSig = planSig(); save();
   const missing = totalNeed();
   toast(missing ? `⚠\uFE0F تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح', 4000);
   renderPlan(); if ($('#tab-board').classList.contains('active')) renderBoard(); renderSubjQuota();
@@ -1205,7 +1239,7 @@ function renderPlan() {
   const sess = sessions();
   if (!S.plan) { $('#pDays').innerHTML = `<div class="card"><p>اضغطي <b>«وز\u0651عي المراقبة»</b> لإنشاء الجدول. يمكنك بعدها تعديل أي خانة يدويا\u064B.</p></div>`; $('#pLoads').innerHTML = ''; $('#pWarnings').innerHTML = ''; return; }
   const L = computeLoads(), { out, bad } = planIssues();
-  $('#pWarnings').innerHTML = out.length ? `<div class="warn"><b>⚠\uFE0F تنبيهات (${out.length}):</b><ul>${out.slice(0, 30).map(w => `<li>${esc(w)}</li>`).join('')}${out.length > 30 ? '<li>…</li>' : ''}</ul></div>` : `<div class="ok">✅ التوزيع سليم: لا تعارضات.</div>`;
+  $('#pWarnings').innerHTML = staleNote() + (out.length ? `<div class="warn"><b>⚠\uFE0F تنبيهات (${out.length}):</b><ul>${out.slice(0, 30).map(w => `<li>${esc(w)}</li>`).join('')}${out.length > 30 ? '<li>…</li>' : ''}</ul></div>` : `<div class="ok">✅ التوزيع سليم: لا تعارضات.</div>`);
   $('#pDays').innerHTML = sess.map(x => {
     const p = S.plan[x.key] || { halls: [], floor: [] }, halls = hallsFor(x.date), maxPer = Math.max(1, ...halls.map(h => +h.per || 1));
     const floorTxt = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean);
@@ -1257,10 +1291,10 @@ function renderBoard() {
     if (hi >= 0) return `<td class="bc on" data-t="${t.id}" data-k="${x.key}" title="${esc(hallLabel(hallsFor(x.date)[hi]))} — اضغطي للإزالة">${esc(hallShort(hallsFor(x.date)[hi]?.name))}</td>`;
     if ((p.floor || []).includes(t.id)) return `<td class="bc fl" data-t="${t.id}" data-k="${x.key}" title="مراقبة دور — اضغطي للإزالة">دور</td>`;
     if (manualFloor) return `<td class="bc fl fixed" title="مراقبة دور (من تبويب الامتحانات)">دور</td>`;
-    return `<td class="bc ${c}" data-t="${t.id}" data-k="${x.key}" title="${c === 'ex' ? 'عذر' : c === 'blk' ? 'يوم مادتها / اليوم التالي' : c === 'soft' ? 'ي\u064Fفض\u0651ل إبعادها' : 'اضغطي للإضافة'}">${{ ex: '🚫', blk: '📘', soft: '·' }[c] || ''}</td>`;
+    return `<td class="bc ${c}" data-t="${t.id}" data-k="${x.key}" title="${c === 'ex' ? 'عذر' : c === 'blk' ? 'يوم مادتها / اليوم التالي' : c === 'soft' ? 'ي\u064Fفض\u0651ل إبعادها (تصحيح)' : c === 'late' ? 'بعد امتحان مادتها — ي\u064Fفض\u0651ل تفريغها' : 'اضغطي للإضافة'}">${{ ex: '🚫', blk: '📘', soft: '⏳', late: '·' }[c] || ''}</td>`;
   };
   const cols = sess.length + 3;
-  box.innerHTML = `<div class="tablewrap board"><table class="tbl btbl"><thead><tr><th class="bname">المعلمة</th>${head}<th>المجموع</th><th>أيام مخصصة</th></tr></thead><tbody>
+  box.innerHTML = staleNote() + `<div class="tablewrap board"><table class="tbl btbl"><thead><tr><th class="bname">المعلمة</th>${head}<th>المجموع</th><th>أيام مخصصة</th></tr></thead><tbody>
     ${gNames.map(g => {
       const list = groups[g].sort((a, b) => a.name.localeCompare(b.name, 'ar')), sk = isSkill(g);
       return `<tr class="grp"><td class="bname"><b>${esc(g)}</b> <small>(${list.length})</small>${sk ? ' <span class="tag on">مهارية</span>' : ''}</td><td colspan="${cols - 2}"></td><td><input type="number" min="0" max="30" data-gq="${esc(g)}" value="${esc(S.settings.subjQuota?.[g] || '')}" placeholder="${sk && TG.kind[list[0].id] === 'skill' ? 'تلقائي ' + TG.q[list[0].id] : 'تلقائي'}" title="عدد أيام المراقبة لكل معلمات هذه المادة"></td></tr>` +

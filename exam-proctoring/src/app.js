@@ -112,7 +112,7 @@ function renderSettings() {
   $('#s_maxPer').value = s.maxPer; $('#s_onePerDay').checked = s.onePerDay; $('#s_floorCounts').checked = s.floorCounts; $('#s_floorAuto').value = s.floorAuto;
   renderClasses();
   $('#hallsList').innerHTML = s.halls.map((h, i) => `<div class="hall"><input data-hn="${i}" value="${esc(h.name)}">${h.cls ? `<span class="hcls">${esc(h.cls)}</span>` : ''}<select data-hp="${i}"><option value="1"${h.per == 1 ? ' selected' : ''}>1</option><option value="2"${h.per == 2 ? ' selected' : ''}>2</option></select></div>`).join('');
-  renderSubjQuota();
+  renderSubjQuota(); renderDayPer();
   $('#weekendBox').innerHTML = DAYS.map((d, i) => `<label><input type="checkbox" data-wk="${i}"${s.weekend.includes(i) ? ' checked' : ''}> ${d}</label>`).join('');
   renderHeader();
 }
@@ -1011,6 +1011,30 @@ function planTargets() {
   const regular = rest.filter(t => !q[t.id]), F2 = Object.values(q).reduce((a, b) => a + b, 0);
   return { N, q, kind, avg: regular.length ? Math.max(0, N - F2) / regular.length : 0, pool };
 }
+/* عدد المراقبات لكل يوم امتحان (يظهر في الإعدادات باسم المادة) */
+function renderDayPer() {
+  const box = $('#dayPerBox'); if (!box) return;
+  const dates = examDates();
+  if (!dates.length) { box.innerHTML = '<p class="hint">أضيفي جدول الامتحانات أولا\u064B لتظهر هنا الأيام وموادها.</p>'; return; }
+  box.innerHTML = `<div class="tablewrap" style="max-height:none"><table class="tbl dper"><tr><th>اليوم</th><th>التاريخ</th><th>المادة</th><th>المراقبات في كل قاعة</th><th>عدد القاعات</th><th>مجموع المراقبات</th></tr>
+    ${dates.map(d => {
+      const c = dayCfg(d), ex = S.exams.filter(e => e.date === d), subs = {};
+      ex.forEach(e => (subs[e.subject] ??= []).push(e.grade));
+      const H = hallsFor(d), tot = H.reduce((a, h) => a + (+h.per || 1), 0);
+      return `<tr data-d="${d}"><td><b>${dayName(d)}</b></td><td>${fmtDate(d)}</td>
+        <td>${Object.entries(subs).map(([sb, gs]) => `<b>${esc(sb)}</b>${gs.filter(Boolean).length ? ` <small class="hint">(${gs.filter(Boolean).map(esc).join('، ')})</small>` : ''}`).join('<br>')}</td>
+        <td><div class="seg">${[['1', 'مراقبة واحدة'], ['2', 'مراقبتان'], ['', 'حسب الصف']].map(([v, l]) => `<label class="${String(c.per || '') === v ? 'on' : ''}"><input type="radio" name="dp-${d}" data-dper="${v}"${String(c.per || '') === v ? ' checked' : ''}>${l}</label>`).join('')}</div></td>
+        <td class="c">${H.length}</td><td class="c"><b>${tot}</b></td></tr>`;
+    }).join('')}</table></div>`;
+}
+$('#dayPerBox').addEventListener('change', e => {
+  const t = e.target; if (t.dataset.dper === undefined) return;
+  dayCfg(t.closest('tr').dataset.d).per = t.dataset.dper; save(); renderDayPer(); renderSubjQuota();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-allper]'); if (!b) return;
+  examDates().forEach(d => dayCfg(d).per = b.dataset.allper); save(); renderDayPer(); renderSubjQuota();
+});
 function renderSubjQuota() {
   const s = S.settings, box = $('#sqBox'); if (!box) return;
   $('#s_skillOn').checked = !!s.skillOn; $('#s_skillExtra').value = s.skillExtra;

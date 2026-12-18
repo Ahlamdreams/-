@@ -38,6 +38,12 @@ td.bc:hover { outline: 2px solid var(--pri2); outline-offset: -2px; }
 .bc.fixed { cursor: default; }
 .bc.blk { background: #e2e8f0; } .bc.late { background: #f8fafc; color: #94a3b8; } .bc.ex { background: #fee2e2; } .bc.soft { background: #fff7ed; color: #c2410c; }
 .btot { text-align: center; font-weight: 700; } .btot.off { color: #b45309; background: #fef3c7; } .btot small { color: var(--muted); font-weight: 400; }
+.seg { display: inline-flex; border: 1px solid #99f6e4; border-radius: 10px; overflow: hidden; }
+.seg label { margin: 0 !important; padding: 6px 12px; cursor: pointer; font-weight: 500; background: #fff; border-inline-start: 1px solid #ccfbf1; white-space: nowrap; }
+.seg label:first-child { border-inline-start: 0; }
+.seg label.on { background: var(--pri); color: #fff; }
+.seg input[type=radio] { display: none !important; }
+.tbl.dper td.c { text-align: center; }
 .tbl.sq td.c { text-align: center; }
 .tbl.sq tr.skill td { background: #fffbeb; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 10px; font-size: 13px; align-items: center; }

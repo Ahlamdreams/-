@@ -37,7 +37,7 @@
         <h1>توزيع المراقب الذكي</h1>
         <small id="schoolLine">جدول مراقبة الامتحانات — بسهولة وعدالة</small> <small id="cloud" class="cloud"></small>
       </div>
-      <small class="ver">الإصدار 14 — 18 ديسمبر 2026</small>
+      <small class="ver">الإصدار 15 — 18 ديسمبر 2026</small>
     </div>
     <nav id="tabs">
       <button data-tab="settings" class="active">⚙️ الإعدادات</button>
@@ -118,6 +118,15 @@
             <input type="number" id="s_floorAuto" min="0" max="10" style="width:80px">
             <small class="hint">(0 = أكتبهن بنفسي في تبويب جدول الامتحانات)</small>
           </label>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <h2>👥 عدد المراقبات في القاعة لكل امتحان</h2>
+          <p class="hint">قبل التوزيع: اختاري لكل يوم امتحان (حسب مادته) <b>مراقبة واحدة</b> أو <b>مراقبتين</b> في كل قاعة. «حسب الصف» = ما حددتِه للصف في بطاقة القاعات.</p>
+          <div class="row wrap" style="margin-bottom:6px"><b>للكل:</b>
+            <button class="btn sm ghost" data-allper="2">كل الأيام مراقبتان</button>
+            <button class="btn sm ghost" data-allper="1">كل الأيام مراقبة واحدة</button>
+            <button class="btn sm ghost" data-allper="">كل الأيام حسب الصف</button></div>
+          <div id="dayPerBox"></div>
         </div>
         <div class="card" style="grid-column:1/-1">
           <h2>📊 أيام المراقبة حسب المادة</h2>

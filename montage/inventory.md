@@ -80,3 +80,19 @@ Duplicates of earlier clips: ee681e58 (=165bec11), 4b1ab7e2 (=3fa7e280), ed554e2
 | img | 1ec32a71-image.jpg | design | poster «Smart Money Choices» (Think Before You Buy, Need it or Want it…) | 2 Smart Consumer Cards | — |
 | img | 6a89bdcd-image.jpg | photo | student drawing: «Think Before You Buy / فكر قبل أن تشتري» | 2 Smart Consumer Cards | — |
 | img | 8342768e-image.jpg | photo | student card: «Small Savings Big Dreams / Save today, Shine tomorrow» | 2 Smart Consumer Cards | — |
+
+## Batch 6 (6 clips + 6 images; 3 images duplicate)
+
+| # | file | dur | content | axis | audio |
+|---|---|---|---|---|---|
+| 53 | 31e60b63 | 6.4s | student seated by desk; strip «Need it or Want it?» + small card + newspaper | 🟤 Smart Consumer Cards | room only |
+| 54 | fbfabd6b | 6.3s | student shows «Think Before You Buy» sheet on desk | 🟤 Smart Consumer Cards | room only |
+| 55 | 267b29e6 | 44s | ALREADY-EDITED montage (other app): title «Smart Consumer Cards», «Money Smart Choices» banner, whiteboard save/value/need/want/spend, writing, all drawings; black side bars | 🟤 Smart Consumer Cards | music throughout (drop) |
+| 56 | 15fcec3e | 11.9s | student at desk with strip «Small Savings Big Dreams» + «Thank you» card | 🟤 Smart Consumer Cards | low, unclear |
+| 57 | df450527 | 25.2s | several students colouring strips «Need it or Want it», «Small savings», «I save my …», card «?» | 🟤 Smart Consumer Cards | room only |
+| 58 | 3ddadd9b | 71s | ALREADY-EDITED compilation «الاقتصاد المدرسي المنتج»: TV question slide; whiteboard problem «40% شراء عشوائي قبل التوعية → 10% بعد، ما مقدار التحسن؟»; sticky notes; drawing bar charts; student in green vest presents bar charts on whiteboard with Omani flag (~38–71s) | 🟤 لوحة مؤشرات / رسوم بيانية | silent 0–38s, then student talking (quiet, −33 dB) |
+| img | cd58abce-image.jpg | — | drawing: jar with $ «Small Savings, Big Dreams» + graduation cap | 🟤 Smart Consumer Cards | — |
+| img | 69aa6153-image.jpg | — | pencil hand drawing: «Think Before You Buy / فكر قبل أن تشتري», thinking girl + cart | 🟤 Smart Consumer Cards | — |
+| img | 91d79594-image.jpg | — | drawing: shopping cart «Think Before You Buy / فكر قبل أن تشتري» | 🟤 Smart Consumer Cards | — |
+
+Duplicates: 56f39074 = 1ec32a71 (poster), 9bb6d1ba = 6a89bdcd, b10f88c1 = 7c949bca (notebook).

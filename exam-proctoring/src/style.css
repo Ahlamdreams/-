@@ -42,7 +42,7 @@ td.bc:hover { outline: 2px solid var(--pri2); outline-offset: -2px; }
 .seg label { margin: 0 !important; padding: 6px 12px; cursor: pointer; font-weight: 500; background: #fff; border-inline-start: 1px solid #ccfbf1; white-space: nowrap; }
 .seg label:first-child { border-inline-start: 0; }
 .seg label.on { background: var(--pri); color: #fff; }
-.seg input[type=radio] { display: none !important; }
+.seg input { display: none !important; }
 .tbl.dper td.c { text-align: center; }
 .tbl.sq td.c { text-align: center; }
 .tbl.sq tr.skill td { background: #fffbeb; }

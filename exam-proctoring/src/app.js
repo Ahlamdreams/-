@@ -141,7 +141,7 @@ $('#s_hallsCount').addEventListener('change', e => {
 /* الصفوف والفصول ← قاعات مرتبة: قاعة 1 خامس 1، قاعة 2 خامس 2 … ثم السادس */
 function renderClasses() {
   const c = S.settings.classes || [];
-  $('#clsList').innerHTML = c.map((r, i) => `<div class="clsrow"><input data-cg="${i}" value="${esc(r.g)}" list="gradeList" placeholder="الصف (مثل: خامس)"><label class="chk">عدد الفصول <input type="number" data-cc="${i}" min="1" max="30" value="${esc(r.n)}" style="width:70px"></label><label class="chk">المراقبات في القاعة <select data-cp="${i}">${(rp => `<option value="1"${rp === 1 ? ' selected' : ''}>مراقبة واحدة</option><option value="2"${rp !== 1 ? ' selected' : ''}>مراقبتان</option>`)(+(r.per || S.settings.halls.find(h => h.g === (r.g || '').trim())?.per || 2))}</select></label><button class="x" data-cdel="${i}" title="حذف">✖</button></div>`).join('')
+  $('#clsList').innerHTML = c.map((r, i) => `<div class="clsrow"><input data-cg="${i}" value="${esc(r.g)}" list="gradeList" placeholder="الصف (مثل: خامس)"><label class="chk">عدد الفصول <input type="number" data-cc="${i}" min="1" max="30" value="${esc(r.n)}" style="width:70px"></label><button class="x" data-cdel="${i}" title="حذف">✖</button></div>`).join('')
     || '<p class="hint">لم ت\u064Fض\u064Eف صفوف بعد — القاعات بأسماء عامة.</p>';
   $('#clsTotal').textContent = c.length ? `المجموع: ${c.reduce((a, r) => a + (+r.n || 0), 0)} فصلا\u064B = ${c.reduce((a, r) => a + (+r.n || 0), 0)} قاعة` : '';
 }
@@ -655,12 +655,11 @@ function renderExams() {
   if (lastAdded) { const tr = $(`#eTable tr[data-id="${lastAdded}"]`); if (tr) { tr.classList.add('new'); tr.scrollIntoView({ block: 'nearest' }); } lastAdded = null; }
   if (!$('#qDate').value) { const d = examDates(); $('#qDate').value = d.length ? d[d.length - 1] : ''; }
   const teacherNames = S.teachers.map(t => `<option value="${esc(t.name)}">`).join('');
-  $('#dTable').innerHTML = `<tr><th>التاريخ</th><th>اليوم</th><th>المواد</th><th style="width:110px">عدد القاعات</th><th style="width:170px">المراقبات في كل قاعة</th><th>مراقبات الدور</th></tr>` +
+  $('#dTable').innerHTML = `<tr><th>التاريخ</th><th>اليوم</th><th>المواد</th><th style="width:110px">عدد القاعات</th><th>مراقبات الدور</th></tr>` +
     examDates().map(d => {
       const c = dayCfg(d), ex = S.exams.filter(e => e.date === d);
       return `<tr data-d="${d}"><td>${fmtDate(d)}</td><td>${dayName(d)}</td><td>${ex.map(e => `<span class="tag">${esc(e.grade)} ${esc(e.subject)}</span>`).join('')}</td>
       <td><input type="number" min="0" max="${S.settings.halls.length}" data-df="halls" value="${esc(c.halls)}" placeholder="${S.settings.halls.length}"></td>
-      <td><select data-df="per"><option value="">حسب القاعة/الصف</option><option value="1"${+c.per === 1 ? ' selected' : ''}>مراقبة واحدة</option><option value="2"${+c.per === 2 ? ' selected' : ''}>مراقبتان</option></select></td>
       <td><input data-df="floor" list="tNames" value="${esc(c.floor)}" placeholder="اكتبي الأسماء وافصلي بفاصلة"></td></tr>`;
     }).join('') + `<datalist id="tNames">${teacherNames}</datalist>`;
 }
@@ -1011,29 +1010,41 @@ function planTargets() {
   const regular = rest.filter(t => !q[t.id]), F2 = Object.values(q).reduce((a, b) => a + b, 0);
   return { N, q, kind, avg: regular.length ? Math.max(0, N - F2) / regular.length : 0, pool };
 }
-/* عدد المراقبات لكل يوم امتحان (يظهر في الإعدادات باسم المادة) */
+/* عدد المراقبات لكل امتحان: خيار واحد — «مراقبتان في» صف أو أكثر، والباقي مراقبة واحدة */
+function dayGroups(d) {
+  const H = hallsFor0(d), gs = [];
+  H.forEach(h => { const k = h.g || '*'; if (!gs.includes(k)) gs.push(k); });
+  return gs;
+}
 function renderDayPer() {
   const box = $('#dayPerBox'); if (!box) return;
   const dates = examDates();
   if (!dates.length) { box.innerHTML = '<p class="hint">أضيفي جدول الامتحانات أولا\u064B لتظهر هنا الأيام وموادها.</p>'; return; }
-  box.innerHTML = `<div class="tablewrap" style="max-height:none"><table class="tbl dper"><tr><th>اليوم</th><th>التاريخ</th><th>المادة</th><th>المراقبات في كل قاعة</th><th>عدد القاعات</th><th>مجموع المراقبات</th></tr>
+  box.innerHTML = `<div class="tablewrap" style="max-height:none"><table class="tbl dper"><tr><th>اليوم</th><th>المادة</th><th>مراقبتان في… <small>(الباقي مراقبة واحدة)</small></th><th>مجموع المراقبات</th></tr>
     ${dates.map(d => {
-      const c = dayCfg(d), ex = S.exams.filter(e => e.date === d), subs = {};
-      ex.forEach(e => (subs[e.subject] ??= []).push(e.grade));
-      const H = hallsFor(d), tot = H.reduce((a, h) => a + (+h.per || 1), 0);
-      return `<tr data-d="${d}"><td><b>${dayName(d)}</b></td><td>${fmtDate(d)}</td>
-        <td>${Object.entries(subs).map(([sb, gs]) => `<b>${esc(sb)}</b>${gs.filter(Boolean).length ? ` <small class="hint">(${gs.filter(Boolean).map(esc).join('، ')})</small>` : ''}`).join('<br>')}</td>
-        <td><div class="seg">${[['1', 'مراقبة واحدة'], ['2', 'مراقبتان'], ['', 'حسب الصف']].map(([v, l]) => `<label class="${String(c.per || '') === v ? 'on' : ''}"><input type="radio" name="dp-${d}" data-dper="${v}"${String(c.per || '') === v ? ' checked' : ''}>${l}</label>`).join('')}</div></td>
-        <td class="c">${H.length}</td><td class="c"><b>${tot}</b></td></tr>`;
+      const ex = S.exams.filter(e => e.date === d), H = hallsFor(d), tot = H.reduce((a, h) => a + (+h.per || 1), 0), G = dayGroups(d);
+      const subs = [...new Set(ex.map(e => e.subject))];
+      const chips = G.map(g => {
+        const on = H.filter(h => (h.g || '*') === g).every(h => +h.per === 2);
+        const n = H.filter(h => (h.g || '*') === g).length;
+        const sb = g === '*' ? '' : [...new Set(ex.filter(e => gradeNum(e.grade) === gradeNum(g)).map(e => e.subject))].join('، ');
+        return `<label class="${on ? 'on' : ''}"><input type="checkbox" data-two="${esc(g)}"${on ? ' checked' : ''}>${g === '*' ? (G.length > 1 ? 'قاعات أخرى' : 'كل القاعات') : esc(g)} <small>(${n} قاعة${sb && subs.length > 1 ? ' — ' + esc(sb) : ''})</small></label>`;
+      }).join('');
+      return `<tr data-d="${d}"><td><b>${dayName(d)}</b><br><small class="hint">${fmtDate(d)}</small></td>
+        <td>${subs.map(esc).join('<br>')}</td>
+        <td><div class="seg">${chips}</div></td>
+        <td class="c"><b>${tot}</b> <small class="hint">في ${H.length} قاعة</small></td></tr>`;
     }).join('')}</table></div>`;
 }
 $('#dayPerBox').addEventListener('change', e => {
-  const t = e.target; if (t.dataset.dper === undefined) return;
-  dayCfg(t.closest('tr').dataset.d).per = t.dataset.dper; save(); renderDayPer(); renderSubjQuota();
+  const t = e.target; if (t.dataset.two === undefined) return;
+  const d = t.closest('tr').dataset.d, c = dayCfg(d);
+  c.two = [...$$(`#dayPerBox tr[data-d="${d}"] input[data-two]`)].filter(i => i.checked).map(i => i.dataset.two); delete c.per;
+  save(); renderDayPer(); renderSubjQuota();
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-allper]'); if (!b) return;
-  examDates().forEach(d => dayCfg(d).per = b.dataset.allper); save(); renderDayPer(); renderSubjQuota();
+  examDates().forEach(d => { const c = dayCfg(d); c.two = b.dataset.allper === '2' ? dayGroups(d) : []; delete c.per; }); save(); renderDayPer(); renderSubjQuota();
 });
 function renderSubjQuota() {
   const s = S.settings, box = $('#sqBox'); if (!box) return;
@@ -1066,7 +1077,9 @@ $('#sqBox').addEventListener('change', e => {
 
 /* ============================ خوارزمية التوزيع ============================ */
 function hallsFor(date) {
-  const dp = +dayCfg(date).per || 0;
+  const c = dayCfg(date);
+  if (Array.isArray(c.two)) return hallsFor0(date).map(h => ({ ...h, per: c.two.includes(h.g || '*') ? 2 : 1 }));
+  const dp = +c.per || 0; // من إصدارات سابقة
   return dp ? hallsFor0(date).map(h => ({ ...h, per: dp })) : hallsFor0(date);
 }
 /* المراقبات الظاهرة فعلا\u064B لكل قاعة (بعد تغيير العدد إلى مراقبة واحدة ت\u064Fهمل الخانة الثانية) */

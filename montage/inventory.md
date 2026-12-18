@@ -62,3 +62,21 @@ Duplicates of earlier clips: ade76575 (=7016778a), 6b382b06 (=3920cf16), 36704e2
 | 41 | 3fa7e280 | 2.8s, 1024x576 30fps | class, TV shows a grid slide (portrait framing inside) | ? | talk |
 | 42 | a3a6f011 | 2.4s, 1024x576 30fps | poster «الاقتصاد بالفلوس» (girl with piggy bank) on a desk, camera moves in | 1 saving culture | talk |
 | img | 7c949bca-image.jpg | photo | notebook: English sentences with save / value / need / want / spend | 2 Smart Consumer Cards (English) | — |
+
+## Batch 5 (2026-12-18)
+Duplicates of earlier clips: ee681e58 (=165bec11), 4b1ab7e2 (=3fa7e280), ed554e26 (=a3a6f011).
+| # | id | length | what it shows | suggested axis | audio |
+|---|---|---|---|---|---|
+| 43 | 2b3c0efb | 4.0s | card on board: girl & healthy food, "ادخر للمستقبل" | 2 «فسحتي بوعي» | quiet |
+| 44 | d69db264 | 3.0s | camera pans across cards: «فسحتي بوعي», «الاقتصاد بالفلوس» | 2 «فسحتي بوعي» | quiet |
+| 45 | 31036872 | 17.9s | student at board titled «فسحتي بوعي», explains her group's card | 2 «فسحتي بوعي» | her speech |
+| 46 | eed6c7c5 | 3.7s | close-up of card «مصروفي بذكاء» (500 بيسة budget) | 2 «فسحتي بوعي» | ambient |
+| 47 | cf246e03 | 3.0s | student speaks before board with drawn flower and a QR code | 2 (QR / testimony?) | speech |
+| 48 | 93deb074 | 4.3s | same student, continues | same | speech |
+| 49 | ede00d60 | 10.8s | same student, longer take | same | clearest speech |
+| 50 | f3164f34 | 2.8s | same student, lively gestures | same | speech |
+| 51 | 74cab1fd | 3.0s | top-down: hands cutting/assembling a blue card on a desk | 2 card making | talk |
+| 52 | 475a1f19 | 0.9s, 640x368 | same top-down, very short | 2 | — |
+| img | 1ec32a71-image.jpg | design | poster «Smart Money Choices» (Think Before You Buy, Need it or Want it…) | 2 Smart Consumer Cards | — |
+| img | 6a89bdcd-image.jpg | photo | student drawing: «Think Before You Buy / فكر قبل أن تشتري» | 2 Smart Consumer Cards | — |
+| img | 8342768e-image.jpg | photo | student card: «Small Savings Big Dreams / Save today, Shine tomorrow» | 2 Smart Consumer Cards | — |

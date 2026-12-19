@@ -107,3 +107,15 @@ Duplicates: 56f39074 = 1ec32a71 (poster), 9bb6d1ba = 6a89bdcd, b10f88c1 = 7c949b
 | 62 | dcdfddae | 3.3s | hands using tablet on table | 🟤 بطاقة دراسة الجدوى | room |
 | 63 | 7a439e21 | 2.9s | tablet + student picking coloured pencils | 🟤 بطاقة دراسة الجدوى | room |
 | 64 | 182c0d34 | 2.4s | tablet close-up: digital feasibility card «مقلمة مكتب من علب معاد تدويرها» – cost 500 بيسة / 5 pieces / sell 150 – cost, profit, total profit | 🟤 بطاقة دراسة الجدوى (+🟢 recycling link) | room |
+
+## Batch 8 (7 clips; #65 720p, rest ORIGINAL 4K 60fps, 2.5–3s)
+
+| # | file | dur | content | axis | audio |
+|---|---|---|---|---|---|
+| 65 | 1c5e4b5d | 11.8s (720p) | INTERVIEW: student in yellow vest speaks to camera in resources centre, activity going on behind | 🟤 بطاقة دراسة الجدوى | speech (to transcribe) |
+| 66 | 02d02670 | 2.5s | tablet showing feasibility card, students around | 🟤 جدوى | room |
+| 67 | ab446769 | 2.7s | top-down tablet on table (screen bright/washed) | 🟤 جدوى | room |
+| 68 | 59039d34 | 2.9s | student raises tablet showing her card, big screen with activity title behind | 🟤 جدوى | room |
+| 69 | 4a343c30 | 2.9s | tablet with drawn product design held between students | 🟤 جدوى | room |
+| 70 | f2f86820 | 3.1s | tablet on table: card design + coloured pencils (warm) | 🟤 جدوى | room |
+| 71 | a021a2af | 2.5s | smiling student holds tablet showing her colourful card | 🟤 جدوى | room |

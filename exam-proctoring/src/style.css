@@ -43,7 +43,16 @@ td.bc:hover { outline: 2px solid var(--pri2); outline-offset: -2px; }
 .seg label:first-child { border-inline-start: 0; }
 .seg label.on { background: var(--pri); color: #fff; }
 .seg input { display: none !important; }
-.tbl.dper td.c { text-align: center; }
+.dp { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+.dp-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 6px; }
+.dp-s { color: var(--pri); font-size: 16px; }
+.dp-t { margin-inline-start: auto; color: var(--muted); font-size: 13px; }
+.dp-g { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--line); }
+.dp-gl { min-width: 90px; font-weight: 700; }
+.dp-gl small { color: var(--muted); font-weight: 400; }
+.dp-q { display: inline-flex; gap: 4px; margin-inline-start: auto; }
+.seg.chips2 { flex-wrap: wrap; border: 0; gap: 4px; overflow: visible; }
+.seg.chips2 label { border: 1px solid #99f6e4 !important; border-radius: 8px; padding: 4px 10px; }
 .tbl.sq td.c { text-align: center; }
 .tbl.sq tr.skill td { background: #fffbeb; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 10px; font-size: 13px; align-items: center; }

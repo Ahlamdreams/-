@@ -96,3 +96,14 @@ Duplicates of earlier clips: ee681e58 (=165bec11), 4b1ab7e2 (=3fa7e280), ed554e2
 | img | 91d79594-image.jpg | — | drawing: shopping cart «Think Before You Buy / فكر قبل أن تشتري» | 🟤 Smart Consumer Cards | — |
 
 Duplicates: 56f39074 = 1ec32a71 (poster), 9bb6d1ba = 6a89bdcd, b10f88c1 = 7c949bca (notebook).
+
+## Batch 7 (6 clips, ORIGINAL 4K 3840x2160, 60–120fps, short 2–4s each)
+
+| # | file | dur | content | axis | audio |
+|---|---|---|---|---|---|
+| 59 | 380d5dd5 | 3.9s (120fps) | learning-resources room: students around table with tablets; girl in green vest «برلمان أم مالك – صوتي يصنع الفرق» | 🟤 بطاقة دراسة الجدوى | room |
+| 60 | e9d0f847 | 2.0s | wide: big screen showing the activity title, students at tables (resources centre) | 🟤 بطاقة دراسة الجدوى | room |
+| 61 | 8f61e3a3 | 2.8s | top-down: printed «بطاقة دراسة الجدوى المصغرة لمشروعنا الصغير» being filled (product: بطاقات الأذكار/فواصل القراءة) + tablet | 🟤 بطاقة دراسة الجدوى | room |
+| 62 | dcdfddae | 3.3s | hands using tablet on table | 🟤 بطاقة دراسة الجدوى | room |
+| 63 | 7a439e21 | 2.9s | tablet + student picking coloured pencils | 🟤 بطاقة دراسة الجدوى | room |
+| 64 | 182c0d34 | 2.4s | tablet close-up: digital feasibility card «مقلمة مكتب من علب معاد تدويرها» – cost 500 بيسة / 5 pieces / sell 150 – cost, profit, total profit | 🟤 بطاقة دراسة الجدوى (+🟢 recycling link) | room |

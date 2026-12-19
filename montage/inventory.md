@@ -119,3 +119,20 @@ Duplicates: 56f39074 = 1ec32a71 (poster), 9bb6d1ba = 6a89bdcd, b10f88c1 = 7c949b
 | 69 | 4a343c30 | 2.9s | tablet with drawn product design held between students | 🟤 جدوى | room |
 | 70 | f2f86820 | 3.1s | tablet on table: card design + coloured pencils (warm) | 🟤 جدوى | room |
 | 71 | a021a2af | 2.5s | smiling student holds tablet showing her colourful card | 🟤 جدوى | room |
+
+## Batch 9 (12 clips: iPhone portrait 720p/1080p + 4K short)
+
+| # | file | dur | content | axis (suggested) | audio |
+|---|---|---|---|---|---|
+| 72 | 68ee1ad7 (IMG_3136) | 11.8s 1080p portrait | courtyard: relay race start, girl jumps over bench | 🟤 تحدي/سباق (حليمة) | crowd, low |
+| 73 | 327a0ef7 | 3.4s 4K | tablets on table, yellow-vest girls | 🟤 جدوى | room |
+| 74 | ba289520 (IMG_8309) | 2s 1080p portrait | girl lifts red hoops from cardboard box | 🟤 سباق (preparing) | low |
+| 75 | f91711b8 (IMG_3140) | 28.5s 720p portrait | courtyard: hoops on ground, girls jumping through course | 🟤 سباق | crowd |
+| 76 | ae4b995b (IMG_3138) | 34s 720p portrait | race: girls at bench sorting items into baskets | 🟤 سباق | crowd |
+| 77 | 5eb6c06c (IMG_3305) | 60s 720x1280 | ALREADY-EDITED (school branding, burned-in captions): «الحوار والعصف الذهني» → «توظيف الذكاء الاصطناعي في صياغة الاستبانة القبلية» → «تطبيق الاستبانة القبلية» → «تحليل النتائج ومناقشتها» → «محطة توعوية باستخدام المواد المرئية لهيئة حماية المستهلك» → «تطبيق الاستبانة البعدية» → «منح رخصة المواطن الاقتصادي للمجتازات» (badge) | 🔴 رخصة المواطن الاقتصادي (to confirm) | likely music + speech |
+| 78 | ce2902f3 | 1.8s 4K | wide resources centre, many students | 🟤 جدوى | room |
+| 79 | 90faf953 (IMG_3137) | 31.4s 720p portrait | race at bench with baskets | 🟤 سباق | crowd |
+| 80 | 317d7756 (IMG_3139) | 41s 720p portrait | race: teams sorting into baskets | 🟤 سباق | crowd |
+| 81 | ec730809 (IMG_8312) | 7s 1080p portrait | girls in sports store taking balls | 🟤 سباق (equipment) | low |
+| 82 | 9ba20807 | 4.5s 720p | pan over printed feasibility cards on table | 🟤 جدوى | none |
+| 83 | d8b46621 | 1s 4K | student holding printed card | 🟤 جدوى | room |

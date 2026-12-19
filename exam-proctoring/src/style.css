@@ -178,8 +178,8 @@ tr.new td { background: #dcfce7 !important; transition: background 2s; }
   .pg { page-break-after: always; break-after: page; }
   .pg:last-child { page-break-after: auto; break-after: auto; }
   @page land { size: A4 landscape; margin: 10mm; }
-  .pg { display: flex; flex-direction: column; min-height: 271mm; }
-  .pg.land { page: land; min-height: 188mm; }
+  .pg { display: flex; flex-direction: column; min-height: 246mm; } /* يناسب A4 و Letter */
+  .pg.land { page: land; min-height: 180mm; }
   .pbody { flex: 1 1 auto; display: flex; flex-direction: column; }
   .pbody > .pt { flex: 1 1 auto; height: 100%; }
   .pbanner { display: block; width: 100%; max-height: 42mm; object-fit: contain; margin: 0 auto 4px; }
@@ -192,8 +192,13 @@ tr.new td { background: #dcfce7 !important; transition: background 2s; }
   .pt th, .pt td { border: 1px solid #000; padding: 7px 6px; text-align: center; }
   .pt th { background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .pt td.sig { width: 14%; }
+  .pt.two td.sig { width: 9%; }
+  .pt.two td.nm { white-space: nowrap; }
+  .pt td.cls { white-space: nowrap; }
+  .pt tr { break-inside: avoid; }
   .pt td:nth-child(2), .pt td:first-child { white-space: nowrap; }
   .pt.small th, .pt.small td { padding: 4px; font-size: 11pt; }
+  .pt.tiny th, .pt.tiny td { padding: 3px 4px; font-size: 10pt; }
   .pfloor { margin-top: 10px; border: 1px solid #000; padding: 8px; }
   .pfoot { display: flex; justify-content: space-between; margin-top: 22px; font-weight: 700; line-height: 1.5; }
   .bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

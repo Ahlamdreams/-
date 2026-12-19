@@ -1431,11 +1431,11 @@ function printSessions(keys) {
   const html = all.map(x => {
     const p = S.plan?.[x.key] || { halls: [], floor: [] }, halls = hallsFor(x.date), maxPer = Math.max(1, ...halls.map(h => +h.per || 1));
     const floor = floorNamesOn(x.date).concat((p.floor || []).map(id => teacherById(id)?.name || '')).filter(Boolean);
-    const small = halls.length > 18 ? ' small' : '';
+    const small = (maxPer > 1 ? ' two' : '') + (halls.length > 22 || (maxPer > 1 && halls.length > 16) ? ' tiny' : halls.length > 14 || maxPer > 1 ? ' small' : '');
     return `<div class="pg">${printHead('جدول المراقبة اليومي — ' + sessLabel(x))}
       <div class="pex">${examsLine(x)}</div>
       <div class="pbody"><table class="pt${small}"><tr><th>م</th><th>القاعة</th>${halls.some(h => h.cls) ? '<th>الصف</th>' : ''}${Array.from({ length: maxPer }, (_, i) => `<th>${maxPer > 1 ? (i ? 'المراقبة الثانية' : 'المراقبة الأولى') : 'المراقبة'}</th><th>التوقيع</th>`).join('')}</tr>
-      ${halls.map((h, hi) => `<tr><td>${hi + 1}</td><td>${esc(h.name)}</td>${halls.some(h => h.cls) ? `<td>${esc(h.cls || '')}</td>` : ''}${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td>${esc(teacherById(p.halls[hi]?.[k])?.name || '')}</td><td class="sig"></td>` : '<td>—</td><td></td>').join('')}</tr>`).join('')}
+      ${halls.map((h, hi) => `<tr><td>${hi + 1}</td><td>${esc(h.name)}</td>${halls.some(h => h.cls) ? `<td class="cls">${esc(h.cls || '')}</td>` : ''}${Array.from({ length: maxPer }, (_, k) => k < (+h.per || 1) ? `<td class="nm">${esc(teacherById(p.halls[hi]?.[k])?.name || '')}</td><td class="sig"></td>` : '<td>—</td><td class="sig"></td>').join('')}</tr>`).join('')}
       </table></div>
       <div class="pfloor"><b>مراقبات الدور:</b> ${floor.length ? floor.map(esc).join(' ، ') : '................................'}</div>
       ${printFoot()}</div>`;

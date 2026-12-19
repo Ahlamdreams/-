@@ -136,3 +136,28 @@ Duplicates: 56f39074 = 1ec32a71 (poster), 9bb6d1ba = 6a89bdcd, b10f88c1 = 7c949b
 | 81 | ec730809 (IMG_8312) | 7s 1080p portrait | girls in sports store taking balls | 🟤 سباق (equipment) | low |
 | 82 | 9ba20807 | 4.5s 720p | pan over printed feasibility cards on table | 🟤 جدوى | none |
 | 83 | d8b46621 | 1s 4K | student holding printed card | 🟤 جدوى | room |
+
+## Batch 10 (10 clips + 6 photos): organising the sports equipment storeroom — all portrait iPhone, 1080p/720p
+
+Students take out and sort equipment (yellow hurdles, red hoops, basketballs, cones, wooden bats, drum shelf) into clear boxes. Audio: low room noise only (−30…−44 dB), no clear speech.
+
+| # | file | dur | content |
+|---|---|---|---|
+| 84 | 01812cd4 (IMG_8313) | 8.6s | girls lifting yellow hurdles |
+| 85 | c3c99977 (IMG_8319) | 6.4s | hands sorting bats on shelf under drum |
+| 86 | 8159203e (IMG_8315) | 24.8s 720p | hurdles/balls sorted into box, team working |
+| 87 | 720adda9 (IMG_8314) | 8.4s | hurdles + balls box near shelves |
+| 88 | 1ffa72ac (IMG_8335) | 4.6s | bats and boxes carried |
+| 89 | 3e275325 (IMG_8318) | 13.9s | shelf with drum: arranging bats |
+| 90 | 7d810429 (IMG_8316) | 31.7s 720p | hurdles stacked, balls into boxes |
+| 91 | 37f038ee (IMG_8334) | 43.2s 720p | hurdles, balls, boxes — full sort |
+| 92 | 3094f974 (IMG_8336) | 9.8s | drum shelf, bats |
+| 93 | 20fc47f6 (IMG_8317) | 10.5s | girl holds bats proudly, boxes ready |
+| img | eeccc0c7 (IMG_8325) | — | girls with red hoops + basketball (shallow focus) |
+| img | 77d1da41 (IMG_8323) | — | box: basketballs, cones, hoops (top-down) |
+| img | adccc019 (IMG_8333) | — | 4 girls lifting yellow hurdles from box (portrait) |
+| img | 74b8eb65 (IMG_8330) | — | same, landscape — best photo |
+| img | d1590cb3 (IMG_8327) | — | hoops + basketball box, girl looks at camera |
+| img | 13cd42fd (IMG_8331) | — | 3 girls arranging hurdles (landscape) |
+
+Suggested axis: 🔴 المسؤولية تجاه المال العام / حفظ ممتلكات المدرسة, or 🟤 تحدي المرشدات (organising saves time) — ask user.

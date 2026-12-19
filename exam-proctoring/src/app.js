@@ -46,7 +46,7 @@ const defaults = () => ({
     halls: Array.from({ length: 10 }, (_, i) => ({ name: 'قاعة ' + (i + 1), per: 2 })), perHall: 2,
     blockSame: true, blockNext: true, avoidExtra: 1, maxPer: 0, onePerDay: true, floorCounts: true, floorAuto: 0,
     weekend: [5, 6],
-    freeAfter: true, skillOn: true, skillExtra: 1, subjQuota: {}, skillSubj: {}, classes: [],
+    blockMore: 1, freeAfter: true, skillOn: true, skillExtra: 1, subjQuota: {}, skillSubj: {}, classes: [],
   },
   teachers: [], exams: [], days: {}, excuses: {}, plan: null, correction: {},
 });
@@ -108,7 +108,7 @@ function renderSettings() {
   const s = S.settings;
   $('#s_school').value = s.school; $('#s_title').value = s.title; $('#s_manager').value = s.manager; renderBanner();
   $('#s_hallsCount').value = s.halls.length; $('#s_perHall').value = s.perHall;
-  $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_freeAfter').checked = s.freeAfter; $('#s_avoidExtra').value = s.avoidExtra;
+  $('#s_blockSame').checked = s.blockSame; $('#s_blockNext').checked = s.blockNext; $('#s_freeAfter').checked = s.freeAfter; $('#s_avoidExtra').value = s.avoidExtra; $('#s_blockMore').value = s.blockMore;
   $('#s_maxPer').value = s.maxPer; $('#s_onePerDay').checked = s.onePerDay; $('#s_floorCounts').checked = s.floorCounts; $('#s_floorAuto').value = s.floorAuto;
   renderClasses();
   $('#hallsList').innerHTML = s.halls.map((h, i) => `<div class="hall"><input data-hn="${i}" value="${esc(h.name)}">${h.cls ? `<span class="hcls">${esc(h.cls)}</span>` : ''}<select data-hp="${i}"><option value="1"${h.per == 1 ? ' selected' : ''}>1</option><option value="2"${h.per == 2 ? ' selected' : ''}>2</option></select></div>`).join('');
@@ -132,7 +132,7 @@ $('#s_banner').addEventListener('change', async e => {
 });
 $('#bannerDel').onclick = () => { delete S.settings.banner; save(); renderBanner(); };
 ['blockSame', 'blockNext', 'onePerDay', 'floorCounts', 'freeAfter'].forEach(k => bindVal('#s_' + k, k));
-bindVal('#s_avoidExtra', 'avoidExtra', Number); bindVal('#s_maxPer', 'maxPer', Number); bindVal('#s_floorAuto', 'floorAuto', v => Math.max(0, +v || 0));
+bindVal('#s_avoidExtra', 'avoidExtra', Number); bindVal('#s_blockMore', 'blockMore', Number); bindVal('#s_maxPer', 'maxPer', Number); bindVal('#s_floorAuto', 'floorAuto', v => Math.max(0, +v || 0));
 $('#s_hallsCount').addEventListener('change', e => {
   const n = Math.max(1, Math.min(80, +e.target.value || 1)), h = S.settings.halls;
   while (h.length < n) h.push({ name: 'قاعة ' + (h.length + 1), per: S.settings.perHall });
@@ -950,10 +950,11 @@ function buildConstraints() {
     const own = [...new Set(S.exams.filter(e => subjectMatch(t.subject, e.subject) && gradeMatch(t.grades, e.grade)).map(e => e.date))];
     for (const d of own) {
       const i = dates.indexOf(d); if (i < 0) continue;
-      const mark = (j, v) => { const dd = dates[j]; if (!dd || m[dd] === 'ex' || m[dd] === 'blk') return; m[dd] = v; };
+      const mark = (j, v) => { const dd = dates[j]; if (!dd || m[dd] === 'ex' || m[dd] === 'blk' || (m[dd] === 'blk2' && v !== 'blk')) return; m[dd] = v; };
       if (s.blockSame) mark(i, 'blk'); else mark(i, 'soft');
       if (s.blockNext) mark(i + 1, 'blk'); else mark(i + 1, 'soft');
-      for (let k = 2; k <= 1 + (+s.avoidExtra || 0); k++) mark(i + k, 'soft');
+      if (s.blockNext) for (let k = 2; k <= 1 + (+s.blockMore || 0); k++) mark(i + k, 'blk2');
+      for (let k = 2; k <= 1 + (+s.blockMore || 0) + (+s.avoidExtra || 0); k++) mark(i + k, 'soft');
     }
     // تفريغها بعد امتحان مادتها: ت\u064Fفض\u0651ل مراقباتها في الأيام التي قبل امتحانها
     if (s.freeAfter && own.length) {
@@ -975,7 +976,7 @@ function renderExcuses() {
   if (!dates.length || !S.teachers.length) { $('#xTable').innerHTML = '<tr><td>أضيفي المعلمات وجدول الامتحانات أولا\u064B.</td></tr>'; return; }
   $('#xTable').innerHTML = `<tr><th>المعلمة</th>${dates.map(d => `<th>${dayName(d)}<br><small>${fmtDate(d)}</small></th>`).join('')}</tr>` +
     S.teachers.filter(t => !q || norm(t.name).includes(q)).map(t => `<tr data-id="${t.id}"><td>${esc(t.name)} <small class="hint">${esc(t.subject)}</small>${t.exempt ? ' <span class="tag">مستثناة</span>' : ''}</td>` +
-      dates.map(d => { const v = C[t.id][d] || ''; return `<td class="c ${v}" data-d="${d}" title="${v === 'ex' ? 'عذر' : v === 'blk' ? 'يوم مادتها/تصحيح' : v === 'soft' ? 'ي\u064Fفض\u0651ل الإبعاد' : v === 'late' ? 'بعد امتحان مادتها — ي\u064Fفض\u0651ل تفريغها' : 'متاحة'}">${{ ex: '🚫', blk: '📘', soft: '⏳', late: '·' }[v] || ''}</td>`; }).join('') + '</tr>').join('');
+      dates.map(d => { const v = C[t.id][d] || ''; return `<td class="c ${v}" data-d="${d}" title="${v === 'ex' ? 'عذر' : v === 'blk' ? 'يوم مادتها/تصحيح' : v === 'soft' ? 'ي\u064Fفض\u0651ل الإبعاد' : v === 'late' ? 'بعد امتحان مادتها — ي\u064Fفض\u0651ل تفريغها' : v === 'blk2' ? 'يوم تفريغ إضافي بعد امتحانها' : 'متاحة'}">${{ ex: '🚫', blk: '📘', blk2: '📗', soft: '⏳', late: '·' }[v] || ''}</td>`; }).join('') + '</tr>').join('');
 }
 $('#xSearch').addEventListener('input', renderExcuses);
 $('#xTable').addEventListener('click', e => {
@@ -1100,7 +1101,7 @@ function hallsFor0(date) {
   }
   return all;
 }
-const PEN = { soft: 2, late: 1 };
+const PEN = { blk2: 6, soft: 2, late: 1 };
 /* بصمة كل ما يؤثر في التوزيع: إذا تغي\u0651رت بعد التوزيع ننب\u0651ه لإعادة التوزيع */
 function planSig() {
   const { school, title, manager, banner, ...st } = S.settings;
@@ -1131,9 +1132,10 @@ function distribute() {
     need[x.key] = hallsFor(x.date).reduce((a, h) => a + (+h.per || 1), 0) + autoFloor;
     assigned[x.key] = [];
   }
+  let relax = false;
   const eligible = (tid, x) => {
     const c = C[tid]?.[x.date];
-    if (c === 'ex' || c === 'blk') return false;
+    if (c === 'ex' || c === 'blk' || (c === 'blk2' && !relax)) return false;
     if (floorOf[x.date].includes(tid)) return false;
     if (assigned[x.key].includes(tid)) return false;
     if (s.onePerDay && byDate[tid].has(x.date)) return false;
@@ -1205,9 +1207,20 @@ function distribute() {
     }
     if (!moved) break;
   }
+  // إذا بقيت خانات فارغة بسبب أيام التفريغ الإضافية: نستعين بأقل المعلمات نصيبا\u064B
+  let relaxed = 0;
+  if (totalNeed() > 0) {
+    relax = true;
+    for (const x of sess) while (need[x.key] > 0) {
+      const c = pool.filter(t => load[t.id] < capOf(t.id) && eligible(t.id, x)).sort((a, b) => load[a.id] - load[b.id])[0];
+      if (!c) break;
+      assigned[x.key].push(c.id); need[x.key]--; load[c.id]++; byDate[c.id].add(x.date); if (C[c.id]?.[x.date] === 'blk2') relaxed++;
+    }
+    relax = false;
+  }
   // تبديل بين معلمتين (دون تغيير العدد) إذا جعل كل واحدة أقرب إلى أيام ما قبل امتحانها
   const pn = (id, d) => PEN[C[id]?.[d]] || 0, onDate = (id, d) => sess.some(z => z.date === d && assigned[z.key].includes(id));
-  const okAt = (id, y) => { const c = C[id]?.[y.date]; return c !== 'ex' && c !== 'blk' && !floorOf[y.date].includes(id) && !onDate(id, y.date); };
+  const okAt = (id, y) => { const c = C[id]?.[y.date]; return c !== 'ex' && c !== 'blk' && c !== 'blk2' && !floorOf[y.date].includes(id) && !onDate(id, y.date); };
   for (let pass = 0; pass < 40; pass++) {
     let improved = false;
     for (const x of sess) for (const y of sess) {
@@ -1226,15 +1239,33 @@ function distribute() {
     if (!improved) break;
   }
   // توزيع المعي\u0651نات على القاعات
+  // المعلمة لا تتكرر في نفس القاعة: مطابقة بين الخانات والمعلمات تتجنب القاعات التي راقبت فيها سابقا\u064B
+  const usedHall = {};
   for (const x of sess) {
     const ids = shuffle(assigned[x.key]);
     const floor = ids.splice(0, Math.min(x.autoFloor, ids.length));
-    const halls = hallsFor(x.date).map(h => { const arr = []; for (let i = 0; i < (+h.per || 1); i++) arr.push(ids.shift() || ''); return arr; });
+    const H = hallsFor(x.date), slots = [];
+    H.forEach((h, i) => { for (let k = 0; k < (+h.per || 1); k++) slots.push([i, h.name]); });
+    const ok = (id, sl) => !(usedHall[id] && usedHall[id].has(sl[1]));
+    const slotOf = new Array(slots.length).fill(-1); // slot -> index in ids
+    const tryAssign = (u, seen) => {
+      for (let v = 0; v < slots.length; v++) {
+        if (seen[v] || !ok(ids[u], slots[v])) continue; seen[v] = 1;
+        if (slotOf[v] < 0 || tryAssign(slotOf[v], seen)) { slotOf[v] = u; return true; }
+      }
+      return false;
+    };
+    ids.forEach((_, u) => tryAssign(u, {}));
+    const placed = new Set(slotOf.filter(u => u >= 0)), rest = ids.map((_, u) => u).filter(u => !placed.has(u));
+    slots.forEach((_, v) => { if (slotOf[v] < 0 && rest.length) slotOf[v] = rest.shift(); });
+    const halls = H.map(h => Array(+h.per || 1).fill(''));
+    const cnt = H.map(() => 0);
+    slots.forEach((sl, v) => { const id = slotOf[v] >= 0 ? ids[slotOf[v]] : ''; halls[sl[0]][cnt[sl[0]]++] = id; if (id) (usedHall[id] ||= new Set()).add(sl[1]); });
     plan[x.key] = { halls, floor };
   }
   S.plan = plan; S.planSig = planSig(); save();
   const missing = totalNeed();
-  toast(missing ? `⚠\uFE0F تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح', 4000);
+  toast((missing ? `⚠\uFE0F تم التوزيع لكن بقيت ${missing} خانة فارغة — راجعي التنبيهات` : '✅ تم التوزيع بنجاح') + (relaxed ? ` — لم يكف\u0650 العدد فراقبت ${relaxed} معلمة في يوم تفريغها الإضافي` : ''), relaxed ? 7000 : 4000);
   renderPlan(); if ($('#tab-board').classList.contains('active')) renderBoard(); renderSubjQuota();
 }
 $('#distBtn').onclick = () => { if (S.plan && Object.keys(S.plan).length && !confirm('سي\u064Fعاد التوزيع من جديد وست\u064Fمسح التعديلات اليدوية. متابعة؟')) return; distribute(); };
@@ -1252,7 +1283,7 @@ function computeLoads() {
   return L;
 }
 function planIssues() {
-  const C = buildConstraints(), out = [], bad = new Set();
+  const C = buildConstraints(), out = [], bad = new Set(), hallSeen = {};
   for (const x of sessions()) {
     const p = S.plan?.[x.key]; if (!p) { out.push(`${dayName(x.date)} ${fmtDate(x.date)}: لم ي\u064Fوز\u064E\u0651ع بعد (اضغطي وز\u0651عي)`); continue; }
     const seen = {}, floors = floorTeacherIds(x.date);
@@ -1266,6 +1297,9 @@ function planIssues() {
       if (floors.includes(id)) { out.push(`${where}: ${t.name} مراقبة دور في نفس اليوم`); bad.add(x.key + hi + k); }
       if (seen[id]) { out.push(`${where}: ${t.name} مكررة في نفس الفترة`); bad.add(x.key + hi + k); }
       seen[id] = 1;
+      const hk = id + '|' + (hallsFor(x.date)[hi]?.name || hi);
+      if (hallSeen[hk]) { out.push(`${where}: ${t.name} راقبت في هذه القاعة من قبل (${hallSeen[hk]})`); bad.add(x.key + hi + k); }
+      else hallSeen[hk] = `${dayName(x.date)} ${fmtDate(x.date)}`;
     }));
   }
   return { out, bad };
@@ -1334,7 +1368,7 @@ function renderBoard() {
     if (hi >= 0) return `<td class="bc on" data-t="${t.id}" data-k="${x.key}" title="${esc(hallLabel(hallsFor(x.date)[hi]))} — اضغطي للإزالة">${esc(hallShort(hallsFor(x.date)[hi]?.name))}</td>`;
     if ((p.floor || []).includes(t.id)) return `<td class="bc fl" data-t="${t.id}" data-k="${x.key}" title="مراقبة دور — اضغطي للإزالة">دور</td>`;
     if (manualFloor) return `<td class="bc fl fixed" title="مراقبة دور (من تبويب الامتحانات)">دور</td>`;
-    return `<td class="bc ${c}" data-t="${t.id}" data-k="${x.key}" title="${c === 'ex' ? 'عذر' : c === 'blk' ? 'يوم مادتها / اليوم التالي' : c === 'soft' ? 'ي\u064Fفض\u0651ل إبعادها (تصحيح)' : c === 'late' ? 'بعد امتحان مادتها — ي\u064Fفض\u0651ل تفريغها' : 'اضغطي للإضافة'}">${{ ex: '🚫', blk: '📘', soft: '⏳', late: '·' }[c] || ''}</td>`;
+    return `<td class="bc ${c}" data-t="${t.id}" data-k="${x.key}" title="${c === 'ex' ? 'عذر' : c === 'blk' ? 'يوم مادتها / اليوم التالي' : c === 'soft' ? 'ي\u064Fفض\u0651ل إبعادها (تصحيح)' : c === 'late' ? 'بعد امتحان مادتها — ي\u064Fفض\u0651ل تفريغها' : c === 'blk2' ? 'يوم تفريغ إضافي بعد امتحانها' : 'اضغطي للإضافة'}">${{ ex: '🚫', blk: '📘', blk2: '📗', soft: '⏳', late: '·' }[c] || ''}</td>`;
   };
   const cols = sess.length + 3;
   box.innerHTML = staleNote() + `<div class="tablewrap board"><table class="tbl btbl"><thead><tr><th class="bname">المعلمة</th>${head}<th>المجموع</th><th>أيام مخصصة</th></tr></thead><tbody>
@@ -1356,10 +1390,13 @@ $('#bBoard').addEventListener('click', e => {
   else {
     const halls = hallsFor(x.date);
     while (p.halls.length < halls.length) p.halls.push([]);
-    let slot = null; halls.forEach((h, i) => { for (let k = 0; k < (+h.per || 1); k++) if (!slot && !p.halls[i][k]) slot = [i, k]; });
+    const usedBy = new Set(sessions().filter(z => z.key !== x.key).flatMap(z => visHalls(z, S.plan[z.key]).map((a, i) => a.includes(tid) ? hallsFor(z.date)[i]?.name : null)).filter(Boolean));
+    let slot = null, slot2 = null; halls.forEach((h, i) => { for (let k = 0; k < (+h.per || 1); k++) if (!p.halls[i][k]) { if (!slot && !usedBy.has(h.name)) slot = [i, k]; if (!slot2) slot2 = [i, k]; } });
+    slot = slot || slot2;
     if (!slot) return toast('هذا اليوم مكتمل ✋ اضغطي أولا\u064B على معلمة مظللة في نفس العمود لإزالتها، ثم اضغطي على البديلة.', 5000);
     const c = buildConstraints()[tid]?.[x.date];
     if (c === 'ex' && !confirm(`${t.name} عندها عذر في هذا اليوم. إضافتها رغم ذلك؟`)) return;
+    if (c === 'blk2' && !confirm(`هذا من أيام تفريغ ${t.name} بعد امتحان مادتها. إضافتها رغم ذلك؟`)) return;
     if (c === 'blk' && !confirm(`هذا يوم امتحان مادة ${t.name} أو اليوم التالي له. إضافتها رغم ذلك؟`)) return;
     p.halls[slot[0]][slot[1]] = tid;
   }

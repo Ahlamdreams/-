@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/local.css"><link rel="stylesheet" href="fonts/tajawal_local.css">
+<style>*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;font-family:'Cairo',sans-serif;color:#fff;background:#0E1219}
+#bg{position:absolute;inset:-160px;background-size:cover;background-position:center;filter:blur(38px) brightness(.38) saturate(1.2)}
+#vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(14,18,25,.15),rgba(14,18,25,.85))}
+#hd{position:absolute;top:46px;left:0;right:0;text-align:center}
+#hd .k{display:inline-flex;align-items:center;gap:12px;font-size:28px;font-weight:800;padding:8px 26px;border-radius:999px;background:rgba(14,18,25,.6);border:2px solid var(--ac);color:var(--ac)}
+#hd .t{font-size:64px;font-weight:900;margin-top:10px;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+#cards{position:absolute;left:60px;right:60px;top:var(--top);bottom:40px;display:flex;justify-content:center;align-items:center;gap:46px}
+.c{display:flex;flex-direction:column;align-items:center;gap:16px}
+.c .f{background:#fff;padding:9px;border-radius:14px;box-shadow:0 22px 50px rgba(0,0,0,.6)}
+.c img{display:block;border-radius:7px}
+.c .cap{font-size:30px;font-weight:800;padding:6px 22px;border-radius:999px;background:rgba(14,18,25,.75);border:2px solid var(--ac);white-space:nowrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--ac)}
+</style></head><body><div id="bg"></div><div id="vg"></div><div id="hd"></div><div id="cards"></div>
+<script>
+window.setup=o=>{document.body.style.setProperty('--ac',o.ac);document.body.style.setProperty('--top',(o.t?250:90)+'px');
+ document.getElementById('bg').style.backgroundImage=`url(evc/${o.c[0][0]}.jpg)`;
+ document.getElementById('hd').innerHTML=o.t?`<div class="k"><span class="dot"></span>${o.k}</div><div class="t">${o.t}</div>`:'';
+ const H=o.t?600:760;
+ document.getElementById('cards').innerHTML=o.c.map((c,i)=>`<div class="c" style="transform:rotate(${[-1.6,1.4,-1.0,1.8][i]}deg)"><div class="f"><img src="evc/${c[0]}.jpg" style="max-height:${c[2]||H}px;max-width:${c[3]||900}px"></div>${c[1]?`<div class="cap">${c[1]}</div>`:''}</div>`).join('');
+ return Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=r)));};
+</script></body></html>

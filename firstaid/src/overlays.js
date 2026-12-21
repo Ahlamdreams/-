@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 
 const SRC = __dirname;
-const OUT = path.join(__dirname, '..', 'overlays');
+const OUT = path.join(__dirname, '..', 'overlays2');
 const font = (f) => 'file://' + path.join(SRC, f);
 
 const css = `
@@ -35,18 +35,16 @@ html,body{width:3840px;height:2160px;background:transparent;direction:rtl;overfl
 `;
 
 const pages = {
-  // opening title over scene 1
   title: `<div class="shade-r"></div><div class="lower" style="bottom:420px">
-     <div class="tag"><span class="cross"></span>رسالة توعوية</div>
+     <div class="tag"><span class="cross"></span>لحظة لا نتوقعها</div>
      <div class="h" style="font-size:230px">ثوانٍ تصنع الفرق</div>
      <div class="s" style="font-size:100px">أهمية الإسعافات الأولية</div></div>`,
-  s2: lower('المهارة الأولى', 'الإنعاش القلبي الرئوي', 'ضغطاتٌ ثابتة… تُعيد للقلب نبضه'),
-  s3: lower('المهارة الثانية', 'إسعاف الاختناق', 'خطواتٌ صحيحة تُعيد النَّفَس'),
-  s4: lower('المهارة الثالثة', 'السيطرة على النزيف', 'ضغطٌ مباشر… وضمادةٌ مُحكَمة'),
-  s5: lower('أثرٌ يمتد', 'المعلّمُ قدوةٌ ومُنقِذ', 'تنتقل المعرفة… فيكبر الأثر'),
-  s6: lower('مسؤولية إنسانية', 'كلُّ ثانيةٍ تصنع الفرق', 'تعلّمها اليوم… لتُنقذ غدًا'),
-  // end card text (placed over a darkened, blurred background)
-  end1: `<div class="center"><div class="big">بالمعرفة <b>ننقذ</b> حياة</div></div>`,
+  s2: lower('ماذا لو لم نعرف؟', 'الارتباك يضيّع الثواني', 'والثواني في الطوارئ… ثمينة'),
+  s3: lower('المعرفة تصنع الفرق', 'تدريبٌ عمليٌّ متكامل', 'إنعاش قلبي رئوي · اختناق · نزيف'),
+  s4: lower('بالمعرفة ننقذ حياة', 'من المعرفة إلى المهارة', 'ومن المهارة إلى استجابةٍ واعية'),
+  s5: lower('نقل الأثر', 'ثقافةٌ إسعافيةٌ تمتد', 'لبيئةٍ مدرسيةٍ أكثر وعيًا واستعدادًا'),
+  end1: `<div class="center" style="justify-content:flex-start;padding-top:560px"><div class="big">بالمعرفة <b>ننقذ</b> حياة</div></div>`,
+  end4: `<div class="center" style="justify-content:flex-start;padding-top:1000px"><div class="title-sub" style="font-size:104px">كن مستعدًا… فقد تكون أنت الأمل في لحظةٍ طارئة</div></div>`,
   end2: `<div class="center" style="justify-content:flex-end;padding-bottom:300px">
      <div class="line"></div>
      <div class="dept">قسم الإرشاد والتوعية الطلابية</div>

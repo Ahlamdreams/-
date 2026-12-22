@@ -1,0 +1,158 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Cairo;background:#170b05}
+.ab{position:absolute}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 70%,#6a3d1b 0%,#2e170a 55%,#140904 100%)}
+#glow{position:absolute;left:90px;top:900px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.45),rgba(255,196,110,0) 70%)}
+canvas{position:absolute;left:0;top:0}
+.sc{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:50px;right:50px;text-align:center}
+.ruq{font-family:'Aref Ruqaa';font-weight:700}.am{font-family:Amiri;font-weight:700}
+.gold{color:#e9bf6a}.cream{color:#f6efe2}
+.pol{position:absolute;left:160px;top:690px;width:760px;background:#fbf8f2;padding:22px 22px 80px;box-shadow:0 30px 60px rgba(0,0,0,.55);box-sizing:content-box}
+.pol img{display:block;width:760px;height:540px;object-fit:cover}
+#wood{position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 3px,transparent 3px 40px),repeating-linear-gradient(88deg,rgba(255,220,170,.05) 0 2px,transparent 2px 23px),linear-gradient(180deg,#5b3518,#3b210d);opacity:0}
+.cup{position:absolute}
+</style></head><body>
+<div id="bg"></div><div id="wood"></div><div id="glow"></div>
+<canvas id="cv" width="1080" height="1920"></canvas>
+
+<!-- shared cup (scenes 1-3, 6) -->
+<svg id="cup" class="ab" style="left:0;top:0" width="1080" height="1920">
+ <defs><linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#8a5a22"/><stop offset=".5" stop-color="#f0c877"/><stop offset="1" stop-color="#8a5a22"/></linearGradient>
+ <clipPath id="cupclip"><path d="M-150 -90 L150 -90 L122 52 Q0 88 -122 52 Z"/></clipPath></defs>
+ <g id="cupg" transform="translate(540,1430)">
+  <ellipse cx="0" cy="78" rx="230" ry="34" fill="#c99a4a" opacity=".55"/>
+  <ellipse cx="0" cy="72" rx="200" ry="24" fill="#e9bf6a" opacity=".5"/>
+  <path d="M-150 -90 L150 -90 L122 52 Q0 88 -122 52 Z" fill="#f6efe2"/>
+  <path d="M-146 -66 L146 -66" stroke="#c99a4a" stroke-width="10"/><path d="M-138 -40 L138 -40" stroke="#c99a4a" stroke-width="4"/>
+  <ellipse id="coffee" cx="0" cy="-86" rx="146" ry="16" fill="#7a4318" opacity="0"/>
+  <ellipse cx="0" cy="-90" rx="150" ry="17" fill="none" stroke="#e8dcc4" stroke-width="5"/>
+ </g>
+</svg>
+
+<!-- S1 dallah pours -->
+<div class="sc" id="s1">
+ <svg class="ab" style="left:0;top:0" width="1080" height="1920">
+  <path id="pour" d="M0 0" stroke="#7a3f12" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <g id="dallah" transform="translate(720,800) rotate(0)">
+   <g transform="scale(2.3)">
+    <path d="M0 40 Q-10 0 10 -30 L30 -30 Q50 0 40 40 Z" fill="url(#br)"/>
+    <path d="M-30 40 L70 40 Q95 120 70 200 L-30 200 Q-55 120 -30 40Z" fill="url(#br)"/>
+    <path d="M-30 80 Q-100 60 -150 20 L-140 10 Q-90 40 -30 55Z" fill="url(#br)"/>
+    <path d="M70 70 Q120 90 110 150 Q100 180 70 180" fill="none" stroke="#c99a4a" stroke-width="10"/>
+    <path d="M-28 120 L68 120" stroke="#8a5a22" stroke-width="3"/><path d="M-26 160 L66 160" stroke="#8a5a22" stroke-width="3"/>
+    <circle cx="20" cy="-38" r="10" fill="#f0c877"/>
+   </g>
+  </g>
+ </svg>
+ <div class="c am gold" id="s1t" style="top:250px;font-size:64px;line-height:1.6">في دفءِ الشتاء…</div>
+</div>
+
+<!-- S2 title from steam -->
+<div class="sc" id="s2">
+ <img src="emblem.png" id="s2e" style="position:absolute;left:470px;top:150px;width:140px">
+ <div class="c ruq cream" id="s2a" style="top:330px;font-size:200px;line-height:1.25;text-shadow:0 0 40px rgba(255,210,150,.7)">لقاءُ الشتاء</div>
+ <div class="c am gold" id="s2b" style="top:620px;font-size:80px;line-height:1.5">تقييمُ المنجز وقياسُ الأداء</div>
+ <div class="c" id="s2c" style="top:820px;font-size:46px;font-weight:800;color:#f6efe2;line-height:1.6"><div style="width:200px;height:3px;background:#c99a4a;margin:0 auto 22px"></div>مشرفو ومشرفات قسم إشراف<br>الإدارة المدرسية والشراكة المجتمعية<div class="gold" style="font-size:40px;margin-top:6px">بمحافظة شمال الباطنة</div></div>
+</div>
+
+<!-- S3 steam line rising -->
+<div class="sc" id="s3">
+ <div class="c am cream" id="s3a" style="top:200px;font-size:100px;line-height:1.5">نقرأُ ما أنجزنا…</div>
+ <div class="c am gold" id="s3b" style="top:360px;font-size:100px;line-height:1.5">ونقيسُ أثرَنا</div>
+</div>
+
+<!-- S4 polaroids on wooden table -->
+<div class="sc" id="s4">
+ <div class="c" style="top:150px"><div class="am gold" style="font-size:60px">نلتقي في</div><div class="am cream" style="font-size:112px;line-height:1.45">قاعةِ ريادةِ الأعمال</div></div>
+ <div class="pol" data-r="-5" data-x="-20"><img src="h1.jpg"></div>
+ <div class="pol" data-r="4" data-x="20"><img src="h2.jpg"></div>
+ <div class="pol" data-r="-2" data-x="-8"><img src="h3.jpg"></div>
+ <div class="pol" data-r="3" data-x="10"><img src="fac.jpg" style="object-position:50% 42%"></div>
+ <div class="c" style="top:1600px"><span style="display:inline-flex;align-items:center;gap:16px;background:#f6efe2;border-radius:999px;padding:12px 46px;font-size:52px;font-weight:900;color:#4a2c17"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#9b2c1f"/><circle cx="12" cy="10" r="2.8" fill="#f6efe2"/></svg>صحار</span></div>
+</div>
+
+<!-- S5 envelope with wax seal -->
+<div class="sc" id="s5">
+ <div class="c am gold" style="top:190px;font-size:76px">موعدُنا</div>
+ <div id="env" class="ab" style="left:140px;top:1000px;width:800px;height:560px">
+  <div class="ab" style="inset:0;background:#d9c7a4;border-radius:14px;box-shadow:0 30px 60px rgba(0,0,0,.5)"></div>
+  <div id="card" class="ab" style="left:50px;top:30px;width:700px;height:520px;background:#fbf8f2;border-radius:12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+   <div style="height:16px;background:#c99a4a;border-radius:12px 12px 0 0"></div>
+   <div style="font-size:56px;font-weight:900;color:#8a6a48;margin-top:30px">الإثنين</div>
+   <div class="am" style="font-size:230px;line-height:1.05;color:#4a2c17">٢٨</div>
+   <div style="font-size:58px;font-weight:900;color:#4a2c17">ديسمبر ٢٠٢٦م</div>
+  </div>
+  <div id="front" class="ab" style="inset:0;background:#efe3c8;border-radius:14px;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)"></div>
+  <div id="flap" class="ab" style="left:0;top:0;width:800px;height:300px;background:#e6d5b2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0"></div>
+  <div id="seal" class="ab" style="left:345px;top:235px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#c2443a,#8a2016);box-shadow:0 6px 12px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><div style="width:70px;height:70px;border-radius:50%;border:3px solid rgba(255,200,180,.45)"></div></div>
+ </div>
+</div>
+
+<!-- S6 closing -->
+<div class="sc" id="s6">
+ <img src="emblem.png" style="position:absolute;left:475px;top:150px;width:130px">
+ <div class="c" style="top:300px">
+  <div class="ruq cream" style="font-size:180px;line-height:1.25;text-shadow:0 0 36px rgba(255,210,150,.6)">لقاءُ الشتاء</div>
+  <div class="am gold" style="font-size:72px;line-height:1.5">تقييمُ المنجز وقياسُ الأداء</div>
+  <div style="height:4px;width:260px;background:#c99a4a;margin:30px auto;border-radius:3px"></div>
+  <div style="font-size:40px;font-weight:800;color:#f6efe2;line-height:1.55">مشرفو ومشرفات قسم إشراف الإدارة المدرسية<br>والشراكة المجتمعية بمحافظة شمال الباطنة</div>
+  <div style="font-size:50px;font-weight:900;color:#e9bf6a;margin-top:26px">الإثنين ٢٨ ديسمبر ٢٠٢٦م</div>
+  <div style="font-size:46px;font-weight:800;color:#f6efe2;margin-top:8px">قاعة ريادة الأعمال – صحار</div>
+ </div>
+ <div class="c am gold" id="s6m" style="top:1100px;font-size:90px">نقيسُ… لنرتقي</div>
+</div>
+<div id="blk" style="position:absolute;inset:0;background:#0b0502"></div>
+<script>
+const END=41,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const hsh=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const $=id=>document.getElementById(id);
+const SC=[['s1',0,7.2],['s2',7.2,14.2],['s3',14.2,20.2],['s4',20.2,28],['s5',28,34],['s6',34,42]];
+const g=$('cv').getContext('2d');
+function embers(t,al){for(let i=0;i<45;i++){const sp=25+hsh(i)*40,x=hsh(i+3)*1080+Math.sin(t*.7+i)*30,y=1920-((hsh(i+7)*2000+t*sp)%2000),r=1.5+hsh(i+9)*3.5;g.fillStyle=`rgba(255,200,120,${al*(.25+.5*hsh(i+1))*(.6+.4*Math.sin(t*3+i))})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+function steam(cx,cy,len,al,t,n=3){g.save();g.lineCap='round';for(let k=0;k<n;k++){const ph=k*2.1,off=(k-(n-1)/2)*34;const gr=g.createLinearGradient(0,cy,0,cy-len);gr.addColorStop(0,`rgba(255,248,235,${.55*al})`);gr.addColorStop(1,'rgba(255,248,235,0)');g.strokeStyle=gr;g.lineWidth=14;g.shadowColor='rgba(255,240,220,.6)';g.shadowBlur=18;g.beginPath();for(let s=0;s<=60;s++){const q=s/60,y=cy-q*len,x=cx+off*(1-q*.5)+Math.sin(q*7+t*1.6+ph)*(14+60*q);s?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.restore()}
+// rising line path for S3
+const LP=[];for(let i=0;i<=120;i++){const q=i/120;LP.push([540-260+q*560+Math.sin(q*9)*30*(1-q),1310-q*740-Math.sin(q*Math.PI)*60])}
+const DOTS=[30,62,95,120];
+function seek(t){g.clearRect(0,0,1080,1920);
+ SC.forEach(([id,a,b])=>{const e=$(id);const o=Math.min(P(t,a-.05,a+.5),1-P(t,b-.45,b+.05));e.style.opacity=o;e.style.display=o>0?'block':'none'});
+ const wood=Math.min(P(t,19.8,20.6),1-P(t,27.6,28.3));$('wood').style.opacity=wood;
+ $('glow').style.opacity=(.75+.25*Math.sin(t*5)*Math.sin(t*2.3))*(1-wood);
+ // cup visibility & position
+ let cupO=Math.max(1-P(t,19.6,20.2),P(t,34,34.6)),cx=540,cy=1430,sc=1;
+ if(t>=13.8&&t<20.3){const k=eIO(P(t,13.8,15));cx=540-280*k;cy=1430+40*k;sc=1-.25*k}
+ if(t>=33.5){cy=1560;sc=.85}
+ $('cup').style.opacity=cupO;$('cupg').setAttribute('transform',`translate(${cx},${cy}) scale(${sc})`);
+ const fill=eO(P(t,2.6,5.6));$('coffee').setAttribute('opacity',fill>0?1:0);$('coffee').setAttribute('cy',-40-46*fill);$('coffee').setAttribute('rx',122+24*fill);
+ embers(t,1-wood*.7);
+ // S1 dallah
+ {const tilt=eIO(P(t,.6,2.4))-eIO(P(t,5.6,6.6));$('dallah').setAttribute('transform',`translate(${640+40*(1-P(t,0,2))},${640+tilt*40}) rotate(${-38*tilt})`);
+  const pq=P(t,2.2,2.8)*(1-P(t,5.6,6.0));const sx=640+(-150*2.3)*Math.cos(-38*Math.PI/180*tilt)-(20*2.3)*Math.sin(-38*Math.PI/180*tilt),sy=640+tilt*40+(-150*2.3)*Math.sin(-38*Math.PI/180*tilt)+(20*2.3)*Math.cos(-38*Math.PI/180*tilt);
+  const ey=sy+(1340-sy)*pq;$('pour').setAttribute('d',pq>0?`M${sx} ${sy} Q${sx-30} ${(sy+ey)/2} ${Math.min(sx,560)} ${ey}`:'M0 0');
+  const q=eO(P(t,3.2,4.2))*(1-P(t,6.6,7.1));$('s1t').style.opacity=q;$('s1t').style.transform=`translateY(${(1-q)*30}px)`}
+ // steam over the cup
+ const stA=t<20.3?P(t,4.5,6.5)*(t<14?1:1-P(t,14,14.6))+(t>=14&&t<20.3?0:0):P(t,34.2,35.5);
+ if(stA>0)steam(cx,cy-90*sc,t<14?480:380,stA,t);
+ // S2 text reveal like steam: blur + rise
+ [['s2e',7.6],['s2a',8.0],['s2b',9.0],['s2c',10.2]].forEach(([id,d])=>{const q=eO(P(t,d,d+1.2));$(id).style.opacity=q;$(id).style.filter=`blur(${(1-q)*16}px)`;$(id).style.transform=`translateY(${(1-q)*60}px) scale(${1+(1-q)*.06})`});
+ // S3 steam-drawn rising line
+ if(t>14&&t<20.6){const a3=Math.min(P(t,14.2,14.6),1-P(t,19.8,20.3));steam(cx,cy-90*sc,200,a3*.8,t,2);
+  const q=eIO(P(t,15.0,18.0)),n=Math.floor(q*LP.length);g.save();g.globalAlpha=a3;g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(255,246,230,.85)';g.shadowColor='rgba(255,220,170,.9)';g.shadowBlur=24;g.lineWidth=16;g.beginPath();for(let i=0;i<n;i++){const[x,y]=LP[i];i?g.lineTo(x,y):g.moveTo(x,y)}if(n>1)g.stroke();
+   DOTS.forEach((d,i)=>{if(n>d){const[x,y]=LP[d];const k=eB(P(t,15+3*d/120,15.4+3*d/120));g.fillStyle='#e9bf6a';g.shadowColor='rgba(255,200,100,1)';g.shadowBlur=30;g.beginPath();g.arc(x,y,(i==3?30:22)*k,0,7);g.fill()}});g.restore();
+  [['s3a',15.2],['s3b',16.8]].forEach(([id,d])=>{const qq=eO(P(t,d,d+.9));$(id).style.opacity=qq;$(id).style.filter=`blur(${(1-qq)*12}px)`;$(id).style.transform=`translateY(${(1-qq)*40}px)`})}
+ // S4 polaroids drop
+ {const lt=t-20.2;document.querySelectorAll('#s4 .pol').forEach((e,i)=>{const d=.6+i*1.7,k=eB(P(lt,d,d+.8)),r=+e.dataset.r,x=+e.dataset.x;e.style.opacity=P(lt,d,d+.15);e.style.transform=`translate(${x*k}px,${(1-k)*-1300}px) rotate(${r*k+(1-k)*-25}deg)`;e.style.zIndex=i})}
+ // S5 envelope
+ {const lt=t-28;const ein=eO(P(lt,0,.8));$('env').style.transform=`translateY(${(1-ein)*900}px)`;
+  const sl=P(lt,1.0,1.5);$('seal').style.opacity=1-sl;$('seal').style.transform=`scale(${1+sl*.6}) rotate(${sl*40}deg)`;
+  const fa=eIO(P(lt,1.3,2.1))*180;$('flap').style.transform=`perspective(1400px) rotateX(${-fa}deg)`;$('flap').style.zIndex=fa>90?0:3;$('card').style.zIndex=fa>90?1:0;$('front').style.zIndex=2;$('seal').style.zIndex=4;
+  const up=eIO(P(lt,2.1,3.1)),out=eIO(P(lt,3.1,4.0));$('card').style.transform=`translateY(${-560*up+260*out}px) scale(${1+.12*out})`;$('card').style.zIndex=fa>90?(out>0?5:1):0;
+  $('front').style.opacity=1-out;$('flap').style.opacity=1-out;$('env').firstElementChild.style.opacity=1-out}
+ // S6
+ {const q=eO(P(t,36.2,37.2));$('s6m').style.opacity=q;$('s6m').style.filter=`blur(${(1-q)*14}px)`}
+ $('blk').style.opacity=Math.max(1-P(t,0,1),P(t,END-1.2,END))}
+window.seek=seek;window.DURATION=END;
+Promise.all([document.fonts.ready,document.fonts.load('700 64px Amiri'),document.fonts.load('700 64px "Aref Ruqaa"'),document.fonts.load('900 30px Cairo'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{seek(0);window.READY=true});
+</script></body></html>

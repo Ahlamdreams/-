@@ -1,0 +1,32 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden;font-family:Cairo;background:#202352}
+.ab{position:absolute}.c{position:absolute;left:0;right:0;text-align:center}
+.w{color:#fff;text-shadow:0 3px 18px rgba(30,30,80,.6)}.pk{color:#ffd9b0}
+.bar{position:absolute;left:60px;right:60px;top:1128px;height:104px;border-radius:30px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center}
+.bar>div{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;font-size:31px;font-weight:900;color:#fff;white-space:nowrap}
+</style></head><body>
+<canvas id="cv" width="1080" height="1350" class="ab" style="left:0;top:0"></canvas>
+<img src="emblem.png" class="ab" style="left:497px;top:22px;width:86px">
+<div class="c w" style="top:142px;font-size:28px;font-weight:800;line-height:1.45">مشرفو ومشرفات قسم إشراف الإدارة المدرسية<br>والشراكة المجتمعية <span class="pk">بمحافظة شمال الباطنة</span></div>
+<div class="c w" style="top:205px;font-family:'Aref Ruqaa';font-weight:700;font-size:156px;line-height:1.25">لقاءُ الشتاء</div>
+<div class="c pk" style="top:415px;font-family:Amiri;font-weight:700;font-size:58px;text-shadow:0 3px 14px rgba(30,30,80,.5)">تقييمُ المنجز وقياسُ الأداء</div>
+<div class="ab" style="left:160px;top:560px;width:760px;height:480px;border-radius:30px;overflow:hidden;border:7px solid rgba(255,255,255,.92);box-shadow:0 30px 60px rgba(20,20,60,.45)"><img src="h2.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+<div class="bar"><div><svg width="40" height="40" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="#ffd9b0" stroke-width="2.2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#ffd9b0" stroke-width="2.2" stroke-linecap="round"/></svg>الإثنين ٢٨ ديسمبر ٢٠٢٦م</div><div style="flex:none;width:2px;height:60px;background:#ffd9b0"></div><div><svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#ffd9b0"/><circle cx="12" cy="10" r="2.8" fill="#303268"/></svg>قاعة ريادة الأعمال – صحار</div></div>
+<div class="c am pk" style="top:1255px;font-family:Amiri;font-weight:700;font-size:50px">نقيسُ… لنرتقي</div>
+<script>
+const hsh=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const g=document.getElementById('cv').getContext('2d');
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,k)=>{const A=hex(a),B=hex(b);return`rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],k))).join(',')})`};
+const warm=.55,BASE=[560,640,740,860,1000,1150],AMP=[60,75,90,100,110,110];
+const COLD=['#7f7fb8','#6a69a6','#555592','#42437d','#303268','#202352'],WARM=['#c9a2b8','#ad86a8','#8f6f99','#6f5886','#504270','#332c58'];
+const ridge=(i,x)=>{let y=0;for(let k=1;k<=4;k++)y+=Math.sin(x*(.0028*k+.0011*i)+hsh(i*7+k)*6)*AMP[i]/k;return y};
+let gr=g.createLinearGradient(0,0,0,800);gr.addColorStop(0,mix('#141a45','#3d4f93',warm));gr.addColorStop(.5,mix('#3a3f80','#8d86c4',warm));gr.addColorStop(.85,mix('#8a6f9e','#f2b7a2',warm));gr.addColorStop(1,mix('#c58e92','#ffd8a8',warm));g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+for(let i=0;i<90;i++){g.fillStyle=`rgba(255,255,255,${.15+.5*hsh(i)})`;g.beginPath();g.arc(hsh(i+40)*1080,hsh(i+90)*500,1+hsh(i+8)*2,0,7);g.fill()}
+gr=g.createRadialGradient(540,600,0,540,600,460);gr.addColorStop(0,'rgba(255,236,200,.9)');gr.addColorStop(.15,'rgba(255,214,160,.6)');gr.addColorStop(.45,'rgba(255,180,140,.25)');gr.addColorStop(1,'rgba(255,180,140,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+function fog(y,i,al){for(let k=0;k<5;k++){const x=hsh(i*13+k)*1300-110,w=480+hsh(k+i)*260;g.save();g.translate(x,y);g.scale(1,.22);const r=g.createRadialGradient(0,0,0,0,0,w);r.addColorStop(0,`rgba(255,240,245,${al})`);r.addColorStop(1,'rgba(255,240,245,0)');g.fillStyle=r;g.beginPath();g.arc(0,0,w,0,7);g.fill();g.restore()}}
+for(let i=0;i<6;i++){g.fillStyle=mix(COLD[i],WARM[i],warm);g.beginPath();g.moveTo(-10,1360);for(let x=-10;x<=1090;x+=12)g.lineTo(x,BASE[i]+ridge(i,x));g.lineTo(1090,1360);g.fill();if(i<5)fog(BASE[i]+40,i,.5-i*.05)}
+g.strokeStyle='rgba(40,35,80,.7)';g.lineWidth=3.5;g.lineCap='round';[[150,520],[196,500],[236,530],[860,470],[900,495]].forEach(([x,y],k)=>{const f=8+k%2*5;g.beginPath();g.moveTo(x-18,y-f);g.quadraticCurveTo(x-8,y-5,x,y);g.quadraticCurveTo(x+8,y-5,x+18,y-f);g.stroke()});
+Promise.all([document.fonts.ready,document.fonts.load('700 64px Amiri'),document.fonts.load('700 64px "Aref Ruqaa"'),document.fonts.load('900 30px Cairo')]).then(()=>window.READY=true);
+</script></body></html>

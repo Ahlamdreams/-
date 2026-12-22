@@ -1,0 +1,112 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Cairo;background:#1c2350}
+canvas{position:absolute;left:0;top:0}
+.sc{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:50px;right:50px;text-align:center}
+.ruq{font-family:'Aref Ruqaa';font-weight:700}.am{font-family:Amiri;font-weight:700}
+.w{color:#fff;text-shadow:0 3px 18px rgba(30,30,80,.6)}.pk{color:#ffd9b0}
+.glass{position:absolute;left:70px;width:940px;border-radius:40px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);box-shadow:0 30px 60px rgba(20,20,60,.3);backdrop-filter:blur(10px)}
+.frame{position:absolute;left:90px;width:900px;height:620px;border-radius:34px;overflow:hidden;border:8px solid rgba(255,255,255,.9);box-shadow:0 30px 70px rgba(20,20,60,.45)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+
+<div class="sc" id="s1">
+ <img src="emblem.png" id="s1e" style="position:absolute;left:475px;top:110px;width:130px">
+ <div class="c ruq w" id="s1a" style="top:300px;font-size:200px;line-height:1.25">لقاءُ الشتاء</div>
+ <div class="c am pk" id="s1b" style="top:580px;font-size:78px;line-height:1.5">تقييمُ المنجز وقياسُ الأداء</div>
+ <div class="c w" id="s1c" style="top:740px;font-size:44px;font-weight:800;line-height:1.6">مشرفو ومشرفات قسم إشراف<br>الإدارة المدرسية والشراكة المجتمعية<div class="pk" style="font-size:38px">بمحافظة شمال الباطنة</div></div>
+</div>
+
+<div class="sc" id="s2">
+ <div class="c am w" id="s2a" style="top:200px;font-size:140px;line-height:1.4">تقييمُ المنجز</div>
+ <div class="c am pk" id="s2b" style="top:420px;font-size:66px">كلُّ خطوةٍ… قِمّةٌ نبلغُها</div>
+</div>
+
+<div class="sc" id="s3">
+ <div class="c am w" style="top:170px;font-size:140px;line-height:1.4">قياسُ الأداء</div>
+ <div class="glass" style="top:470px;height:640px"></div>
+ <svg id="chart" style="position:absolute;left:70px;top:470px" width="940" height="640" viewBox="0 0 940 640">
+  <g stroke="rgba(255,255,255,.3)" stroke-width="2"><line x1="80" y1="140" x2="880" y2="140"/><line x1="80" y1="290" x2="880" y2="290"/><line x1="80" y1="440" x2="880" y2="440"/><line x1="80" y1="570" x2="880" y2="570" stroke="rgba(255,255,255,.7)" stroke-width="3"/></g>
+  <path id="area" d="" fill="rgba(255,217,176,.25)"/>
+  <path id="pline" d="" fill="none" stroke="#ffd9b0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle id="pdot" r="20" fill="#fff" stroke="#ffb98a" stroke-width="8" opacity="0"/>
+  <g id="pflag" opacity="0"><line x1="0" y1="0" x2="0" y2="-80" stroke="#fff" stroke-width="5"/><path d="M0 -80 L-50 -64 L0 -48Z" fill="#ff9e7a"/></g>
+ </svg>
+ <div class="c am w" id="s3q" style="top:1180px;font-size:76px">لأنَّ ما يُقاسُ… يتحسّن</div>
+</div>
+
+<div class="sc" id="s4">
+ <div class="c" style="top:150px"><div class="am pk" style="font-size:58px">نلتقي في</div><div class="am w" style="font-size:118px;line-height:1.45">قاعةِ ريادةِ الأعمال</div></div>
+ <div class="frame" style="top:560px"><img class="vp" src="h2.jpg"><img class="vp" src="h1.jpg"><img class="vp" src="h3.jpg"><img class="vp" src="fac.jpg" style="object-position:50% 42%"></div>
+ <div class="c" style="top:1240px"><span style="display:inline-flex;align-items:center;gap:16px;background:rgba(255,255,255,.92);border-radius:999px;padding:12px 46px;font-size:52px;font-weight:900;color:#2a2b56"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#e2785a"/><circle cx="12" cy="10" r="2.8" fill="#fff"/></svg>صحار</span></div>
+</div>
+
+<div class="sc" id="s5">
+ <div class="c am pk" style="top:200px;font-size:66px">موعدُنا مع إشراقة</div>
+ <div class="c w" id="s5d" style="top:330px"><div style="font-size:60px;font-weight:900">الإثنين</div><div class="am" style="font-size:300px;line-height:1.05">٢٨</div><div style="font-size:66px;font-weight:900">ديسمبر ٢٠٢٦م</div></div>
+</div>
+
+<div class="sc" id="s6">
+ <img src="emblem.png" style="position:absolute;left:485px;top:100px;width:110px">
+ <div class="c" style="top:270px">
+  <div class="ruq w" style="font-size:180px;line-height:1.25">لقاءُ الشتاء</div>
+  <div class="am pk" style="font-size:72px;line-height:1.5">تقييمُ المنجز وقياسُ الأداء</div>
+  <div style="height:4px;width:260px;background:#ffd9b0;margin:28px auto;border-radius:3px"></div>
+  <div class="w" style="font-size:40px;font-weight:800;line-height:1.55">مشرفو ومشرفات قسم إشراف الإدارة المدرسية<br>والشراكة المجتمعية بمحافظة شمال الباطنة</div>
+  <div class="w" style="font-size:52px;font-weight:900;margin-top:24px">الإثنين ٢٨ ديسمبر ٢٠٢٦م</div>
+  <div class="w" style="font-size:46px;font-weight:800;margin-top:8px">قاعة ريادة الأعمال – صحار</div>
+  <div class="am w" id="s6m" style="font-size:86px;margin-top:40px">نقيسُ… لنرتقي</div>
+ </div>
+</div>
+<div id="blk" style="position:absolute;inset:0;background:#0d1030"></div>
+<script>
+const END=42,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const hsh=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
+const $=id=>document.getElementById(id);const g=$('cv').getContext('2d');
+const SC=[['s1',0,8.4],['s2',8.4,16],['s3',16,23.4],['s4',23.4,31],['s5',31,35.6],['s6',35.6,43]];
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,k)=>{const A=hex(a),B=hex(b);return`rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],k))).join(',')})`};
+const BASE=[1000,1110,1230,1360,1520,1700],AMP=[70,90,110,120,140,150],PAR=[.15,.25,.4,.6,.85,1.1];
+const COLD=['#7f7fb8','#6a69a6','#555592','#42437d','#303268','#202352'],WARM=['#c9a2b8','#ad86a8','#8f6f99','#6f5886','#504270','#332c58'];
+const ridge=(i,x)=>{let y=0;for(let k=1;k<=4;k++)y+=Math.sin(x*(.0028*k+.0011*i)+hsh(i*7+k)*6)*AMP[i]/k;return y};
+function sky(t,warm){const gr=g.createLinearGradient(0,0,0,1300);gr.addColorStop(0,mix('#141a45','#3d4f93',warm));gr.addColorStop(.45,mix('#3a3f80','#8d86c4',warm));gr.addColorStop(.8,mix('#8a6f9e','#f2b7a2',warm));gr.addColorStop(1,mix('#c58e92','#ffd8a8',warm));g.fillStyle=gr;g.fillRect(0,0,1080,1920)}
+function sun(y,warm){const gr=g.createRadialGradient(540,y,0,540,y,520);gr.addColorStop(0,`rgba(255,236,200,${.95*warm+.2})`);gr.addColorStop(.12,`rgba(255,214,160,${.8*warm+.1})`);gr.addColorStop(.4,`rgba(255,180,140,${.35*warm})`);gr.addColorStop(1,'rgba(255,180,140,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1920)}
+function stars(al,t){for(let i=0;i<120;i++){const tw=.5+.5*Math.sin(t*2+i);g.fillStyle=`rgba(255,255,255,${al*tw*(.3+.6*hsh(i))})`;g.beginPath();g.arc(hsh(i+40)*1080,hsh(i+90)*900,1+hsh(i+8)*2,0,7);g.fill()}}
+function fog(y,t,i,al){for(let k=0;k<5;k++){const x=((hsh(i*13+k)*1500+t*(14+i*5))%1600)-260,w=520+hsh(k+i)*300;g.save();g.translate(x,y);g.scale(1,.22);const gr=g.createRadialGradient(0,0,0,0,0,w);gr.addColorStop(0,`rgba(255,240,245,${al})`);gr.addColorStop(1,'rgba(255,240,245,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,w,0,7);g.fill();g.restore()}}
+function mountains(t,cam,warm,fogA){for(let i=0;i<6;i++){const by=BASE[i]+cam*PAR[i];g.fillStyle=mix(COLD[i],WARM[i],warm);g.beginPath();g.moveTo(-10,1930);for(let x=-10;x<=1090;x+=12)g.lineTo(x,by+ridge(i,x+t*2*PAR[i]));g.lineTo(1090,1930);g.fill();
+  // sunlit rim
+  if(i<3&&warm>0){g.strokeStyle=`rgba(255,215,170,${.35*warm})`;g.lineWidth=3;g.beginPath();for(let x=-10;x<=1090;x+=12){const y=by+ridge(i,x+t*2*PAR[i]);x<0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+  if(i<5)fog(by+40,t,i,fogA*(.55-i*.05))}}
+function birds(t,t0,al){if(t<t0||t>t0+9)return;g.strokeStyle=`rgba(40,35,80,${al*.8})`;g.lineWidth=4;g.lineCap='round';for(let k=0;k<5;k++){const lt=t-t0,x=-80+lt*150+k*46,y=760+Math.sin(k*1.7)*40-lt*14+(k%2)*24,f=Math.sin(lt*9+k)*12;g.beginPath();g.moveTo(x-22,y-f);g.quadraticCurveTo(x-10,y-6,x,y);g.quadraticCurveTo(x+10,y-6,x+22,y-f);g.stroke()}}
+// trail mountain for S2
+const TR=[[540,1900],[380,1760],[640,1620],[430,1480],[620,1340],[500,1200]];const FL=[1,3,5];
+function trail(t,al){if(al<=0)return;g.save();g.globalAlpha=al;const gr=g.createLinearGradient(0,1080,0,1920);gr.addColorStop(0,'#3a3a78');gr.addColorStop(1,'#1d1f4b');g.fillStyle=gr;g.beginPath();g.moveTo(-20,1920);g.lineTo(-20,1700);g.quadraticCurveTo(260,1380,500,1150);g.quadraticCurveTo(540,1120,580,1160);g.quadraticCurveTo(820,1400,1100,1650);g.lineTo(1100,1920);g.fill();
+ g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(500,1150);g.quadraticCurveTo(540,1120,580,1160);g.lineTo(560,1185);g.lineTo(540,1165);g.lineTo(518,1190);g.lineTo(505,1168);g.closePath();g.fill();
+ const q=eIO(P(t,9.4,14.2)),seg=TR.length-1,n=q*seg;g.setLineDash([4,22]);g.lineCap='round';g.strokeStyle='#ffd9b0';g.lineWidth=12;g.beginPath();g.moveTo(...TR[0]);for(let i=1;i<=seg;i++){const f=cl(n-(i-1));if(f<=0)break;g.lineTo(lerp(TR[i-1][0],TR[i][0],f),lerp(TR[i-1][1],TR[i][1],f))}g.stroke();g.setLineDash([]);
+ FL.forEach((fi,k)=>{const k2=eB(P(n,fi-.05,fi+.35));if(k2<=0)return;const[x,y]=TR[fi];g.save();g.translate(x,y);g.scale(k2,k2);g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(0,0);g.lineTo(0,-90);g.stroke();g.fillStyle=k==2?'#ffb44a':'#ff9e7a';g.beginPath();g.moveTo(0,-90);g.lineTo(60,-72);g.lineTo(0,-54);g.fill();g.restore()});
+ g.restore()}
+// S3 chart
+const CP=[];for(let i=0;i<=80;i++){const q=i/80;CP.push([80+q*780,570-(q*400+Math.sin(q*14)*34*(1-q)+Math.sin(q*5)*20)])}
+function seek(t){
+ const warm=eIO(P(t,2,30)),cam=-120*eIO(P(t,0,8))+lerp(0,0,0);
+ sky(t,warm);stars(1-P(t,1,7),t);
+ const sy=lerp(1320,1030,eIO(P(t,1,34)));sun(sy,.15+.85*warm);
+ birds(t,1.5,1);
+ mountains(t,cam,warm,.9-.4*P(t,30,40));
+ trail(t,Math.min(P(t,8.4,9.2),1-P(t,15.4,16.2)));
+ SC.forEach(([id,a,b])=>{const e=$(id);const o=Math.min(P(t,a-.05,a+.6),1-P(t,b-.5,b+.05));e.style.opacity=o;e.style.display=o>0?'block':'none'});
+ [['s1e',1.8],['s1a',2.4],['s1b',3.4],['s1c',4.4]].forEach(([id,d])=>{const q=eO(P(t,d,d+1.1));$(id).style.opacity=q;$(id).style.filter=`blur(${(1-q)*14}px)`;$(id).style.transform=`translateY(${(1-q)*40}px)`});
+ [['s2a',8.8],['s2b',10.2]].forEach(([id,d])=>{const q=eO(P(t,d,d+.9));$(id).style.opacity=q;$(id).style.transform=`translateY(${(1-q)*30}px)`});
+ {const lt=t-16,q=eIO(P(lt,.8,4.4)),n=Math.max(1,Math.floor(q*CP.length));const pts=CP.slice(0,n);$('pline').setAttribute('d','M'+pts.map(p=>p.join(' ')).join(' L'));$('area').setAttribute('d','M80 570 L'+pts.map(p=>p.join(' ')).join(' L')+` L${pts[pts.length-1][0]} 570 Z`);
+  const L=pts[pts.length-1];$('pdot').setAttribute('cx',L[0]);$('pdot').setAttribute('cy',L[1]);$('pdot').setAttribute('opacity',q>0?1:0);const fq=eB(P(lt,4.4,5.0));$('pflag').setAttribute('opacity',fq>0?1:0);$('pflag').setAttribute('transform',`translate(${L[0]},${L[1]-14}) scale(${Math.max(.01,fq)})`);
+  const qq=eO(P(lt,4.6,5.4));$('s3q').style.opacity=qq;$('s3q').style.transform=`translateY(${(1-qq)*30}px)`}
+ {const lt=t-23.4;document.querySelectorAll('#s4 .vp').forEach((e,i)=>{const a=i*1.8;const o=i==0?1:eIO(P(lt,a-.4,a+.4));e.style.opacity=o;e.style.transform=`scale(${1.14-.12*P(lt,a-.4,a+2.4)})`})}
+ {const lt=t-31,q=eO(P(lt,.3,1.3));$('s5d').style.opacity=q;$('s5d').style.transform=`translateY(${(1-q)*80}px)`;$('s5d').querySelector('.am').textContent=toAr(Math.round(lerp(1,28,eO(P(lt,.3,1.6)))))}
+ {const q=eO(P(t,37.6,38.6));$('s6m').style.opacity=q;$('s6m').style.filter=`blur(${(1-q)*12}px)`}
+ $('blk').style.opacity=Math.max(1-P(t,0,1.2),P(t,END-1.2,END))}
+window.seek=seek;window.DURATION=END;
+Promise.all([document.fonts.ready,document.fonts.load('700 64px Amiri'),document.fonts.load('700 64px "Aref Ruqaa"'),document.fonts.load('900 30px Cairo'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{seek(0);window.READY=true});
+</script></body></html>

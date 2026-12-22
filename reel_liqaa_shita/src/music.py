@@ -1,5 +1,5 @@
 import numpy as np,subprocess
-SR=44100;DUR=41.0;N=int(SR*DUR);t=np.arange(N)/SR
+SR=44100;DUR=43.0;N=int(SR*DUR);t=np.arange(N)/SR
 out=np.zeros((N,2))
 def note(f):return 440*2**((f-69)/12)
 BPM=76;beat=60/BPM;bar=4*beat

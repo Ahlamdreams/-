@@ -18,24 +18,26 @@ canvas{position:absolute;left:0;top:0}
 .cal{position:absolute;left:290px;width:500px;top:560px;height:560px;border-radius:40px;background:#fff;box-shadow:0 40px 80px rgba(20,50,80,.25);overflow:hidden;text-align:center}
 .cal .hd{background:#13877f;color:#fff;font-size:64px;font-weight:900;height:130px;line-height:130px}
 #fade{position:absolute;inset:0;background:#fff;opacity:0}
+#fade.k{background:#000}
 </style></head><body>
 <div id="bg"></div>
+<div id="night" style="position:absolute;inset:0;background:linear-gradient(180deg,#071226 0%,#0e2a4a 45%,#15506a 80%,#1d6b78 100%)"></div>
+<canvas id="wc" width="1080" height="1920"></canvas>
 <canvas id="cv" width="1080" height="1920"></canvas>
 
 <!-- S1 frost reveal + title -->
 <div class="sc" id="s1">
- <div class="ab" id="s1box" style="inset:0;overflow:hidden"><img id="s1img" src="h3.jpg" style="position:absolute;left:-560px;top:0;height:1920px;width:2560px;object-fit:cover;filter:saturate(.9)"></div>
- <canvas id="frost" width="1080" height="1920"></canvas>
- <div class="c" id="s1t" style="top:170px">
-  <img src="emblem.png" style="width:150px;display:block;margin:0 auto 20px" id="s1e">
-  <div class="ruq navy" id="s1a" style="font-size:190px;line-height:1.25">لقاءُ الشتاء</div>
-  <div class="am teal" id="s1b" style="font-size:78px;line-height:1.5">تقييمُ المنجز وقياسُ الأداء</div>
+ <div class="c" id="s1t" style="top:0">
+  <img src="emblem.png" id="s1e" style="position:absolute;left:465px;top:110px;width:150px">
+  <div id="s1a" class="ruq" style="position:absolute;left:0;right:0;top:960px;font-size:200px;line-height:1.25;color:#fff;text-shadow:0 0 40px rgba(150,220,255,.75)">لقاءُ الشتاء</div>
+  <div id="s1b" class="am" style="position:absolute;left:0;right:0;top:1240px;font-size:80px;line-height:1.5;color:#9fe3dc">تقييمُ المنجز وقياسُ الأداء</div>
+  <div id="s1c" style="position:absolute;left:0;right:0;top:1420px"><span style="display:inline-block;border:2px solid rgba(255,255,255,.6);border-radius:999px;padding:12px 44px;font-size:44px;font-weight:800;color:#fff;background:rgba(255,255,255,.08)">مشرفو الإدارة المدرسية بشمال الباطنة</span></div>
  </div>
 </div>
 
 <!-- S2 evaluation -->
 <div class="sc" id="s2">
- <div class="c" style="top:200px"><div class="teal" style="font-size:50px;font-weight:900;margin-bottom:24px">المحورُ الأول</div><div class="am navy" style="font-size:150px;line-height:1.4">تقييمُ المنجز</div></div>
+ <div class="c" style="top:260px"><div class="am navy" style="font-size:150px;line-height:1.4">تقييمُ المنجز</div></div>
  <svg class="ab" style="left:340px;top:640px" width="400" height="400" viewBox="0 0 400 400"><circle cx="200" cy="200" r="160" fill="none" stroke="#fff" stroke-width="34"/><circle id="ring" cx="200" cy="200" r="160" fill="none" stroke="#13877f" stroke-width="34" stroke-linecap="round" stroke-dasharray="1005" stroke-dashoffset="1005" transform="rotate(-90 200 200)"/><text id="pct" x="200" y="232" text-anchor="middle" font-family="Amiri" font-weight="700" font-size="110" fill="#13254d">٠٪</text></svg>
  <div class="ab" style="left:0;right:0;top:1130px">
   <div class="ck" data-i="0"><div class="b"><svg width="44" height="44" viewBox="0 0 44 44"><path class="tk" d="M8 23 L18 33 L37 11" fill="none" stroke="#13877f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="50" stroke-dashoffset="50"/></svg></div>نقرأُ ما أنجزناه</div>
@@ -46,7 +48,7 @@ canvas{position:absolute;left:0;top:0}
 
 <!-- S3 measurement -->
 <div class="sc" id="s3">
- <div class="c" style="top:200px"><div class="teal" style="font-size:50px;font-weight:900;margin-bottom:24px">المحورُ الثاني</div><div class="am navy" style="font-size:150px;line-height:1.4">قياسُ الأداء</div></div>
+ <div class="c" style="top:260px"><div class="am navy" style="font-size:150px;line-height:1.4">قياسُ الأداء</div></div>
  <svg class="ab" style="left:140px;top:640px" width="800" height="470" viewBox="0 0 800 470">
   <path d="M80 420 A320 320 0 0 1 720 420" fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round"/>
   <path id="garc" d="M80 420 A320 320 0 0 1 720 420" fill="none" stroke="url(#gg)" stroke-width="56" stroke-linecap="round" stroke-dasharray="1006" stroke-dashoffset="1006"/>
@@ -75,39 +77,50 @@ canvas{position:absolute;left:0;top:0}
 
 <!-- S6 closing -->
 <div class="sc" id="s6">
- <div class="c" style="top:330px"><img src="emblem.png" style="width:170px;display:block;margin:0 auto 24px">
-  <div class="ruq navy" style="font-size:190px;line-height:1.25">لقاءُ الشتاء</div>
-  <div class="am teal" style="font-size:76px;line-height:1.5">تقييمُ المنجز وقياسُ الأداء</div>
-  <div style="height:5px;width:300px;background:#b8862f;margin:40px auto;border-radius:3px"></div>
-  <div style="font-size:54px;font-weight:900;color:#13254d">الإثنين ٢٨ ديسمبر ٢٠٢٦م</div><div style="font-size:50px;font-weight:800;color:#13877f;margin-top:10px">قاعة ريادة الأعمال – صحار</div>
-  <div style="font-size:44px;font-weight:800;color:#5a6b82;margin-top:26px">مشرفو الإدارة المدرسية بشمال الباطنة</div>
-  <div class="am navy" style="font-size:80px;margin-top:90px">نقيسُ… لنرتقي</div>
+ <img src="emblem.png" style="position:absolute;left:475px;top:110px;width:130px">
+ <div class="c" style="top:700px">
+  <div class="ruq" style="font-size:190px;line-height:1.25;color:#fff;text-shadow:0 0 40px rgba(150,220,255,.7)">لقاءُ الشتاء</div>
+  <div class="am" style="font-size:74px;line-height:1.5;color:#9fe3dc">تقييمُ المنجز وقياسُ الأداء</div>
+  <div style="height:4px;width:280px;background:#e2bd73;margin:36px auto;border-radius:3px"></div>
+  <div style="font-size:54px;font-weight:900;color:#fff">الإثنين ٢٨ ديسمبر ٢٠٢٦م</div>
+  <div style="font-size:50px;font-weight:800;color:#9fe3dc;margin-top:12px">قاعة ريادة الأعمال – صحار</div>
+  <div style="font-size:42px;font-weight:700;color:rgba(255,255,255,.75);margin-top:22px">مشرفو الإدارة المدرسية بشمال الباطنة</div>
+  <div class="am" style="font-size:84px;margin-top:80px;color:#e2bd73">نقيسُ… لنرتقي</div>
  </div>
 </div>
-<div id="fade"></div>
+<div id="fade"></div><div id="blk" style="position:absolute;inset:0;background:#050c18;opacity:1"></div>
 <script>
-const END=40,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const END=42.5,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eO=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eB=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const AR='٠١٢٣٤٥٦٧٨٩',toAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
 const hsh=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const SC=[['s1',0,9.6],['s2',9.6,17.2],['s3',17.2,24.6],['s4',24.6,31.8],['s5',31.8,36.4],['s6',36.4,40]];
+const SC=[['s1',0,9.6],['s2',9.6,17.2],['s3',17.2,24.6],['s4',24.6,31.8],['s5',31.8,36.4],['s6',36.4,43]];
 const $=id=>document.getElementById(id);
 // background particles (winter light flakes)
 const g=$('cv').getContext('2d');
 function flakes(t){g.clearRect(0,0,1080,1920);for(let i=0;i<70;i++){const sp=30+hsh(i)*50,x=(hsh(i+3)*1080+Math.sin(t*.6+i)*40),y=((hsh(i+7)*2100+t*sp)%2100)-90,r=2+hsh(i+9)*6;g.fillStyle=`rgba(255,255,255,${.35+.45*hsh(i+1)})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
-// frost layer: noise texture made once, wiped by a growing brush path
-const fr=$('frost'),fg=fr.getContext('2d');const FT=document.createElement('canvas');FT.width=1080;FT.height=1920;{const c=FT.getContext('2d');c.fillStyle='rgba(236,245,250,.93)';c.fillRect(0,0,1080,1920);for(let i=0;i<9000;i++){c.fillStyle=`rgba(255,255,255,${hsh(i)*.5})`;const r=hsh(i+2)*4+1;c.beginPath();c.arc(hsh(i+4)*1080,hsh(i+6)*1920,r,0,7);c.fill()}for(let i=0;i<260;i++){c.strokeStyle=`rgba(255,255,255,${.25+hsh(i)*.3})`;c.lineWidth=1.5;const x=hsh(i+11)*1080,y=hsh(i+13)*1920;c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.moveTo(x,y);c.lineTo(x+Math.cos(a)*18,y+Math.sin(a)*18)}c.stroke()}}
-const WIPE=[];for(let i=0;i<=90;i++){const q=i/90;const row=Math.min(2,Math.floor(q*3)),f=q*3-row;WIPE.push([row%2?100+880*f:980-880*f,420+row*560+f*120])}
-function frost(t){fg.clearRect(0,0,1080,1920);fg.globalCompositeOperation='source-over';fg.drawImage(FT,0,0);fg.globalCompositeOperation='destination-out';
- const q=eIO(P(t,.8,3.4)),n=Math.floor(q*WIPE.length);fg.lineCap='round';fg.lineJoin='round';fg.lineWidth=560;fg.strokeStyle='rgba(0,0,0,.92)';fg.beginPath();for(let i=0;i<n;i++){const [x,y]=WIPE[i];i?fg.lineTo(x,y):fg.moveTo(x,y)}if(n>1)fg.stroke();
- // later the whole frost clears softly from top for text space, then returns as clean white for title
- fg.globalCompositeOperation='source-over'}
-function seek(t){flakes(t);
+const w=$('wc').getContext('2d');
+function flake(cx,cy,R,p,rot,al){w.save();w.translate(cx,cy);w.rotate(rot);w.lineCap='round';w.strokeStyle=`rgba(225,245,255,${al})`;w.shadowColor='rgba(140,215,255,.95)';w.shadowBlur=R*.09;
+ for(let k=0;k<6;k++){w.save();w.rotate(k*Math.PI/3);const s=eO(P(p,0,.45));w.lineWidth=R*.035;w.beginPath();w.moveTo(0,-R*.12);w.lineTo(0,-R*.12-R*.88*s);w.stroke();
+  [[.32,.34],[.52,.3],[.7,.22],[.86,.13]].forEach(([d,L],i)=>{const bp=eO(P(p,.25+i*.1,.5+i*.1));if(bp<=0)return;w.lineWidth=R*.025;const y=-R*d,l=R*L*bp;w.beginPath();w.moveTo(0,y);w.lineTo(-l*.87,y-l*.5);w.moveTo(0,y);w.lineTo(l*.87,y-l*.5);w.stroke();
+   if(i<2){const l2=l*.45;w.lineWidth=R*.015;w.beginPath();w.moveTo(-l*.5,y-l*.29);w.lineTo(-l*.5,y-l*.29-l2);w.moveTo(l*.5,y-l*.29);w.lineTo(l*.5,y-l*.29-l2);w.stroke()}});
+  const tp=eO(P(p,.55,.8));if(tp>0){w.fillStyle=`rgba(225,245,255,${al})`;w.beginPath();const y=-R;w.moveTo(0,y-R*.07*tp);w.lineTo(R*.045*tp,y);w.lineTo(0,y+R*.07*tp);w.lineTo(-R*.045*tp,y);w.fill()}
+  w.restore()}
+ const hp=eO(P(p,.5,.85));if(hp>0){w.lineWidth=R*.02;w.beginPath();for(let k=0;k<=6;k++){const a=k*Math.PI/3+Math.PI/6,r=R*.2*hp;k?w.lineTo(Math.cos(a)*r,Math.sin(a)*r):w.moveTo(Math.cos(a)*r,Math.sin(a)*r)}w.stroke();
+  w.fillStyle=`rgba(225,245,255,${al*.9})`;w.beginPath();w.arc(0,0,R*.06*hp,0,7);w.fill()}
+ w.restore()}
+// frost dendrites from the corners
+const FS=[];(function(){function br(x,y,a,len,d,o){if(d>5||len<8)return;const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;FS.push([x,y,x2,y2,o,d]);br(x2,y2,a+(hsh(FS.length)-.5)*.5,len*.82,d+1,o+1);if(d<4){br(x+(x2-x)*.5,y+(y2-y)*.5,a+.9,len*.5,d+1,o+1);br(x+(x2-x)*.5,y+(y2-y)*.5,a-.9,len*.5,d+1,o+1)}}
+ [[0,0,.2,1.35],[1080,0,Math.PI-1.35,Math.PI-.2],[0,1920,-1.35,-.2],[1080,1920,Math.PI+.2,Math.PI+1.35]].forEach(([x,y,a0,a1])=>{for(let i=0;i<5;i++)br(x,y,a0+(a1-a0)*i/4,70+hsh(i+x+y)*50,0,0)})})();
+function frostC(q,al){w.save();w.strokeStyle=`rgba(220,240,255,${.5*al})`;w.shadowColor='rgba(160,220,255,.8)';w.shadowBlur=6;FS.forEach(([x,y,x2,y2,o,d])=>{const f=cl(q*7-o);if(f<=0)return;w.lineWidth=Math.max(1,4-d*.6);w.beginPath();w.moveTo(x,y);w.lineTo(x+(x2-x)*f,y+(y2-y)*f);w.stroke()});w.restore()}
+function stars(t,al){for(let i=0;i<110;i++){const x=hsh(i+40)*1080,y=hsh(i+90)*1300,tw=.5+.5*Math.sin(t*2+i*1.7);w.fillStyle=`rgba(255,255,255,${al*(.25+.6*tw)*hsh(i+5)})`;w.beginPath();w.arc(x,y,1+hsh(i+8)*2.2,0,7);w.fill()}}
+function winter(t){w.clearRect(0,0,1080,1920);const n=t<20?1-P(t,8.6,9.6):P(t,36.0,36.9);$('night').style.opacity=n;$('wc').style.opacity=n;if(n<=0)return;
+ stars(t,1);
+ if(t<20){frostC(eIO(P(t,2.4,5.5)),1);const z=eIO(P(t,7.9,9.6));flake(540,620+z*340,290*(1+z*5),P(t,.5,3.8),t*.07+z*2.5,1-z*.6)}
+ else{frostC(1,1);flake(540,460,190,P(t,36.5,38.6),t*.07,1)}}
+function seek(t){flakes(t);winter(t);
  SC.forEach(([id,a,b])=>{const e=$(id);const o=Math.min(P(t,a-.05,a+.5),1-P(t,b-.45,b+.05));e.style.opacity=o;e.style.display=o>0?'block':'none';e.style.transform=`scale(${1.04-.04*eO(P(t,a,a+.8))})`});
  // S1
- if(t<10){frost(t);$('s1img').style.transform=`translateX(${-80*P(t,0,9.6)}px) scale(${1.08-.06*P(t,0,9.6)})`;
-  // title area: frosted white panel returns at the top for clean text space
-  $('frost').style.opacity=1-P(t,3.3,3.9);const k=eIO(P(t,3.9,5.0));const T=820*k,L=60*k,B=(1920-1680)*k,r=36*k;$('s1box').style.clipPath=`inset(${T}px ${L}px ${B}px ${L}px round ${r}px)`;$('s1box').style.boxShadow='none';
-  [['s1e',4.0],['s1a',4.3],['s1b',5.0]].forEach(([id,d])=>{const q=eO(P(t,d,d+.8));$(id).style.opacity=q;$(id).style.transform=`translateY(${(1-q)*40}px)`})}
+ [['s1e',3.4],['s1a',4.0],['s1b',4.9],['s1c',5.7]].forEach(([id,d])=>{const q=eO(P(t,d,d+.9))*(1-P(t,7.5,8.1));$(id).style.opacity=q;$(id).style.filter=`blur(${(1-eO(P(t,d,d+.9)))*12}px)`;$(id).style.transform=`translateY(${(1-q)*30}px)`});
  // S2
  {const lt=t-9.6,q=eIO(P(lt,.8,3.6));$('ring').setAttribute('stroke-dashoffset',1005*(1-q));$('pct').textContent=toAr(Math.round(100*q))+'٪';
   document.querySelectorAll('#s2 .ck').forEach(e=>{const i=+e.dataset.i,d=1.6+i*1.2,qq=eO(P(lt,d,d+.6));e.style.opacity=qq;e.style.transform=`translateX(${(1-qq)*-80}px)`;e.querySelector('.tk').setAttribute('stroke-dashoffset',50*(1-P(lt,d+.4,d+.9)))})}
@@ -118,7 +131,7 @@ function seek(t){flakes(t);
  {const lt=t-24.6;const imgs=document.querySelectorAll('#s4 .vp');imgs.forEach((e,i)=>{const a=i*1.8;const o=i==0?1:eIO(P(lt,a-.4,a+.3));e.style.opacity=o;e.style.transform=`scale(${1.12-.1*P(lt,a-.4,a+2.4)})`})}
  // S5
  {const lt=t-31.8;const q=eB(P(lt,.2,1.0));$('cal').style.transform=`perspective(1200px) rotateX(${(1-q)*-70}deg)`;$('cday').textContent=toAr(Math.min(28,Math.max(1,Math.round(20+8*eO(P(lt,.4,1.6))))));const qq=eO(P(lt,1.6,2.4));$('s5b').style.opacity=qq;$('s5b').style.transform=`translateY(${(1-qq)*30}px)`}
- $('fade').style.opacity=Math.max(1-P(t,0,.6),P(t,END-1,END))}
+ $('fade').style.opacity=.85*Math.max(0,1-Math.abs(t-9.2)/.6);$('blk').style.opacity=Math.max(1-P(t,0,1),P(t,END-1.2,END))}
 window.seek=seek;window.DURATION=END;
 Promise.all([document.fonts.ready,document.fonts.load('700 64px Amiri'),document.fonts.load('700 64px "Aref Ruqaa"'),document.fonts.load('900 30px Cairo'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{seek(0);window.READY=true});
 </script></body></html>

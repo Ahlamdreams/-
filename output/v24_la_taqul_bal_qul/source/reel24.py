@@ -14,7 +14,8 @@ VEND=OFF+VOICE_LEN; OUTRO=VEND+1.0; DUR=OUTRO+4.4; NF=int(DUR*FPS)
 R.OFF=OFF; R.VEND=VEND; R.OUTRO=OUTRO; R.DUR=DUR; R.NF=NF
 NAVY=(14,32,80); RED=(190,52,52); BLUEC=(37,84,169); WT=(255,255,254)
 # safe card (inside Instagram 3:4 grid crop and away from UI overlays)
-CX0,CY0,CX1,CY1,CR=70,250,1010,1560,56
+CX0,CY0,CX1,CY1,CR=38,150,1042,1730,60
+CSC=1.16; CYC=985
 # ---- timing (seconds in the voice) ----
 PAIRS=[  # la, bad, bal, good, end
  dict(t=(9.6,10.64,11.76,12.8,15.12), bad="ركّز!", good=[["ما","الذي","لفت"],["انتباهك","هنا؟"]], key="انتباهك"),
@@ -26,7 +27,7 @@ PAIRS=[  # la, bad, bal, good, end
 CTA=dict(save=39.8,send=40.96,write=43.92,q=45.0)
 BOUNDS=[T(p['t'][0])-0.15 for p in PAIRS]+[T(CTA['save'])-0.15]   # scene starts (after hook)
 TR=0.5
-MAXW=800
+MAXW=740
 # ---------- text helpers (style D: whole line rises as one block + highlighter sweep) ----------
 def line_layout(words,size,col,keycol=None,key=None,cx=540,weight=b'Black'):
     sps=[sprite(w,size,(keycol if (key and w==key) else col),weight) for w in words]
@@ -136,10 +137,10 @@ def scene_pair(i):
         kg=back(seg(t,bal-0.05,bal+0.4),1.3)
         if kg>0:
             cy=1080; x.save(); x.translate(540,cy+lerp(80,0,eo(seg(t,bal-0.05,bal+0.4)))); a=cl(kg*1.5)
-            rrect(x,-420,-200,840,400,44,(0.91,0.95,1.0,1),a); rrect(x,-420,-200,840,400,44,LBLUE,a,fill=False,lw=5)
-            pw=230; rrect(x,420-pw-24,-230,pw,62,31,LBLUE,a)
-            blit(x,mi(0xe5ca,36,WT),420-24-40,-199,1,a); blit(x,sprite("بل قل",34,WT,b'Black'),420-24-pw/2-22,-202,1,a)
-            blit(x,mi(0xe815,64,(46,150,90)),-350,-150,1,a*eo(seg(t,good,good+0.4)))
+            rrect(x,-395,-200,790,400,44,(0.91,0.95,1.0,1),a); rrect(x,-395,-200,790,400,44,LBLUE,a,fill=False,lw=5)
+            pw=230; rrect(x,395-pw-24,-230,pw,62,31,LBLUE,a)
+            blit(x,mi(0xe5ca,36,WT),395-24-40,-199,1,a); blit(x,sprite("بل قل",34,WT,b'Black'),395-24-pw/2-22,-202,1,a)
+            blit(x,mi(0xe815,64,(46,150,90)),-330,-150,1,a*eo(seg(t,good,good+0.4)))
             x.restore()
             lines=p['good']; n=len(lines); size=86 if max(len(' '.join(l)) for l in lines)<16 else 76
             ys=[1080] if n==1 else [1030,1150]
@@ -164,7 +165,7 @@ def scene_cta(x,t):
     kq=back(seg(t,wr-0.1,wr+0.45),1.3)
     if kq>0:
         x.save(); x.translate(540,1110); x.scale(S_(kq),S_(kq))
-        rrect(x,-420,-150,840,300,50,LBLUE,1); poly(x,[(-260,140),(-300,220),(-190,140)],LBLUE,1)
+        rrect(x,-395,-150,790,300,50,LBLUE,1); poly(x,[(-260,140),(-300,220),(-190,140)],LBLUE,1)
         blit(x,mi(0xe0bf,56,(246,196,72)),330,-90,1,1)
         x.restore()
         text_line(x,["أي","عبارة"],1060,q-0.1,t,size=84,col=WT,key="عبارة",keycol=NAVY,mark_t=q+0.3)
@@ -198,7 +199,7 @@ def frame(fi):
     t=fi/FPS; R.FT[0]=t
     surf=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); x=cairo.Context(surf); x.set_antialias(cairo.ANTIALIAS_BEST)
     R.background(x,t); card_frame(x,t)
-    x.save(); x.new_path(); x.rectangle(CX0+6,CY0+6,CX1-CX0-12,CY1-CY0-12); x.clip(); draw(x,t); x.restore()
+    x.save(); x.new_path(); x.rectangle(CX0+6,CY0+6,CX1-CX0-12,CY1-CY0-12); x.clip(); x.translate(540,CYC); x.scale(CSC,CSC); x.translate(-540,-890); draw(x,t); x.restore()
     top_logo(x,t); bottom_handle(x,t); R.outro(x,t)
     fade=eo(seg(t,0,0.35))*(1-eio(seg(t,DUR-0.6,DUR)))
     if fade<1: fc=G['bgc']; x.set_source_rgba(fc[0],fc[1],fc[2],1-fade); x.paint()

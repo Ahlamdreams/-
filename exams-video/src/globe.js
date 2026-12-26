@@ -1,5 +1,5 @@
 let G;const init1=init;
-init=async function(h){await init1(h);const tall=H>1600;G=tall?{x:540,y:960,R:345,txt:368,ts:112,medY:960,fl:1530}:{x:540,y:655,R:255,txt:150,ts:92,medY:640,fl:1085};
+init=async function(h){await init1(h);const tall=H>1600;G=tall?{x:540,y:900,R:345,txt:290,ts:112,medY:905,fl:1530}:{x:540,y:655,R:255,txt:150,ts:92,medY:640,fl:1085};
  G.P=[...Array(46)].map((_,i)=>({r:.18+.74*Math.sqrt(R(i+11)),a:R(i+21)*6.283,y:R(i+31),s:.7+R(i+41)*.6,k:i%3,p:i%6,d:R(i+51)}))};
 const ROSE=[['#ffd0d3','#f59aa8','#d9687f'],['#ffe2c4','#ffb98a','#e5895c'],['#fff3f0','#f8cfd6','#dd9db0'],['#e9dcff','#c3a8ee','#9676cc']];
 function rose(x,y,s,o,p,rot=0){if(o<=0)return;const [A,B,C]=ROSE[p%4];sv(()=>{c.translate(x,y);c.rotate(rot);c.scale(s*o,s*o);
@@ -66,7 +66,7 @@ draw=function(t){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOp
  const tilt=Math.sin((t-5.2)*13)*.13*Math.sin(sh*Math.PI),swirl=io(seg(t,5.2,6.6))*lp(1,.85,seg(t,9,13));
  let tt=cl(t-5.2,0,30),ang=tt<3?tt*tt*.75:6.75+(1-Math.exp(-(tt-3)*.7))*6.4+(tt-3)*.12;
  const zin=q(seg(t,.2,4.6)),zout=q(seg(t,15.6,18.2)),med=io(seg(t,17.2,18.6))*(1-io(seg(t,21.6,22.9)));
- let z=lp(tall?.86:.84,1.04,zin)+.42*q(seg(t,7.6,10))*(1-q(seg(t,12.8,15)))-0;z=lp(z,tall?.94:.90,zout);z=lp(z,tall?1.14:1.17,q(seg(t,22,24.6)));
+ let z=lp(tall?.86:.84,1.04,zin)+(tall?.2:.42)*q(seg(t,7.6,10))*(1-q(seg(t,12.8,15)))-0;z=lp(z,tall?.94:.90,zout);z=lp(z,tall?1.14:1.17,q(seg(t,22,24.6)));
  backdrop(t,d,k);
  let cy=lp(G.y+30*k,G.y+G.R*.25,1-zin*0);
  // light burst at bloom
@@ -85,7 +85,8 @@ draw=function(t){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOp
  text('بين الأوراق… سهرٌ وحلم',G.txt,G.ts*.9,.5,5,t,0);
  text('انتهت الاختبارات',G.txt,G.ts*1.35,8.7,12.7,t,1,1.2);
  text('وأزهرَ التعب',G.txt,G.ts*1.5,13.2,17,t,1,1.1);
- text('فخورون بكنّ',G.txt+(H>1600?10:35),G.ts*1.25,18.6,21.8,t,1,1);
+ text('فخورون فيكنّ',tall?235:142,G.ts*(tall?1.2:1.05),18.2,22.6,t,1,.9);
+ text('صغيرات أم مالك الأنصارية للبنات',tall?365:232,tall?74:62,18.8,22.6,t,1,1.2);
  text('إجازة سعيدة يا بطلات',G.txt,G.ts*1.2,23.2,40,t,1,1.3);
  sv(()=>{c.globalCompositeOperation='soft-light';c.globalAlpha=.30;c.drawImage(grain[Math.floor(t*8)%4],0,0,H,H)});
  c.fillStyle=rg(W/2,H*.5,H*.68,[[.55,'rgba(20,8,45,0)'],[1,`rgba(20,8,45,${lp(.5,.07,d)})`]]);c.fillRect(0,0,W,H);

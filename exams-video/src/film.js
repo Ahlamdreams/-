@@ -1,4 +1,4 @@
-let PUSH=0,W=1080,H=1920,cv,c,LOGO,grain=[],DUR=28.5,V;
+let PUSH=0,W=1080,H=1920,cv,c,LOGO,grain=[],DUR=30,V;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lp=(a,b,t)=>a+(b-a)*t;
 const io=x=>{x=cl(x);return x*x*(3-2*x)},eo=x=>1-Math.pow(1-cl(x),3),q=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const back=x=>{x=cl(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)};
@@ -19,7 +19,7 @@ async function init(h){H=h;cv=document.getElementById('c');cv.width=W;cv.height=
  for(let k=0;k<4;k++){let g=document.createElement('canvas');g.width=g.height=540;let x=g.getContext('2d'),d=x.createImageData(540,540);let s=k*99+7;
   for(let i=0;i<d.data.length;i+=4){s=(s*1103515245+12345)&0x7fffffff;let v=128+((s>>16)%90-45);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);grain.push(g)}
  const tall=H>1600;
- V=tall?{win:[230,520,620,700],desk:1270,txt:330,ts:112,k:1,paper:[540,1545],hold:[540,1010],logoC:[540,790],flT:1415}
+ V=tall?{win:[230,400,620,700],desk:1130,txt:250,ts:112,k:1,paper:[540,1316],hold:[540,890],logoC:[540,790],flT:1415}
        :{win:[260,300,560,500],desk:845,txt:180,ts:92,k:.8,paper:[540,1040],hold:[540,690],logoC:[540,500],flT:1065};
  V.c=[V.win[0]+V.win[2]/2,V.win[1]+V.win[3]/2];}
 
@@ -160,20 +160,20 @@ function draw(t){
  medal(mp[0],mp[1],Math.max(.01,mS),ma,t);
  // room
  let s=Math.exp(lp(0,Math.log(4.2),push));
- let zoom=1+.04*io(seg(t,0,4))+(tall?.10:.05)*q(seg(t,3.8,5.6))*(1-q(seg(t,7.8,9.4)))-.04*io(seg(t,9,12));if(t>20)zoom=1+.03*io(seg(t,25,28));
- if(push<.985)sv(()=>{c.translate(V.c[0],V.c[1]);c.scale(s,s);c.translate(-V.c[0],-V.c[1]);let fx=540,fy=tall?900:500;c.translate(fx,fy);c.scale(zoom,zoom);c.translate(-fx,-fy);
+ let zoom=1+.04*io(seg(t,0,4))+(tall?.045:.05)*q(seg(t,3.8,5.6))*(1-q(seg(t,7.8,9.4)))-.04*io(seg(t,9,12));if(t>20)zoom=1+.03*io(seg(t,25,28));
+ if(push<.985)sv(()=>{c.translate(V.c[0],V.c[1]);c.scale(s,s);c.translate(-V.c[0],-V.c[1]);let fx=540,fy=tall?780:500;c.translate(fx,fy);c.scale(zoom,zoom);c.translate(-fx,-fy);
   room(t,m,open,lamp);
   // paper on desk
-  if(t<8.2){let L=q(seg(t,7.6,8.2))*0;sv(()=>{c.translate(...V.paper);c.transform(1,0,-.10,.62,0,0);c.rotate(-.07);c.scale(1.12*k,1.12*k);sv(()=>{c.fillStyle='rgba(15,8,25,.35)';c.fillRect(-190,-246,404,522)});sheet(t)});
-   let tip=t<4.15?penTip[6]:penTip[7],P=(x,y)=>{x*=1.12*k;y*=1.12*k;let X=x*Math.cos(.07)+y*Math.sin(.07),Y=-x*Math.sin(.07)+y*Math.cos(.07);return[V.paper[0]+X-.10*Y,V.paper[1]+.62*Y]};
+  if(t<8.2){let L=q(seg(t,7.6,8.2))*0;sv(()=>{c.translate(...V.paper);c.transform(1,0,-.10,.62,0,0);c.rotate(-.07);c.scale((H>1600?1.03:1.12)*k,(H>1600?1.03:1.12)*k);sv(()=>{c.fillStyle='rgba(15,8,25,.35)';c.fillRect(-190,-246,404,522)});sheet(t)});
+   let tip=t<4.15?penTip[6]:penTip[7],P=(x,y)=>{x*=(H>1600?1.03:1.12)*k;y*=(H>1600?1.03:1.12)*k;let X=x*Math.cos(.07)+y*Math.sin(.07),Y=-x*Math.sin(.07)+y*Math.cos(.07);return[V.paper[0]+X-.10*Y,V.paper[1]+.62*Y]};
    let p6=P(...penTip[6]),p7=P(...penTip[7]),mv=q(seg(t,3.9,4.4)),p=[lp(p6[0],p7[0],mv),lp(p6[1],p7[1],mv)-Math.sin(mv*Math.PI)*40];if(t<.6)p=P(...penTip[6]);
    let rest=q(seg(t,6.7,7.5));let tx=V.paper[0]+345*k,ty=V.paper[1]+70*k;sv(()=>{c.scale(1,1);let wr=rest>0?0:Math.sin(t*22)*.03;pencil(lp(p[0],tx,rest),lp(p[1],ty,rest)-Math.sin(rest*Math.PI)*70,lp(.55,2.5,rest)+wr,1)})}
   else if(t<20)pencil(V.paper[0]+345*k,V.paper[1]+70*k,2.5,1);
-  if(t>20){let f=seg(t,23.9,26.4),e=io(f),fx2=lp(V.c[0]+60,560,e)+Math.sin(f*11)*120*(1-f),fy2=lp(V.c[1]+40,V.paper[1]-10,e);if(f>=1||f>.95)0;sv(()=>{c.fillStyle='rgba(90,40,30,.25)';c.globalAlpha=e;c.beginPath();c.ellipse(560,V.paper[1]+14,110*k,16*k,0,0,7);c.fill()});if(t>23.9)feather(fx2,fy2,lp(0,-.12,e)+Math.cos(f*11)*.45*(1-f),1.25*k,io(seg(t,23.9,24.3)));
-   if(f>=.97)for(let i=0;i<7;i++)star4(560+Math.cos(i*.9)*150*k,V.paper[1]-20+Math.sin(i*.9)*60*k,11*k,.5+.5*Math.sin(t*5+i))}
+  if(t>20){let f=seg(t,23.9,26.4),e=io(f),fx2=lp(V.c[0]+60,480,e)+Math.sin(f*11)*120*(1-f),fy2=lp(V.c[1]+40,(V.paper[1]-90)-10,e);if(f>=1||f>.95)0;sv(()=>{c.fillStyle='rgba(90,40,30,.25)';c.globalAlpha=e;c.beginPath();c.ellipse(480,(V.paper[1]-90)+14,110*k,16*k,0,0,7);c.fill()});if(t>23.9)feather(fx2,fy2,lp(0,-.12,e)+Math.cos(f*11)*.45*(1-f),1.25*k,io(seg(t,23.9,24.3)));
+   if(f>=.97)for(let i=0;i<7;i++)star4(480+Math.cos(i*.9)*150*k,(V.paper[1]-90)-20+Math.sin(i*.9)*60*k,11*k,.5+.5*Math.sin(t*5+i))}
  });
  // rising paper & fold
- if(t>=8.2&&t<11.75){let l=q(seg(t,8.2,9.1));let al=1-io(seg(t,11.45,11.75));sv(()=>{let x=lp(V.paper[0],V.hold[0],l),y=lp(V.paper[1],V.hold[1],l)+Math.sin(t*2.4)*8*l;c.globalAlpha=al;c.fillStyle=rg(x,y,430*k,[[0,`rgba(255,226,150,${.5*l})`],[1,'rgba(255,220,140,0)']]);c.fillRect(0,0,W,H);c.translate(x,y);c.transform(1,0,-.10*(1-l),lp(.62,1,l),0,0);c.rotate(-.07*(1-l));let z=lp(1.12,1.0,l)*k*lp(1,.8,seg(t,10.8,11.7));c.scale(z,z);let fl=seg(t,8.95,9.45);c.scale(Math.max(.02,Math.abs(Math.cos(fl*Math.PI))),1);if(fl<.5)sheet(8);else foldPaper(seg(t,9.4,11.6))})}
+ if(t>=8.2&&t<11.75){let l=q(seg(t,8.2,9.1));let al=1-io(seg(t,11.45,11.75));sv(()=>{let x=lp(V.paper[0],V.hold[0],l),y=lp(V.paper[1],V.hold[1],l)+Math.sin(t*2.4)*8*l;c.globalAlpha=al;c.fillStyle=rg(x,y,430*k,[[0,`rgba(255,226,150,${.5*l})`],[1,'rgba(255,220,140,0)']]);c.fillRect(0,0,W,H);c.translate(x,y);c.transform(1,0,-.10*(1-l),lp(.62,1,l),0,0);c.rotate(-.07*(1-l));let z=lp(H>1600?1.03:1.12,1.0,l)*k*lp(1,.8,seg(t,10.8,11.7));c.scale(z,z);let fl=seg(t,8.95,9.45);c.scale(Math.max(.02,Math.abs(Math.cos(fl*Math.PI))),1);if(fl<.5)sheet(8);else foldPaper(seg(t,9.4,11.6))})}
  // main bird
  if(t>=11.4&&t<18.6){let b=back(seg(t,11.4,12.3)),g=q(seg(t,12.9,15.2)),h=seg(t,15,18.6);let x=V.hold[0]+Math.sin(t*1.1)*12,y=V.hold[1]+Math.sin(t*3)*16,s=1.75*k*b;
   let p=[lp(x,V.c[0]+30,g),lp(y,V.c[1]-10,g)-Math.sin(g*Math.PI)*60],ss=s*lp(1,.72,g);
@@ -192,13 +192,15 @@ function draw(t){
  text('والآن… حلّقنَ',tall?430:210,V.ts*1.5,15.4,18.6,t,1,1.1);
  text('تعبُكنّ أزهر',V.flT,V.ts*1.45,19.4,22.6,t,1,1.1);
  text('إجازة سعيدة يا بطلات',V.txt,V.ts*1.2,24.2,40,t,1,1.3);
+ text('فخورون فيكنّ',tall?1432:1132,tall?78:60,25.2,60,t,1,.9);
+ text('صغيرات أم مالك الأنصارية للبنات',tall?1520:1208,tall?64:50,25.8,60,t,1,1.1);
  // grain + vignette + fades
  sv(()=>{c.globalCompositeOperation='soft-light';c.globalAlpha=.30;c.drawImage(grain[Math.floor(t*8)%4],0,0,W,W*H/W>W?H:W);});
  let v=lp(.5,.10,Math.max(d*.999,m));c.fillStyle=rg(W/2,H*.5,H*.68,[[.55,'rgba(8,8,35,0)'],[1,`rgba(8,8,35,${v})`]]);c.fillRect(0,0,W,H);
  let fb=1-seg(t,0,.5);if(fb>0){c.fillStyle=`rgba(10,14,40,${fb*.6})`;c.fillRect(0,0,W,H)}
 }
 
-function credit(){c.setTransform(1,0,0,1,0,0);sv(()=>{c.globalAlpha=1;c.globalCompositeOperation='source-over';const tall=H>1600,y=tall?150:1283,h=64,A='مديرة المدرسة: أ. أحلام الحمدانية',B='@EduGovNBT2264';
+function credit(){c.setTransform(1,0,0,1,0,0);sv(()=>{c.globalAlpha=1;c.globalCompositeOperation='source-over';const tall=H>1600,y=tall?1590:1283,h=64,A='مديرة المدرسة: أ. أحلام الحمدانية',B='@EduGovNBT2264';
  c.font='700 31px TL, TJ';c.textBaseline='middle';c.direction='rtl';const wa=c.measureText(A).width;c.direction='ltr';const wb=c.measureText(B).width,ic=78,gap=34,w=wa+wb+ic+gap*2+76,x=(W-w)/2;
  c.shadowColor='rgba(30,15,50,.28)';c.shadowBlur=18;c.shadowOffsetY=4;rr(x,y-h/2,w,h,h/2,'rgba(255,251,241,.93)');c.shadowColor='transparent';rr(x,y-h/2,w,h,h/2,null,'#d9a441',2.5);
  c.fillStyle='#3a2458';c.direction='rtl';c.textAlign='right';c.fillText(A,x+w-38,y+3);

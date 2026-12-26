@@ -85,7 +85,7 @@ draw=function(t){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOp
  text('بين الأوراق… سهرٌ وحلم',G.txt,G.ts*.9,.5,5,t,0);
  text('انتهت الاختبارات',G.txt,G.ts*1.35,8.7,12.7,t,1,1.2);
  text('وأزهرَ التعب',G.txt,G.ts*1.5,13.2,17,t,1,1.1);
- text('فخورون فيكنّ',tall?235:142,G.ts*(tall?1.2:1.05),18.2,22.6,t,1,.9);
+ text('نفخر بكنّ',tall?235:142,G.ts*(tall?1.2:1.05),18.2,22.6,t,1,.9);
  text('صغيرات أم مالك الأنصارية للبنات',tall?365:232,tall?74:62,18.8,22.6,t,1,1.2);
  text('إجازة سعيدة يا بطلات',G.txt,G.ts*1.2,23.2,40,t,1,1.3);
  sv(()=>{c.globalCompositeOperation='soft-light';c.globalAlpha=.30;c.drawImage(grain[Math.floor(t*8)%4],0,0,H,H)});

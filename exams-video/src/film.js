@@ -192,7 +192,7 @@ function draw(t){
  text('والآن… حلّقنَ',tall?430:210,V.ts*1.5,15.4,18.6,t,1,1.1);
  text('تعبُكنّ أزهر',V.flT,V.ts*1.45,19.4,22.6,t,1,1.1);
  text('إجازة سعيدة يا بطلات',V.txt,V.ts*1.2,24.2,40,t,1,1.3);
- text('فخورون فيكنّ',tall?1432:1132,tall?78:60,25.2,60,t,1,.9);
+ text('نفخر بكنّ',tall?1432:1132,tall?78:60,25.2,60,t,1,.9);
  text('صغيرات أم مالك الأنصارية للبنات',tall?1520:1208,tall?64:50,25.8,60,t,1,1.1);
  // grain + vignette + fades
  sv(()=>{c.globalCompositeOperation='soft-light';c.globalAlpha=.30;c.drawImage(grain[Math.floor(t*8)%4],0,0,W,W*H/W>W?H:W);});

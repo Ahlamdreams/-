@@ -462,27 +462,6 @@ def fluffy(x,cx,cy,r,a,t,blink=True,wave=0.0,kind='face',ring_=True):
     x.save(); x.new_path(); x.arc(cx,cy,r,0,2*math.pi); x.clip()
     x.translate(cx,cy); x.scale(sc,sc); x.set_source_surface(m['s'],-m['w']/2,-m['h']/2); x.paint_with_alpha(min(1,a)); x.restore()
     if ring_: circle(x,cx,cy,r,LGOLD,a,fill=False,lw=max(3,r*0.05))
-def phone_list(x,cx,cy,s,a,t,kpop):
-    x.save(); x.translate(cx,cy); x.scale(S_(s),S_(s))
-    phone_frame(x,0,0,1,a)
-    rrect(x,-230,-410,460,110,40,(0.12,0.24,0.52),a); rrect(x,-230,-340,460,40,0,(0.12,0.24,0.52),a)
-    blit(x,sprite("المحادثات",36,(255,255,254),b'Black'),110,-352,1,a)
-    for j in range(6):
-        y=-240+j*100
-        circle(x,170,y,34,[(0.7,0.78,0.9,1),(0.85,0.8,0.7,1),(0.75,0.85,0.8,1)][j%3],a)
-        rrect(x,-150,y-22,280,16,8,(0.55,0.6,0.7,1),a); rrect(x,-150,y+6,200,12,6,(0.78,0.82,0.88,1),a)
-    # bottom bar
-    rrect(x,-230,330,460,60,0,(0.95,0.96,0.98,1),a)
-    for j in range(4): circle(x,-170+j*113,360,12,(0.6,0.65,0.75,1),a)
-    # green new-chat button + floating Muse button above it (as in WhatsApp)
-    rrect(x,-205,220,86,86,24,(0.15,0.72,0.35,1),a); blit(x,mi(0xe0b7,44,(255,255,254)),-162,263,1,a)
-    if kpop>0:
-        kk=back(kpop)
-        for j in range(2):
-            pr=((t*0.9+j/2)%1); circle(x,-162,150,46+pr*50,LGOLD,(1-pr)*0.6*a*cl(kpop),fill=False,lw=4)
-        fluffy(x,-162,150,44*kk,a,t,ring_=False)
-        circle(x,-162,150,44*kk,(1,1,1,1),a,fill=False,lw=4)
-    x.restore()
 def sparkles(x,cx,cy,R,a,t,n=8):
     for i in range(n):
         ang=t*0.6+i*2*math.pi/n; rr=R+14*math.sin(t*3+i)
@@ -492,10 +471,10 @@ def scene_1(x,t):
     k=back(seg(t,s0-0.4,s0+0.2)); z=eio(seg(t,w(5)-0.3,w(5)+0.4))
     if z<1:
         a=1-z
-        phone_list(x,0,lerp(-70,-120,z),0.74*k*lerp(1,1.4,z),a,t,seg(t,w(1)-0.1,w(1)+0.5))
+        phone_list(x,0,lerp(-60,-120,z),0.84*k*lerp(1,1.4,z),a,t,seg(t,w(1)-0.1,w(1)+0.5))
         kk=seg(t,w(1)+0.3,w(1)+0.8)
         if kk>0:
-            bob=12*math.sin(t*6); px,py=-160*0.74-40,-70+150*0.74-60
+            bob=12*math.sin(t*6); px,py=-172*0.84-50,-60+120*0.84-50
             arrow_shape(x,px-150,py-120+bob,px-40,py-20+bob,LGOLD,a*eo(kk),lw=9,head=34)
     if z>0:
         a=z; kb=back(seg(t,w(5)-0.1,w(5)+0.6))
@@ -587,40 +566,6 @@ def result(x,i,k,a,t,t0):
             x0-=w_
         kt=back(seg(t,t0+1.6,t0+2.1))
         if kt>0: icon_disc(x,0xe425,0,-70,52,kt,a,gold=True)
-def scene_3(x,t):
-    s3=ph(3)['start']
-    # phrase 3: four command chips fan in
-    f3=1-eio(seg(t,ph(4)['start']-0.3,ph(4)['start']+0.1))
-    if f3>0:
-        fluffy(x,0,-260,90*back(seg(t,s3-0.2,s3+0.3)),f3,t,wave=1)
-        for j,(lab,ic) in enumerate(CMDS):
-            kk=back(seg(t,s3+0.3+j*0.25,s3+0.7+j*0.25)); px=(1-2*(j%2))*200; py=-30+(j//2)*130
-            chip(x,f"«{lab}»",px,py,kk,f3,gold=(j%2==0),icon=ic,fs=36)
-    for i in range(4):
-        p=ph(4+i); t0=p['start']; t1=ph(5+i)['start'] if i<3 else scene_span(3)[0]+0.3
-        if t<t0-0.4 or t>t1+0.2: continue
-        kin=eo(seg(t,t0-0.4,t0+0.15)); kout=eio(seg(t,t1-0.25,t1+0.15)) if i<3 else 0
-        dx=lerp(W*0.9,0,kin)-kout*W*0.9; rot=(1-kin)*0.12-kout*0.12
-        a=1
-        x.save(); x.translate(dx,0); x.rotate(rot)
-        # counter pill
-        rrect(x,-90,-470,180,60,30,LBLUE,a); blit(x,sprite(f"{'٠١٢٣٤'[i+1]} من ٤",30,(255,255,254),b'Black'),0,-442,1,a)
-        # prompt bubble
-        sp=sprite(f"«{CMDS[i][0]}»",44,(14,32,80),b'Black'); ww=sp['adv']+120
-        rrect(x,220-ww,-390,ww,90,30,(0.85,0.97,0.88,1),a); blit(x,mi(CMDS[i][1],40,(37,84,169)),220-46,-345,1,a)
-        typed(x,sp,220-80,-347,seg(t,t0+0.1,t0+0.7),a)
-        fluffy(x,-300,-250,46,a,t,blink=True)
-        # typing dots then result card
-        td=seg(t,t0+0.7,t0+1.3)
-        if 0<td<1:
-            for j in range(3): circle(x,-220+j*30,-250,9,LBLUE,a*(0.4+0.6*abs(math.sin(t*8-j))))
-        if t>t0+1.1:
-            card(x,0,40,720,420,a)
-            result(x,i,1,a,t,t0+1.2)
-        x.restore()
-        # gold streak on swap
-        if 0.05<kin<0.95:
-            for j in range(5): rrect(x,lerp(W,-W,kin)+j*60-200,-300+j*140,300,6,3,LGOLD if j%2 else LBLUE,0.6*math.sin(kin*math.pi))
 def scene_4(x,t):
     s8,s9=ph(8)['start'],ph(9)['start']
     fA=1-eio(seg(t,s9-0.25,s9+0.2)); fB=eio(seg(t,s9-0.25,s9+0.2))
@@ -680,6 +625,126 @@ def scene_5(x,t):
         blit(x,sprite("الصورة: Meta",22,(120,120,130),b'Regular'),0,390,1,a*0.7*e2)
         blit(x,sprite("٤ أوامر جرّبها مع Muse",70,(255,255,255),b'Black'),0,180+(1-e1)*30,1,a*e1)
         blit(x,sprite("احفظ الفيديو… وابدأ اليوم",56,(246,196,72),b'Black'),0,290+(1-e2)*30,1,a*e2)
+# ---------------- WhatsApp-like UI ----------------
+def L4(c): return (c[0],c[1],c[2],1)
+WA_G=L4((0.0,0.66,0.52)); WA_OUT=L4((0.85,0.99,0.83)); WA_IN=L4((1,1,1)); WA_BG=L4((0.94,0.91,0.86)); WA_HDR=L4((1,1,1)); WA_GRAY=(102,119,129); WA_TXT=(17,27,33)
+def wa_phone(x,a):
+    rrect(x,-262,-452,524,864,60,(0,0,0),0.18*a); rrect(x,-260,-460,520,860,60,L4((0.12,0.13,0.16)),a)
+    rrect(x,-244,-444,488,828,46,WA_BG,a)
+def wa_wall(x,a,t):
+    x.save(); x.new_path(); x.rectangle(-244,-330,488,640); x.clip()
+    for r_ in range(9):
+        for c_ in range(6):
+            px=-230+c_*90+(r_%2)*45; py=-320+r_*75
+            k=(r_*7+c_*3)%4
+            if k==0: circle(x,px,py,9,L4((0.85,0.81,0.74)),a,fill=False,lw=2)
+            elif k==1: poly(x,star_pts(px,py,9),L4((0.86,0.82,0.75)),a,fill=False,lw=2)
+            elif k==2: rrect(x,px-8,py-6,16,12,3,L4((0.86,0.82,0.75)),a,fill=False,lw=2)
+            else: heart(x,px,py,0.18,L4((0.87,0.83,0.77)),a)
+    x.restore()
+def ticks(x,cx,cy,a,blue=True):
+    col=L4((0.2,0.6,0.95)) if blue else L4((0.6,0.6,0.6))
+    for dx in (0,8): poly(x,[(cx-10+dx,cy),(cx-5+dx,cy+5),(cx+4+dx,cy-6)],col,a,fill=False,lw=2.5,close=False)
+def wa_header(x,a,t,typing=0):
+    rrect(x,-244,-444,488,116,46,WA_HDR,a); x.rectangle(-244,-380,488,52); rgba(WA_HDR,a,x); x.fill()
+    poly(x,[(-244,-328),(244,-328)],L4((0.88,0.88,0.88)),a,fill=False,lw=2,close=False)
+    blit(x,mi(0xe5c8,40,WA_TXT),210,-376,1,a)  # back arrow (RTL: right side)
+    fluffy(x,150,-376,30,a,t,ring_=False)
+    blit(x,sprite("Muse",32,WA_TXT,b'Bold',rtl=False),82,-390,1,a)
+    sub="يكتب…" if typing>0.5 else "متصل"
+    blit(x,sprite(sub,22,(0,168,132) if typing>0.5 else WA_GRAY,b'Regular'),90,-360,1,a)
+    for j,ic in enumerate((0xe0b0,0xe04b)): blit(x,mi(ic,34,WA_TXT),-200+j*60,-376,1,a)
+def wa_input(x,a,t,txt=None,prog=0):
+    rrect(x,-232,316,392,64,32,WA_HDR,a)
+    if txt and prog>0:
+        sp=sprite(txt,28,WA_TXT,b'Regular'); typed(x,sp,140,346,prog,a)
+    else:
+        blit(x,sprite("مراسلة",26,WA_GRAY,b'Regular'),110,346,1,a)
+    circle(x,-202+390+0,348,0,WA_G,0)
+    circle(x,-210+0,348,0,WA_G,0)
+    circle(x,200,348,30,WA_G,a)
+    blit(x,mi(0xe163 if (txt and prog>0) else 0xe029,32,(255,255,254)),200,348,1,a)
+def wa_bubble(x,side,x0,y0,w,h,a,col=None):
+    col=col or (WA_OUT if side=='out' else WA_IN)
+    rrect(x,x0,y0+2,w,h,16,(0,0,0),0.06*a); rrect(x,x0,y0,w,h,16,col,a)
+    if side=='out': poly(x,[(x0+w-6,y0),(x0+w+14,y0),(x0+w-2,y0+18)],col,a)
+    else: poly(x,[(x0+6,y0),(x0-14,y0),(x0+2,y0+18)],col,a)
+def phone_list(x,cx,cy,s,a,t,kpop):
+    x.save(); x.translate(cx,cy); x.scale(S_(s),S_(s))
+    wa_phone(x,a); rrect(x,-244,-444,488,828,46,WA_HDR,a)
+    blit(x,sprite("واتساب",40,(0,168,132),b'Black'),130,-386,1,a)
+    for j,ic in enumerate((0xe412,0xe5d4)): blit(x,mi(ic,34,WA_TXT),-200+j*55,-386,1,a)
+    rrect(x,-224,-344,448,52,26,L4((0.94,0.95,0.95)),a); blit(x,sprite("البحث",24,WA_GRAY,b'Regular'),150,-319,1,a); blit(x,mi(0xe8b6,28,WA_GRAY),200,-318,1,a)
+    names=["قروب المعلمين","أم سارة","الإدارة","قروب العائلة","أ. نورة","فريق التدريب"]
+    msgs=["تم رفع الدرجات","شكرًا أستاذة","اجتماع الأحد","صباح الخير","تمام","الملف جاهز"]
+    cols=[(0.7,0.78,0.9,1),(0.85,0.8,0.7,1),(0.75,0.85,0.8,1)]
+    for j in range(6):
+        y=-240+j*92
+        circle(x,190,y,32,cols[j%3],a)
+        blit(x,sprite(names[j],26,WA_TXT,b'Bold'),140-sprite(names[j],26,WA_TXT,b'Bold')['adv']/2,y-16,1,a)
+        blit(x,sprite(msgs[j],22,WA_GRAY,b'Regular'),140-sprite(msgs[j],22,WA_GRAY,b'Regular')['adv']/2,y+16,1,a)
+        blit(x,sprite(["٩:٤١","٩:٣٠","أمس","أمس","الأحد","السبت"][j],20,(0,168,132) if j<2 else WA_GRAY,b'Regular'),-200,y-16,1,a)
+        if j<2: circle(x,-200,y+16,13,WA_G,a); blit(x,sprite("٢" if j==0 else "١",18,(255,255,254),b'Bold'),-200,y+15,1,a)
+    rrect(x,-244,300,488,84,0,WA_HDR,a); poly(x,[(-244,300),(244,300)],L4((0.9,0.9,0.9)),a,fill=False,lw=2,close=False)
+    for j,(ic,lab) in enumerate(((0xe0b7,"الدردشات"),(0xe923,"المستجدات"),(0xf233,"المجتمعات"),(0xe0b0,"المكالمات"))):
+        xx=180-j*120; blit(x,mi(ic,32,WA_TXT),xx,326,1,a); blit(x,sprite(lab,17,WA_TXT,b'Regular'),xx,360,1,a)
+    rrect(x,-215,190,86,86,24,WA_G,a); blit(x,mi(0xe266,42,(255,255,254)),-172,233,1,a)
+    if kpop>0:
+        kk=back(kpop)
+        for j in range(2):
+            pr=((t*0.9+j/2)%1); circle(x,-172,120,44+pr*50,LGOLD,(1-pr)*0.6*a*cl(kpop),fill=False,lw=4)
+        fluffy(x,-172,120,42*kk,a,t,ring_=False); circle(x,-172,120,42*kk,(1,1,1,1),a,fill=False,lw=4)
+    x.restore()
+PAIR=470
+REPLY=['هذا جدول أسبوعك حسب الأولوية:','جهّزت لك الاستطلاع:','رسالة التذكير جاهزة للإرسال:','خطة نشاط تفاعلي ١٠ دقائق:']
+def scene_3(x,t):
+    s3=ph(3)['start']
+    f3=1-eio(seg(t,ph(4)['start']-0.3,ph(4)['start']+0.1))
+    if f3>0:
+        fluffy(x,0,-260,90*back(seg(t,s3-0.2,s3+0.3)),f3,t)
+        for j,(lab,ic) in enumerate(CMDS):
+            kk=back(seg(t,s3+0.3+j*0.25,s3+0.7+j*0.25)); px=(1-2*(j%2))*200; py=-30+(j//2)*130
+            chip(x,f"«{lab}»",px,py,kk,f3,gold=(j%2==0),icon=ic,fs=36)
+    s4=ph(4)['start']
+    if t<s4-0.4: return
+    kin=eo(seg(t,s4-0.4,s4+0.1)); a=1
+    x.save(); x.translate(0,lerp(900,-10,kin))
+    wa_phone(x,a); wa_wall(x,a,t)
+    # current command index & scroll
+    cur=0
+    for i in range(4):
+        if t>=ph(4+i)['start']-0.2: cur=i
+    scroll=0
+    for i in range(1,4): scroll+=PAIR*eio(seg(t,ph(4+i)['start']-0.2,ph(4+i)['start']+0.4))
+    x.save(); x.new_path(); x.rectangle(-244,-328,488,636); x.clip()
+    for i in range(cur+1):
+        t0=ph(4+i)['start']; base=-300+i*PAIR-scroll
+        sent=seg(t,t0+0.9,t0+1.2)
+        if sent>0:
+            sp=sprite(f"{CMDS[i][0]}",30,WA_TXT,b'Bold'); w_=sp['adv']+110; y0=base+lerp(40,0,eo(sent))
+            wa_bubble(x,'out',218-w_,y0,w_,62,eo(sent))
+            blit(x,sp,218-w_/2+20,y0+28,1,eo(sent)); blit(x,sprite("٩:٤١",18,WA_GRAY,b'Regular'),218-w_+44,y0+44,1,eo(sent)); ticks(x,218-w_+82,y0+44,eo(sent),blue=t>t0+1.6)
+        kr=seg(t,t0+2.2,t0+2.6)
+        if t0+1.4<t<t0+2.3:
+            wa_bubble(x,'in',-218,base+90,110,56,1)
+            for j in range(3): circle(x,-188+j*25,base+118,7,L4((0.6,0.62,0.65)),0.4+0.6*abs(math.sin(t*8-j)))
+        if kr>0:
+            k=back(kr)
+            x.save(); x.translate(-218,base+90); x.scale(S_(k),S_(k))
+            wa_bubble(x,'in',0,0,436,330,1)
+            rs=sprite(REPLY[i],26,WA_TXT,b'Bold'); blit(x,rs,410-rs['adv']/2,34,1,1)
+            x.save(); x.translate(218,(150 if i!=2 else 70)); x.scale(0.6,0.6); result(x,i,1,1,t,t0+2.4); x.restore()
+            blit(x,sprite("٩:٤٢",18,WA_GRAY,b'Regular'),40,310,1,1)
+            x.restore()
+    x.restore()
+    typing=1.0 if any(ph(4+i)['start']+1.4<t<ph(4+i)['start']+2.3 for i in range(4)) else 0
+    wa_header(x,a,t,typing)
+    t0=ph(4+cur)['start']; pr=seg(t,t0+0.05,t0+0.8)
+    wa_input(x,a,t,CMDS[cur][0] if t<t0+0.95 else None,pr)
+    if t0+0.85<t<t0+1.1: circle(x,200,348,30+40*seg(t,t0+0.85,t0+1.1),WA_G,0.5*(1-seg(t,t0+0.85,t0+1.1)),fill=False,lw=5)
+    # counter badge
+    rrect(x,-85,-506,170,52,26,LBLUE,a); blit(x,sprite(f"{'٠١٢٣٤'[cur+1]} من ٤",28,(255,255,254),b'Black'),0,-482,1,a)
+    x.restore()
 SCENE_FN=[scene_1,scene_2,scene_3,scene_4,scene_5]
 def OVERLAY(x,t): pass
 

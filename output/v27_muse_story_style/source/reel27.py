@@ -1,0 +1,221 @@
+# Reel v27: Muse in WhatsApp — full-bleed story style (framed night opener, coloured scenes, bold transitions, single closing scene)
+import sys,os,math,subprocess,numpy as np,cairo
+HERE=os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0,HERE+'/../v26code')
+import reel26 as N
+from reel26 import (R,B,W,H,FPS,cl,seg,eo,eio,back,lerp,circle,rrect,poly,radial,sprite,blit,mi,pop_ring,LBLUE,LGOLD,GOLD,
+                    S_,G,sparkles,NAVY,BLUEC,text_line,top_logo,bottom_handle,init,sky,IV,GL)
+from render import (fluffy,hidden_list,wa_phone,wa_wall,wa_header,wa_input,wa_bubble,ticks,hand,ripple,result,CMDS,ring,ban,
+                    icon_disc,WA_TXT,WA_GRAY)
+from PIL import Image
+from multiprocessing import Pool
+TEMPO=1.12; OFF=1.0; VOICE_LEN=54.79
+def T(w): return OFF+w/TEMPO
+VEND=OFF+VOICE_LEN; OUTRO=VEND+1.6; DUR=OUTRO+4.4; NF=int(DUR*FPS)
+for m in (R,B,N): m.OFF=OFF; m.VEND=VEND; m.OUTRO=OUTRO; m.DUR=DUR
+B.MAXW=740
+CXC=600
+L=[(0,5.52),(6.16,10.56),(11.04,20.32),(20.4,23.04),(23.2,28.4),(28.96,35.28),(35.4,41.2),(41.28,46.56),(47.04,54.96),(55.04,61.44)]
+def ls(i): return T(L[i][0])
+def le(i): return T(L[i][1])
+SC=[0,ls(2)-0.3,ls(3)-0.25,ls(4)-0.25,ls(5)-0.25,ls(6)-0.25,ls(7)-0.25,ls(8)-0.25,ls(9)-0.25]
+KINDS=[None,'burst','diag','push','zoom','diag','push','zoom','doors']
+PAL={1:((0.03,0.42,0.46),(0.05,0.62,0.6)),2:((0.22,0.10,0.42),(0.42,0.18,0.55)),3:((0.86,0.36,0.34),(0.98,0.58,0.42)),
+     4:((0.10,0.32,0.78),(0.30,0.62,0.98)),5:((0.06,0.48,0.30),(0.20,0.70,0.45)),6:((0.92,0.48,0.10),(1.0,0.70,0.30)),7:((0.45,0.10,0.32),(0.72,0.22,0.42))}
+def colorbg(x,i,t):
+    N.BGS[i]=PAL[i]; N.colorbg(x,i,t)
+def tl(x,words,y,t0,t,**k): text_line(x,words,y,t0-0.08,t,cx=k.pop('cx',CXC),**k)
+def side_cmds(x,t):
+    a=eo(seg(t,SC[2]-0.3,SC[2]+0.3))*(1-eio(seg(t,SC[8]+0.1,SC[8]+0.6)))
+    if a<=0: return
+    ys=[560,800,1040,1280]
+    poly(x,[(112,ys[0]),(112,ys[-1])],(1,0.9,0.6,1),0.35*a,fill=False,lw=3,close=False)
+    for i,y in enumerate(ys):
+        on=t>=SC[3+i]; k=seg(t,SC[3+i],SC[3+i]+0.6)
+        r=lerp(30,40,eo(k)) if on else 28
+        circle(x,112,y,r,LGOLD if on else (1,1,1,1),a*(1 if on else 0.35))
+        blit(x,mi(CMDS[i][1],int(r*1.1),(14,32,80) if on else (60,70,110)),112,y,1,a)
+        if on: pop_ring(x,112,y,56,k,a)
+# ---------- scenes ----------
+def s0(x,t):
+    sky(x,t); R.logo_frame(x,t)
+    k=eo(seg(t,0.4,1.4)); km=back(seg(t,ls(1)-0.1,ls(1)+0.5)); kc=k*(1-eio(seg(t,ls(1)-0.2,ls(1)+0.2)))
+    if kc>0:   # clock with racing hands
+        x.save(); x.translate(540,720); x.scale(S_(kc),S_(kc)); radial(x,0,0,320,GOLD,0.25)
+        circle(x,0,0,170,(1,1,1,1),0.12); circle(x,0,0,170,(1,0.86,0.45,1),1,fill=False,lw=10)
+        for j in range(12):
+            an=j*math.pi/6; poly(x,[(140*math.cos(an),140*math.sin(an)),(155*math.cos(an),155*math.sin(an))],(1,0.95,0.85,1),0.8,fill=False,lw=5,close=False)
+        for Lh,sp,lw in ((90,0.6,12),(130,6,7)):
+            an=-math.pi/2+t*sp; poly(x,[(0,0),(Lh*math.cos(an),Lh*math.sin(an))],(1,0.95,0.85,1),1,fill=False,lw=lw,close=False)
+        circle(x,0,0,12,LGOLD,1); x.restore()
+    if km>0:
+        sparkles(x,540,720,280,km,t,10); fluffy(x,540,720,190*km,1,t)
+    out=eio(seg(t,ls(1)-0.3,ls(1)))
+    tl(x,["أسبوعك","ورسائل","أولياء","الأمور…"],1150,ls(0),t,size=74,col=IV,out=out,cx=540)
+    tl(x,["تأخذ","ساعة؟"],1280,T(4.36),t,size=100,col=GL,out=out,cx=540)
+    if t>ls(1)-0.3:
+        tl(x,["مع","Muse","في","واتساب…"],1150,ls(1),t,size=80,col=IV,key="Muse",keycol=GL,cx=540)
+        tl(x,["أمر","واحد…","وثوانٍ!"],1280,T(8.08),t,size=100,col=GL,cx=540)
+def s1(x,t):
+    colorbg(x,1,t)
+    tap=T(16.96); chat=tap+0.7
+    x.save(); x.translate(CXC,770); x.scale(0.88,0.88)
+    if t<chat+0.4:
+        a=1-eio(seg(t,chat,chat+0.4))
+        x.push_group(); hidden_list(x,1,t,seg(t,T(13),T(13)+0.5))
+        hm=eo(seg(t,tap-1.0,tap-0.25)); p=seg(t,tap-0.25,tap+0.15)
+        if hm>0: hand(x,lerp(120,-150,hm),lerp(480,150,hm),0.9,hm*(1-seg(t,tap+0.3,tap+0.6)),press=math.sin(math.pi*p))
+        ripple(x,-172,120,seg(t,tap-0.05,tap+0.45),1)
+        x.pop_group_to_source(); x.paint_with_alpha(a)
+    if t>chat:
+        a=eio(seg(t,chat,chat+0.4))
+        x.push_group(); wa_phone(x,1); wa_wall(x,1,t); wa_header(x,1,t,0)
+        kg=back(seg(t,chat+0.3,chat+0.7))
+        if kg>0:
+            x.save(); x.translate(-218,-300); x.scale(S_(kg),S_(kg)); wa_bubble(x,'in',0,0,400,96,1)
+            s_=sprite("أهلًا! أنا Muse",28,WA_TXT,b'Black'); blit(x,s_,380-s_['adv']/2,30,1,1)
+            s_=sprite("كيف أساعدك اليوم؟",24,WA_TXT,b'Regular'); blit(x,s_,380-s_['adv']/2,66,1,1); x.restore()
+        pr=seg(t,T(19.36),T(19.36)+0.9); wa_input(x,1,t,"مرحبًا Muse" if pr>0 else None,pr)
+        x.pop_group_to_source(); x.paint_with_alpha(a)
+    x.restore()
+    tl(x,["Muse","وكيل","ذكي","ينجز","عنك"],1330,ls(2),t,size=76,col=IV,key="Muse",keycol=GL)
+    tl(x,["اضغط","أيقونته…","واكتب","له"],1450,tap,t,size=76,col=IV,key="اضغط",keycol=GL)
+def s2(x,t):
+    colorbg(x,2,t)
+    k=back(seg(t,ls(3)-0.1,ls(3)+0.4))
+    if k>0:
+        x.save(); x.translate(CXC,640); x.scale(S_(k),S_(k)); radial(x,0,0,330,GOLD,0.35); circle(x,0,0,150,LGOLD,1)
+        blit(x,sprite("٤",200,NAVY,b'Black'),0,-8,1,1); x.restore(); pop_ring(x,CXC,640,180,seg(t,ls(3),ls(3)+0.6),1)
+    for j,(lab,ic) in enumerate(CMDS):
+        kc=back(seg(t,T(21.48)+j*0.18,T(21.48)+0.45+j*0.18))
+        if kc<=0: continue
+        cx=CXC+(1-2*(j%2))*190; cy=900+(j//2)*110; sp=sprite(lab,36,NAVY,b'Black'); w=sp['adv']+100
+        x.save(); x.translate(cx,cy); x.scale(S_(kc),S_(kc)); rrect(x,-w/2,-40,w,80,40,(1,1,1,1),1)
+        blit(x,mi(ic,38,BLUEC),w/2-36,0,1,1); blit(x,sp,-18,-3,1,1); x.restore()
+    tl(x,["جرّب","هذه","الأوامر","الأربعة"],1300,ls(3),t,size=84,col=IV,key="الأربعة",keycol=GL)
+CAP=[(["«نظّم","أسبوعي»"],["حسب","الأولوية"]),(["«جهّز","استطلاعًا»"],["لاجتماع","أولياء","الأمور"]),
+     (["«اكتب","تذكيرًا»"],["بموعد","الاختبار"]),(["«خطّط","درسًا»"],["نشاط","١٠","دقائق"])]
+SUBW=[25.6,33.44,39.52,43.56]; CMDW=[24.16,30.0,36.32,42.4]
+REPLY=['هذا جدول أسبوعك حسب الأولوية:','جهّزت لك الاستطلاع:','رسالة التذكير جاهزة:','خطة نشاط تفاعلي ١٠ دقائق:']
+def cmd_scene(i):
+    def fn(x,t):
+        colorbg(x,3+i,t)
+        t0=ls(4+i); tc=T(CMDW[i]); send=tc+0.9
+        # big number
+        kn=back(seg(t,t0-0.1,t0+0.35))
+        if kn>0:
+            x.save(); x.translate(CXC-300,300); x.scale(S_(kn),S_(kn)); circle(x,0,0,62,LGOLD,1); blit(x,sprite("١٢٣٤"[i],70,NAVY,b'Black'),0,-4,1,1); x.restore()
+        x.save(); x.translate(CXC+20,800); x.scale(0.84,0.84)
+        wa_phone(x,1); wa_wall(x,1,t); typing=1 if send+0.5<t<send+1.3 else 0; wa_header(x,1,t,typing)
+        pr=seg(t,tc-0.4,send-0.15); wa_input(x,1,t,CMDS[i][0] if t<send else None,pr)
+        if t>send:
+            k=seg(t,send,send+0.3); sp=sprite(CMDS[i][0],30,WA_TXT,b'Bold'); w_=sp['adv']+110; y=-300+lerp(40,0,eo(k))
+            wa_bubble(x,'out',218-w_,y,w_,62,eo(k)); blit(x,sp,218-w_/2+20,y+28,1,eo(k)); ticks(x,218-w_+40,y+44,eo(k),blue=t>send+0.6)
+            ripple(x,200,348,seg(t,send-0.1,send+0.4),1)
+        if send+0.5<t<send+1.3:
+            wa_bubble(x,'in',-218,-210,110,56,1)
+            for j in range(3): circle(x,-188+j*25,-182,7,(0.6,0.62,0.65,1),0.4+0.6*abs(math.sin(t*8-j)))
+        kr=seg(t,send+1.2,send+1.6)
+        if kr>0 and back(kr)>0.06:
+            k=back(kr); x.save(); x.translate(-218,-210); x.scale(S_(k),S_(k)); wa_bubble(x,'in',0,0,436,330,1)
+            rs=sprite(REPLY[i],26,WA_TXT,b'Bold'); blit(x,rs,410-rs['adv']/2,34,1,1)
+            x.save(); x.translate(218,(150 if i!=2 else 70)); x.scale(0.6,0.6); result(x,i,1,1,t,send+1.4); x.restore(); x.restore()
+        hk=seg(t,tc-0.6,tc-0.3)*(1-seg(t,send+0.2,send+0.5))
+        if hk>0:
+            tap=abs(math.sin(t*14)) if t<send-0.2 else math.sin(math.pi*seg(t,send-0.15,send+0.1))
+            px=lerp(40,200,eo(seg(t,send-0.35,send-0.15))) if t>send-0.35 else 40+30*math.sin(t*9)
+            hand(x,px,355+40*(1-hk),0.75,hk,press=tap)
+        x.restore()
+        tl(x,CAP[i][0],1330,tc,t,size=88,col=IV,key=CAP[i][0][1],keycol=(14,32,80) if i in (0,3) else GL)
+        tl(x,CAP[i][1],1455,T(SUBW[i]),t,size=70,col=IV)
+    return fn
+def s7(x,t):
+    colorbg(x,7,t)
+    t0=ls(8); w_m=T(49.12); w_ai=T(51.2); w_d=T(53.52)
+    k=back(seg(t,t0-0.1,t0+0.4)); fluffy(x,CXC+200,560,110*k,1,t) if k>0 else None
+    blit(x,sprite("لم يظهر؟",44,IV,b'Black'),CXC+200,720,1,eo(seg(t,t0,t0+0.4)))
+    kr=back(seg(t,w_ai-0.3,w_ai+0.2))
+    if kr>0: ring(x,CXC-200,560,95*kr,1,t,lw=18,glow=0.3); blit(x,sprite("Meta AI",40,IV,b'Black',rtl=False),CXC-200,720,1,cl(kr))
+    ke=back(seg(t,w_m-0.2,w_m+0.2))
+    if ke>0: circle(x,CXC,560,46*ke,LGOLD,1); blit(x,sprite("=",58,NAVY,b'Black',rtl=False),CXC,556,ke,1)
+    kd=back(seg(t,w_d-0.4,w_d))
+    if kd>0:
+        x.save(); x.translate(CXC,960); x.scale(S_(kd),S_(kd)); circle(x,0,0,95,(1,1,1,1),0.95); blit(x,mi(0xe80c,100,BLUEC),0,0,1,1); x.restore()
+        ban(x,CXC,960,125,seg(t,w_d,w_d+0.6),1,lw=12)
+    tl(x,["الأوامر","نفسها","تعمل","مع","Meta\u00a0AI"],1300,w_m,t,size=70,col=IV,key="Meta\u00a0AI",keycol=GL)
+    tl(x,["ولا","تشاركه","بيانات","طلابك"],1430,T(52.4),t,size=84,col=IV,key="بيانات",keycol=(14,32,80))
+def s8(x,t):
+    sky(x,t,warm=0.3)
+    t0=ls(9); k=eo(seg(t,t0-0.3,t0+0.6))
+    sparkles(x,540,700,300,k,t,12)
+    for j,(lab,ic) in enumerate(CMDS):
+        an=t*0.5+j*math.pi/2; kk=back(seg(t,t0+0.2+j*0.12,t0+0.6+j*0.12))
+        if kk>0: icon_disc(x,ic,540+290*math.cos(an),700+290*math.sin(an)*0.9,52,kk,1,gold=(j%2==0))
+    fluffy(x,540,700,200*back(seg(t,t0-0.2,t0+0.5)),1,t)
+    out=eio(seg(t,T(57.3),T(57.5)))
+    tl(x,["احفظ","وجرّب","الآن"],1180,t0,t,size=96,col=GL,key="الآن",keycol=IV,out=out,cx=540)
+    if t>T(57.3):
+        kq=back(seg(t,T(57.44)-0.1,T(57.44)+0.4),1.3)
+        if kq>0:
+            x.save(); x.translate(540,1230); x.scale(S_(kq),S_(kq))
+            rrect(x,-410,-110,820,220,50,(1,1,1,1),0.96); poly(x,[(-220,106),(-260,170),(-150,106)],(1,1,1,1),0.96); x.restore()
+            tl(x,["ما","أول","مهمة"],1180,T(58.48),t,size=70,col=NAVY,key="مهمة",keycol=BLUEC,cx=540)
+            tl(x,["ستعطيها","لـ","Muse؟"],1280,T(59.84),t,size=70,col=NAVY,cx=540)
+    blit(x,sprite("الصورة: Meta",22,(200,205,225),b'Regular'),540,1600,1,0.8*k)
+SCENES=[s0,s1,s2]+[cmd_scene(i) for i in range(4)]+[s7,s8]
+TR=0.75
+def draw(x,t):
+    si=sum(1 for b in SC[1:] if t>=b); b=SC[si] if si>0 else -9
+    if not(si>0 and t<b+TR):
+        SCENES[si](x,t); return
+    e=(t-b)/TR; E=eio(e); kind=KINDS[si]
+    x.push_group(); SCENES[si-1](x,t); A=x.pop_group(); x.push_group(); SCENES[si](x,t); Bp=x.pop_group()
+    if kind=='burst':
+        cx,cy=540,720; Rr=lerp(0,2300,E); x.set_source(A); x.paint()
+        x.save(); x.new_path(); x.arc(cx,cy,max(Rr,0.1),0,2*math.pi); x.clip(); x.set_source(Bp); x.paint(); x.restore()
+        circle(x,cx,cy,Rr,(1,0.85,0.45,1),1-E,fill=False,lw=24)
+    elif kind=='diag':
+        x.set_source(A); x.paint(); d=lerp(-700,W+H,E); sg=1 if si%2 else -1
+        x.save()
+        if sg<0: x.translate(W,0); x.scale(-1,1)
+        x.new_path(); x.move_to(d,0); x.line_to(d-H*0.6,H); x.line_to(-H,H); x.line_to(-H,0); x.close_path(); x.clip()
+        if sg<0: x.scale(-1,1); x.translate(-W,0)
+        x.set_source(Bp); x.paint(); x.restore()
+        x.save()
+        if sg<0: x.translate(W,0); x.scale(-1,1)
+        poly(x,[(d,0),(d+70,0),(d+70-H*0.6,H),(d-H*0.6,H)],(1,0.82,0.3,1),1); x.restore()
+    elif kind=='push':
+        x.save(); x.translate(0,-H*E); x.set_source(A); x.paint(); x.restore()
+        x.save(); x.translate(0,H*(1-E)); x.set_source(Bp); x.paint(); x.restore()
+        if 0<E<1: rrect(x,0,H*(1-E)-14,W,28,0,(1,0.85,0.4,1),1)
+    elif kind=='zoom':
+        x.save(); x.translate(540,960); s=lerp(1,2.4,E); x.scale(s,s); x.translate(-540,-960); x.set_source(A); x.paint(); x.restore()
+        x.save(); x.translate(540,960); s=lerp(1.35,1,eo(e)); x.scale(s,s); x.translate(-540,-960); x.set_source(Bp); x.paint_with_alpha(eo(e)); x.restore()
+    else:
+        x.set_source(Bp); x.paint()
+        for sg in (-1,1):
+            x.save(); x.new_path(); x.rectangle(0 if sg<0 else W/2,0,W/2,H); x.clip(); x.translate(sg*W/2*E,0); x.set_source(A); x.paint(); x.restore()
+        for sg in (-1,1): poly(x,[(W/2+sg*W/2*E,0),(W/2+sg*W/2*E,H)],(1,0.85,0.4,1),1-E,fill=False,lw=16,close=False)
+def frame(fi):
+    t=fi/FPS; R.FT[0]=t
+    surf=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); x=cairo.Context(surf); x.set_antialias(cairo.ANTIALIAS_BEST)
+    fin=eio(seg(t,OUTRO-0.4,OUTRO+0.2))
+    if fin<1:
+        x.push_group(); draw(x,t); side_cmds(x,t); x.pop_group_to_source(); x.paint()
+    if fin>0:
+        x.push_group(); R.background(x,t); x.pop_group_to_source(); x.paint_with_alpha(fin)
+    top_logo(x,t); bottom_handle(x,t); R.outro(x,t)
+    fade=eo(seg(t,0,0.35))*(1-eio(seg(t,DUR-0.6,DUR)))
+    if fade<1: fc=G['bgc']; x.set_source_rgba(fc[0],fc[1],fc[2],1-fade); x.paint()
+    surf.flush(); a=np.ndarray((H,W,4),np.uint8,surf.get_data()); return a[...,[2,1,0]].tobytes()
+if __name__=='__main__':
+    out=sys.argv[1]
+    if len(sys.argv)>2:
+        init()
+        for tt in sys.argv[2].split(','): Image.frombytes('RGB',(W,H),frame(int(float(tt)*FPS))).save(f"{out}_{tt}.png")
+        sys.exit()
+    print('DUR',DUR,flush=True)
+    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','slow','-crf','19','-pix_fmt','yuv420p',out],stdin=subprocess.PIPE)
+    with Pool(3,initializer=init,maxtasksperchild=60) as pool:
+        for b in pool.imap(frame,range(NF),chunksize=4): p.stdin.write(b)
+    p.stdin.close(); p.wait()

@@ -19,8 +19,8 @@ async function init(h){H=h;cv=document.getElementById('c');cv.width=W;cv.height=
  for(let k=0;k<4;k++){let g=document.createElement('canvas');g.width=g.height=540;let x=g.getContext('2d'),d=x.createImageData(540,540);let s=k*99+7;
   for(let i=0;i<d.data.length;i+=4){s=(s*1103515245+12345)&0x7fffffff;let v=128+((s>>16)%90-45);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);grain.push(g)}
  const tall=H>1600;
- V=tall?{win:[230,400,620,700],desk:1130,txt:250,ts:112,k:1,paper:[540,1316],hold:[540,890],logoC:[540,790],flT:1415}
-       :{win:[260,300,560,500],desk:845,txt:180,ts:92,k:.8,paper:[540,1040],hold:[540,690],logoC:[540,500],flT:1065};
+ V=tall?{win:[230,540,620,700],desk:1280,txt:390,ts:112,k:1,paper:[540,1480],hold:[540,1010],bdg:[540,142,.40],logoC:[540,790],flT:1415}
+       :{win:[260,375,560,430],desk:870,txt:262,ts:92,k:.8,paper:[540,1062],hold:[540,700],bdg:[540,90,.27],logoC:[540,500],flT:1065};
  V.c=[V.win[0]+V.win[2]/2,V.win[1]+V.win[3]/2];}
 
 function star4(x,y,r,a,col='#ffe2a0'){sv(()=>{c.globalAlpha*=a;c.translate(x,y);c.fillStyle=col;c.beginPath();for(let i=0;i<8;i++){let q=i*Math.PI/4,k=i%2?r*.16:r;c.lineTo(Math.cos(q)*k,Math.sin(q)*k)}c.closePath();c.fill();c.fillStyle=rg(0,0,r*1.3,[[0,'rgba(255,225,150,.5)'],[1,'rgba(255,225,150,0)']]);c.beginPath();c.arc(0,0,r*1.3,0,7);c.fill()})}
@@ -154,14 +154,14 @@ function draw(t){
  const m=t>20?1:0,lamp=t>20?0:1;
  PUSH=push;sky(t,d,push);
  // medallion between sky and room
- let ma=io(seg(t,18.6,19.6)),ms=back(seg(t,18.6,19.9));
- let mp=[lp(V.logoC[0],V.c[0],ret),lp(V.logoC[1],V.c[1]-(tall?55:28),ret)],mS=lp(tall?1.08:.86,tall?.70:.52,ret)*ms;
+ let mv=q(seg(t,18.2,19.8));
+ let mp=[lp(lp(V.bdg[0],V.logoC[0],mv),V.c[0],ret),lp(lp(V.bdg[1],V.logoC[1],mv),V.c[1]-(tall?55:28),ret)],mS=lp(lp(V.bdg[2],tall?1.08:.86,mv),tall?.70:.50,ret);
  {let a=io(seg(t,18.2,20))*(1-io(seg(t,22.4,23.6)));if(a>0)for(let i=0;i<12;i++){let th=t*.8+i*Math.PI/6,R1=tall?445:425,R2=tall?450:365,x=mp[0]+Math.cos(th)*R1*lp(.6,1,a),y=mp[1]+Math.sin(th)*R2*lp(.6,1,a),vx=-Math.sin(th);let sx=(vx<0?-1:1)*Math.max(.35,Math.min(1,Math.abs(vx)*1.8));bird(x,y,(.62+.1*(i%3))*(tall?1:.85),flap(t,i*1.3,10),i%6,-.15*Math.cos(th)*0-.1,sx,a)}}
- medal(mp[0],mp[1],Math.max(.01,mS),ma,t);
+ if(t>=18.2)medal(mp[0],mp[1],mS,1,t);
  // room
  let s=Math.exp(lp(0,Math.log(4.2),push));
- let zoom=1+.04*io(seg(t,0,4))+(tall?.045:.05)*q(seg(t,3.8,5.6))*(1-q(seg(t,7.8,9.4)))-.04*io(seg(t,9,12));if(t>20)zoom=1+.03*io(seg(t,25,28));
- if(push<.985)sv(()=>{c.translate(V.c[0],V.c[1]);c.scale(s,s);c.translate(-V.c[0],-V.c[1]);let fx=540,fy=tall?780:500;c.translate(fx,fy);c.scale(zoom,zoom);c.translate(-fx,-fy);
+ let zoom=1+.04*io(seg(t,0,4))+(tall?.045:.03)*q(seg(t,3.8,5.6))*(1-q(seg(t,7.8,9.4)))-.04*io(seg(t,9,12));if(t>20)zoom=1+.03*io(seg(t,25,28));
+ if(push<.985)sv(()=>{c.translate(V.c[0],V.c[1]);c.scale(s,s);c.translate(-V.c[0],-V.c[1]);let fx=540,fy=tall?880:560;c.translate(fx,fy);c.scale(zoom,zoom);c.translate(-fx,-fy);
   room(t,m,open,lamp);
   // paper on desk
   if(t<8.2){let L=q(seg(t,7.6,8.2))*0;sv(()=>{c.translate(...V.paper);c.transform(1,0,-.10,.62,0,0);c.rotate(-.07);c.scale((H>1600?1.03:1.12)*k,(H>1600?1.03:1.12)*k);sv(()=>{c.fillStyle='rgba(15,8,25,.35)';c.fillRect(-190,-246,404,522)});sheet(t)});
@@ -169,8 +169,8 @@ function draw(t){
    let p6=P(...penTip[6]),p7=P(...penTip[7]),mv=q(seg(t,3.9,4.4)),p=[lp(p6[0],p7[0],mv),lp(p6[1],p7[1],mv)-Math.sin(mv*Math.PI)*40];if(t<.6)p=P(...penTip[6]);
    let rest=q(seg(t,6.7,7.5));let tx=V.paper[0]+345*k,ty=V.paper[1]+70*k;sv(()=>{c.scale(1,1);let wr=rest>0?0:Math.sin(t*22)*.03;pencil(lp(p[0],tx,rest),lp(p[1],ty,rest)-Math.sin(rest*Math.PI)*70,lp(.55,2.5,rest)+wr,1)})}
   else if(t<20)pencil(V.paper[0]+345*k,V.paper[1]+70*k,2.5,1);
-  if(t>20){let f=seg(t,23.9,26.4),e=io(f),fx2=lp(V.c[0]+60,480,e)+Math.sin(f*11)*120*(1-f),fy2=lp(V.c[1]+40,(V.paper[1]-90)-10,e);if(f>=1||f>.95)0;sv(()=>{c.fillStyle='rgba(90,40,30,.25)';c.globalAlpha=e;c.beginPath();c.ellipse(480,(V.paper[1]-90)+14,110*k,16*k,0,0,7);c.fill()});if(t>23.9)feather(fx2,fy2,lp(0,-.12,e)+Math.cos(f*11)*.45*(1-f),1.25*k,io(seg(t,23.9,24.3)));
-   if(f>=.97)for(let i=0;i<7;i++)star4(480+Math.cos(i*.9)*150*k,(V.paper[1]-90)-20+Math.sin(i*.9)*60*k,11*k,.5+.5*Math.sin(t*5+i))}
+  if(t>20){let f=seg(t,23.9,26.4),e=io(f),fx2=lp(V.c[0]+60,480,e)+Math.sin(f*11)*120*(1-f),fy2=lp(V.c[1]+40,(V.paper[1]-20)-10,e);if(f>=1||f>.95)0;sv(()=>{c.fillStyle='rgba(90,40,30,.25)';c.globalAlpha=e;c.beginPath();c.ellipse(480,(V.paper[1]-20)+14,110*k,16*k,0,0,7);c.fill()});if(t>23.9)feather(fx2,fy2,lp(0,-.12,e)+Math.cos(f*11)*.45*(1-f),1.25*k,io(seg(t,23.9,24.3)));
+   if(f>=.97)for(let i=0;i<7;i++)star4(480+Math.cos(i*.9)*150*k,(V.paper[1]-20)-20+Math.sin(i*.9)*60*k,11*k,.5+.5*Math.sin(t*5+i))}
  });
  // rising paper & fold
  if(t>=8.2&&t<11.75){let l=q(seg(t,8.2,9.1));let al=1-io(seg(t,11.45,11.75));sv(()=>{let x=lp(V.paper[0],V.hold[0],l),y=lp(V.paper[1],V.hold[1],l)+Math.sin(t*2.4)*8*l;c.globalAlpha=al;c.fillStyle=rg(x,y,430*k,[[0,`rgba(255,226,150,${.5*l})`],[1,'rgba(255,220,140,0)']]);c.fillRect(0,0,W,H);c.translate(x,y);c.transform(1,0,-.10*(1-l),lp(.62,1,l),0,0);c.rotate(-.07*(1-l));let z=lp(H>1600?1.03:1.12,1.0,l)*k*lp(1,.8,seg(t,10.8,11.7));c.scale(z,z);let fl=seg(t,8.95,9.45);c.scale(Math.max(.02,Math.abs(Math.cos(fl*Math.PI))),1);if(fl<.5)sheet(8);else foldPaper(seg(t,9.4,11.6))})}
@@ -185,22 +185,22 @@ function draw(t){
  if(t>14.2&&t<20.4)for(let i=0;i<17;i++){let u=seg(t,14.3+i*.17+R(i)*.3,17.6+i*.17);if(u<=0||u>=1)continue;let e=1-Math.pow(1-u,1.6),x=lp(-190-R(i+2)*150+(i%4)*130,W*(.55+R(i+4)*.6),e)+Math.sin(u*6+i)*45,y=lp(H*(.80+R(i+6)*.32),H*(.05+R(i+7)*.42),e)-Math.sin(u*3.1)*70;bird(x,y,lp(2.0,.42,e)*k*(.8+R(i)*.4),flap(t,i*1.9,9+R(i)*3),(i%5)+1,-.42+u*.25,1,io(cl(u*8))*(1-io((u-.86)/.14)))}
  // floating dust
  for(let i=0;i<26;i++){let x=(R(i+600)*W+Math.sin(t*.5+i)*40),y=((R(i+700)*H-t*(10+R(i)*18))%H+H)%H;c.globalAlpha=.25+.3*Math.sin(t*1.7+i);if(c.globalAlpha>0){c.fillStyle='#ffe3a0';c.beginPath();c.arc(x,y,1.5+R(i)*3,0,7);c.fill()}}c.globalAlpha=1;
+ if(t<18.2)medal(mp[0],mp[1],mS,1,t);
  // texts
  text('خلف كلّ ورقة… حكايةُ سهر',V.txt,V.ts,.5,4.2,t,0);
  text('وآخرُ سطرٍ… كُتِب',V.txt,V.ts*1.05,4.5,8.1,t,0,1.4);
  text('انتهت الاختبارات',V.txt,V.ts*1.35,9.0,13.3,t,0,1.4);
- text('والآن… حلّقنَ',tall?430:210,V.ts*1.5,15.4,18.6,t,1,1.1);
+ text('والآن… حلّقنَ',tall?450:300,V.ts*1.5,15.4,18.5,t,1,1.1);
  text('تعبُكنّ أزهر',V.flT,V.ts*1.45,19.4,22.6,t,1,1.1);
- text('إجازة سعيدة يا بطلات',V.txt,V.ts*1.2,24.2,40,t,1,1.3);
- text('نفخر بكنّ',tall?1432:1132,tall?78:60,25.2,60,t,1,.9);
- text('صغيرات أم مالك الأنصارية للبنات',tall?1520:1208,tall?64:50,25.8,60,t,1,1.1);
+ text('إجازة سعيدة',tall?225:130,V.ts*1.45,24.1,60,t,1,1);
+ text('نفخر بكنّ جميلات أم مالك',tall?385:248,V.ts*.92,25.4,60,t,1,1.3);
  // grain + vignette + fades
  sv(()=>{c.globalCompositeOperation='soft-light';c.globalAlpha=.30;c.drawImage(grain[Math.floor(t*8)%4],0,0,W,W*H/W>W?H:W);});
  let v=lp(.5,.10,Math.max(d*.999,m));c.fillStyle=rg(W/2,H*.5,H*.68,[[.55,'rgba(8,8,35,0)'],[1,`rgba(8,8,35,${v})`]]);c.fillRect(0,0,W,H);
  let fb=1-seg(t,0,.5);if(fb>0){c.fillStyle=`rgba(10,14,40,${fb*.6})`;c.fillRect(0,0,W,H)}
 }
 
-function credit(){c.setTransform(1,0,0,1,0,0);sv(()=>{c.globalAlpha=1;c.globalCompositeOperation='source-over';const tall=H>1600,y=tall?1590:1283,h=64,A='مديرة المدرسة: أ. أحلام الحمدانية',B='@EduGovNBT2264';
+function credit(){c.setTransform(1,0,0,1,0,0);sv(()=>{c.globalAlpha=1;c.globalCompositeOperation='source-over';const tall=H>1600,y=tall?1765:1302,h=64,A='مديرة المدرسة: أ. أحلام الحمدانية',B='@EduGovNBT2264';
  c.font='700 31px TL, TJ';c.textBaseline='middle';c.direction='rtl';const wa=c.measureText(A).width;c.direction='ltr';const wb=c.measureText(B).width,ic=78,gap=34,w=wa+wb+ic+gap*2+76,x=(W-w)/2;
  c.shadowColor='rgba(30,15,50,.28)';c.shadowBlur=18;c.shadowOffsetY=4;rr(x,y-h/2,w,h,h/2,'rgba(255,251,241,.93)');c.shadowColor='transparent';rr(x,y-h/2,w,h,h/2,null,'#d9a441',2.5);
  c.fillStyle='#3a2458';c.direction='rtl';c.textAlign='right';c.fillText(A,x+w-38,y+3);

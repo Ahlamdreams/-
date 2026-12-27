@@ -106,7 +106,7 @@ draw=t=>{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation=
  if(t>22.6)for(let i=0;i<70;i++){let u=t-22.6-R(i)*2.6;if(u<=0)continue;let x=R(i+50)*W+Math.sin(u*2+i)*34,y=-30+u*(150+R(i+8)*190);if(y>H)y%=H;sv(()=>{c.globalAlpha=.9;c.translate(x,y);c.rotate(u*3+i);c.scale(1,Math.cos(u*5+i));rr(-9,-5,18*(.7+R(i)*.6),10,2,PC[i%7])})}
  // soft light behind titles in the sky
  if(push>.3){let ty=G.txt-30;c.fillStyle=rg(540,ty,430*k+80,[[0,`rgba(255,250,240,${.38*io(push)})`],[1,'rgba(255,250,240,0)']]);c.fillRect(0,0,W,H)}
- text('في حقيبةٍ صغيرة…',G.txt,G.ts,.3,4.0,t,1,1.3);text('تعبُ عامٍ… وأحلامٌ كبيرة',G.txt,G.ts,4.3,8.2,t,1,1.5);text('انتهت الاختبارات',G.txt,G.ts*1.15,8.7,12.9,t,1,1.2);
+ text('في حقيبةٍ صغيرة…',G.txt,G.ts,.3,4.0,t,1,1.3);text('تعبُ فصلٍ… وأحلامٌ كبيرة',G.txt,G.ts,4.3,8.2,t,1,1.5);text('انتهت الاختبارات',G.txt,G.ts*1.15,8.7,12.9,t,1,1.2);
  text('وحان وقتُ التحليق',G.txt+28*k,G.ts*1.05,14.2,17.9,t,1,1.2);text('نفخر بكم',G.txt+45*k,G.ts*1.22,18.3,22.2,t,1,1);text('إجازة سعيدة',G.txt+30*k,G.ts*1.35,22.6,60,t,1,1);
  sv(()=>{c.globalCompositeOperation='soft-light';c.globalAlpha=.24;c.drawImage(grain[Math.floor(t*8)%4],0,0,H,H)});
  c.fillStyle=rg(W/2,H*.5,H*.7,[[.6,'rgba(70,25,50,0)'],[1,'rgba(70,25,50,.16)']]);c.fillRect(0,0,W,H);

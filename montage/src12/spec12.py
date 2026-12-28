@@ -303,3 +303,13 @@ _set('imp', 2, id='gcl7', ss=1.0, sp=1.0)
 _toP('rs', 9, [('gbasket', 0), ('0dc0c5da', 27.0)])
 _toP('imp', 1, [('gvis4', 11.0), ('gvis3', 25.0), ('gvis4', 23.0)])
 _C['imp'][1]['ov'] = [(dict(k='tag', tag='بطاقةٌ ومطويّة', txt='من مُنتَجي… إلى رؤية عُمان ٢٠٤٠', ac='b', st=ST), 0.05, 2.7)]
+
+
+# ---- v12d: tools clinic gets its own shots in axis 3; action research = what distinguishes the initiative
+_set('imp', 2, id='ec8d84cb', ss=0.5, sp=1.0)
+_toP('a3', 4, [('gcl2', 1.5), ('gcl3', 0.5), ('gcl6', 1.0)])
+_C['a3'][4]['ov'] = [(dict(k='tag', tag='🔧 «عيادةُ الأدوات»', txt='نُصلحها اليوم… ونستخدمها غدًا', ac='g', st=ST), 0.05, 3.3)]
+_set('a3', 5, id='gcl7', ss=2.5, sp=1.0)
+_C['imp'][4]['ov'][0][0]['n'] = 'ما يميّزُ مبادرتَنا: بحوثٌ إجرائيّةٌ مُنفَّذة'
+_C['rs'][0]['ov'][0][0]['n'] = 'ما يميّزُ مبادرتَنا · البحث الإجرائيّ الأول'
+_C['imp'][4]['nar'] = ('n30', 3.88)

@@ -24,8 +24,8 @@ for i in items: c.alpha_composite(i,(x,(H-i.height)//2)); x+=i.width+gap
 c=c.resize((810,228),Image.LANCZOS); c.save('slogo12/strip.png')
 # corner 386x200 : school + waritat
 W,H=386*S,200*S; c=Image.new('RGBA',(W,H),(0,0,0,0))
-s1=fit(sch,170*S,220*S); w1=fit(Image.open('slogo11/waritat.png').convert('RGBA'),128*S)
-c.alpha_composite(s1,(10*S,(H-s1.height)//2)); c.alpha_composite(w1,(W-w1.width-12*S,(H-w1.height)//2))
+s1=fit(sch,180*S,360*S)
+c.alpha_composite(s1,(10*S,(H-s1.height)//2))
 c=c.resize((386,200),Image.LANCZOS); shadow(c).save('slogo12/corner.png')
 bg=Image.open('pt/gd.jpg').convert('RGBA').crop((90,800,990,1300)).resize((1200,700))
 bg.alpha_composite(Image.open('slogo12/strip.png').resize((1077,303)),(60,20))

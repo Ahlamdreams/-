@@ -288,3 +288,18 @@ _set('rs', 7, id='2ea28c25', ss=3.0)
 _set('rs', 8, id='gdash1', ss=0.5)
 _set('rs', 9, id='0dc0c5da', ss=27.0)
 _C['imp'][4]['pan'][0] = ['grad3', 5.0]
+
+
+# ---- v12c: user-supplied activity videos (healthy snack, portal/QR, Vision card, dashboard, class radio, tools clinic, basket)
+def _toP(ch, i, pan):
+    s = _C[ch][i]; s.pop('v', None); s.pop('sp', None); s.update(id='P', ss=0, pan=[list(x) for x in pan])
+_set('a2', 1, id='gqr', ss=14.0, sp=1.0)
+_toP('a2', 2, [('grad1', 14.0), ('grad2', 30.0), ('grad4', 8.0)])
+_C['a2'][2]['ov'] = [(dict(k='tag', tag='إذاعةُ أمِّ مالك المُنتِجة', txt='إذاعةٌ صفّيّة في التهيئة الصباحيّة', ac='b', st=ST), 0.05, 2.45)]
+_set('a2', 6, id='gfas', ss=23.0, sp=1.0)
+_toP('a2', 12, [('gdash2c', 3.0), ('gdash1', 3.6)])
+_set('a2', 17, id='gpor4', ss=25.0, sp=1.0)
+_set('imp', 2, id='gcl7', ss=1.0, sp=1.0)
+_toP('rs', 9, [('gbasket', 0), ('0dc0c5da', 27.0)])
+_toP('imp', 1, [('gvis4', 11.0), ('gvis3', 25.0), ('gvis4', 23.0)])
+_C['imp'][1]['ov'] = [(dict(k='tag', tag='بطاقةٌ ومطويّة', txt='من مُنتَجي… إلى رؤية عُمان ٢٠٤٠', ac='b', st=ST), 0.05, 2.7)]

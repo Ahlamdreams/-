@@ -59,6 +59,10 @@ for i,(j,v) in enumerate(JUD): cell(S,5+i,11,j,inp=True); cell(S,5+i,12,v,PCT,in
 hdr(S,4,14,'قائمة التصفية')
 cell(S,5,14,'الكل',fill=AUTO)
 for i in range(NG): cell(S,6+i,14,f'=IF(A{5+i}="","",A{5+i})',fill=AUTO)
+hdr(S,4,16,'قائمة المواد')
+cell(S,5,16,'الكل',fill=AUTO)
+for i in range(NS): cell(S,6+i,16,f'=IF(G{5+i}="","",G{5+i})',fill=AUTO)
+S.column_dimensions['P'].width=20
 S['K12']='* الأسماء والأرقام الحالية افتراضية للتوضيح؛ استبدليها ببيانات مدرستك.'; S['K12'].font=font(True,'C00000',10); S['K12'].alignment=Alignment(wrap_text=True)
 S.merge_cells('K12:L15')
 S.freeze_panes='A5'
@@ -66,7 +70,7 @@ def name(n,ref): wb.defined_names[n]=DefinedName(n,attr_text=ref)
 SET="'الإعدادات'"
 name('Grades',f"{SET}!$A$5:$A${4+NG}"); name('ClassGrade',f"{SET}!$C$5:$C${4+NC}"); name('Classes',f"{SET}!$D$5:$D${4+NC}")
 name('ClassSize',f"{SET}!$E$5:$E${4+NC}"); name('Subjects',f"{SET}!$G$5:$G${4+NS}"); name('Teachers',f"{SET}!$I$5:$I${4+NT}")
-name('FilterList',f"{SET}!$N$5:$N${5+NG}")
+name('SubjFilter',f"{SET}!$P$5:$P${5+NS}"); name('FilterList',f"{SET}!$N$5:$N${5+NG}")
 for i in range(5): name(f'Lab{i+1}',f"{SET}!$K${5+i}")
 for i in range(4): name(f'Thr{i+1}',f"{SET}!$L${5+i}")
 dvg=DataValidation(type='list',formula1='=Grades',allow_blank=True); S.add_data_validation(dvg); dvg.add(f'C5:C{4+NC}')
@@ -290,6 +294,94 @@ def yblock(top):
     return lastr
 YL=yblock(e2+3)
 M.freeze_panes='B7'
+
+# ================= interactive dashboard =================
+X=wb.create_sheet('لوحة_تفاعلية'); setup(X,[2,24]+[9,15]*NG+[10,16])
+LASTC=2+2*NG+2
+title(X,'لوحة مؤشرات تفاعلية: اختاري الفصل الدراسي والمرحلة والمادة من الخلايا الصفراء',LASTC)
+MSH="'المادة_حسب_الصف'"
+f1r,f2r,f3r=MB[0][0],MB[1][0],YL-NS
+def sel(cellref,lab,val,dv):
+    c0=openpyxl.utils.cell.coordinate_from_string(cellref)
+    X.cell(3,openpyxl.utils.column_index_from_string(c0[0])-1 if False else 0+1,None)
+X['B3']='الفصل الدراسي:'; X['B3'].font=font(True,NAVY,13); X['B3'].alignment=CEN
+X.merge_cells('C3:E3'); X['C3']='العام (متوسط الفصلين)'
+X['F3']='المرحلة:'; X['F3'].font=font(True,NAVY,13); X['F3'].alignment=CEN
+X.merge_cells('G3:H3'); X['G3']='الكل'
+X['I3']='المادة:'; X['I3'].font=font(True,NAVY,13); X['I3'].alignment=CEN
+X.merge_cells('J3:L3'); X['J3']='الكل'
+for c in ('C3','G3','J3'):
+    X[c].fill=INP; X[c].font=font(True,'0000FF',14); X[c].alignment=CEN; X[c].border=BOX
+X.row_dimensions[3].height=34
+dv=DataValidation(type='list',formula1='"الفصل الأول,الفصل الثاني,العام (متوسط الفصلين)"'); X.add_data_validation(dv); dv.add('C3')
+dv=DataValidation(type='list',formula1='=FilterList'); X.add_data_validation(dv); dv.add('G3')
+dv=DataValidation(type='list',formula1='=SubjFilter'); X.add_data_validation(dv); dv.add('J3')
+# hidden helpers in columns T..Y
+X['T1']='=IF($C$3="الفصل الأول",1,IF($C$3="الفصل الثاني",2,3))'
+X['T2']='=IF($G$3="الكل","*",$G$3)'; X['T3']='=IF($J$3="الكل","*",$J$3)'
+X['T4']=f'=IFERROR(SUMIFS({RD},{RF},$T$2,{RB},$T$3)/SUMIFS({RG},{RF},$T$2,{RB},$T$3,{RD},"<>"),"")'
+X['T5']=f'=IFERROR(SUMIFS({RE},{RF},$T$2,{RB},$T$3)/SUMIFS({RG},{RF},$T$2,{RB},$T$3,{RE},"<>"),"")'
+X['T6']='=CHOOSE($T$1,T4,T5,IFERROR(AVERAGE(T4,T5),""))'
+# KPI cards row 5-6
+KP=[('B','C','الإتقان (حسب الاختيار)','=T6',PCT),('D','E','الحكم','='+judge('T6'),None),('F','G','إتقان ف١','=T4',PCT),('H','I','إتقان ف٢','=T5',PCT),('J','K','التغير (ف٢ - ف١)','=IF(OR(T4="",T5=""),"",T5-T4)',DIFF)]
+for a,b,lab,f,fmt in KP:
+    X.merge_cells(f'{a}5:{b}5'); X.merge_cells(f'{a}6:{b}6')
+    x=X[f'{a}5']; x.value=lab; x.font=font(True,'FFFFFF'); x.fill=HDR; x.alignment=CEN
+    y=X[f'{a}6']; y.value=f; y.font=Font(name=F,bold=True,size=20,color=NAVY); y.alignment=CEN; y.fill=AUTO
+    if fmt: y.number_format=fmt
+X.row_dimensions[6].height=42
+X.merge_cells('B7:K7'); X['B7']='="المرحلة: "&$G$3&"   |   المادة: "&$J$3&"   |   "&$C$3'; X['B7'].font=font(True,'595959',11); X['B7'].alignment=CEN
+# subject x grade table
+X.merge_cells(start_row=9,start_column=2,end_row=9,end_column=LASTC)
+x=X.cell(9,2,'="الحكم لكل مادة في كل صف + الحكم العام  —  "&$C$3'); x.font=font(True,'FFFFFF',13); x.fill=PatternFill('solid',fgColor='C00000'); x.alignment=CEN
+hdr(X,10,2,'المادة'); hdr(X,11,2,'')
+for g in range(NG+1):
+    c=3+2*g; X.merge_cells(start_row=10,start_column=c,end_row=10,end_column=c+1)
+    hdr(X,10,c,f"=IF('الإعدادات'!A{5+g}=\"\",\"\",'الإعدادات'!A{5+g})" if g<NG else 'المادة (عام)'); hdr(X,11,c,'النسبة'); hdr(X,11,c+1,'الحكم')
+for i in range(NS+1):
+    r=12+i; last=(i==NS)
+    if last: cell(X,r,2,'المدرسة (جميع المواد)',b=True,fill=PatternFill('solid',fgColor='FFE699'))
+    else: cell(X,r,2,f'={MSH}!A{f1r+i}',b=True,fill=SUB)
+    for g in range(NG+1):
+        c=3+2*g; src=CL(2+2*g) if g<NG else CL(2+2*NG+1)
+        cell(X,r,c,f'=IF($B{r}="","",CHOOSE($T$1,{MSH}!{src}{f1r+i},{MSH}!{src}{f2r+i},{MSH}!{src}{f3r+i}))',PCT,b=last or g==NG)
+        cell(X,r,c+1,'='+judge(f'{CL(c)}{r}'),b=last or g==NG)
+SL=12+NS
+for g in range(NG+1):
+    c=3+2*g; colorize(X,f'{CL(c)}12:{CL(c)}{SL}',f'{CL(c)}12'); colorize_text(X,f'{CL(c+1)}12:{CL(c+1)}{SL}',f'{CL(c+1)}12')
+X.conditional_formatting.add(f'B12:B{SL}',FormulaRule(formula=['AND($J$3<>"الكل",$B12=$J$3)'],fill=PatternFill('solid',fgColor='F2B632'),font=Font(bold=True,color='000000')))
+# class ranking
+CR=SL+3
+X.merge_cells(start_row=CR,start_column=2,end_row=CR,end_column=6)
+x=X.cell(CR,2,'="ترتيب الفصول  —  المرحلة: "&$G$3&"  |  المادة: "&$J$3'); x.font=font(True,'FFFFFF',12); x.fill=PatternFill('solid',fgColor='2F7D4F'); x.alignment=CEN
+for j,h in enumerate(['الفصل','الإتقان','الحكم','الترتيب']): hdr(X,CR+1,2+j,h)
+H0=CR+2
+for i in range(NC):
+    r=5+i; s=5+i
+    X[f'V{r}']=f"='الإعدادات'!D{s}"; X[f'W{r}']=f"='الإعدادات'!C{s}"
+    ex=f'OR(V{r}="",AND($G$3<>"الكل",W{r}<>$G$3))'
+    X[f'X{r}']=f'=IF({ex},"",IFERROR(SUMIFS({RD},{RA},V{r},{RB},$T$3)/SUMIFS({RG},{RA},V{r},{RB},$T$3,{RD},"<>"),""))'
+    X[f'Y{r}']=f'=IF({ex},"",IFERROR(SUMIFS({RE},{RA},V{r},{RB},$T$3)/SUMIFS({RG},{RA},V{r},{RB},$T$3,{RE},"<>"),""))'
+    X[f'U{r}']=f'=IF({ex},"",CHOOSE($T$1,X{r},Y{r},IFERROR(AVERAGE(X{r},Y{r}),"")))'
+    X[f'S{r}']=f'=IF(ISNUMBER(U{r}),U{r}-ROW()/10000000,"")'
+NR_=30
+for k in range(NR_):
+    r=H0+k; key=f'LARGE($S$5:$S${4+NC},{k+1})'
+    cell(X,r,2,f'=IFERROR(INDEX($V$5:$V${4+NC},MATCH({key},$S$5:$S${4+NC},0)),"")',b=True,fill=SUB)
+    cell(X,r,3,f'=IFERROR(INDEX($U$5:$U${4+NC},MATCH({key},$S$5:$S${4+NC},0)),"")',PCT)
+    cell(X,r,4,'='+judge(f'C{r}')); cell(X,r,5,f'=IF(B{r}="","",{k+1})')
+colorize(X,f'C{H0}:C{H0+NR_-1}',f'C{H0}'); colorize_text(X,f'D{H0}:D{H0+NR_-1}',f'D{H0}'); colorize(X,'B6:C6','$T$6'); colorize(X,'D6:E6','$T$6'); colorize(X,'F6:G6','$T$4'); colorize(X,'H6:I6','$T$5'); diffcol(X,'J6:K6','$J$6')
+for col in 'STUVWXY': X.column_dimensions[col].hidden=True
+for c in ('T1','T2','T3','T4','T5','T6'): X[c].font=Font(name=F,color='FFFFFF',size=8)
+def xchart(t,cat,val,r0,r1,anchor,w,h=9):
+    ch=BarChart(); ch.type='col'; ch.title=t; ch.y_axis.number_format='0%'; ch.y_axis.scaling.min=0; ch.y_axis.scaling.max=1
+    ch.add_data(Reference(X,min_col=val,min_row=r0-1,max_row=r1),titles_from_data=True); ch.set_categories(Reference(X,min_col=cat,min_row=r0,max_row=r1))
+    ch.width=w; ch.height=h; ch.roundedCorners=False; ch.legend=None; ch.title.overlay=False; ch.x_axis.delete=False; ch.y_axis.delete=False
+    X.add_chart(ch,anchor)
+xchart('ترتيب الفصول حسب الاختيار',2,3,H0,H0+19,f'G{CR}',20,10)
+X.cell(11,2+2*NG+2).value='الحكم'  # keep header
+xchart('الإتقان العام لكل مادة',2,3+2*NG,12,11+NS,f'B{H0+NR_+2}',30,9)
+X.freeze_panes='C12' if False else None
 # ================= prompts sheet =================
 P=wb.create_sheet('أفكار_وطلبات'); setup(P,[24,110])
 title(P,'طلبات جاهزة للذكاء الاصطناعي — صمّم القالب، والبيانات تبقى على جهازك',2,'قاعدة ذهبية: ابدأ بدور واضح، ثم المطلوب، ثم الشكل، ثم «استخدم بيانات تجريبية فقط واشرح الدوال». لا ترسل أي بيانات حقيقية للطلبة.')
@@ -328,6 +420,7 @@ steps=['الخلايا الصفراء فقط تُعدَّل، وكل ما سوا
  '(المادة_حسب_الصف): كل مادة في كل صف مع حكمها، والحكم العام للمادة، وحكم المدرسة لجميع المواد؛ جدول للفصل الدراسي الأول، وجدول للثاني، وجدول ثالث للحكم العام للعام الدراسي (متوسط الفصلين).',
  'أوراق (حسب_الفصل، حسب_المادة، حسب_الصف، حسب_المعلم): نسب الإتقان والحكم الملوّن والفرق والاتجاه والترتيب.',
  '(تقرير_مادة): اختاري المادة والمرحلة من القائمتين. ولتقرير ثابت لكل مادة: انسخي الورقة (زر أيمن على اسمها ← نقل أو نسخ ← إنشاء نسخة) واختاري مادة أخرى.',
+ '(لوحة_تفاعلية): اختاري من الخلايا الصفراء الفصل الدراسي (الأول/الثاني/العام) والمرحلة والمادة؛ فتتغير البطاقات وجدول حكم كل مادة في كل صف والحكم العام، وترتيب الفصول والرسوم تلقائيًا.',
  '(لوحة_المؤشرات): الحكم العام للمدرسة (متوسط الفصلين) في الأعلى، ثم البطاقات، والأعلى والأدنى، وجدول الصفوف، وترتيب الفصول والمواد، والرسوم البيانية.',
  '(أفكار_وطلبات): طلبات جاهزة تبدأ بدور واضح لتصميم قوالب أخرى بالذكاء الاصطناعي.',
  'نسبة الإتقان = مجموع المتقنين ÷ مجموع الطلبة في الصفوف المُدخلة (المادة التي لم تُدخل لا تُحسب).',
@@ -337,12 +430,12 @@ for i,s in enumerate(steps):
     a=Hs.cell(3+i,1,i+1); a.font=font(True,'FFFFFF'); a.fill=PatternFill('solid',fgColor='C00000' if i in (0,10) else GOLD); a.alignment=CEN
     b=Hs.cell(3+i,2,s); b.font=font(i in (0,10),'000000',12); b.alignment=Alignment(wrap_text=True,vertical='center',horizontal='right'); Hs.row_dimensions[3+i].height=40
 for ws in wb.worksheets:
-    ws.sheet_properties.tabColor={'طريقة_الاستخدام':'C00000','لوحة_المؤشرات':GOLD,'الإعدادات':'FFC000','الإدخال':'70AD47','تقرير_مادة':'7030A0','المادة_حسب_الصف':'C00000','أفكار_وطلبات':'00B0F0'}.get(ws.title,'4472C4')
+    ws.sheet_properties.tabColor={'طريقة_الاستخدام':'C00000','لوحة_المؤشرات':GOLD,'الإعدادات':'FFC000','الإدخال':'70AD47','تقرير_مادة':'7030A0','المادة_حسب_الصف':'C00000','لوحة_تفاعلية':'FF0066','أفكار_وطلبات':'00B0F0'}.get(ws.title,'4472C4')
 D.merge_cells('B2:E2'); D.merge_cells('F2:G2'); D.merge_cells('H2:K2'); D.row_dimensions[2].height=40
 x=D['B2']; x.value='الحكم العام للمدرسة (متوسط الفصلين)'; x.font=Font(name=F,bold=True,color='FFFFFF',size=14); x.fill=PatternFill('solid',fgColor='C00000'); x.alignment=CEN
 x=D['F2']; x.value='=IF(AND(B4="",D4=""),"",IFERROR(AVERAGE(B4,D4),""))'; x.number_format=PCT; x.font=Font(name=F,bold=True,size=20,color=NAVY); x.alignment=CEN
 x=D['H2']; x.value='='+judge('F2'); x.font=Font(name=F,bold=True,size=20,color=NAVY); x.alignment=CEN
 colorize(D,'F2:G2','$F$2'); colorize(D,'H2:K2','$F$2')
-order=['طريقة_الاستخدام','لوحة_المؤشرات','الإعدادات','الإدخال','المادة_حسب_الصف','حسب_الفصل','حسب_المادة','حسب_الصف','حسب_المعلم','تقرير_مادة','أفكار_وطلبات']
-wb._sheets=[wb[n] for n in order]; wb.active=0
+order=['طريقة_الاستخدام','لوحة_تفاعلية','لوحة_المؤشرات','الإعدادات','الإدخال','المادة_حسب_الصف','حسب_الفصل','حسب_المادة','حسب_الصف','حسب_المعلم','تقرير_مادة','أفكار_وطلبات']
+wb._sheets=[wb[n] for n in order]; wb.active=1
 wb.save(OUT); print(OUT)

@@ -266,7 +266,29 @@ def mblock(top,sem,label):
     MB.append((first,lastr))
     return lastr
 e1=mblock(4,1,'الفصل الدراسي الأول')
-mblock(e1+3,2,'الفصل الدراسي الثاني')
+e2=mblock(e1+3,2,'الفصل الدراسي الثاني')
+def yblock(top):
+    M.merge_cells(start_row=top,start_column=1,end_row=top,end_column=1+2*NG+3)
+    x=M.cell(top,1,'الحكم العام للعام الدراسي (متوسط الفصلين)'); x.font=font(True,'FFFFFF',14); x.fill=PatternFill('solid',fgColor=NAVY); x.alignment=CEN
+    hdr(M,top+1,1,'المادة'); hdr(M,top+2,1,'')
+    for g in range(NG):
+        c=2+2*g; M.merge_cells(start_row=top+1,start_column=c,end_row=top+1,end_column=c+1)
+        hdr(M,top+1,c,f"=IF('الإعدادات'!A{5+g}=\"\",\"\",'الإعدادات'!A{5+g})"); hdr(M,top+2,c,'النسبة'); hdr(M,top+2,c+1,'الحكم')
+    cA=2+2*NG+1; M.merge_cells(start_row=top+1,start_column=cA,end_row=top+1,end_column=cA+1)
+    hdr(M,top+1,cA,'المادة (عام)'); hdr(M,top+2,cA,'النسبة'); hdr(M,top+2,cA+1,'الحكم')
+    first=top+3; (f1,_),(f2,_)=MB
+    for i in range(NS+1):
+        r=first+i; last=(i==NS)
+        if last: cell(M,r,1,'المدرسة (جميع المواد)',b=True,fill=PatternFill('solid',fgColor='FFE699'))
+        else: cell(M,r,1,f'=A{f1+i}',b=True,fill=SUB)
+        for c in [2+2*g for g in range(NG)]+[cA]:
+            pc=CL(c)
+            cell(M,r,c,f'=IF($A{r}="","",IFERROR(AVERAGE({pc}{f1+i},{pc}{f2+i}),""))',PCT,b=last or c==cA); cell(M,r,c+1,'='+judge(f'{pc}{r}'),b=last or c==cA)
+    lastr=first+NS
+    for c in [2+2*g for g in range(NG)]+[cA]:
+        colorize(M,f'{CL(c)}{first}:{CL(c)}{lastr}',f'{CL(c)}{first}'); colorize_text(M,f'{CL(c+1)}{first}:{CL(c+1)}{lastr}',f'{CL(c+1)}{first}')
+    return lastr
+YL=yblock(e2+3)
 M.freeze_panes='B7'
 # ================= prompts sheet =================
 P=wb.create_sheet('أفكار_وطلبات'); setup(P,[24,110])
@@ -303,10 +325,10 @@ steps=['الخلايا الصفراء فقط تُعدَّل، وكل ما سوا
  '(الإعدادات): اكتبي المراحل، ثم الفصول في أي صف فارغ: المرحلة من القائمة، واسم الفصل كما تريدين، وعدد الطلبة. لا حدّ لعدد فصول كل مرحلة (حتى ٦٠ فصلًا)، ويمكن تغيير الأسماء في أي وقت.',
  '(الإعدادات): أضيفي كل المواد (حتى ٣٠ مادة) وأسماء المعلمين، وعدّلي حدود سلّم الحكم إن لزم.',
  '(الإدخال): كل صف = مادة واحدة في فصل واحد. اختاري الفصل والمادة والمعلم من القوائم، واكتبي عدد المتقنين في ف١ وف٢. تتلوّن الخلية بالأحمر إن زاد العدد عن عدد طلبة الفصل، ويظهر «؟» إن كان اسم الفصل غير موجود في الإعدادات.',
- '(المادة_حسب_الصف): كل مادة في كل صف مع حكمها، والحكم العام للمادة، وحكم المدرسة لجميع المواد؛ جدول للفصل الدراسي الأول وجدول للثاني.',
+ '(المادة_حسب_الصف): كل مادة في كل صف مع حكمها، والحكم العام للمادة، وحكم المدرسة لجميع المواد؛ جدول للفصل الدراسي الأول، وجدول للثاني، وجدول ثالث للحكم العام للعام الدراسي (متوسط الفصلين).',
  'أوراق (حسب_الفصل، حسب_المادة، حسب_الصف، حسب_المعلم): نسب الإتقان والحكم الملوّن والفرق والاتجاه والترتيب.',
  '(تقرير_مادة): اختاري المادة والمرحلة من القائمتين. ولتقرير ثابت لكل مادة: انسخي الورقة (زر أيمن على اسمها ← نقل أو نسخ ← إنشاء نسخة) واختاري مادة أخرى.',
- '(لوحة_المؤشرات): البطاقات، والأعلى والأدنى، وجدول الصفوف، وترتيب الفصول والمواد، والرسوم البيانية.',
+ '(لوحة_المؤشرات): الحكم العام للمدرسة (متوسط الفصلين) في الأعلى، ثم البطاقات، والأعلى والأدنى، وجدول الصفوف، وترتيب الفصول والمواد، والرسوم البيانية.',
  '(أفكار_وطلبات): طلبات جاهزة تبدأ بدور واضح لتصميم قوالب أخرى بالذكاء الاصطناعي.',
  'نسبة الإتقان = مجموع المتقنين ÷ مجموع الطلبة في الصفوف المُدخلة (المادة التي لم تُدخل لا تُحسب).',
  'لاختبار جديد: احفظي نسخة من الملف، ثم امسحي الأعداد الصفراء في عمودي المتقنين وأدخلي الجديدة.',
@@ -316,6 +338,11 @@ for i,s in enumerate(steps):
     b=Hs.cell(3+i,2,s); b.font=font(i in (0,10),'000000',12); b.alignment=Alignment(wrap_text=True,vertical='center',horizontal='right'); Hs.row_dimensions[3+i].height=40
 for ws in wb.worksheets:
     ws.sheet_properties.tabColor={'طريقة_الاستخدام':'C00000','لوحة_المؤشرات':GOLD,'الإعدادات':'FFC000','الإدخال':'70AD47','تقرير_مادة':'7030A0','المادة_حسب_الصف':'C00000','أفكار_وطلبات':'00B0F0'}.get(ws.title,'4472C4')
+D.merge_cells('B2:E2'); D.merge_cells('F2:G2'); D.merge_cells('H2:K2'); D.row_dimensions[2].height=40
+x=D['B2']; x.value='الحكم العام للمدرسة (متوسط الفصلين)'; x.font=Font(name=F,bold=True,color='FFFFFF',size=14); x.fill=PatternFill('solid',fgColor='C00000'); x.alignment=CEN
+x=D['F2']; x.value='=IF(AND(B4="",D4=""),"",IFERROR(AVERAGE(B4,D4),""))'; x.number_format=PCT; x.font=Font(name=F,bold=True,size=20,color=NAVY); x.alignment=CEN
+x=D['H2']; x.value='='+judge('F2'); x.font=Font(name=F,bold=True,size=20,color=NAVY); x.alignment=CEN
+colorize(D,'F2:G2','$F$2'); colorize(D,'H2:K2','$F$2')
 order=['طريقة_الاستخدام','لوحة_المؤشرات','الإعدادات','الإدخال','المادة_حسب_الصف','حسب_الفصل','حسب_المادة','حسب_الصف','حسب_المعلم','تقرير_مادة','أفكار_وطلبات']
 wb._sheets=[wb[n] for n in order]; wb.active=0
 wb.save(OUT); print(OUT)
